@@ -181,14 +181,25 @@ function refusal(provider, event, reason) {
   if (provider === 'codex' && event === 'Stop') return { status: 0, output: JSON.stringify({ decision: 'block', reason: text }) };
   return { status: event === 'PreToolUse' || event === 'Stop' ? 2 : 1, output: '' };
 }
-// A stuck session must still be able to end: after this many consecutive Stop refusals in one
-// session, the next refused Stop is allowed and logged as a give-up with what was missing. A probe
-// once looped through 251 refusals; the limit was 3 (2026-10-12), then 1 (owner, 2026-10-13: one
-// nudge, because gate pressure led Claude to edit a file it had been told not to touch).
-// One small file per session, so sessions never collide.
+// A stuck session must still be able to end: after this many Stop refusals for one reason in one
+// session, that reason no longer refuses, and each later stop it would have refused is allowed and
+// logged as a give-up with what was missing. A probe once looped through 251 refusals; the limit was
+// 3 (2026-10-12), then 1 (owner, 2026-10-13: one nudge, because gate pressure led Claude to edit a
+// file it had been told not to touch). The reason is the refusal's first line, which names the task,
+// so each task gets one reminder per session (PLAN.md R1.1). Claude's Stop fires at every turn end,
+// and a count reset after each allowed stop refused every second turn end: 179 repeats in 9 days.
+// One small file per session and reason, so sessions never collide; files over 30 days old are removed.
 const STOP_REFUSAL_LIMIT = 1;
-function stopRefusalFile(provider, input) {
-  return path.join(stateDir(), 'stop-refusals', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)) + '.json');
+function stopRefusalFile(provider, input, reason) {
+  const firstLine = String(reason).trim().split('\n')[0];
+  return path.join(stateDir(), 'stop-refusals', hash([provider, input.session_id || 'cwd:' + input.cwd, input.cwd, firstLine].join('\0')) + '.json');
+}
+function pruneStopRefusals(dir) {
+  const cutoff = now().getTime() - 30 * 24 * 3600 * 1000;
+  for (const name of fs.readdirSync(dir)) {
+    const file = path.join(dir, name);
+    try { if (fs.statSync(file).mtimeMs < cutoff) fs.rmSync(file, { force: true }); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
 }
 function stopRefusalCount(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')).count || 0; } catch (error) {
@@ -199,8 +210,8 @@ function stopRefusalCount(file) {
   }
 }
 function setStopRefusalCount(file, count) {
-  if (count === 0) { fs.rmSync(file, { force: true }); return; }
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  pruneStopRefusals(path.dirname(file));
   fs.writeFileSync(file, JSON.stringify({ count, updatedAt: now().toISOString() }));
 }
 function dispatch(provider, event, input) {
@@ -230,12 +241,11 @@ function dispatch(provider, event, input) {
       if (failure) process.stderr.write(failure);
       if (status !== 0) {
         if (event === 'Stop') {
-          const counter = stopRefusalFile(provider, input);
+          const counter = stopRefusalFile(provider, input, result.stderr || failure);
           const refusals = stopRefusalCount(counter);
           if (refusals >= STOP_REFUSAL_LIMIT) {
-            setStopRefusalCount(counter, 0);
             audit({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, gaveUp: true, refusalsBefore: refusals, missing: String(result.stderr || failure).trim() });
-            process.stderr.write('[Shared harness] Stop gate gave up after ' + refusals + ' consecutive refusals; the session may end with this unresolved: ' + String(result.stderr || failure).split('\n')[0] + '\n');
+            process.stderr.write('[Shared harness] Already reminded in this session, so this turn may end with this unresolved: ' + String(result.stderr || failure).split('\n')[0] + '\n');
             return { status: 0, output: '' };
           }
           setStopRefusalCount(counter, refusals + 1);
@@ -259,8 +269,6 @@ function dispatch(provider, event, input) {
       }
     }
   }
-  // A Stop that passes ends the run of consecutive refusals.
-  if (event === 'Stop') setStopRefusalCount(stopRefusalFile(provider, input), 0);
   if (revision) messages.push('Shared harness loaded; instructions SHA256 ' + (provider === 'claude' ? revision.claudeInstructionsSha256 : revision.instructionsSha256) + '. Source: ' + root.replace(/\\/g, '/') + '.');
   audit({ provider, event, session: input.session_id, revision, hooks: records, blocked: false });
   const output = messages.length ? JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: messages.join('\n') } }) : '{}';

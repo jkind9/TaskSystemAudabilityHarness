@@ -41,16 +41,39 @@ test('the refusal is one line that names the exact command', t => {
   assert.match(lines[0], /node ~\/\.claude\/task-system\/task\.js move 01 pending_review/);
 });
 
-test('each runtime refuses once, then allows the next stop and logs what was missing', t => {
+// Claude's Stop event fires at every turn end, so one reminder per task per session, not per run of
+// refusals: 179 of 266 refusals from 7 to 15 November 2026 repeated one the session had already had.
+test('each runtime refuses a task once per session, then allows every later stop and logs what was missing', t => {
   for (const provider of ['claude', 'codex']) {
     const dir = repo(t, '(fill in)');
     const session = 'stop-once-' + provider + '-' + path.basename(dir);
     const outcomes = [1, 2, 3, 4].map(() => refused(provider, stop(provider, dir, session)));
-    assert.deepEqual(outcomes, [true, false, true, false], provider);
+    assert.deepEqual(outcomes, [true, false, false, false], provider);
     const log = fs.readFileSync(path.join(ROOT, 'state/hook-runs.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
     const gaveUp = log.filter(e => e.session === session && e.gaveUp);
-    assert.equal(gaveUp.length, 2, provider);
+    assert.equal(gaveUp.length, 3, provider);
     assert.match(gaveUp[0].missing, /Task 01 is still open. Run: .*task.js" finish --checked/);  // v2: the lean stop gate
+  }
+});
+
+test('a second task in the same session gets its own single reminder', t => {
+  for (const provider of ['claude', 'codex']) {
+    const dir = repo(t, '(fill in)');
+    const session = 'stop-two-' + provider + '-' + path.basename(dir);
+    const first = [1, 2].map(() => refused(provider, stop(provider, dir, session)));
+    fs.mkdirSync(path.join(dir, 'task_list/done'));
+    fs.renameSync(path.join(dir, 'task_list/open/01_t.md'), path.join(dir, 'task_list/done/01_t.md'));
+    assert.equal(refused(provider, stop(provider, dir, session)), false, provider + ': no task open');
+    fs.writeFileSync(path.join(dir, 'task_list/open/02_u.md'), '---\nid: "02"\nstatus: in_progress\nfiles: [a.js]\n---\n# U\n');
+    const second = [1, 2, 3].map(() => refused(provider, stop(provider, dir, session)));
+    assert.deepEqual([first, second], [[true, false], [true, false, false]], provider);
+  }
+});
+
+test('another session on the same task gets its own single reminder', t => {
+  const dir = repo(t, '(fill in)');
+  for (const session of ['stop-a-' + path.basename(dir), 'stop-b-' + path.basename(dir)]) {
+    assert.deepEqual([1, 2].map(() => refused('claude', stop('claude', dir, session))), [true, false], session);
   }
 });
 
