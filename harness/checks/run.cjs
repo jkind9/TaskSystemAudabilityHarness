@@ -62,8 +62,9 @@ function changes(root) {
 }
 
 /** Everything `finish` records. taskText is the task file, judged for prose with the changed docs.
- *  skip(path) is true for a changed file that is not the task's; skipped counts those files. */
-function runChecks({ root, taskText = '', pythonExe = 'python', skip = () => false }) {
+ *  skip(path) is true for a changed file that is not the task's; skipped counts those files.
+ *  copyReason(path) is the task's written reason why that file may hold copies (--copy-ok), or ''. */
+function runChecks({ root, taskText = '', pythonExe = 'python', skip = () => false, copyReason = () => '' }) {
   const collected = changes(root);
   const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [] };
   const record = prosePatterns(taskText);
@@ -75,7 +76,12 @@ function runChecks({ root, taskText = '', pythonExe = 'python', skip = () => fal
   // Same rule as the size gate: a file already over the limit at the last commit may stay or
   // shrink; only growth past max(limit, its committed size) refuses.
   result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before) })).filter(f => f.lines > LONG_FILE);
-  result.duplicates = newDuplicateBlocks(code.map(f => ({ path: f.path, before: f.before, addedRuns: f.addedRuns })));
+  // A block that touches a file with a --copy-ok reason is reported with that reason, not refused.
+  const found = newDuplicateBlocks(code.map(f => ({ path: f.path, before: f.before, addedRuns: f.addedRuns })));
+  const copyFile = block => [block.file, ...block.with].find(file => copyReason(file));
+  const refused = found.blocks.filter(b => !copyFile(b));
+  result.duplicates = { count: refused.length, examples: refused.slice(0, 3).map(b => ({ file: b.file, firstLine: b.firstLine })),
+    allowed: found.blocks.filter(copyFile).map(b => ({ file: copyFile(b), reason: copyReason(copyFile(b)) })) };
   const scored = files => functionComplexity(Object.fromEntries(files), { pythonExe });
   const scorable = code.filter(f => PYTHON.test(f.path) || SCRIPT.test(f.path));
   const after = scored(scorable.map(f => [f.path, f.after]));

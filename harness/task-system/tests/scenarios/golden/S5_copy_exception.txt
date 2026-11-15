@@ -22,16 +22,19 @@ git status:
     ?? task_list/open/00_e30_independent_validator.md
 
 ## 3. A: task.js files add --copy-ok independent validator repeats the scoring on purpose experiments/e30/validate.py
-exit 1
-stderr:
-    unknown flag --copy-ok for files — nothing was changed.
+exit 0
+stdout:
+    Task 00 files: experiments/e30/run.py, experiments/e30/validate.py
+    Copies in experiments/e30/validate.py will be reported with this reason, not refused: independent validator repeats the scoring on purpose
+journal +:
+    2026-11-13 19:00:00 files add 00 experiments/e30/validate.py copy-ok: independent validator repeats the scoring on purpose
 
 ## 4. A: task.js files add experiments/e30/validate.py
 exit 0
 stdout:
     Task 00 files: experiments/e30/run.py, experiments/e30/validate.py
 journal +:
-    2026-11-13 19:00:00 files add 00 experiments/e30/validate.py
+    2026-11-13 19:00:00 files add 00 (none new)
 
 ## 5. A: write experiments/e30/validate.py
 exit 0
@@ -45,24 +48,35 @@ git status:
     ?? task_list/open/00_e30_independent_validator.md
 
 ## 6. A: task.js finish --checked python validate.py -> 0.42
-exit 1
-stderr:
-    Task 00 not finished:
-      1 new duplicate block(s), e.g. experiments/e30/validate.py: "import json"
-    Fix these, then run finish again.
+exit 0
+stdout:
+    Task 00 done: task_list/done/00_e30_independent_validator.md
+    - cost: 0 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+    - new duplicate blocks: 0; allowed copies: 1 (experiments/e30/validate.py: independent validator repeats the scoring on purpose)
+    - complexity share (functions over 10): 0 (was n/a (no functions))
+    - dead code on added lines: not checked (vulture not installed)
+    - prose patterns: 0 in 53 words
+board: done/00_e30_independent_validator.md
+journal +:
+    2026-11-13 19:00:00 finish 00 done/00_e30_independent_validator.md
+git status:
+    ?? experiments/e30/run.py
+    ?? experiments/e30/validate.py
+    ?? task_list/.journal.log
+    ?? task_list/done/00_e30_independent_validator.md
 
 ## 7. B: task.js begin Shared helpers --files src/**
 exit 0
 stdout:
     Task 01 begun: task_list/open/01_shared_helpers.md (files: src/**)
-board: open/00_e30_independent_validator.md, open/01_shared_helpers.md
+board: done/00_e30_independent_validator.md, open/01_shared_helpers.md
 journal +:
     2026-11-13 19:00:00 begin 01 open/01_shared_helpers.md session B
 git status:
     ?? experiments/e30/run.py
     ?? experiments/e30/validate.py
     ?? task_list/.journal.log
-    ?? task_list/open/00_e30_independent_validator.md
+    ?? task_list/done/00_e30_independent_validator.md
     ?? task_list/open/01_shared_helpers.md
 
 ## 8. B: write src/util_a.py
@@ -75,7 +89,7 @@ git status:
     ?? experiments/e30/validate.py
     ?? src/util_a.py
     ?? task_list/.journal.log
-    ?? task_list/open/00_e30_independent_validator.md
+    ?? task_list/done/00_e30_independent_validator.md
     ?? task_list/open/01_shared_helpers.md
 
 ## 9. B: write src/util_b.py
@@ -89,7 +103,7 @@ git status:
     ?? src/util_a.py
     ?? src/util_b.py
     ?? task_list/.journal.log
-    ?? task_list/open/00_e30_independent_validator.md
+    ?? task_list/done/00_e30_independent_validator.md
     ?? task_list/open/01_shared_helpers.md
 
 ## 10. B: task.js finish --checked pytest -> 2 passed
@@ -98,6 +112,8 @@ stderr:
     Task 01 not finished:
       1 new duplicate block(s), e.g. src/util_b.py: "import json"
     Fix these, then run finish again.
+    If a copy must stay (an independent validator, or frozen code bound by hash), record why, then run finish again:
+      node "$HOME/.claude/task-system/task.js" files add --copy-ok "<reason>" <file>
 
 ## 11. B: task.js finish --checked pytest -> 2 passed
 exit 1
@@ -105,24 +121,28 @@ stderr:
     Task 01 not finished:
       1 new duplicate block(s), e.g. src/util_b.py: "import json"
     Fix these, then run finish again.
+    If a copy must stay (an independent validator, or frozen code bound by hash), record why, then run finish again:
+      node "$HOME/.claude/task-system/task.js" files add --copy-ok "<reason>" <file>
 
 ## 12. A: task.js files add --copy-ok  experiments/e30/other.py
 exit 1
 stderr:
-    unknown flag --copy-ok for files — nothing was changed.
+    files add --copy-ok needs a reason, for example:  task.js files add --copy-ok "frozen E29 validator, bound by hash" experiments/e29/validate.py. Nothing was changed.
 
 # Records at the end
 
-## task_list/open/00_e30_independent_validator.md
+## task_list/done/00_e30_independent_validator.md
 
 ---
 id: "00"
 title: E30 independent validator
-status: in_progress
+status: done
 session: A
 files:
   - experiments/e30/run.py
   - experiments/e30/validate.py
+copy-ok:
+  - experiments/e30/validate.py  # independent validator repeats the scoring on purpose
 created: 2026-11-13
 ---
 # E30 independent validator
@@ -137,15 +157,21 @@ E30 independent validator
 
 ## Files
 
-(written by task.js finish)
+- experiments/e30/run.py (+20 -0, 20 lines)
+- experiments/e30/validate.py (+20 -0, 20 lines)
 
 ## Checked
 
-(written by task.js finish)
+- `python validate.py -> 0.42`
+- cost: 0 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+- new duplicate blocks: 0; allowed copies: 1 (experiments/e30/validate.py: independent validator repeats the scoring on purpose)
+- complexity share (functions over 10): 0 (was n/a (no functions))
+- dead code on added lines: not checked (vulture not installed)
+- prose patterns: 0 in 53 words
 
 ## Left over
 
-(written by task.js finish)
+None.
 
 ## task_list/open/01_shared_helpers.md
 

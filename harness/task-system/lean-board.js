@@ -14,6 +14,12 @@ const section = (text, name) => (text.match(new RegExp("^## " + name + "[ \\t]*\
 const title = text => (text.match(/^title:\s*(.*)$/m) || [])[1]?.trim().replace(/^["']|["']$/g, "") || "";
 const FILES_BLOCK = /^files:[ \t]*\n((?:[ \t]+-[^\n]*\n)*)/m;
 const filesOf = text => ((text.match(FILES_BLOCK) || [])[1] || "").split("\n").map(l => l.replace(/^[ \t]+-[ \t]*/, "").trim()).filter(Boolean);
+/** Files a task may fill with copies, each with its written reason (files add --copy-ok):
+ *  copy-ok:
+ *    - experiments/e29/validate_intervals.py  # frozen E29 validator, bound by hash */
+const COPY_OK_BLOCK = /^copy-ok:[ \t]*\n((?:[ \t]+-[^\n]*\n)*)/m;
+const copyOkOf = text => ((text.match(COPY_OK_BLOCK) || [])[1] || "").split("\n")
+  .map(l => l.match(/^[ \t]+-[ \t]*(.+?)[ \t]+#[ \t]*(.+)$/)).filter(Boolean).map(m => ({ path: m[1], reason: m[2].trim() }));
 
 /** The id this process's hooks receive as session_id, or "" outside an agent session. */
 // Codex first: a Codex worker started from a Claude shell also inherits CLAUDE_CODE_SESSION_ID.
@@ -59,5 +65,5 @@ function globMatch(glob, file) {
 /** A test for paths another session's open task lists and this session's task does not. */
 const claimedElsewhere = (theirs, mine) => file => theirs.some(g => globMatch(g, file)) && !mine.some(g => globMatch(g, file));
 
-module.exports = { readText, section, title, FILES_BLOCK, filesOf, sessionId, frontOf, ownerOf, owns, tasks, openIn, othersIn, lastDoneIn,
+module.exports = { readText, section, title, FILES_BLOCK, filesOf, COPY_OK_BLOCK, copyOkOf, sessionId, frontOf, ownerOf, owns, tasks, openIn, othersIn, lastDoneIn,
   boardOf, openTask, openElsewhere, lastDone, globMatch, claimedElsewhere };

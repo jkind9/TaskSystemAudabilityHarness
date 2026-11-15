@@ -7,8 +7,10 @@
 //       runs checks/run.cjs once, writes Files, Checked and Left over, sets status: done and moves
 //       the file to task_list/done/. Refuses (task stays open) only for a new duplicate block or a
 //       code file over 800 lines.
-//   files add <path>[,<path>...]
+//   files add [--copy-ok "<reason>"] <path>[,<path>...]
 //       adds each path not yet listed to the open task's files: list, so widening scope is one call.
+//       --copy-ok also records why those files may hold copies (a frozen or independent validator):
+//       finish then reports their duplicate blocks with the reason instead of refusing.
 //   adopt <id>
 //       moves an open task to this session, for when the session that began it has ended.
 // A record belongs to the session that began it (session:, lean-board.js). Every command acts on
@@ -20,10 +22,12 @@ const path = require("path");
 const HARNESS = path.resolve(__dirname, "..");
 const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
-const { readText, section, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch } = require("./lean-board.js");
+const { readText, section, FILES_BLOCK, filesOf, COPY_OK_BLOCK, copyOkOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { now } = require("./clock.js");
-const FLAGS = { begin: ["--files", "--goal", "--plan"], finish: ["--checked", "--left"], files: [], adopt: [] };
+const FLAGS = { begin: ["--files", "--goal", "--plan"], finish: ["--checked", "--left"], files: ["--copy-ok"], adopt: [] };
+const COPY_HINT = "\nIf a copy must stay (an independent validator, or frozen code bound by hash), record why, then run finish again:\n" +
+  '  node "$HOME/.claude/task-system/task.js" files add --copy-ok "<reason>" <file>';
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -89,9 +93,10 @@ function checkedLines(checked, c) {
   if (!c.git) return ["- " + checked, "- other checks not run: " + c.reason];
   const dead = c.deadCode.count === null ? "not checked (" + c.deadCode.note + ")" : c.deadCode.count + (c.deadCode.examples?.length ? " (" + c.deadCode.examples.join("; ") + ")" : "");
   const hits = c.prose.hits.map(h => h.pattern + ' "' + h.text.slice(0, 40) + '"');
+  const allowed = [...new Set(c.duplicates.allowed.map(a => a.file + ": " + a.reason))];
   return [
     "- " + checked,
-    "- new duplicate blocks: " + c.duplicates.count,
+    "- new duplicate blocks: " + c.duplicates.count + (allowed.length ? "; allowed copies: " + c.duplicates.allowed.length + " (" + allowed.join("; ") + ")" : ""),
     "- complexity share (functions over 10): " + share(c.complexity.after) + " (was " + share(c.complexity.before) + ")" + (c.complexity.note ? "; " + c.complexity.note : ""),
     "- dead code on added lines: " + dead,
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
@@ -123,9 +128,10 @@ function finish(a, { root, taskRoot }) {
   // Only this task's declared files are listed and judged. A parallel task that is finished but not
   // yet committed is no longer open, so skipping only open tasks' files let its copies refuse this
   // one (9 of 31 files named by WACV's refusals were undeclared; PLAN.md R1.2).
-  const mine = filesOf(text);
-  const c = runChecks({ root, taskText: text, skip: file => !mine.some(g => globMatch(g, file)) });
-  if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");
+  const mine = filesOf(text), copies = copyOkOf(text);
+  const copyReason = file => (copies.find(c => globMatch(c.path, file)) || {}).reason || "";
+  const c = runChecks({ root, taskText: text, skip: file => !mine.some(g => globMatch(g, file)), copyReason });
+  if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again." + (c.duplicates && c.duplicates.count ? COPY_HINT : ""));
   const files = c.git ? c.files.map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)").join("\n") || "- none changed" : "- not listed: " + c.reason;
   const checkedBody = checkedLines(shown, c);
   checkedBody.splice(1, 0, costLine(taskRoot, t.id));
@@ -191,7 +197,9 @@ const journaled = (taskRoot, line) => {
 
 function filesAdd(a, { taskRoot }) {
   const [action, ...words] = a._;
-  if (action !== "add") die('usage:  task.js files add <path>[,<path>...]');
+  if (action !== "add") die('usage:  task.js files add [--copy-ok "<reason>"] <path>[,<path>...]');
+  const copyOk = "copy-ok" in a, reason = String(a["copy-ok"] || "").replace(/\s+/g, " ").trim();
+  if (copyOk && !reason) die('files add --copy-ok needs a reason, for example:  task.js files add --copy-ok "frozen E29 validator, bound by hash" experiments/e29/validate.py. Nothing was changed.');
   const paths = words.flatMap(w => w.split(",")).map(s => s.trim()).filter(Boolean);
   if (!paths.length) die('files add needs a path:  task.js files add tests/test_a.py');
   const session = sessionId();
@@ -202,10 +210,21 @@ function filesAdd(a, { taskRoot }) {
   if (!block) die("task " + t.id + " has no files: list to add to (" + t.file + ").");
   const listed = filesOf(text);
   const added = [...new Set(paths)].filter(p => !listed.includes(p));
-  fs.writeFileSync(t.path, text.replace(block[0], block[0] + added.map(p => "  - " + p + "\n").join("")));
-  journal(taskRoot, "files add " + t.id + " " + (added.join(",") || "(none new)"));
+  const widened = text.replace(block[0], block[0] + added.map(p => "  - " + p + "\n").join(""));
+  fs.writeFileSync(t.path, copyOk ? addCopyOk(widened, [...new Set(paths)], reason) : widened);
+  journal(taskRoot, "files add " + t.id + " " + (copyOk ? [...new Set(paths)].join(",") + " copy-ok: " + reason : added.join(",") || "(none new)"));
   say("Task " + t.id + " files: " + [...listed, ...added].join(", "));
+  if (copyOk) say("Copies in " + paths.join(", ") + " will be reported with this reason, not refused: " + reason);
   warnShared(taskRoot, session, added);
+}
+
+// The copy-ok: block sits in the frontmatter just after files:, one "  - <path>  # <reason>" per file.
+function addCopyOk(text, paths, reason) {
+  const lines = paths.map(p => "  - " + p + "  # " + reason + "\n").join("");
+  const block = text.match(COPY_OK_BLOCK);
+  if (block) return text.replace(block[0], block[0] + lines);
+  const files = text.match(FILES_BLOCK);
+  return text.replace(files[0], files[0] + "copy-ok:\n" + lines);
 }
 
 // One task, one session at a time: a task may pass to a later session (the first one ended, or its
