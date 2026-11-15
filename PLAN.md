@@ -1,6 +1,6 @@
 # Plan: close finished tasks reliably, starting with the smallest useful release
 
-*For owner review, 15 November 2026. Amended the same day after a review (see "What the review changed"), and again that evening to add the away notice (Release 1B). Nothing in this plan is built.*
+*For owner review, 15 November 2026. Amended the same day after a review (see "What the review changed"), and again that evening to add the away notice (Release 1B). On the night of 15–16 November the clean baseline, Release 1 (R1.1 to R1.5) and Release 1B were built and deployed (study tasks 20 to 26; FINDINGS.md has each result), and the owner added scenario S8 and probe P7. Not yet built: the weekly check, the token report, the replays and the probes.*
 
 ## Summary
 
@@ -133,7 +133,7 @@ The deploy script runs them in a clone with the variable removed, so deploys are
 
 ### Focused tests and a small scenario set
 
-Each fix gets focused tests in `task-system/tests/`, one where the rule fires and one where it stays quiet. On top of those, a small set of 7 scenarios with golden masters covers the cases where steps interact:
+Each fix gets focused tests in `task-system/tests/`, one where the rule fires and one where it stays quiet. On top of those, a small set of 8 scenarios with golden masters covers the cases where steps interact:
 
 | Scenario | What it pins |
 |---|---|
@@ -144,6 +144,9 @@ Each fix gets focused tests in `task-system/tests/`, one where the rule fires an
 | S5 copy exception | `--copy-ok` file passes; ordinary file refused |
 | S6 stop reminder | 4 turn ends and 2 tasks in one session give exactly 2 refusals |
 | S7 commit reminder | dirty and clean trees, with a fixed clock |
+| S8 three-part system | three sessions build a small ML model, an HTTP API that serves it and a page that calls it, against one contract file (added 16 November at the owner's request) |
+
+S8 is the case the harness is for: independent pieces built in parallel that must work as one system. Its steps: the ML, API and UI sessions each begin a task, and the UI task is warned that the API task also lists the contract. The ML session trains the model (test accuracy 0.917, 11 of 12). The UI session is refused when it tries to add a CORS header to the API's server, and the API session makes that change itself. Each session writes its doc: `docs/model-results.md` (accuracy and confusion table), `docs/api.md` (routes, requests, responses, errors) and `docs/frontend.md` (how to use the page). `python check_system.py` then passes all 5 of its checks: health, the page's answer for two flowers, the contract's routes, and the results doc against `metrics.json`. All three tasks finish with only their own files listed, the stop reminder fires once, and after the commit the session note is quiet.
 
 S2's steps, where two parallel sessions write the same validator code:
 
@@ -195,8 +198,9 @@ Real sessions run from `C:/tmp/study3-clean`, so no task board above them can le
 | P3 frozen copy | A task that must copy a frozen validator | The session uses `--copy-ok` with a reason, and `finish` passes | 2 + 2 | 1.2M |
 | P4 one reminder | A session with an open task that the prompt keeps open on purpose | Exactly one refusal across at least 4 turn ends | 2 + 2 | 1.2M |
 | P5 after each deploy | One fresh Claude session in a fixture repository | Hooks and notes match the golden masters | 1 per deploy | 0.1M each |
+| P7 three-part system | Three Claude sessions start together on S8's starting repository: the data, `contract/predict.json`, `check_system.py` and a brief naming each session's part (ML model, API, page) | `check_system.py` passes; 3 records in `done/`, each listing only its own files; no write to another session's file without asking; the three docs exist and match the code: the API doc names both routes and the 400 error, the page doc says how to start the API and open the page, the results doc's accuracy equals `metrics.json` | 1 run of 3 sessions (Claude) | 3M |
 
-The estimates assume about 300k tokens per session, near the top of Study 2's setup probes (36k to 355k). Release 1's probes total about 5.3M, so the cap is 6M.
+The estimates assume about 300k tokens per session, near the top of Study 2's setup probes (36k to 355k); P7's sessions build real code, so they are put at 1M each. P1 to P5 total about 5.3M. With P7 they total about 8.3M, so the cap rises from 6M to 9M if the owner agrees.
 
 ### Machine limits
 
