@@ -79,3 +79,5 @@
 2026-11-15 22:55:43 begin 27 open/27_s8_multi_part_system_scenario_api_front_end_and_ml.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
 2026-11-15 23:01:07 files add 27 harness/task-system/tests/scenarios/fixtures/s8/api/server_first.py copy-ok: S8 fixture: the API server before the CORS change; server.py is the same file after it
 2026-11-15 23:01:08 finish 27 done/27_s8_multi_part_system_scenario_api_front_end_and_ml.md
+2026-11-15 23:03:41 begin 28 open/28_weekly_check_and_token_report_for_measuring_releas.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 23:12:44 finish 28 done/28_weekly_check_and_token_report_for_measuring_releas.md

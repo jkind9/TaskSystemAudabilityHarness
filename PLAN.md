@@ -238,18 +238,20 @@ This PC has 32 CPU threads, 61.6 GB of RAM (31.8 GB free when checked) and a 16 
 
 Its first run covers 12–15 November in WACV. It must reproduce this plan's numbers (192 begun, 191 finished, 12 adopted, 33 refusals, 188 records with undeclared files), which is also its own test.
 
+Built 16 November (study task 28), with `tools/token-report.cjs` and a self-test on a fixture. Run on WACV's whole journal up to 15 November 21:20, it gives 192 begun, 191 finished, 12 adopted (18 adoptions), adopted tasks open 0.5 to 19.2 hours from begin to finish (median 6.8), 188 of 191 records with undeclared files, 11.1M tokens per task over 155 records, and a longest commit gap of 94.4 hours. These match the plan; "12–15 November" above should read "the whole journal to 15 November 21:20". Two numbers differ by method. It finds 30 refused `finish` calls (29 duplicate blocks, 1 with no check named), against 33. Every tool result carrying the refusal was checked, and the 33 likely added the journal's 2 "finish-unchecked" lines. It counts 51,855 undeclared entries under the gate's matching rule, against 50,636. The two stop rows in the targets below are restated with this tool's numbers, so the week is measured the same way before and after.
+
 ### Targets for the week after Release 1
 
 | Measure | Baseline | Target |
 |---|---|---|
-| Stop refusals repeated for the same task in the same session | 179 of 266 (7–15 November, all projects) | 0 |
-| Tokens in turns that follow a stop refusal | about 50M for 138 refusals (WACV, 7–14 November) | down by at least two thirds, the share of repeats removed |
+| Stop refusals repeated for the same task in the same session | 141 of 216 (WACV transcripts to 15 November 21:20; `weekly-check.cjs`). All projects, from the hook log, any repeat in a session: 170 of 254 (the first count, with test sessions, was 179 of 266) | 0 |
+| Tokens in turns that follow a stop refusal | 163.2M for 206 refusals (WACV, 7–14 November, whole following turn; `weekly-check.cjs`). The first estimate, from 138 refusals, was about 50M | down by at least two thirds, the share of repeats removed |
 | Refusals over files the task did not declare | 9 (WACV) | 0 |
 | Records listing undeclared files | 188 of 191 (WACV) | 0 |
 | `--copy-ok` exceptions | none (new) | each with a reason the owner accepts |
 | Tasks that needed `adopt` to close, per 100 begun | 6.3 (12 of 192) | under 3 |
 | Tokens per finished task (median) | 11.1M (155 WACV records with a Claude cost line) | no more than 12.2M |
-| Harness tests | 214 of 217 pass here; 3 fail from setup | all pass from a plain checkout |
+| Harness tests | 214 of 217 pass here; 3 fail from setup | all pass from a plain checkout (met 15 November: 253 tests, 251 pass, 2 skipped by design) |
 
 ### Build cost
 
