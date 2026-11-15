@@ -9,6 +9,7 @@
 //   { session, write: path, content | from }  a Write tool call: PreToolUse, then the file if allowed
 //   { session, stop: true }                   a turn end (Stop) through the dispatcher
 //   { put: path, content | from }             a file written outside any session (no hooks)
+//   { session, shell: "python check.py" }     a command the session runs, such as a test or a training run
 //   { wait: "10m" }  { commit: "message" }    move the clock; commit everything
 // A step with provider: "codex" uses Codex's id variable and hook output. The clock, the session ids,
 // the home, the hook state and the temp folder are fixed, so only four things differ between runs and
@@ -30,7 +31,7 @@ function baseEnv(temp, clock) {
     !/^(GIT_|CLAUDE_|CODEX_|HARNESS_|ECC_|NODE_TEST)/i.test(k)));
   return { ...env, HOME: path.join(temp, 'home'), USERPROFILE: path.join(temp, 'home'), TEMP: path.join(temp, 'tmp'), TMP: path.join(temp, 'tmp'),
     TMPDIR: path.join(temp, 'tmp'), TZ: 'UTC', ECC_TASK_FLOW: 'lean', HARNESS_STATE: path.join(temp, 'state'), HARNESS_NOW: clock.toISOString(),
-    GIT_AUTHOR_DATE: clock.toISOString(), GIT_COMMITTER_DATE: clock.toISOString(), GIT_CONFIG_NOSYSTEM: '1' };
+    GIT_AUTHOR_DATE: clock.toISOString(), GIT_COMMITTER_DATE: clock.toISOString(), GIT_CONFIG_NOSYSTEM: '1', PYTHONDONTWRITEBYTECODE: '1' };
 }
 function git(repo, env, ...args) {
   const r = spawnSync('git', args, { cwd: repo, env, encoding: 'utf8', windowsHide: true });
@@ -65,6 +66,7 @@ function runStep(step, repo, env) {
     return { title: 'write ' + step.write, r, extra: 'written: ' + (refused(r) ? 'no' : 'yes') };
   }
   if (step.put) { put(repo, step.put, step); return { title: 'put ' + step.put + ' (no hooks)' }; }
+  if (step.shell) return { title: 'shell: ' + step.shell, r: spawnSync(step.shell, { cwd: repo, env: sessionEnv, encoding: 'utf8', shell: true, windowsHide: true }) };
   if (step.commit) { git(repo, env, 'add', '-A'); git(repo, env, 'commit', '-qm', step.commit); return { title: 'commit "' + step.commit + '"' }; }
   throw new Error('unknown step: ' + JSON.stringify(step));
 }
@@ -89,7 +91,7 @@ function runScenario(name) {
     let env = baseEnv(temp, clock);
     git(repo, env, 'init', '-q', '-b', 'main');
     for (const [k, v] of [['user.name', 'Scenario'], ['user.email', 'scenario@example.invalid'], ['core.autocrlf', 'false']]) git(repo, env, 'config', k, v);
-    for (const [file, text] of Object.entries(scenario.repo || {})) put(repo, file, { content: text });
+    for (const [file, text] of Object.entries(scenario.repo || {})) put(repo, file, typeof text === 'string' ? { content: text } : text);
     git(repo, env, 'add', '-A');
     git(repo, env, 'commit', '-qm', 'base', '--allow-empty');
     for (const [file, text] of Object.entries(scenario.dirty || {})) put(repo, file, { content: text });

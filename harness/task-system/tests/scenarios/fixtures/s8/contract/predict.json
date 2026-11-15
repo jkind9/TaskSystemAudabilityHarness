@@ -1,0 +1,11 @@
+{
+  "service": "flower classifier",
+  "routes": {
+    "GET /health": { "response": { "status": "ok" } },
+    "POST /predict": {
+      "request": { "features": "[petal_length, petal_width], numbers in cm" },
+      "response": { "label": "versicolor | virginica", "confidence": "number from 0.5 to 1" },
+      "errors": { "400": "features must be [petal_length, petal_width]", "404": "not found" }
+    }
+  }
+}
