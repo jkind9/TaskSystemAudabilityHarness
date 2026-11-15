@@ -1,0 +1,48 @@
+How the harness performed
+The data comes from the harness's own hook log (state/hook-runs.jsonl) and the 130 session transcripts, 7–14 Nov.
+
+Part	What happened
+Hook runs	18,005 from this project's sessions
+Task gate (code writes)	24 blocks in 16,551 tool checks (0.15%): 16 file not listed in the task, 5 "more than one task in progress", 2 file belonging to another session's task, 1 no task open
+File-size gate	4 blocks, all on 13 Nov
+End-of-session (stop) gate	Refused 270 of 567 stops (48%)
+Task records	All 157 done records name a check that ran, and each carries a time and token line
+What worked
+
+The task gate rarely got in the way and caught 2 real cross-session edits.
+The 800-line limit pushed reused logic into shared modules (headline_scoring.py, known_displacement.py, protocol_stages.py) instead of copies.
+The note shown at session start lists other sessions' open tasks, which helped continuity.
+What didn't, and the fix for each
+
+The stop gate fires at every turn end, not at the end of a session. Sessions kept tasks open on purpose, waiting for your approval or for a long run. I followed 138 refusals to the next turn:
+
+none ran finish;
+73 did nothing;
+56 wrote you another message. One you pasted on 13 Nov reads: "Task 181 stays open on purpose."
+Those turns re-read about 50M tokens. Fix: refuse once per task per session, then stay quiet.
+
+Ownership covers code files only, but the files sessions fought over were documents. The BIBLE, RESULTS.md, the edit log, the .tex sources and protocol.json are not gated. Sessions waited anyway, because they read other tasks' file lists as locks. They parked edits in PROPOSED_SHARED_ADDITIONS.md and passed a BIBLE patch file whose dashes and arrows came through as "?".
+
+Fix: say in the harness instructions that listing a document does not lock it. The Edit tool already refuses to overwrite a file that changed since it was read. If real locks are wanted, make them short leases per edit, not locks held for a whole task.
+
+Nothing signals uncommitted work. Agents commit only when you ask, and nothing reminds you to ask. That produced the 94-hour gap, and the final manuscript is still untracked. The dirty tree also changed how two checks behaved:
+
+The task gate counts every uncommitted code file, so the "first file is free" rule never applied.
+finish compares against the last commit. Task 209 could not close until E28 was committed.
+Fix: show the count of uncommitted files and the hours since the last commit at session start and at finish, and tell the assistant to ask you.
+
+The duplicate-block check conflicts with independent validators. Validators repeat scoring logic on purpose, and freezing binds them by hash so they can't be edited. Tasks 208 and 209 were left carrying repeated blocks. Fix: let a task declare validator files that the check reports but does not refuse.
+
+The 2,000-character bug. The task gate read only the first 2,000 characters of each record. Long records lost their owner, so every session saw two tasks in progress, which caused the 5 blocks above. The E26 session had to hand over to a fresh session. It was fixed on 13 Nov (harness task 28). Fix going forward: add a test with a record that lists 50 or more files.
+
+The cost line misses most of the spend.
+
+Task records add up to 2.4B tokens.
+Main-session turns re-read 8.1B tokens in total.
+Read-only reviews and assessments have no record, so they count nowhere.
+28 of 128 records include other sessions' tokens.
+Fix: attribute cost by session id, and keep a daily total for sessions with no task.
+
+The main cost is context, not harness instructions. The instructions are 4 KB. The median turn re-read 274k tokens, and the 90th percentile was 472k. The BIBLE alone is about 156k tokens, and every session told to "read the bible" carries it on every turn. The size gate covers code only. Fix: warn when a document named as required reading passes about 1,500 lines, and show its size at session start.
+
+No limit on parallel sessions. About 12 ran at once on 13 Nov. Fix: the session-start note could say how many sessions were active in this repository in the last hour.
