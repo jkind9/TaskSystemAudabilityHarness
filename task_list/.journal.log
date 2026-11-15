@@ -68,3 +68,5 @@
 2026-11-15 22:27:10 begin 22 open/22_r1_2_judge_only_the_task_s_own_files.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
 2026-11-15 22:31:30 files add 22 harness/task-system/tests/scenarios/golden/S7_commit_reminder.txt
 2026-11-15 22:31:45 finish 22 done/22_r1_2_judge_only_the_task_s_own_files.md
+2026-11-15 22:33:37 begin 23 open/23_r1_3_a_narrow_exception_for_copies_that_must_stay.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 22:37:29 finish 23 done/23_r1_3_a_narrow_exception_for_copies_that_must_stay.md
