@@ -62,13 +62,14 @@ function changes(root) {
 }
 
 /** Everything `finish` records. taskText is the task file, judged for prose with the changed docs.
- *  skip(path) is true for a changed file that belongs to another session's open task. */
+ *  skip(path) is true for a changed file that is not the task's; skipped counts those files. */
 function runChecks({ root, taskText = '', pythonExe = 'python', skip = () => false }) {
   const collected = changes(root);
   const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [] };
   const record = prosePatterns(taskText);
   if (!collected.ok) return { ...result, duplicates: null, complexity: null, deadCode: null, prose: record, overLimit: [] };
   const files = collected.files.filter(f => !skip(f.path));
+  result.skipped = collected.files.length - files.length;
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
   // Same rule as the size gate: a file already over the limit at the last commit may stay or

@@ -54,7 +54,8 @@ stdout:
     - new duplicate blocks: 0
     - complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
     - dead code on added lines: not checked (vulture not installed)
-    - prose patterns: 0 in 34 words
+    - prose patterns: 0 in 33 words
+    - also uncommitted, not this task's: 2 files (not judged)
 board: done/00_edit_a.md
 journal +:
     2026-11-13 19:00:00 finish 00 done/00_edit_a.md
@@ -99,9 +100,7 @@ Edit a
 
 ## Files
 
-- notes.txt (+1 -0, 1 lines)
 - src/a.py (+1 -1, 1 lines)
-- src/b.py (+1 -0, 1 lines)
 
 ## Checked
 
@@ -110,7 +109,8 @@ Edit a
 - new duplicate blocks: 0
 - complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
 - dead code on added lines: not checked (vulture not installed)
-- prose patterns: 0 in 34 words
+- prose patterns: 0 in 33 words
+- also uncommitted, not this task's: 2 files (not judged)
 
 ## Left over
 

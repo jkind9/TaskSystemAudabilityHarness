@@ -20,7 +20,7 @@ const path = require("path");
 const HARNESS = path.resolve(__dirname, "..");
 const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
-const { readText, section, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
+const { readText, section, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { now } = require("./clock.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan"], finish: ["--checked", "--left"], files: [], adopt: [] };
@@ -97,6 +97,7 @@ function checkedLines(checked, c) {
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
+    ...(c.skipped ? ["- also uncommitted, not this task's: " + c.skipped + " file" + (c.skipped === 1 ? "" : "s") + " (not judged)"] : []),
   ];
 }
 function replaceSection(text, name, body) {
@@ -119,9 +120,11 @@ function finish(a, { root, taskRoot }) {
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
   let text = readText(t.path);
-  // Another session's files are that session's work: they are neither listed nor judged here.
-  const skip = claimedElsewhere(othersIn(taskRoot, session).flatMap(o => filesOf(readText(o.path))), filesOf(text));
-  const c = runChecks({ root, taskText: text, skip });
+  // Only this task's declared files are listed and judged. A parallel task that is finished but not
+  // yet committed is no longer open, so skipping only open tasks' files let its copies refuse this
+  // one (9 of 31 files named by WACV's refusals were undeclared; PLAN.md R1.2).
+  const mine = filesOf(text);
+  const c = runChecks({ root, taskText: text, skip: file => !mine.some(g => globMatch(g, file)) });
   if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");
   const files = c.git ? c.files.map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)").join("\n") || "- none changed" : "- not listed: " + c.reason;
   const checkedBody = checkedLines(shown, c);

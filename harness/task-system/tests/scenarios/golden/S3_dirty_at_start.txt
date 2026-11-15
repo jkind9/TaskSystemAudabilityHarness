@@ -6,12 +6,13 @@ stdout:
     {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Shared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
 
 ## 2. A: write src/one.py
-exit 2
-stderr:
-    [Hook] TASK GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it will block identically.
-    [Hook] 2nd+ code file this session and no task is open. Start one, then re-issue the write:
-    [Hook]   node "$HOME/.claude/task-system/task.js" begin "<title>" --files src/one.py,<other files this work changes> --goal "<one line>" --plan "<steps>"
-written: no
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? src/old.py
+    ?? src/one.py
 
 ## 3. A: write src/two.py
 exit 2
@@ -30,6 +31,7 @@ journal +:
     2026-11-13 19:00:00 begin 00 open/00_add_two.md session A
 git status:
     ?? src/old.py
+    ?? src/one.py
     ?? task_list/.journal.log
     ?? task_list/open/00_add_two.md
 
@@ -40,6 +42,7 @@ stdout:
 written: yes
 git status:
     ?? src/old.py
+    ?? src/one.py
     ?? src/two.py
     ?? task_list/.journal.log
     ?? task_list/open/00_add_two.md
@@ -82,7 +85,7 @@ Add two
 # Hook log
 
 - claude SessionStart A allowed
-- claude PreToolUse A refused
+- claude PreToolUse A allowed
 - claude PreToolUse A refused
 - claude PreToolUse A allowed
 

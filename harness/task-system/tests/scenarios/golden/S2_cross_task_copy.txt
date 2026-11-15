@@ -55,6 +55,7 @@ stdout:
     - complexity share (functions over 10): 0 (was n/a (no functions))
     - dead code on added lines: not checked (vulture not installed)
     - prose patterns: 0 in 28 words
+    - also uncommitted, not this task's: 1 file (not judged)
 board: done/00_e1.md, open/01_e2.md
 journal +:
     2026-11-13 19:00:00 finish 00 done/00_e1.md
@@ -68,11 +69,24 @@ git status:
 ## 6. wait 10m (now 2026-11-13T19:10:00.000Z)
 
 ## 7. B: task.js finish --checked pytest -> 3 passed
-exit 1
-stderr:
-    Task 01 not finished:
-      1 new duplicate block(s), e.g. b/validate.py: "import json"
-    Fix these, then run finish again.
+exit 0
+stdout:
+    Task 01 done: task_list/done/01_e2.md
+    - cost: 10 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+    - new duplicate blocks: 0
+    - complexity share (functions over 10): 0 (was n/a (no functions))
+    - dead code on added lines: not checked (vulture not installed)
+    - prose patterns: 0 in 28 words
+    - also uncommitted, not this task's: 1 file (not judged)
+board: done/00_e1.md, done/01_e2.md
+journal +:
+    2026-11-13 19:10:00 finish 01 done/01_e2.md
+git status:
+    ?? a/validate.py
+    ?? b/validate.py
+    ?? task_list/.journal.log
+    ?? task_list/done/00_e1.md
+    ?? task_list/done/01_e2.md
 
 # Records at the end
 
@@ -109,17 +123,18 @@ E1
 - complexity share (functions over 10): 0 (was n/a (no functions))
 - dead code on added lines: not checked (vulture not installed)
 - prose patterns: 0 in 28 words
+- also uncommitted, not this task's: 1 file (not judged)
 
 ## Left over
 
 None.
 
-## task_list/open/01_e2.md
+## task_list/done/01_e2.md
 
 ---
 id: "01"
 title: E2
-status: in_progress
+status: done
 session: B
 files:
   - b/**
@@ -137,15 +152,21 @@ E2
 
 ## Files
 
-(written by task.js finish)
+- b/validate.py (+20 -0, 20 lines)
 
 ## Checked
 
-(written by task.js finish)
+- `pytest -> 3 passed`
+- cost: 10 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+- new duplicate blocks: 0
+- complexity share (functions over 10): 0 (was n/a (no functions))
+- dead code on added lines: not checked (vulture not installed)
+- prose patterns: 0 in 28 words
+- also uncommitted, not this task's: 1 file (not judged)
 
 ## Left over
 
-(written by task.js finish)
+None.
 
 # Hook log
 

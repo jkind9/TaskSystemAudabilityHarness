@@ -4,7 +4,8 @@
 //   pass  - non-code file, or a file outside any git repository (scratch, temp)
 //   NOTE  - every check below uses the repository that owns the target file, not the
 //           session's working folder, so a session in repo A cannot be blocked by repo B's task.
-//   pass  - first code file in the session (single-file trivial escape)
+//   pass  - first code file in the session (single-file trivial escape). A code file that was
+//           already uncommitted at session start, and is unchanged since, does not count.
 //   block - 2nd+ code file and NO task is in_progress         -> open a task
 //   block - >1 task in_progress                               -> exactly one active task
 //   block - in_progress task has no `files:` declared          -> declare scope
@@ -21,6 +22,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { frontOf, ownerOf, owns, globMatch, claimedElsewhere } = require('../../task-system/lean-board.js');
+const { unchangedSinceStart } = require('../../task-system/session-snapshot.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -28,7 +30,7 @@ process.stdin.on('end', () => {
   let inp = {};
   try { inp = JSON.parse(d); } catch { console.log(d); process.exit(0); }
   const target = ((inp.tool_input && inp.tool_input.file_path) || '').replace(/\\/g, '/');
-  const CODE = /\.(ts|tsx|js|jsx|py|go|rs|java|kt|cpp|c|h|hpp|cs|rb|php|swift|dart)$/;
+  const CODE = /\.(ts|tsx|js|jsx|cjs|mjs|py|go|rs|java|kt|cpp|c|h|hpp|cs|rb|php|swift|dart)$/i;  // as checks/run.cjs
   if (!CODE.test(target)) { console.log(d); process.exit(0); }
   const absTarget = path.resolve(target);
   const root = repoRootOf(path.dirname(absTarget));
@@ -85,6 +87,8 @@ process.stdin.on('end', () => {
         'If the user agrees, list it in your own task (task.js files add ' + rel + ', or begin one with --files ' + rel + '), then re-issue the write.']);
     }
     for (const f of codeFiles) if (elsewhere(f)) codeFiles.delete(f);  // another session's changes
+    // Work left uncommitted before this session started, and unchanged since, is not this session's.
+    for (const f of unchangedSinceStart(session, root, [...codeFiles].filter(f => f !== rel))) codeFiles.delete(f);
     if (codeFiles.size <= 1) { console.log(d); process.exit(0); }  // trivial single-file escape
 
     if (active.length === 0 && process.env.ECC_TASK_FLOW === 'lean') {

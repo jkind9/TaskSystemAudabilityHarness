@@ -14,13 +14,12 @@ git status:
     ?? tools/b.cjs
 
 ## 3. A: write tools/c.cjs
-exit 0
-stdout:
-    {}
-written: yes
-git status:
-    ?? tools/b.cjs
-    ?? tools/c.cjs
+exit 2
+stderr:
+    [Hook] TASK GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it will block identically.
+    [Hook] 2nd+ code file this session and no task is open. Start one, then re-issue the write:
+    [Hook]   node "$HOME/.claude/task-system/task.js" begin "<title>" --files tools/c.cjs,<other files this work changes> --goal "<one line>" --plan "<steps>"
+written: no
 
 ## 4. A: task.js begin Add d --files tools/d.cjs
 exit 0
@@ -33,7 +32,6 @@ git status:
     ?? task_list/.journal.log
     ?? task_list/open/00_add_d.md
     ?? tools/b.cjs
-    ?? tools/c.cjs
 
 ## 5. A: write tools/d.cjs
 exit 0
@@ -44,21 +42,15 @@ git status:
     ?? task_list/.journal.log
     ?? task_list/open/00_add_d.md
     ?? tools/b.cjs
-    ?? tools/c.cjs
     ?? tools/d.cjs
 
 ## 6. A: write tools/e.mjs
-exit 0
-stdout:
-    {}
-written: yes
-git status:
-    ?? task_list/.journal.log
-    ?? task_list/open/00_add_d.md
-    ?? tools/b.cjs
-    ?? tools/c.cjs
-    ?? tools/d.cjs
-    ?? tools/e.mjs
+exit 2
+stderr:
+    [Hook] TASK GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it will block identically.
+    [Hook] This write (tools/e.mjs) is not in open task "00"'s files. If it belongs to this work, add it, then re-issue the write:
+    [Hook]   node "$HOME/.claude/task-system/task.js" files add tools/e.mjs
+written: no
 
 # Records at the end
 
@@ -99,9 +91,9 @@ Add d
 
 - claude SessionStart A allowed
 - claude PreToolUse A allowed
+- claude PreToolUse A refused
 - claude PreToolUse A allowed
-- claude PreToolUse A allowed
-- claude PreToolUse A allowed
+- claude PreToolUse A refused
 
 # Git log
 
