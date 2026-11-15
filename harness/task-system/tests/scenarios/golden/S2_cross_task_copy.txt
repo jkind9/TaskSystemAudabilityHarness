@@ -1,0 +1,157 @@
+# S2_cross_task_copy: two parallel sessions write the same validator; the first finishes, the second is judged
+
+## 1. A: task.js begin E1 --files a/**
+exit 0
+stdout:
+    Task 00 begun: task_list/open/00_e1.md (files: a/**)
+board: open/00_e1.md
+journal +:
+    2026-11-13 19:00:00 begin 00 open/00_e1.md session A
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/open/00_e1.md
+
+## 2. B: task.js begin E2 --files b/**
+exit 0
+stdout:
+    Task 01 begun: task_list/open/01_e2.md (files: b/**)
+board: open/00_e1.md, open/01_e2.md
+journal +:
+    2026-11-13 19:00:00 begin 01 open/01_e2.md session B
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/open/00_e1.md
+    ?? task_list/open/01_e2.md
+
+## 3. A: write a/validate.py
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? a/validate.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_e1.md
+    ?? task_list/open/01_e2.md
+
+## 4. B: write b/validate.py
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? a/validate.py
+    ?? b/validate.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_e1.md
+    ?? task_list/open/01_e2.md
+
+## 5. A: task.js finish --checked pytest -> 3 passed
+exit 0
+stdout:
+    Task 00 done: task_list/done/00_e1.md
+    - cost: 0 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+    - new duplicate blocks: 0
+    - complexity share (functions over 10): 0 (was n/a (no functions))
+    - dead code on added lines: not checked (vulture not installed)
+    - prose patterns: 0 in 28 words
+board: done/00_e1.md, open/01_e2.md
+journal +:
+    2026-11-13 19:00:00 finish 00 done/00_e1.md
+git status:
+    ?? a/validate.py
+    ?? b/validate.py
+    ?? task_list/.journal.log
+    ?? task_list/done/00_e1.md
+    ?? task_list/open/01_e2.md
+
+## 6. wait 10m (now 2026-11-13T19:10:00.000Z)
+
+## 7. B: task.js finish --checked pytest -> 3 passed
+exit 1
+stderr:
+    Task 01 not finished:
+      1 new duplicate block(s), e.g. b/validate.py: "import json"
+    Fix these, then run finish again.
+
+# Records at the end
+
+## task_list/done/00_e1.md
+
+---
+id: "00"
+title: E1
+status: done
+session: A
+files:
+  - a/**
+created: 2026-11-13
+---
+# E1
+
+## Goal
+
+E1
+
+## Plan
+
+1. E1
+
+## Files
+
+- a/validate.py (+20 -0, 20 lines)
+
+## Checked
+
+- `pytest -> 3 passed`
+- cost: 0 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+- new duplicate blocks: 0
+- complexity share (functions over 10): 0 (was n/a (no functions))
+- dead code on added lines: not checked (vulture not installed)
+- prose patterns: 0 in 28 words
+
+## Left over
+
+None.
+
+## task_list/open/01_e2.md
+
+---
+id: "01"
+title: E2
+status: in_progress
+session: B
+files:
+  - b/**
+created: 2026-11-13
+---
+# E2
+
+## Goal
+
+E2
+
+## Plan
+
+1. E2
+
+## Files
+
+(written by task.js finish)
+
+## Checked
+
+(written by task.js finish)
+
+## Left over
+
+(written by task.js finish)
+
+# Hook log
+
+- claude PreToolUse A allowed
+- claude PreToolUse B allowed
+
+# Git log
+
+2026-11-13T19:00:00Z base

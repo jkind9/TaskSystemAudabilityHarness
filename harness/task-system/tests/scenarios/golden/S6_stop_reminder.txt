@@ -1,0 +1,243 @@
+# S6_stop_reminder: turn ends with an open task: two tasks in one Claude session, then a Codex session
+
+## 1. A: task.js begin First --files x.py
+exit 0
+stdout:
+    Task 00 begun: task_list/open/00_first.md (files: x.py)
+board: open/00_first.md
+journal +:
+    2026-11-13 19:00:00 begin 00 open/00_first.md session A
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/open/00_first.md
+
+## 2. A: turn end
+exit 2
+stderr:
+    [Hook] Task 00 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 00.
+
+## 3. A: turn end
+exit 0
+stderr:
+    [Hook] Task 00 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 00.
+    [Shared harness] Stop gate gave up after 1 consecutive refusals; the session may end with this unresolved: [Hook] Task 00 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 00.
+
+## 4. A: turn end
+exit 2
+stderr:
+    [Hook] Task 00 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 00.
+
+## 5. A: task.js finish --checked no test exists: fixture
+exit 0
+stdout:
+    Task 00 done: task_list/done/00_first.md
+    - cost: 0 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+    - new duplicate blocks: 0
+    - complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
+    - dead code on added lines: 0
+    - prose patterns: 0 in 29 words
+board: done/00_first.md
+journal +:
+    2026-11-13 19:00:00 finish 00 done/00_first.md
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/done/00_first.md
+
+## 6. A: task.js begin Second --files x.py
+exit 0
+stdout:
+    Task 01 begun: task_list/open/01_second.md (files: x.py)
+board: done/00_first.md, open/01_second.md
+journal +:
+    2026-11-13 19:00:00 begin 01 open/01_second.md session A
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/done/00_first.md
+    ?? task_list/open/01_second.md
+
+## 7. A: turn end
+exit 0
+stderr:
+    [Hook] Task 01 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 01.
+    [Shared harness] Stop gate gave up after 1 consecutive refusals; the session may end with this unresolved: [Hook] Task 01 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 01.
+
+## 8. A: turn end
+exit 2
+stderr:
+    [Hook] Task 01 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 01.
+
+## 9. A: task.js finish --checked no test exists: fixture
+exit 0
+stdout:
+    Task 01 done: task_list/done/01_second.md
+    - cost: 0 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+    - new duplicate blocks: 0
+    - complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
+    - dead code on added lines: 0
+    - prose patterns: 0 in 29 words
+board: done/00_first.md, done/01_second.md
+journal +:
+    2026-11-13 19:00:00 finish 01 done/01_second.md
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/done/00_first.md
+    ?? task_list/done/01_second.md
+
+## 10. C (codex): task.js begin Third --files x.py
+exit 0
+stdout:
+    Task 02 begun: task_list/open/02_third.md (files: x.py)
+board: done/00_first.md, done/01_second.md, open/02_third.md
+journal +:
+    2026-11-13 19:00:00 begin 02 open/02_third.md session C
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/done/00_first.md
+    ?? task_list/done/01_second.md
+    ?? task_list/open/02_third.md
+
+## 11. C (codex): turn end
+exit 0
+stdout:
+    {"decision":"block","reason":"[Hook] Task 02 is still open. Run: node \"$HOME/.claude/task-system/task.js\" finish --checked \"<command> -> <result>\" --left \"<what is left, or none>\". Or, if a later session will carry on, leave it open: that session runs task.js adopt 02."}
+stderr:
+    [Hook] Task 02 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 02.
+
+## 12. C (codex): turn end
+exit 0
+stderr:
+    [Hook] Task 02 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 02.
+    [Shared harness] Stop gate gave up after 1 consecutive refusals; the session may end with this unresolved: [Hook] Task 02 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 02.
+
+## 13. C (codex): turn end
+exit 0
+stdout:
+    {"decision":"block","reason":"[Hook] Task 02 is still open. Run: node \"$HOME/.claude/task-system/task.js\" finish --checked \"<command> -> <result>\" --left \"<what is left, or none>\". Or, if a later session will carry on, leave it open: that session runs task.js adopt 02."}
+stderr:
+    [Hook] Task 02 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt 02.
+
+# Records at the end
+
+## task_list/done/00_first.md
+
+---
+id: "00"
+title: First
+status: done
+session: A
+files:
+  - x.py
+created: 2026-11-13
+---
+# First
+
+## Goal
+
+First
+
+## Plan
+
+1. First
+
+## Files
+
+- none changed
+
+## Checked
+
+- `no test exists: fixture`
+- cost: 0 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+- new duplicate blocks: 0
+- complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
+- dead code on added lines: 0
+- prose patterns: 0 in 29 words
+
+## Left over
+
+None.
+
+## task_list/done/01_second.md
+
+---
+id: "01"
+title: Second
+status: done
+session: A
+files:
+  - x.py
+created: 2026-11-13
+---
+# Second
+
+## Goal
+
+Second
+
+## Plan
+
+1. Second
+
+## Files
+
+- none changed
+
+## Checked
+
+- `no test exists: fixture`
+- cost: 0 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+- new duplicate blocks: 0
+- complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
+- dead code on added lines: 0
+- prose patterns: 0 in 29 words
+
+## Left over
+
+None.
+
+## task_list/open/02_third.md
+
+---
+id: "02"
+title: Third
+status: in_progress
+session: C
+files:
+  - x.py
+created: 2026-11-13
+---
+# Third
+
+## Goal
+
+Third
+
+## Plan
+
+1. Third
+
+## Files
+
+(written by task.js finish)
+
+## Checked
+
+(written by task.js finish)
+
+## Left over
+
+(written by task.js finish)
+
+# Hook log
+
+- claude Stop A refused
+- claude Stop A gave up
+- claude Stop A refused
+- claude Stop A gave up
+- claude Stop A refused
+- codex Stop C refused
+- codex Stop C gave up
+- codex Stop C refused
+
+# Git log
+
+2026-11-13T19:00:00Z base

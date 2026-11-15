@@ -25,6 +25,12 @@ const install = (clone, ...args) => spawnSync(process.execPath, [path.join(clone
 const same = (a, b) => fs.realpathSync(a).toLowerCase() === fs.realpathSync(b).toLowerCase();
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
 
+// Both tests clone this folder with its tags. A copy that is a subfolder of another repository
+// (Harness_Development/harness) has neither, so they are skipped there; the deploy's clone runs them.
+const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: ROOT, env, encoding: 'utf8', windowsHide: true });
+const hasTag = spawnSync('git', ['rev-parse', '-q', '--verify', 'v1^{commit}'], { cwd: ROOT, env, encoding: 'utf8', windowsHide: true }).status === 0;
+const SKIP = top.status === 0 && same(top.stdout.trim(), ROOT) && hasTag ? false : 'needs a git repository with tags';
+
 /** A clone of this repository holding the working tree's current files as one commit. */
 function cloneWithWorkingTree(dir) {
   const clone = path.join(dir, 'harness');
@@ -41,7 +47,7 @@ function cloneWithWorkingTree(dir) {
   return clone;
 }
 
-test('v2 installs core, --version v1 installs v1 in place, and going back retires v1-only settings', { timeout: 600000 }, t => {
+test('v2 installs core, --version v1 installs v1 in place, and going back retires v1-only settings', { timeout: 600000, skip: SKIP }, t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-version-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const clone = cloneWithWorkingTree(dir);
@@ -96,7 +102,7 @@ test('v2 installs core, --version v1 installs v1 in place, and going back retire
   assert.ok(!fs.existsSync(path.join(home, '.claude/rules')));
 });
 
-test('--version refuses an unknown tag and a tracked change, and leaves the checkout alone', { timeout: 600000 }, t => {
+test('--version refuses an unknown tag and a tracked change, and leaves the checkout alone', { timeout: 600000, skip: SKIP }, t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-version-refuse-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const clone = cloneWithWorkingTree(dir);

@@ -1,0 +1,116 @@
+# S1_one_session: one session, one task: begin, two edits, finish
+
+## 1. A: session start
+exit 0
+stdout:
+    {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Shared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
+
+## 2. A: task.js begin Return a greeting --files src/app.py,tests/test_app.py --goal main returns a greeting --plan 1. Test. 2. Code.
+exit 0
+stdout:
+    Task 00 begun: task_list/open/00_return_a_greeting.md (files: src/app.py, tests/test_app.py)
+board: open/00_return_a_greeting.md
+journal +:
+    2026-11-13 19:00:00 begin 00 open/00_return_a_greeting.md session A
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/open/00_return_a_greeting.md
+
+## 3. A: write tests/test_app.py
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+     M tests/test_app.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_return_a_greeting.md
+
+## 4. A: write src/app.py
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+     M src/app.py
+     M tests/test_app.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_return_a_greeting.md
+
+## 5. wait 5m (now 2026-11-13T19:05:00.000Z)
+
+## 6. A: task.js finish --checked pytest -q -> 1 passed --left none
+exit 0
+stdout:
+    Task 00 done: task_list/done/00_return_a_greeting.md
+    - cost: 5 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+    - new duplicate blocks: 0
+    - complexity share (functions over 10): 0 (was 0)
+    - dead code on added lines: not checked (vulture not installed)
+    - prose patterns: 0 in 40 words
+board: done/00_return_a_greeting.md
+journal +:
+    2026-11-13 19:05:00 finish 00 done/00_return_a_greeting.md
+git status:
+     M src/app.py
+     M tests/test_app.py
+    ?? task_list/.journal.log
+    ?? task_list/done/00_return_a_greeting.md
+
+## 7. A: turn end
+exit 0
+stdout:
+    {}
+
+# Records at the end
+
+## task_list/done/00_return_a_greeting.md
+
+---
+id: "00"
+title: Return a greeting
+status: done
+session: A
+files:
+  - src/app.py
+  - tests/test_app.py
+created: 2026-11-13
+---
+# Return a greeting
+
+## Goal
+
+main returns a greeting
+
+## Plan
+
+1. Test. 2. Code.
+
+## Files
+
+- src/app.py (+1 -1, 2 lines)
+- tests/test_app.py (+1 -1, 5 lines)
+
+## Checked
+
+- `pytest -q -> 1 passed`
+- cost: 5 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+- new duplicate blocks: 0
+- complexity share (functions over 10): 0 (was 0)
+- dead code on added lines: not checked (vulture not installed)
+- prose patterns: 0 in 40 words
+
+## Left over
+
+none
+
+# Hook log
+
+- claude SessionStart A allowed
+- claude PreToolUse A allowed
+- claude PreToolUse A allowed
+- claude Stop A allowed
+
+# Git log
+
+2026-11-13T19:00:00Z base

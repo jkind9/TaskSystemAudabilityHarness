@@ -22,6 +22,7 @@ const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const { readText, section, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
+const { now } = require("./clock.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan"], finish: ["--checked", "--left"], files: [], adopt: [] };
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
@@ -37,7 +38,7 @@ function parse(cmd, argv) {
   return a;
 }
 
-const journal = (taskRoot, line) => fs.appendFileSync(path.join(taskRoot, ".journal.log"), new Date().toLocaleString("sv-SE") + " " + line + "\n");
+const journal = (taskRoot, line) => fs.appendFileSync(path.join(taskRoot, ".journal.log"), now().toLocaleString("sv-SE") + " " + line + "\n");
 
 function begin(a, { taskRoot }) {
   const title = a._[0];
@@ -49,7 +50,7 @@ function begin(a, { taskRoot }) {
   if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --checked \"<command> -> <result>\" --left \"<what is left>\"");
   const id = claimId(taskRoot);
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 50) || "task";
-  const text = readText(TEMPLATE).replace(/{{ID}}/g, id).replace(/{{TITLE}}/g, title).replace(/{{CREATED}}/g, new Date().toISOString().slice(0, 10))
+  const text = readText(TEMPLATE).replace(/{{ID}}/g, id).replace(/{{TITLE}}/g, title).replace(/{{CREATED}}/g, now().toISOString().slice(0, 10))
     .replace("{{SESSION}}", session).replace("{{FILES}}", files.map(f => "  - " + f).join("\n")).replace("{{GOAL}}", a.goal || title).replace("{{PLAN}}", a.plan || "1. " + title);
   const dest = path.join(taskRoot, "open", id + "_" + slug + ".md");
   fs.mkdirSync(path.dirname(dest), { recursive: true });

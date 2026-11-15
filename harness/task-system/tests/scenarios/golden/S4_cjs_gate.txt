@@ -1,0 +1,108 @@
+# S4_cjs_gate: the task gate and .cjs files
+
+## 1. A: session start
+exit 0
+stdout:
+    {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Shared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
+
+## 2. A: write tools/b.cjs
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? tools/b.cjs
+
+## 3. A: write tools/c.cjs
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? tools/b.cjs
+    ?? tools/c.cjs
+
+## 4. A: task.js begin Add d --files tools/d.cjs
+exit 0
+stdout:
+    Task 00 begun: task_list/open/00_add_d.md (files: tools/d.cjs)
+board: open/00_add_d.md
+journal +:
+    2026-11-13 19:00:00 begin 00 open/00_add_d.md session A
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/open/00_add_d.md
+    ?? tools/b.cjs
+    ?? tools/c.cjs
+
+## 5. A: write tools/d.cjs
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/open/00_add_d.md
+    ?? tools/b.cjs
+    ?? tools/c.cjs
+    ?? tools/d.cjs
+
+## 6. A: write tools/e.mjs
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/open/00_add_d.md
+    ?? tools/b.cjs
+    ?? tools/c.cjs
+    ?? tools/d.cjs
+    ?? tools/e.mjs
+
+# Records at the end
+
+## task_list/open/00_add_d.md
+
+---
+id: "00"
+title: Add d
+status: in_progress
+session: A
+files:
+  - tools/d.cjs
+created: 2026-11-13
+---
+# Add d
+
+## Goal
+
+Add d
+
+## Plan
+
+1. Add d
+
+## Files
+
+(written by task.js finish)
+
+## Checked
+
+(written by task.js finish)
+
+## Left over
+
+(written by task.js finish)
+
+# Hook log
+
+- claude SessionStart A allowed
+- claude PreToolUse A allowed
+- claude PreToolUse A allowed
+- claude PreToolUse A allowed
+- claude PreToolUse A allowed
+
+# Git log
+
+2026-11-13T19:00:00Z base

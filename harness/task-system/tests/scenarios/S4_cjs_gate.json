@@ -1,0 +1,13 @@
+{
+  "title": "the task gate and .cjs files",
+  "clock": "2026-11-13T19:00:00Z",
+  "repo": { "tools/a.cjs": "module.exports = 1;\n" },
+  "steps": [
+    { "session": "A", "start": true },
+    { "session": "A", "write": "tools/b.cjs", "content": "module.exports = 2;\n" },
+    { "session": "A", "write": "tools/c.cjs", "content": "module.exports = 3;\n" },
+    { "session": "A", "run": "begin", "args": ["Add d", "--files", "tools/d.cjs"] },
+    { "session": "A", "write": "tools/d.cjs", "content": "module.exports = 4;\n" },
+    { "session": "A", "write": "tools/e.mjs", "content": "export default 5;\n" }
+  ]
+}

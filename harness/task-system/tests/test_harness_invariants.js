@@ -23,11 +23,14 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const HOME = os.homedir();
-const TASKJS = path.join(HOME, ".claude", "task-system", "task.js");
-const COMPLETE_GATE = path.join(HOME, ".claude", "scripts", "hooks", "task-complete-gate.js");
-const TASK_GATE = path.join(HOME, ".claude", "scripts", "hooks", "task-gate.js");
-const PLAN_LINT = path.join(HOME, ".claude", "scripts", "task-plan-lint.js");
+// This folder's scripts, not the installed copy's: a deploy runs these tests in a clone.
+const ROOT = path.resolve(__dirname, "..", "..");
+const TASKJS = path.join(ROOT, "task-system", "task.js");
+const COMPLETE_GATE = path.join(ROOT, "scripts", "hooks", "task-complete-gate.js");
+const TASK_GATE = path.join(ROOT, "scripts", "hooks", "task-gate.js");
+const PLAN_LINT = path.join(ROOT, "scripts", "task-plan-lint.js");
+// These probes check the full task flow's wording; the lean flow (ECC_TASK_FLOW=lean) words refusals differently.
+const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== "ECC_TASK_FLOW"));
 
 let passed = 0, failed = 0;
 function check(name, ok, detail) {
@@ -36,7 +39,7 @@ function check(name, ok, detail) {
 }
 
 function sh(cmd, args, opts = {}) {
-  return spawnSync(cmd, args, { encoding: "utf8", input: opts.input || "", cwd: opts.cwd, env: process.env });
+  return spawnSync(cmd, args, { encoding: "utf8", input: opts.input || "", cwd: opts.cwd, env: ENV });
 }
 function runGate(gate, cwd, sid) {
   return sh("node", [gate], { cwd, input: JSON.stringify({ session_id: sid }) });

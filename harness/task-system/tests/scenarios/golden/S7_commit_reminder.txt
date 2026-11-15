@@ -1,0 +1,129 @@
+# S7_commit_reminder: uncommitted work and the time since the last commit
+
+## 1. wait 31h (now 2026-11-13T19:00:00.000Z)
+
+## 2. A: session start
+exit 0
+stdout:
+    {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Shared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
+
+## 3. put src/b.py (no hooks)
+git status:
+    ?? src/b.py
+
+## 4. put notes.txt (no hooks)
+git status:
+    ?? notes.txt
+    ?? src/b.py
+
+## 5. A: session start
+exit 0
+stdout:
+    {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Shared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
+
+## 6. A: task.js begin Edit a --files src/a.py
+exit 0
+stdout:
+    Task 00 begun: task_list/open/00_edit_a.md (files: src/a.py)
+board: open/00_edit_a.md
+journal +:
+    2026-11-13 19:00:00 begin 00 open/00_edit_a.md session A
+git status:
+    ?? notes.txt
+    ?? src/b.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_edit_a.md
+
+## 7. A: write src/a.py
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+     M src/a.py
+    ?? notes.txt
+    ?? src/b.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_edit_a.md
+
+## 8. A: task.js finish --checked python -c 'import src.a' -> ok
+exit 0
+stdout:
+    Task 00 done: task_list/done/00_edit_a.md
+    - cost: 0 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+    - new duplicate blocks: 0
+    - complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
+    - dead code on added lines: not checked (vulture not installed)
+    - prose patterns: 0 in 34 words
+board: done/00_edit_a.md
+journal +:
+    2026-11-13 19:00:00 finish 00 done/00_edit_a.md
+git status:
+     M src/a.py
+    ?? notes.txt
+    ?? src/b.py
+    ?? task_list/.journal.log
+    ?? task_list/done/00_edit_a.md
+
+## 9. commit "work"
+git status:
+    (clean)
+
+## 10. A: session start
+exit 0
+stdout:
+    {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Shared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
+
+# Records at the end
+
+## task_list/done/00_edit_a.md
+
+---
+id: "00"
+title: Edit a
+status: done
+session: A
+files:
+  - src/a.py
+created: 2026-11-13
+---
+# Edit a
+
+## Goal
+
+Edit a
+
+## Plan
+
+1. Edit a
+
+## Files
+
+- notes.txt (+1 -0, 1 lines)
+- src/a.py (+1 -1, 1 lines)
+- src/b.py (+1 -0, 1 lines)
+
+## Checked
+
+- `python -c 'import src.a' -> ok`
+- cost: 0 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+- new duplicate blocks: 0
+- complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
+- dead code on added lines: not checked (vulture not installed)
+- prose patterns: 0 in 34 words
+
+## Left over
+
+None.
+
+# Hook log
+
+- claude SessionStart A allowed
+- claude SessionStart A allowed
+- claude PreToolUse A allowed
+- claude SessionStart A allowed
+
+# Git log
+
+2026-11-13T19:00:00Z work
+2026-11-12T12:00:00Z base

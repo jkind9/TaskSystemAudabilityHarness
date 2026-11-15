@@ -14,6 +14,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { now } = require("./clock.js");
 
 function parseArgs(argv) {
   const args = { id: null, board: path.join(process.cwd(), "task_list"), projects: path.join(os.homedir(), ".claude", "projects"), session: null, json: false };
@@ -43,7 +44,7 @@ function taskWindows(journalText, id) {
     if ((verb === "start" || verb === "begin") && taskId === id && !openedAt) openedAt = when;
     else if (closesThisTask && openedAt) { windows.push({ from: openedAt, to: when }); openedAt = null; }
   }
-  if (openedAt) windows.push({ from: openedAt, to: new Date() });
+  if (openedAt) windows.push({ from: openedAt, to: now() });
   return windows;
 }
 

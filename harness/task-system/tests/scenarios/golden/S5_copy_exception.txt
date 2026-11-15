@@ -1,0 +1,192 @@
+# S5_copy_exception: a copy that must stay, then an ordinary copy
+
+## 1. A: task.js begin E30 independent validator --files experiments/e30/run.py
+exit 0
+stdout:
+    Task 00 begun: task_list/open/00_e30_independent_validator.md (files: experiments/e30/run.py)
+board: open/00_e30_independent_validator.md
+journal +:
+    2026-11-13 19:00:00 begin 00 open/00_e30_independent_validator.md session A
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/open/00_e30_independent_validator.md
+
+## 2. A: write experiments/e30/run.py
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? experiments/e30/run.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_e30_independent_validator.md
+
+## 3. A: task.js files add --copy-ok independent validator repeats the scoring on purpose experiments/e30/validate.py
+exit 1
+stderr:
+    unknown flag --copy-ok for files — nothing was changed.
+
+## 4. A: task.js files add experiments/e30/validate.py
+exit 0
+stdout:
+    Task 00 files: experiments/e30/run.py, experiments/e30/validate.py
+journal +:
+    2026-11-13 19:00:00 files add 00 experiments/e30/validate.py
+
+## 5. A: write experiments/e30/validate.py
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? experiments/e30/run.py
+    ?? experiments/e30/validate.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_e30_independent_validator.md
+
+## 6. A: task.js finish --checked python validate.py -> 0.42
+exit 1
+stderr:
+    Task 00 not finished:
+      1 new duplicate block(s), e.g. experiments/e30/validate.py: "import json"
+    Fix these, then run finish again.
+
+## 7. B: task.js begin Shared helpers --files src/**
+exit 0
+stdout:
+    Task 01 begun: task_list/open/01_shared_helpers.md (files: src/**)
+board: open/00_e30_independent_validator.md, open/01_shared_helpers.md
+journal +:
+    2026-11-13 19:00:00 begin 01 open/01_shared_helpers.md session B
+git status:
+    ?? experiments/e30/run.py
+    ?? experiments/e30/validate.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_e30_independent_validator.md
+    ?? task_list/open/01_shared_helpers.md
+
+## 8. B: write src/util_a.py
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? experiments/e30/run.py
+    ?? experiments/e30/validate.py
+    ?? src/util_a.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_e30_independent_validator.md
+    ?? task_list/open/01_shared_helpers.md
+
+## 9. B: write src/util_b.py
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? experiments/e30/run.py
+    ?? experiments/e30/validate.py
+    ?? src/util_a.py
+    ?? src/util_b.py
+    ?? task_list/.journal.log
+    ?? task_list/open/00_e30_independent_validator.md
+    ?? task_list/open/01_shared_helpers.md
+
+## 10. B: task.js finish --checked pytest -> 2 passed
+exit 1
+stderr:
+    Task 01 not finished:
+      1 new duplicate block(s), e.g. src/util_b.py: "import json"
+    Fix these, then run finish again.
+
+## 11. B: task.js finish --checked pytest -> 2 passed
+exit 1
+stderr:
+    Task 01 not finished:
+      1 new duplicate block(s), e.g. src/util_b.py: "import json"
+    Fix these, then run finish again.
+
+## 12. A: task.js files add --copy-ok  experiments/e30/other.py
+exit 1
+stderr:
+    unknown flag --copy-ok for files — nothing was changed.
+
+# Records at the end
+
+## task_list/open/00_e30_independent_validator.md
+
+---
+id: "00"
+title: E30 independent validator
+status: in_progress
+session: A
+files:
+  - experiments/e30/run.py
+  - experiments/e30/validate.py
+created: 2026-11-13
+---
+# E30 independent validator
+
+## Goal
+
+E30 independent validator
+
+## Plan
+
+1. E30 independent validator
+
+## Files
+
+(written by task.js finish)
+
+## Checked
+
+(written by task.js finish)
+
+## Left over
+
+(written by task.js finish)
+
+## task_list/open/01_shared_helpers.md
+
+---
+id: "01"
+title: Shared helpers
+status: in_progress
+session: B
+files:
+  - src/**
+created: 2026-11-13
+---
+# Shared helpers
+
+## Goal
+
+Shared helpers
+
+## Plan
+
+1. Shared helpers
+
+## Files
+
+(written by task.js finish)
+
+## Checked
+
+(written by task.js finish)
+
+## Left over
+
+(written by task.js finish)
+
+# Hook log
+
+- claude PreToolUse A allowed
+- claude PreToolUse A allowed
+- claude PreToolUse B allowed
+- claude PreToolUse B allowed
+
+# Git log
+
+2026-11-13T19:00:00Z base
