@@ -48,9 +48,9 @@ try {
       if (file.endsWith('.js')) { const p = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8', windowsHide: true }); assert.equal(p.status, 0, p.stderr); }
     }
   });
-  check('v2 policy: exactly the five core hooks, scripts exist and parse, instructions at most 100 lines', () => {
+  check('v2 policy: exactly the six core hooks, scripts exist and parse, instructions at most 100 lines', () => {
     const lean = JSON.parse(fs.readFileSync(path.join(root, 'core/policy.json'), 'utf8'));
-    assert.deepEqual(lean.hooks.map(h => h.id), ['task-gate', 'file-size-gate', 'lean-stop-gate', 'docs-snapshot', 'lean-session-note']);
+    assert.deepEqual(lean.hooks.map(h => h.id), ['task-gate', 'file-size-gate', 'away-stop', 'lean-stop-gate', 'docs-snapshot', 'lean-session-note']);
     assert.equal(lean.env.ECC_TASK_FLOW, 'lean');
     for (const hook of lean.hooks) {
       const p = spawnSync(process.execPath, ['--check', path.join(root, hook.args[1])], { encoding: 'utf8', windowsHide: true });
@@ -89,12 +89,12 @@ try {
     assert.match(codexRefusal(run('codex', 'PreToolUse', 'apply_patch', stale('third.js')), 'PreToolUse'), /TASK GATE/);
   });
   sameDecision('An open task refuses the end of a session in both runtimes', 'Stop', { tool_name: '', tool_input: {} }, { tool_name: '', tool_input: {} }, 2);
-  check('End-of-session gate refuses once, then allows the next stop in the same session, both runtimes', () => {
+  check('End-of-session gate refuses a task once per session, then allows every later stop, both runtimes', () => {
     for (const provider of ['claude', 'codex']) {
       const session = { session_id: 'stop-cap-' + provider + '-' + path.basename(fixture) };
       const refused = result => provider === 'claude' ? result.status === 2 : result.status === 0 && /"decision":"block"/.test(result.stdout);
       const outcomes = [1, 2, 3, 4, 5].map(() => refused(run(provider, 'Stop', '', {}, session)));
-      assert.deepEqual(outcomes, [true, false, true, false, true], provider + ': refuse once, allow the 2nd, then a new count');
+      assert.deepEqual(outcomes, [true, false, false, false, false], provider + ': one reminder per task per session (PLAN.md R1.1)');
     }
   });
   write('task_list/open/1-harness.md', '---\nid: 1\nstatus: in_progress\nfiles:\n  - huge.js\ndocs: []\n---\n# Test\n');

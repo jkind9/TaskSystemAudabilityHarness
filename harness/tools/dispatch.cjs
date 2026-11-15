@@ -225,7 +225,7 @@ function dispatch(provider, event, input) {
   if (event === 'SessionStart' || event === 'UserPromptSubmit') revision = render();
   const inputs = inputsFor(input);
   const unrebuilt = inputs.filter(i => i.unrebuilt).map(i => i.tool_input.file_path);
-  if (unrebuilt.length) audit({ provider, event, session: input.session_id, unrebuilt, note: 'patch context not found; allowed, gates judged the path only' });
+  if (unrebuilt.length) audit({ provider, event, session: input.session_id, cwd: input.cwd, unrebuilt, note: 'patch context not found; allowed, gates judged the path only' });
   // Task scope must see all files in a single patch, even in an otherwise clean repo.
   if (event === 'PreToolUse' && input.tool_name === 'apply_patch') {
     env.ECC_PENDING_FILES = JSON.stringify(inputs.map(i => path.relative(input.cwd, i.tool_input.file_path).replace(/\\/g, '/')));
@@ -244,13 +244,13 @@ function dispatch(provider, event, input) {
           const counter = stopRefusalFile(provider, input, result.stderr || failure);
           const refusals = stopRefusalCount(counter);
           if (refusals >= STOP_REFUSAL_LIMIT) {
-            audit({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, gaveUp: true, refusalsBefore: refusals, missing: String(result.stderr || failure).trim() });
+            audit({ provider, event, session: input.session_id, cwd: input.cwd, revision, hooks: records, blocked: false, gaveUp: true, refusalsBefore: refusals, missing: String(result.stderr || failure).trim() });
             process.stderr.write('[Shared harness] Already reminded in this session, so this turn may end with this unresolved: ' + String(result.stderr || failure).split('\n')[0] + '\n');
             return { status: 0, output: '' };
           }
           setStopRefusalCount(counter, refusals + 1);
         }
-        audit({ provider, event, session: input.session_id, revision, hooks: records, blocked: true });
+        audit({ provider, event, session: input.session_id, cwd: input.cwd, revision, hooks: records, blocked: true });
         return refusal(provider, event, (result.stderr || '') + failure);
       }
       if (result.stdout?.trim()) {
@@ -259,7 +259,7 @@ function dispatch(provider, event, input) {
           // Upstream scripts often echo their input. Never treat that as hook output.
           if (!out.hook_event_name && !out.tool_input && !out.session_id) {
             if (out.decision === 'block' || out.hookSpecificOutput?.permissionDecision === 'deny') {
-              audit({ provider, event, session: input.session_id, hooks: records, blocked: true });
+              audit({ provider, event, session: input.session_id, cwd: input.cwd, hooks: records, blocked: true });
               return { status: 0, output: JSON.stringify(out) };
             }
             if (out.hookSpecificOutput?.additionalContext) messages.push(out.hookSpecificOutput.additionalContext);
@@ -270,7 +270,7 @@ function dispatch(provider, event, input) {
     }
   }
   if (revision) messages.push('Shared harness loaded; instructions SHA256 ' + (provider === 'claude' ? revision.claudeInstructionsSha256 : revision.instructionsSha256) + '. Source: ' + root.replace(/\\/g, '/') + '.');
-  audit({ provider, event, session: input.session_id, revision, hooks: records, blocked: false });
+  audit({ provider, event, session: input.session_id, cwd: input.cwd, revision, hooks: records, blocked: false });
   const output = messages.length ? JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: messages.join('\n') } }) : '{}';
   return { status: 0, output };
 }

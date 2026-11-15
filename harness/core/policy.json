@@ -27,6 +27,16 @@
       "timeout": 30
     },
     {
+      "id": "away-stop",
+      "event": "Stop",
+      "matcher": "*",
+      "args": [
+        "node",
+        "scripts/hooks/away-stop.js"
+      ],
+      "timeout": 10
+    },
+    {
       "id": "lean-stop-gate",
       "event": "Stop",
       "matcher": "*",
