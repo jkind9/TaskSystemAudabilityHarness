@@ -43,7 +43,7 @@ One source folder serves both assistants. The installer links it into `~/.claude
 | Part | Where | What it does |
 |---|---|---|
 | Instructions | `core/AGENTS.md` | 53 lines that every session loads: the rules above, the four task commands, and a short style card for code and writing |
-| Hooks | `core/policy.json` | 5 hooks, all run through `tools/dispatch.cjs`: the task gate and the file-size gate run before each edit; a session-start note; a one-line end-of-session reminder; a snapshot of files already changed at session start |
+| Hooks | `core/policy.json` | 6 hooks, all run through `tools/dispatch.cjs`: the task gate and file-size gate; a session-start note and snapshot; a turn-end reminder; an optional away checker, off by default |
 | Task commands | `task-system/task.js` | `begin`, `finish`, `files add` (add a file to the open task) and `adopt` (take over a task a finished session left open) |
 | End-of-task checks | `checks/` | Run once by `finish`, comparing the working tree with the last commit |
 | Install and uninstall | `tools/install.cjs`, `tools/uninstall.cjs` | Build each assistant's instruction file and hook settings from `core/`, then link them in |
@@ -160,7 +160,7 @@ Steps, and how to recover from a direct edit: [docs/maintenance.md](docs/mainten
 | Path | What it is |
 |---|---|
 | [`harness/`](harness/) | The harness. Every change is made here, then deployed. Its own [README](harness/README.md) has the change log |
-| `harness-history.bundle` | The installed harness's git history, with tags `v1`, `v2` and `v2.1`. Rewritten by each deploy |
+| `harness-history.bundle` | The installed harness's git history, with tags `v1`, `v2`, `v2.1` and `v2.2` (pre-Release 1 rollback). Rewritten by each deploy |
 | [`tools/deploy-harness.cjs`](tools/deploy-harness.cjs) | Deploys committed changes from `harness/` to the installed copy; self-test in `tools/deploy-harness-selftest.cjs` |
 | [`FINDINGS.md`](FINDINGS.md) | Results, design decisions and what each release changed |
 | [`docs/study-1.md`](docs/study-1.md) | Study 1: the v1 harness on three small tasks |

@@ -71,7 +71,7 @@ const tests = ['task-system/tests', 'scripts/hooks/tests'].flatMap(d => fs.readd
 const env = { ...process.env };
 delete env.ECC_TASK_FLOW;      // test_harness_invariants.js expects the full-flow wording
 delete env.NODE_TEST_CONTEXT;  // set under node --test; the child would report to that runner instead
-const result = spawnSync(process.execPath, ['--test', ...tests], { cwd: clone, env, encoding: 'utf8', maxBuffer: MAX });
+const result = spawnSync(process.execPath, ['--test', '--test-concurrency=4', ...tests], { cwd: clone, env, encoding: 'utf8', maxBuffer: MAX });
 const summary = (result.stdout.match(/^# (tests|pass|fail) \d+$/gm) || []).join(', ').replace(/# /g, '');
 if (result.status !== 0) stop('Harness tests failed in the deploy clone (' + summary + '); the live harness is unchanged.\n' + (result.stdout.match(/^not ok .*$/gm) || []).join('\n'));
 console.log('Tests in a clone of the live harness: ' + summary + '.');

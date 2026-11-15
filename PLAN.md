@@ -1,6 +1,6 @@
 # Plan: close finished tasks reliably, starting with the smallest useful release
 
-*For owner review, 15 November 2026. Amended the same day after a review (see "What the review changed"), and again that evening to add the away notice (Release 1B). On the night of 15–16 November the clean baseline, Release 1 (R1.1 to R1.5) and Release 1B were built and deployed (study tasks 20 to 26; FINDINGS.md has each result), and the owner added scenario S8 and probe P7. Not yet built: the weekly check, the token report, the replays and the probes.*
+*Release 1 through 1B, eight scripted scenarios, the weekly check and the token report are built. Task 29 reviews and corrects the release; [the review](docs/release-1-review.md) records its evidence and limits. Historical replay tools are now built and run; R2 covers only the example paths in refusal messages. Live probes P1–P7 remain unbuilt and unrun. The measured week ends 22 November 2026.*
 
 ## Summary
 
@@ -12,7 +12,7 @@ Release 1 is five small fixes to the core harness. None of them uses a model or 
 4. Two sentences in the instructions on when to close a task.
 5. A one-line commit reminder.
 
-Release 1 is measured for one week before anything else is built. The one exception is the away notice (Release 1B), because it changes nothing a session sees. Later releases each have a gate: a measured result that must be seen before they start.
+Release 1 is measured for one week before later releases are built. Release 1B, tests, measuring tools and fixes to reproduced faults are allowed during that week. Record each fix's deploy time so before/after results can be separated. Later releases each have a gate: a measured result that must be seen before they start.
 
 | Release | What | Built when | Model tokens while running |
 |---|---|---|---|
@@ -148,6 +148,8 @@ Each fix gets focused tests in `task-system/tests/`, one where the rule fires an
 
 S8 is the case the harness is for: independent pieces built in parallel that must work as one system. Its steps: the ML, API and UI sessions each begin a task, and the UI task is warned that the API task also lists the contract. The ML session trains the model (test accuracy 0.917, 11 of 12). The UI session is refused when it tries to add a CORS header to the API's server, and the API session makes that change itself. Each session writes its doc: `docs/model-results.md` (accuracy and confusion table), `docs/api.md` (routes, requests, responses, errors) and `docs/frontend.md` (how to use the page). `python check_system.py` then passes all 5 of its checks: health, the page's answer for two flowers, the contract's routes, and the results doc against `metrics.json`. All three tasks finish with only their own files listed, the stop reminder fires once, and after the commit the session note is quiet.
 
+S8 uses real Python and HTTP calls plus a Node client; it does not drive a browser. Its co-declared contract appears in both records because `files:` grants scope, not proof of who wrote each line. P7 must give the API session sole write ownership of the contract; the other sessions read it. A browser check of the form and CORS is still needed before claiming the page was verified in a browser.
+
 S2's steps, where two parallel sessions write the same validator code:
 
 ```json
@@ -172,9 +174,9 @@ The scenarios run as ordinary `node --test` tests, so the deploy script's test r
 
 Rules for golden masters:
 
-1. Only three things are replaced before comparing: the temporary repository path, the throwaway home, and CRLF line endings. Nothing else is masked, because a masked field is one the test cannot catch.
+1. Four values are replaced before comparing: the scenario folder (which contains the throwaway home), harness folder, instruction hash (which includes that folder's path), and CRLF line endings. These are the replacements the runner actually makes. Instruction changes also need the focused content and size tests, since the golden comparison masks the hash.
 2. `--update` rewrites a golden master, and the change is reviewed as a `git diff`.
-3. A task that changes behaviour names, in its plan, the scenarios it expects to change. An unnamed change fails the review, even if the new output looks right.
+3. A task that changes behaviour names, in its plan, the scenarios it expects to change. An unnamed change needs an independent review against the requirement before acceptance, with the result recorded. R1.2's S7 change removes two undeclared files and counts them on the uncommitted line; task 29 reviews that change without rewriting the golden file.
 4. Golden masters are recorded for today's harness before R1.1 starts. Each fix then shows up as a reviewed diff, and everything else stays byte-identical.
 
 ### Replays of real data
@@ -186,6 +188,8 @@ Replays use no model. The data is private and stays in `private/replays-20261115
 | R1 stop reminders | `state/hook-runs.jsonl` since 7 November | Of 266 refusals, the 179 repeats within a session drop to at most one per task; each refusal is paired with the task named in the next give-up line |
 | R2 duplicate refusals | The 33 refused `finish` calls in WACV's Claude transcripts | The 9 cross-task files stop counting; the rest split into copies that would get `--copy-ok` (frozen or validator code, judged by the owner) and copies that would still be refused |
 | R3 attribution | WACV's 191 finished records | Files lists drop to the declared files; the count of undeclared entries falls from 50,636 to 0 |
+
+Built and run in task 29: `tools/replay-release.cjs` (private outputs in `private/replays-20261115/`). R1, 7 November to 15 November 21:20 UTC: 254 real-session refusals, 230 paired to the next give-up, 141 repeat pairs removed, 24 unknown refusals kept. R2, whole history to that cutoff: 30 finish refusals, 29 over copies; 10 undeclared example occurrences across 7 paths. Refusals print only examples, and later declarations may differ from those at refusal time, so this does not establish which historical finishes would pass. Copy exceptions still need the owner's judgment. R3 finds 188 of 191 records with 51,855 undeclared entries; applying today's scope filter projects 0. It does not recover authorship or rerun historical source code. The old 9-file and 50,636-entry counts are historical estimates, not exact replay matches.
 
 ### Live probes
 
@@ -200,7 +204,7 @@ Real sessions run from `C:/tmp/study3-clean`, so no task board above them can le
 | P5 after each deploy | One fresh Claude session in a fixture repository | Hooks and notes match the golden masters | 1 per deploy | 0.1M each |
 | P7 three-part system | Three Claude sessions start together on S8's starting repository: the data, `contract/predict.json`, `check_system.py` and a brief naming each session's part (ML model, API, page) | `check_system.py` passes; 3 records in `done/`, each listing only its own files; no write to another session's file without asking; the three docs exist and match the code: the API doc names both routes and the 400 error, the page doc says how to start the API and open the page, the results doc's accuracy equals `metrics.json` | 1 run of 3 sessions (Claude) | 3M |
 
-The estimates assume about 300k tokens per session, near the top of Study 2's setup probes (36k to 355k); P7's sessions build real code, so they are put at 1M each. P1 to P5 total about 5.3M. With P7 they total about 8.3M, so the cap rises from 6M to 9M if the owner agrees.
+The estimates assume about 300k tokens per session, near the top of Study 2's setup probes (36k to 355k); P7's sessions build real code, so they are put at 1M each. Budget P5 for five runs (0.5M): P1–P5 total 5.3M, P6 adds 0.6M, and P1–P6 total 5.9M. With P7 the total is 8.9M, not 8.3M. The cap remains 6M; P7 requires the owner's approval to raise it to 9M. Every extra P5 run spends the remaining budget. The runner must enforce the cap from actual usage before starting another run. No live probe is authorized by an estimate alone.
 
 ### Machine limits
 
@@ -208,7 +212,7 @@ This PC has 32 CPU threads, 61.6 GB of RAM (31.8 GB free when checked) and a 16 
 
 - Tests run with `node --test --test-concurrency=4`, and scenarios run one at a time.
 - Replay tools read logs and transcripts line by line rather than whole, and run with `--max-old-space-size=2048`.
-- Probes run one session at a time. The runner checks free RAM before each session and waits while less than 8 GB is free.
+- P1–P5 run one session at a time. P6 needs two together; P7 needs three together. Before each session or group, the runner checks free RAM and waits while less than 8 GB is free.
 - No probe or replay runs while a WACV experiment is using the GPU. The runner checks `nvidia-smi` first and waits.
 
 ## Measuring Release 1
@@ -253,6 +257,26 @@ Built 16 November (study task 28), with `tools/token-report.cjs` and a self-test
 | Tokens per finished task (median) | 11.1M (155 WACV records with a Claude cost line) | no more than 12.2M |
 | Harness tests | 214 of 217 pass here; 3 fail from setup | all pass from a plain checkout (met 15 November: 253 tests, 251 pass, 2 skipped by design) |
 
+The table above preserves the original mixed-window figures. For the 22 November decision, use equal seven-day windows. The fixed comparison baseline is 7 November 22:40 UTC through 14 November 22:40 UTC, chosen to match the measured week's time of day, before rerunning the tool. It gives:
+
+| Measure | Seven-day baseline | Target |
+|---|---|---|
+| Same task/session stop repeats | 134 of 204 WACV refusals | 0 |
+| Tokens following stop refusals | 161,900,167 | down by at least two thirds |
+| Tasks begun / finished / adopted | 162 / 160 / 11 (14 adoptions) | adoptions under 3 per 100 begun; baseline 6.8 |
+| Records with undeclared files | 159 of 160; 48,716 entries | 0 |
+| Median tokens per finished task | 12,583,888 over 130 records | no more than 10% above baseline (13,842,277) |
+| Commits / longest gap | 29 / 94.4 hours | report the result |
+| Total repository tokens | Claude 3,678,888,496; Codex 601,794,783 | report both providers separately |
+
+These replace mixed-window baselines only for the weekly comparison; they do not revise historical observations. Private JSON: `private/replays-20261115/comparison-baseline.json`. On 22 November at or after 22:40 UTC run:
+
+```powershell
+node --max-old-space-size=2048 tools/weekly-check.cjs --repo "C:/Users/jkind/Documents/04 Personal Coding/WACV 2027" --since 2026-11-15T22:40:00Z --until 2026-11-22T22:40:00Z
+```
+
+Keep the whole-week result and note task 29's deploy within it. Release 2 still waits for this measured result and a decision against the targets. A passing scripted suite alone does not meet that gate.
+
 ### Build cost
 
 The last four harness and study tasks with a Claude cost line used 1.2M to 7.5M tokens each, counted from `begin` to `finish`. Release 1 is 6 build tasks: the clean baseline with the scenario runner, then R1.1 to R1.5. That is roughly 7–45M tokens, plus up to 6M for probes. Release 1B is one more build task, about 2–8M tokens, plus probe P6 at about 0.6M. These are estimates.
@@ -269,8 +293,8 @@ A search on 15 November found no ready-made tool for this. Many tools message th
 
 All three must hold:
 
-1. Every Claude session file in `~/.claude/sessions/` says idle, and none has changed for 5 minutes. A file whose process is not running counts as closed. An unreadable file counts as busy and is logged, so a broken file can delay a message but never fake one.
-2. No Codex hook event appears in `state/hook-runs.jsonl` in the last 5 minutes. Codex sessions have no session file, so the hook log is the only sign that one is working.
+1. Every running Claude session says idle for 5 minutes or waiting for an answer. A file whose process is not running counts as closed. An unreadable file, including a missing or invalid status timestamp, counts as busy and is logged. Waiting sessions are named in the message; they need not wait another 5 minutes.
+2. No real Codex hook event appears in `state/hook-runs.jsonl` in the last 5 minutes, and each observed Codex turn's latest event is an allowed Stop. SessionStart alone does not start a turn. Silence alone does not mean a turn stopped: a long tool call can be silent. Synthetic test ids do not count. A working Codex session closed without Stop can suppress the notice. The reader uses the last 4 MB of the log, so this remains an observation of retained events, not a complete liveness check.
 3. The owner has typed no prompt in any session for 15 minutes, read from the `UserPromptSubmit` lines in the same log. While the owner is at the desk and typing, nothing is sent.
 
 After a message, it sends again only when there is news: a new prompt from the owner, or a task begun or finished. A session that wakes on a timer, finds nothing to do and stops again sends nothing.
@@ -279,7 +303,7 @@ It does not wait for every task to close. WACV task 253 stayed open for hours un
 
 ### How it runs
 
-- A new Stop hook entry, `away-stop.js`, runs after the stop gate. If the notice is on and no checker is running, it starts one, `away.js check`, as a detached Node process. The hook returns at once.
+- A new Stop hook entry, `away-stop.js`, runs before the stop gate, whose refusal or give-up returns early. If the notice is on and no checker is running, it starts one, `away.js check`, as a detached Node process. The hook returns at once.
 - The checker reads the session files and the end of the hook log once a minute. It exits as soon as a session is busy, because that session's next stop starts a new checker. Otherwise it sends when the rule holds, then exits. A lock file holding its process id keeps it to one at a time, and it never runs longer than 30 minutes.
 - This is not the long-running watcher of Release 4. No process outlives one quiet spell, and nothing starts after a reboot.
 
@@ -314,8 +338,8 @@ Both are sent, so one failure still reaches the owner. A failure goes into the l
 
 - The notice is off until `~/.agents/away-notice.json` exists. `away.js on` writes that file with the owner's number in international form and the email address. The owner pastes the API key and the app password into it by hand, so no secret passes through a model or a transcript.
 - The file sits outside every repository and outside the installed harness, so deploys and reinstalls never touch it. No folder above it is a git repository (checked 15 November). The number and address are not written anywhere in this repository.
-- `away.js off` turns the notice off, and `HARNESS_AWAY=off` turns it off on the whole machine.
-- `away.js test` sends one test message on each channel. `away.js status` shows whether a checker is running and the last 5 sends.
+- `away.js off` also stops an existing checker at its next tick. `HARNESS_AWAY=off` disables processes that inherit it; it cannot change an already-running child's environment.
+- `away.js test` sends one test message on each ready channel and exits nonzero if none is ready or any send fails. No ready channel means the automatic checker records no notice. `away.js status` shows whether a checker is running and the last 5 sends.
 - Each message's text goes to CallMeBot and to Google. Task titles are the only project detail in it.
 
 ### Build steps
@@ -406,7 +430,7 @@ It also needs one change to that design first. In it, a doc job edits the file i
 
 ## Rollout and rollback
 
-1. Tag the installed harness `v2.2` before the first Release 1 deploy (left over from study task 16). Any Release 1 fix can then be rolled back with `node tools/install.cjs --version v2.2`.
+1. Done: installed tag `v2.2` points to `ee02109`, before Release 1. Keep that rollback tag unchanged. If the away notice has been enabled, turn it off and let its checker exit before rollback. From the installed repository, `node tools/install.cjs --version v2.2` restores the pre-release files and rebuilds the installation.
 2. Build the clean baseline and the scenario runner, then record golden masters of today's behaviour.
 3. Build and deploy R1.1, then R1.2, R1.3, R1.4 and R1.5, one at a time.
 4. Build and deploy Release 1B. The owner does the one-time CallMeBot and Gmail setup, runs `away.js on`, pastes in the two secrets, and runs `away.js test`.

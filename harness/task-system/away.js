@@ -5,11 +5,11 @@
 //   node away.js off | test | status
 //   node away.js check [--once]   the checker; the Stop hook away-stop.js starts it, detached
 // It sends when all hold: every running Claude session (task-system/live.js) is idle and has been for
-// idleMinutes (5), or is waiting for an answer; no Codex hook event for idleMinutes, since Codex keeps no
-// session file; no prompt from the owner for quietMinutes (15). A busy or unreadable session file ends
+// idleMinutes (5), or is waiting for an answer; every observed Codex turn has stopped and no Codex hook
+// event for idleMinutes; no prompt from the owner for quietMinutes (15). A busy or unreadable session file ends
 // the checker, since that session's next stop starts another. After a message it sends again only on
 // news: a prompt, or a task begun or finished. The checker runs at most 30 minutes, one at a time.
-// Config: ~/.agents/away-notice.json, outside every repository. HARNESS_AWAY=off turns it off everywhere.
+// Config: ~/.agents/away-notice.json, outside every repository. HARNESS_AWAY=off disables processes that inherit it.
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -106,6 +106,7 @@ function compose(running, boards) {
 
 /** One look at the machine: { action: "send", message } | { action: "wait" | "stop", reason }. */
 function evaluate(config = readConfig() || {}) {
+  if (!channels(config, stateDir()).length) return { action: "stop", reason: "no channel is ready" };
   const t = now().getTime(), idle = (config.idleMinutes || 5) * MINUTE, quiet = (config.quietMinutes || 15) * MINUTE;
   const files = live.sessions();
   const broken = files.filter(s => s.error);
@@ -116,8 +117,12 @@ function evaluate(config = readConfig() || {}) {
   const fresh = running.filter(s => s.status === "idle" && t - s.statusUpdatedAt < idle);
   if (fresh.length) return { action: "wait", reason: "idle for under " + (idle / MINUTE) + " minutes: " + fresh.map(s => s.name || s.sessionId).join(", ") };
   const events = hookLog();
-  const codex = events.filter(e => e.provider === "codex" && t - e.at < idle);
+  const codexEvents = events.filter(e => e.provider === "codex" && /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(e.session || ""));
+  const lastCodex = new Map(codexEvents.map(e => [e.session || "unknown", e]));
+  const working = [...lastCodex].filter(([, e]) => e.event !== "SessionStart" && (e.event !== "Stop" || e.blocked));
+  const codex = codexEvents.filter(e => t - e.at < idle);
   if (codex.length) return { action: "wait", reason: "a Codex hook event " + Math.floor((t - codex[codex.length - 1].at) / MINUTE) + " minutes ago" };
+  if (working.length) return { action: "stop", reason: "Codex turn has not stopped: " + working.map(([session]) => session).join(", ") };
   const prompts = events.filter(e => e.event === "UserPromptSubmit");
   const lastPrompt = prompts.length ? prompts[prompts.length - 1].at : -Infinity;
   if (t - lastPrompt < quiet) return { action: "wait", reason: "a prompt " + Math.floor((t - lastPrompt) / MINUTE) + " minutes ago" };
@@ -149,6 +154,7 @@ async function check(once) {
     const tick = Number(process.env.HARNESS_AWAY_TICK_MS) || MINUTE, max = Number(process.env.HARNESS_AWAY_MAX_MS) || 30 * MINUTE, start = Date.now();
     if (!once) await sleep(tick);  // the stop that started this checker has not yet marked its session idle
     for (;;) {
+      if (!enabled()) return log({ type: "exit", reason: "notice turned off" });
       const r = evaluate();
       if (r.action === "send") { await deliver(readConfig(), r.message, "notice"); return log({ type: "exit", reason: "sent" }); }
       if (r.action === "stop" || once || Date.now() - start + tick > max) return log({ type: "exit", reason: r.reason });
@@ -204,6 +210,7 @@ async function main([command, ...args]) {
     const results = await deliver(config, { short: "Away notice test: this channel works.", subject: "Away notice test", body: "This channel works." }, "test");
     if (!results.length) console.log("No channel is ready: a secret is missing from " + configFile());
     for (const r of results) console.log(r.name + ": " + (r.ok ? "sent" : "failed: " + r.error));
+    if (!results.length || results.some(r => !r.ok)) process.exitCode = 1;
     return;
   }
   throw new Error("usage: away.js on [--phone +44...] [--email you@gmail.com] | off | test | status | check [--once]");

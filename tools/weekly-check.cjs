@@ -17,6 +17,7 @@ const HOUR = 3600000;
 const median = xs => { const s = [...xs].sort((a, b) => a - b); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
 const journalTime = line => { const m = line.match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) /); return m ? new Date(m[1] + 'T' + m[2]).getTime() : NaN; };
 const textOf = content => (typeof content === 'string' ? content : Array.isArray(content) ? content.map(c => c.text || '').join('\n') : '');
+const listedFiles = text => section(text, 'Files').split('\n').map(l => l.match(/^- (.+?) \(\+\d+ -\d+, \d+ lines?\)$/)?.[1]).filter(Boolean);
 
 /** Journal events in the window: begin, finish and adopt lines, and copy-ok exceptions. */
 function journal(board, since, until) {
@@ -42,7 +43,7 @@ function records(board, finishedFiles) {
     try { text = readText(path.join(board, 'done', file)); } catch { continue; }
     out.count++;
     const declared = filesOf(text);
-    const listed = section(text, 'Files').split('\n').map(l => l.match(/^- (.+?) \(\+\d+ -\d+, \d+ lines?\)$/)?.[1]).filter(Boolean);
+    const listed = listedFiles(text);
     const undeclared = listed.filter(p => !declared.some(g => globMatch(g, p)));
     if (undeclared.length) { out.withUndeclared++; out.undeclared += undeclared.length; }
     const cost = text.match(/^- cost: .*?Claude tokens ([\d,]+)/m);
@@ -52,9 +53,9 @@ function records(board, finishedFiles) {
 }
 
 /** One pass over the repository's main Claude transcripts. */
-async function transcripts(repo, since, until) {
+async function transcripts(repo, since, until, home = os.homedir()) {
   const out = { finishRefusals: [], gateRefusals: [], stopRefusals: [], startUncommitted: [], afterRefusal: empty() };
-  for (const t of claudeTranscripts(claudeFolders(repo), since).filter(t => !t.subagent)) {
+  for (const t of claudeTranscripts(claudeFolders(repo, home), since).filter(t => !t.subagent)) {
     const tools = new Map(), stops = [], refusals = [];
     let startSeen = false;
     const messages = await claudeMessages(t.file, r => {
@@ -76,7 +77,8 @@ async function transcripts(repo, since, until) {
         const use = tools.get(c.tool_use_id), text = textOf(c.content);
         if (!use) continue;
         const refused = /task\.js/.test(use.command) && /\bfinish\b/.test(use.command) && text.match(/Task (\S+) not finished:[ \t]*(.*)\n?[ \t]*(.*)/);
-        if (refused) out.finishRefusals.push({ session: t.session, task: refused[1], reason: refused[2] || refused[3] });
+        if (refused) out.finishRefusals.push({ session: t.session, task: refused[1], reason: refused[2] || refused[3],
+          files: [...text.matchAll(/(?:e\.g\. |; )(.+?): "/g)].map(m => m[1]) });
         if (/\.(c|m)js$/i.test(use.file) && /TASK GATE/.test(text)) out.gateRefusals.push({ session: t.session, file: use.file });
       }
     });
@@ -85,7 +87,7 @@ async function transcripts(repo, since, until) {
     for (const r of refusals) {
       const first = messages.filter(m => m.time > r.time).sort((a, b) => a.time - b.time)[0];
       const end = first ? stops.find(s => s >= first.time) ?? Infinity : -Infinity;
-      for (const m of messages) if (m.time > r.time && m.time <= end) add(out.afterRefusal, m);
+      for (const m of messages) if (m.time > r.time && m.time <= Math.min(end, until)) add(out.afterRefusal, m);
     }
     out.stopRefusals.push(...refusals);
   }
@@ -163,12 +165,12 @@ function print(r, repo, since, until) {
   for (const [k, v] of rows) console.log(k + ': ' + v);
 }
 
-module.exports = { weeklyCheck, journal, records, median };
+module.exports = { weeklyCheck, journal, records, median, listedFiles, transcripts };
 
 if (require.main === module) {
   const arg = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
   const repo = arg('--repo'), since = Date.parse(arg('--since') || ''), until = arg('--until') ? Date.parse(arg('--until')) : Infinity;
-  if (!repo || Number.isNaN(since)) { console.error('usage: node tools/weekly-check.cjs --repo <path> --since <time> [--until <time>] [--json] [--hook-log <file>]'); process.exit(1); }
+  if (!repo || Number.isNaN(since) || Number.isNaN(until) || since > until) { console.error('usage: node tools/weekly-check.cjs --repo <path> --since <time> [--until <time>] [--json] [--hook-log <file>]'); process.exit(1); }
   weeklyCheck({ repo, since, until, ...(arg('--hook-log') && { hookLog: arg('--hook-log') }) })
     .then(r => (process.argv.includes('--json') ? console.log(JSON.stringify(r, null, 2)) : print(r, repo, since, until)));
 }

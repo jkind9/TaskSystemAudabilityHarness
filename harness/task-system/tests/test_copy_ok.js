@@ -65,14 +65,16 @@ test('the same copy in ordinary files is refused on every try, and the refusal n
   }
 });
 
-test('a copy-ok file does not excuse a copy between two ordinary files', t => {
-  const root = repo(t);
-  cli(root, 'begin', 'Mixed', '--files', 'src/**');
-  cli(root, 'files', 'add', '--copy-ok', REASON, 'src/z_validate.py');
-  for (const file of ['src/a.py', 'src/b.py', 'src/z_validate.py']) write(root, file, VALIDATOR);
-  const r = cli(root, 'finish', '--checked', 'pytest -> 2 passed');
-  assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /1 new duplicate block\(s\), e\.g\. src\/b\.py/);
+test('a copy-ok file never excuses copies between ordinary files, whatever their order', t => {
+  for (const name of ['0_validate', 'az_validate', 'z_validate']) {
+    const root = repo(t), exempt = 'src/' + name + '.py';
+    cli(root, 'begin', 'Mixed', '--files', 'src/**');
+    cli(root, 'files', 'add', '--copy-ok', REASON, exempt);
+    for (const file of ['src/a.py', 'src/b.py', exempt]) write(root, file, VALIDATOR);
+    const r = cli(root, 'finish', '--checked', 'pytest -> 2 passed');
+    assert.notEqual(r.status, 0, name);
+    assert.match(r.stderr, /1 new duplicate block\(s\), e\.g\. src\/b\.py/);
+  }
 });
 
 test('--copy-ok with no reason is refused and changes nothing', t => {

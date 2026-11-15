@@ -11,6 +11,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const AWAY = path.join(ROOT, 'task-system/away.js');
 const NOW = Date.parse('2026-11-15T22:00:00Z'), MIN = 60000;
+const SID = '01234567-abcd-1234-1234-123456789abc';
 const iso = ms => new Date(ms).toISOString();
 const local = ms => iso(ms).slice(0, 19).replace('T', ' ');  // journal time; tests run with TZ=UTC
 const DEAD = spawnSync(process.execPath, ['-e', '']).pid;
@@ -66,7 +67,7 @@ test('a prompt 3 minutes ago: no message yet; a busy session ends the checker wi
 });
 
 test('a Codex hook event 2 minutes ago: no message', t => {
-  const m = machine(t, { sessions: [{}], hooks: [...quiet.hooks, { provider: 'codex', event: 'PreToolUse', at: NOW - 2 * MIN }], tasks: { '41': { title: 'x' } } });
+  const m = machine(t, { sessions: [{}], hooks: [...quiet.hooks, { provider: 'codex', session: SID, event: 'PreToolUse', at: NOW - 2 * MIN }], tasks: { '41': { title: 'x' } } });
   m.run(['check', '--once']);
   assert.equal(exitReason(m), 'a Codex hook event 2 minutes ago');
   assert.deepEqual(m.sent(), []);
@@ -128,4 +129,66 @@ test('a malformed session file: no message, and the log says why', t => {
   m.run(['check', '--once']);
   assert.deepEqual(m.sent(), []);
   assert.match(exitReason(m), /^unreadable session file, counted as busy: 0\.json/);
+});
+
+test('a Codex turn with no successful Stop is busy even after five minutes', t => {
+  const m = machine(t, { ...quiet, sessions: [{}], hooks: [...quiet.hooks,
+    { provider: 'codex', session: SID, event: 'PreToolUse', at: NOW - 20 * MIN }], tasks: { '41': { title: 'x' } } });
+  m.run(['check', '--once']);
+  assert.deepEqual(m.sent(), []);
+  assert.match(exitReason(m), /Codex turn has not stopped/);
+});
+
+test('a Codex turn that stopped may send; a refused Stop still counts as busy', t => {
+  for (const blocked of [false, true]) {
+    const m = machine(t, { ...quiet, sessions: [{}], hooks: [...quiet.hooks,
+      { provider: 'codex', session: SID, event: 'Stop', blocked, at: NOW - 6 * MIN }], tasks: { '41': { title: 'x' } } });
+    m.run(['check', '--once']);
+    assert.equal(m.sent().length, blocked ? 0 : 1);
+  }
+});
+
+test('a session without a valid status timestamp is unknown and cannot trigger a notice', t => {
+  const m = machine(t, { ...quiet, sessions: [{ statusUpdatedAt: 'invalid' }], tasks: { '41': { title: 'x' } } });
+  m.run(['check', '--once']);
+  assert.deepEqual(m.sent(), []);
+  assert.match(exitReason(m), /unreadable session file/);
+});
+
+test('turning the notice off cancels a checker that already started', async t => {
+  const m = machine(t, { ...quiet, sessions: [{}], tasks: { '41': { title: 'x' } } });
+  const child = spawn(process.execPath, [AWAY, 'check'], { env: { ...m.env, HARNESS_AWAY_TICK_MS: '500' }, windowsHide: true });
+  const ended = new Promise((resolve, reject) => { child.on('exit', resolve); child.on('error', reject); });
+  t.after(() => { if (child.exitCode === null) child.kill(); });
+  for (let waited = 0; waited < 10000 && !m.log().some(e => e.type === 'started'); waited += 20) await new Promise(r => setTimeout(r, 20));
+  assert.ok(m.log().some(e => e.type === 'started'));
+  assert.equal(m.run(['off']).status, 0);
+  assert.equal(await ended, 0);
+  assert.deepEqual(m.sent(), []);
+  assert.equal(exitReason(m), 'notice turned off');
+});
+
+test('the setup test exits with a failure when no channel is ready or a channel fails', t => {
+  for (const config of [{ file: null }, { file: null, whatsapp: { phone: '+440000000000', apikey: 'k', url: 'http://127.0.0.1:9/' } }]) {
+    const m = machine(t, { config });
+    assert.equal(m.run(['test']).status, 1);
+  }
+});
+
+test('missing credentials do not record a notice, and test hook events do not hold real sessions busy', t => {
+  const notReady = machine(t, { ...quiet, config: { file: null }, sessions: [{}], tasks: { '41': { title: 'x' } } });
+  notReady.run(['check', '--once']);
+  assert.ok(!notReady.log().some(e => e.type === 'notice'));
+  assert.equal(exitReason(notReady), 'no channel is ready');
+  const tested = machine(t, { ...quiet, sessions: [{}], hooks: [...quiet.hooks,
+    { provider: 'codex', session: 'harness-validation-codex', event: 'PreToolUse', at: NOW - 6 * MIN }], tasks: { '41': { title: 'x' } } });
+  tested.run(['check', '--once']);
+  assert.equal(tested.sent().length, 1);
+});
+
+test('opening Codex without starting a turn does not keep a quiet machine busy', t => {
+  const m = machine(t, { ...quiet, sessions: [{}], hooks: [...quiet.hooks,
+    { provider: 'codex', session: SID, event: 'SessionStart', at: NOW - 20 * MIN }], tasks: { '41': { title: 'x' } } });
+  m.run(['check', '--once']);
+  assert.equal(m.sent().length, 1);
 });

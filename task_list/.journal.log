@@ -81,3 +81,6 @@
 2026-11-15 23:01:08 finish 27 done/27_s8_multi_part_system_scenario_api_front_end_and_ml.md
 2026-11-15 23:03:41 begin 28 open/28_weekly_check_and_token_report_for_measuring_releas.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
 2026-11-15 23:12:44 finish 28 done/28_weekly_check_and_token_report_for_measuring_releas.md
+2026-11-15 23:21:10 begin 29 open/29_review_release_1_and_fix_gaps_found_in_checks.md session 01a1e180-99c4-7363-93b1-bb6acfdf8b78
+2026-11-15 23:38:03 files add 29 tools/deploy-harness.cjs
+2026-11-15 23:43:57 finish 29 done/29_review_release_1_and_fix_gaps_found_in_checks.md

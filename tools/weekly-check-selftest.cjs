@@ -72,3 +72,13 @@ test('the weekly check counts tasks, refusals, records, stops, gate refusals, co
   assert.deepEqual(w.tokensPerTask, { median: 3000000, records: 2 });
   assert.equal(w.tokens.claude, 2220);
 });
+
+test('tokens after a refusal stay within the requested report window', t => {
+  const f = fixture(t);
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'weekly-check.cjs'), '--repo', f.repo,
+    '--since', at(0), '--until', at(2 * S), '--hook-log', f.hookLog, '--json'], { env: f.env, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const w = JSON.parse(r.stdout);
+  assert.equal(w.stopsHere.refused, 1);
+  assert.equal(w.stopsHere.afterRefusalTokens, 0);
+});

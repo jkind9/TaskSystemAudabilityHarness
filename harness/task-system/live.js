@@ -24,8 +24,10 @@ function sessions(home = os.homedir()) {
     try {
       const s = JSON.parse(fs.readFileSync(file, "utf8"));
       if (!Number.isInteger(s.pid) || typeof s.sessionId !== "string" || typeof s.status !== "string") throw new Error("missing pid, sessionId or status");
+      const statusUpdatedAt = Number(s.statusUpdatedAt || s.updatedAt);
+      if (!Number.isFinite(statusUpdatedAt) || statusUpdatedAt <= 0) throw new Error("missing or invalid status timestamp");
       return { file, pid: s.pid, sessionId: s.sessionId, cwd: s.cwd || "", name: s.name || "", status: s.status, waitingFor: s.waitingFor || "",
-        statusUpdatedAt: Number(s.statusUpdatedAt || s.updatedAt || 0), peerProtocol: s.peerProtocol, running: running(s.pid) };
+        statusUpdatedAt, peerProtocol: s.peerProtocol, running: running(s.pid) };
     } catch (e) { return e.code === "ENOENT" ? null : { file, error: e.message }; }  // gone: that session closed
   }).filter(Boolean);
 }

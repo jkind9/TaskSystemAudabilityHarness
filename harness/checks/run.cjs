@@ -76,10 +76,10 @@ function runChecks({ root, taskText = '', pythonExe = 'python', skip = () => fal
   // Same rule as the size gate: a file already over the limit at the last commit may stay or
   // shrink; only growth past max(limit, its committed size) refuses.
   result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before) })).filter(f => f.lines > LONG_FILE);
-  // A block that touches a file with a --copy-ok reason is reported with that reason, not refused.
+  // Check ordinary files separately so an earlier exempt copy cannot hide copies between them.
   const found = newDuplicateBlocks(code.map(f => ({ path: f.path, before: f.before, addedRuns: f.addedRuns })));
   const copyFile = block => [block.file, ...block.with].find(file => copyReason(file));
-  const refused = found.blocks.filter(b => !copyFile(b));
+  const refused = newDuplicateBlocks(code.filter(f => !copyReason(f.path))).blocks;
   result.duplicates = { count: refused.length, examples: refused.slice(0, 3).map(b => ({ file: b.file, firstLine: b.firstLine })),
     allowed: found.blocks.filter(copyFile).map(b => ({ file: copyFile(b), reason: copyReason(copyFile(b)) })) };
   const scored = files => functionComplexity(Object.fromEntries(files), { pythonExe });

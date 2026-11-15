@@ -58,12 +58,18 @@ async function codexSessions(repo, since = 0, until = Infinity, home = os.homedi
   const want = path.resolve(repo).toLowerCase(), out = [];
   const walk = dir => { try { return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.jsonl') ? [path.join(dir, e.name)] : []); } catch { return []; } };
   for (const file of walk(path.join(home, '.codex', 'sessions')).filter(f => fs.statSync(f).mtimeMs >= since)) {
-    let cwd = '', session = path.basename(file, '.jsonl');
+    let cwd = '', session = path.basename(file, '.jsonl'), previous = '';
     const turns = [];
     await eachLine(file, line => {
       if (!cwd && line.includes('"session_meta"')) { const r = parse(line); cwd = r?.payload?.cwd || ''; session = r?.payload?.id || session; }
       if (!line.includes('"token_count"')) return;
       const r = parse(line), u = r?.payload?.info?.last_token_usage || r?.info?.last_token_usage;
+      const cumulative = r?.payload?.info?.total_token_usage || r?.info?.total_token_usage;
+      if (cumulative) {
+        const key = [cumulative.input_tokens, cumulative.cached_input_tokens, cumulative.output_tokens].join(':');
+        if (key === previous) return;  // rate-limit updates can repeat the last usage snapshot
+        previous = key;
+      }
       const time = Date.parse(r?.timestamp);
       if (u && time >= since && time <= until) turns.push({ time, fresh: (u.input_tokens || 0) - (u.cached_input_tokens || 0), cacheRead: u.cached_input_tokens || 0, output: u.output_tokens || 0 });
     });
@@ -96,6 +102,7 @@ if (require.main === module) {
   const repo = arg('--repo');
   if (!repo) { console.error('usage: node tools/token-report.cjs --repo <path> [--since <ISO>] [--until <ISO>]'); process.exit(1); }
   const since = arg('--since') ? Date.parse(arg('--since')) : 0, until = arg('--until') ? Date.parse(arg('--until')) : Infinity;
+  if (Number.isNaN(since) || Number.isNaN(until) || since > until) { console.error('Invalid time window: use ISO dates with since at or before until.'); process.exit(1); }
   tokenReport({ repo, since, until }).then(r => {
     console.log(line('Claude, ' + r.sessions.filter(s => s.provider === 'claude').length + ' sessions', r.claude));
     console.log(line('Codex, ' + r.sessions.filter(s => s.provider === 'codex').length + ' sessions', r.codex));
