@@ -29,6 +29,17 @@ test('both texts carry core/AGENTS.md and the machine notes, and nothing from th
   }
 });
 
+// 12 of WACV's 192 tasks were left open by their session and closed only by adoption (PLAN.md R1.4):
+// 4 sessions waited on purpose for a run, a decision or a reviewer, and 2 read "edit nothing" as
+// covering the record. The text was 4,977 bytes before these rules; about 300 more is the budget.
+test('the instructions say when to close a task, and stay under 5,300 bytes', () => {
+  const text = render.instructionTexts().claude;
+  assert.match(text, /When your part is done and the rest waits on the owner, a run or another session, run `finish` with the rest in `--left`\./);
+  assert.match(text, /Leave a task open only to hand it to a fresh session\./);
+  assert.match(text, /`finish` writes the task record, not project files\. If the user has told you to stop editing, ask once whether you may close the record\./);
+  assert.ok(Buffer.byteLength(text) < 5300, Buffer.byteLength(text) + ' bytes');
+});
+
 test('install no longer targets ~/.claude/AGENTS.md', () => {
   // Upgrade migration may mention the obsolete path, but it is never a live target.
   if (!fs.existsSync(path.join(ROOT, 'installation.json'))) return;
