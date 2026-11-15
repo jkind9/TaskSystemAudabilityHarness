@@ -3,7 +3,7 @@
 ## 1. A: session start
 exit 0
 stdout:
-    {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Shared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
+    {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"1 file uncommitted, under an hour since the last commit. Ask the user whether to commit.\nShared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
 
 ## 2. A: write src/one.py
 exit 0

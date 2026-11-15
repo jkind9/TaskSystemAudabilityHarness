@@ -19,7 +19,7 @@ git status:
 ## 5. A: session start
 exit 0
 stdout:
-    {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Shared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
+    {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"2 files uncommitted, 31 hours since the last commit. Ask the user whether to commit.\nShared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
 
 ## 6. A: task.js begin Edit a --files src/a.py
 exit 0
@@ -56,6 +56,7 @@ stdout:
     - dead code on added lines: not checked (vulture not installed)
     - prose patterns: 0 in 33 words
     - also uncommitted, not this task's: 2 files (not judged)
+    5 files uncommitted, 31 hours since the last commit. Ask the user whether to commit.
 board: done/00_edit_a.md
 journal +:
     2026-11-13 19:00:00 finish 00 done/00_edit_a.md

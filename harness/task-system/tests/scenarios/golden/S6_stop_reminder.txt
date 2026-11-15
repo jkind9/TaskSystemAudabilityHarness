@@ -37,6 +37,7 @@ stdout:
     - complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
     - dead code on added lines: 0
     - prose patterns: 0 in 29 words
+    2 files uncommitted, under an hour since the last commit. Ask the user whether to commit.
 board: done/00_first.md
 journal +:
     2026-11-13 19:00:00 finish 00 done/00_first.md
@@ -76,6 +77,7 @@ stdout:
     - complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
     - dead code on added lines: 0
     - prose patterns: 0 in 29 words
+    3 files uncommitted, under an hour since the last commit. Ask the user whether to commit.
 board: done/00_first.md, done/01_second.md
 journal +:
     2026-11-13 19:00:00 finish 01 done/01_second.md

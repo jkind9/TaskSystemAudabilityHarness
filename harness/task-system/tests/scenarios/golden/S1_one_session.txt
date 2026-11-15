@@ -48,6 +48,7 @@ stdout:
     - complexity share (functions over 10): 0 (was 0)
     - dead code on added lines: not checked (vulture not installed)
     - prose patterns: 0 in 40 words
+    4 files uncommitted, under an hour since the last commit. Ask the user whether to commit.
 board: done/00_return_a_greeting.md
 journal +:
     2026-11-13 19:05:00 finish 00 done/00_return_a_greeting.md

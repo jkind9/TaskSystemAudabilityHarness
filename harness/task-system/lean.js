@@ -25,6 +25,7 @@ const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const { readText, section, FILES_BLOCK, filesOf, COPY_OK_BLOCK, copyOkOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { now } = require("./clock.js");
+const { gitState, commitNote } = require("./commit-note.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan"], finish: ["--checked", "--left"], files: ["--copy-ok"], adopt: [] };
 const COPY_HINT = "\nIf a copy must stay (an independent validator, or frozen code bound by hash), record why, then run finish again:\n" +
   '  node "$HOME/.claude/task-system/task.js" files add --copy-ok "<reason>" <file>';
@@ -146,6 +147,8 @@ function finish(a, { root, taskRoot }) {
   journal(taskRoot, "finish " + t.id + " done/" + t.file);
   say("Task " + t.id + " done: " + path.relative(process.cwd(), dest).replace(/\\/g, "/"));
   say(checkedBody.slice(1).join("\n"));
+  const state = gitState(root), reminder = state && commitNote(state, now());
+  if (reminder) say(reminder);
 }
 
 // Minutes from begin to now and the Claude tokens used in that time (usage.js), measured here so
