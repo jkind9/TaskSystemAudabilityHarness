@@ -277,6 +277,10 @@ Steps, and how to recover from a direct edit: [docs/maintenance.md](docs/mainten
 | [`docs/study-1.md`](docs/study-1.md) | Study 1: the v1 harness on three small tasks |
 | [`docs/maintenance.md`](docs/maintenance.md) | Deploy steps, recovering from a direct edit of the installed copy, and installing an older version |
 | [`follow-up/study-002/`](follow-up/study-002/) | Study 2 tools, protocols and measures |
+| [`docs/study-3.md`](docs/study-3.md), [`follow-up/study-003/`](follow-up/study-003/), [`follow-up/study-004/`](follow-up/study-004/) | Studies 3 and 4: the experiment queue, unattended and steered by message |
+| [`docs/study-5-plan.md`](docs/study-5-plan.md), [`docs/study-5.md`](docs/study-5.md), [`follow-up/study-005/`](follow-up/study-005/README.md) | Study 5: cheaper queue lanes and the session page; the plan with its checks, the report, and the tools and scores |
+| [`PLAN.md`](PLAN.md) | The plan under review: fixes from the Study 5 review, one session page, and an orchestrator that hands each experiment to a fresh helper |
+| [`docs/haiku-harness-benchmark.md`](docs/haiku-harness-benchmark.md) | A proposed stock-against-harness benchmark on Haiku (25 November 2026), not adopted |
 | `archives/`, `experiments/`, the rest of `tools/`, `protocol.json` | Study 1 tools and inputs |
 | `task_list/` | This study's own task records |
 

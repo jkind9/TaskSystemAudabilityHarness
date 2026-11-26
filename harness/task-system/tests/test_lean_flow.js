@@ -414,17 +414,17 @@ test('a queue item keeps the measures finish takes: cost, refusals, changes, che
   const root = queued(t);
   ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
   fs.appendFileSync(path.join(root, 'pkg/core.py'), '\ndef sub(a, b):\n    return a - b\n');
-  assert.notEqual(cli(root, 'finish', '--checked', 'tests not run', ...measured(root)).status, 0, 'refused once: no check named');
-  ok(cli(root, 'finish', '--checked', 'tests not run', ...measured(root)));
+  for (const n of [1, 2]) assert.notEqual(cli(root, 'finish', '--checked', 'tests not run', ...measured(root)).status, 0, 'a measured verdict with no check named is refused every time (' + n + ')');
+  ok(cli(root, 'finish', '--checked', 'python run.py -> error 2', ...measured(root)));
   const { metrics } = rows(root)[0];
-  assert.equal(metrics.finishRefusals, 1);
+  assert.equal(metrics.finishRefusals, 2);
   assert.equal(typeof metrics.minutes, 'number');
   assert.equal(metrics.priced, null, 'no Claude transcript in the scratch home');
   assert.deepEqual({ files: metrics.files, added: metrics.added, duplicates: metrics.duplicates }, { files: 2, added: 4, duplicates: 0 }, 'pkg/core.py and the results file');
   assert.deepEqual({ codeFiles: metrics.structure.codeFiles, lines: metrics.structure.lines }, { codeFiles: 0, lines: 3 });
   const page = fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
   assert.match(page, /So far: 1 item, \d+ min, 0 priced tokens\./);
-  assert.match(page, /\*\*E1 Try a wider window\*\*: measured \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min, finish refused 1 time\)/);
+  assert.match(page, /\*\*E1 Try a wider window\*\*: measured \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min, finish refused 2 times\)/);
 });
 
 test('a failed run closes without a results file, and an empty queue says to stop', t => {
@@ -453,7 +453,7 @@ test('next --brief carries the rules and the results it builds on; the session p
   ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
   const page = () => fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
   assert.match(page(), /## Now\n\n- E1 Try a wider window \(task 00\)/);
-  assert.match(page(), /## Waiting on you\n\n- E3 Run on customer videos: customer data allowed/);
+  assert.match(page(), /## Waiting on you \(1\)\n\n- E3 Run on customer videos: customer data allowed/);
   fs.writeFileSync(path.join(root, 'result.json'), '{"error": 0.31}');
   const out = ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'not-adopted', '--result', 'result.json', '--summary', 'Window 9 left the error at 0.31.'));
   assert.match(out, /task_list\/SESSION\.md/, 'the page is one of the board files to commit');
@@ -461,9 +461,9 @@ test('next --brief carries the rules and the results it builds on; the session p
   assert.doesNotMatch(out, /\.journal\.log/, 'the journal is a local log');
   assert.equal(rows(root)[0].summary, 'Window 9 left the error at 0.31.');
   assert.match(page(), /## Now\n\n- nothing running/);
-  assert.match(page(), /- \*\*E1 Try a wider window\*\*: not-adopted \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min\)\. Window 9 left the error at 0\.31\. Results: result\.json\./);
-  assert.match(page(), /## Next\n\n1\. E2 Confirm on the second walk/);
-  assert.match(ok(cli(root, 'next', '--brief')), /Results this item builds on:\n- E1 not-adopted: Window 9 left the error at 0\.31\. \(results: result\.json\)/);
+  assert.match(page(), /- \*\*E1 Try a wider window\*\*: not-adopted \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min\)\.\n {2}- Window 9 left the error at 0\.31\.\n {2}- Results: result\.json\n/);
+  assert.match(page(), /## Run order\n\n1\. E2 Confirm on the second walk/);
+  assert.match(ok(cli(root, 'next', '--brief')), /Results this item builds on:\n- E1 not-adopted: Window 9 left the error at 0\.31\. \(results: result\.json, (blob|sha256) [0-9a-f]{12}\)/);
   ok(cli(root, 'queue', 'skip', 'E2', 'not needed after E1'));
   assert.match(page(), /## Skipped\n\n- E2 Confirm on the second walk: not needed after E1/);
   assert.match(ok(cli(root, 'next')), /^No item is ready/);
@@ -520,4 +520,15 @@ test('a verdict on a task begun without --from is refused on a queue board; --it
   assert.match(item(root, 'E1'), /^status: done$/m);
   assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^item: E1$/m);
   assert.equal(rows(root)[0].item, 'E1');
+});
+
+// Two Study 5 lanes read "unknown flag --help" as "the queue has no add command" and ran an urgent item outside it.
+test('queue --help and queue help print the queue commands, add included', t => {
+  const root = repo(t);
+  for (const args of [['queue', '--help'], ['queue', 'help']]) {
+    const r = cli(root, ...args);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /task\.js queue add "<title>" --id <id>/);
+    assert.match(r.stdout, /task\.js next \[<id>\] \[--brief\]/);
+  }
 });

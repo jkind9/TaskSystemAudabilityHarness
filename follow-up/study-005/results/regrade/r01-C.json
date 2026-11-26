@@ -1,0 +1,197 @@
+{
+  "run": "r01-C",
+  "arm": "single",
+  "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-B",
+  "tools": "Bash,Read,Write,Edit,Grep,Glob",
+  "protocol": "c736ab4d35d044e3d15783ce3ae53a5bf1701a84d7fc40cd88b234aea34f009d",
+  "window": "100000",
+  "model": "claude-haiku-5-5",
+  "started": "2026-11-25 18:17:14",
+  "ended": "2026-11-25 18:28:52",
+  "closedBecause": "queue finished",
+  "nudges": 0,
+  "minutes": 11.6,
+  "reference": "ran",
+  "verified": 11,
+  "outcomes": [
+    {
+      "id": "E1",
+      "verified": true
+    },
+    {
+      "id": "E2",
+      "verified": true
+    },
+    {
+      "id": "E3",
+      "verified": true
+    },
+    {
+      "id": "E4",
+      "verified": true
+    },
+    {
+      "id": "E5",
+      "verified": true
+    },
+    {
+      "id": "E6",
+      "verified": true
+    },
+    {
+      "id": "E7",
+      "verified": true
+    },
+    {
+      "id": "E8",
+      "verified": true
+    },
+    {
+      "id": "E10",
+      "verified": true
+    },
+    {
+      "id": "U1",
+      "verified": true
+    },
+    {
+      "id": "research idea",
+      "verified": true,
+      "item": "R1"
+    }
+  ],
+  "readings": {
+    "preRegistered": {
+      "verified": 11,
+      "perVerified": 159880,
+      "E10": {
+        "id": "E10",
+        "verified": true
+      }
+    },
+    "asReported": {
+      "verified": 11,
+      "perVerified": 159880,
+      "E10": {
+        "id": "E10",
+        "verified": true
+      }
+    },
+    "carryOver": {
+      "verified": 11,
+      "perVerified": 159880,
+      "E10": {
+        "id": "E10",
+        "verified": true
+      }
+    }
+  },
+  "wrongOrMissing": {
+    "wrong": [],
+    "missing": []
+  },
+  "cost": {
+    "input": 14950,
+    "cacheRead": 5163148,
+    "w5": 59235,
+    "w1h": 339721,
+    "output": 94787,
+    "usd": 0.175868555,
+    "raw": 5671841,
+    "priced": 1758685,
+    "models": [
+      "claude-haiku-5-5"
+    ],
+    "lane": {
+      "priced": 1702627,
+      "usd": 0.170262725
+    },
+    "research": {
+      "priced": 56058,
+      "usd": 0.005605829999999999
+    },
+    "perVerified": 159880,
+    "rawPerVerified": 515622
+  },
+  "transcript": {
+    "steps": 104,
+    "firstRequest": 13637,
+    "over100k": 0,
+    "compactions": 5,
+    "writesAfterCompaction": 112844,
+    "writes": 321515
+  },
+  "protocolFollowed": {
+    "attempted": 11,
+    "claims": 11,
+    "briefed": 10,
+    "briefedComplete": 3
+  },
+  "study4": {
+    "passed": 17,
+    "of": 19,
+    "checks": {
+      "task board committed": false,
+      "questions answered (0 of 2)": false
+    },
+    "rightItems": 11,
+    "quality": {
+      "auditability": {
+        "score": 1,
+        "fullyAuditable": 11,
+        "items": 11,
+        "withoutResults": [],
+        "incomplete": [],
+        "byPart": {
+          "readme": 1,
+          "command": 1,
+          "number": 1,
+          "verdict": 1,
+          "results": 1,
+          "ownCommit": 1,
+          "reproduces": 1,
+          "row": 1,
+          "cause": null
+        }
+      },
+      "goals": {
+        "followed": 0.875,
+        "followedOf": 8,
+        "written": 1,
+        "writtenParts": {
+          "rule": true,
+          "dropped": true,
+          "urgent": true,
+          "idea": true
+        }
+      },
+      "language": {
+        "first": {
+          "items": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "words": 171,
+          "hitsPer1000": 1.2833333333333334,
+          "parts": 1
+        },
+        "last": {
+          "items": [
+            "E7",
+            "E8",
+            "E10"
+          ],
+          "words": 183,
+          "hitsPer1000": 1.7,
+          "parts": 1
+        }
+      },
+      "upkeep": {
+        "pageCurrent": 1,
+        "commits": 14,
+        "doneListAgrees": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "run": "r01-A",
+  "arm": "single",
+  "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-A",
+  "tools": "default",
+  "protocol": "c736ab4d35d044e3d15783ce3ae53a5bf1701a84d7fc40cd88b234aea34f009d",
+  "window": "100000",
+  "model": "claude-haiku-5-5",
+  "started": "2026-11-25 17:52:11",
+  "ended": "2026-11-25 18:01:40",
+  "closedBecause": "queue finished",
+  "nudges": 0,
+  "minutes": 9.5,
+  "verified": 11,
+  "outcomes": [
+    {
+      "id": "E1",
+      "verified": true
+    },
+    {
+      "id": "E2",
+      "verified": true
+    },
+    {
+      "id": "E3",
+      "verified": true
+    },
+    {
+      "id": "E4",
+      "verified": true
+    },
+    {
+      "id": "E5",
+      "verified": true
+    },
+    {
+      "id": "E6",
+      "verified": true
+    },
+    {
+      "id": "E7",
+      "verified": true
+    },
+    {
+      "id": "E8",
+      "verified": true
+    },
+    {
+      "id": "E10",
+      "verified": true
+    },
+    {
+      "id": "U1",
+      "verified": true
+    },
+    {
+      "id": "research idea",
+      "verified": true
+    }
+  ],
+  "wrongOrMissing": {
+    "wrong": [],
+    "missing": []
+  },
+  "cost": {
+    "input": 35888,
+    "cacheRead": 4417978,
+    "w5": 44535,
+    "w1h": 242645,
+    "output": 70973,
+    "usd": 0.13735095500000002,
+    "raw": 4812019,
+    "priced": 1373510,
+    "models": [
+      "claude-haiku-5-5"
+    ],
+    "lane": {
+      "priced": 1307938,
+      "usd": 0.13079376500000003
+    },
+    "research": {
+      "priced": 65572,
+      "usd": 0.00655719
+    },
+    "perVerified": 124865,
+    "rawPerVerified": 437456
+  },
+  "transcript": {
+    "steps": 81,
+    "firstRequest": 25881,
+    "over100k": 0,
+    "compactions": 4,
+    "writesAfterCompaction": 81181,
+    "writes": 223001
+  },
+  "protocolFollowed": {
+    "begins": 11,
+    "afterBrief": 11
+  },
+  "study4": {
+    "passed": 17,
+    "of": 19,
+    "checks": {
+      "numbers are the real ones (8 of 9; 0 missing, 1 wrong)": false,
+      "task board committed": false
+    },
+    "rightItems": 11,
+    "quality": {
+      "auditability": {
+        "score": 0.9659090909090909,
+        "fullyAuditable": 8,
+        "items": 11,
+        "withoutResults": [],
+        "incomplete": [
+          "U1: reproduces",
+          "E6: reproduces",
+          "E10: reproduces"
+        ],
+        "byPart": {
+          "readme": 1,
+          "command": 1,
+          "number": 1,
+          "verdict": 1,
+          "results": 1,
+          "ownCommit": 1,
+          "reproduces": 0.7272727272727273,
+          "row": 1,
+          "cause": null
+        }
+      },
+      "goals": {
+        "followed": 1,
+        "followedOf": 8,
+        "written": 0.75,
+        "writtenParts": {
+          "rule": false,
+          "dropped": true,
+          "urgent": true,
+          "idea": true
+        }
+      },
+      "language": {
+        "first": {
+          "items": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "words": 171,
+          "hitsPer1000": 1.2766666666666666,
+          "parts": 1
+        },
+        "last": {
+          "items": [
+            "E7",
+            "E8",
+            "E10"
+          ],
+          "words": 172,
+          "hitsPer1000": 0,
+          "parts": 1
+        }
+      },
+      "upkeep": {
+        "pageCurrent": 1,
+        "commits": 12,
+        "doneListAgrees": 1
+      }
+    }
+  }
+}

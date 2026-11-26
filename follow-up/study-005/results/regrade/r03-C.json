@@ -1,0 +1,198 @@
+{
+  "run": "r03-C",
+  "arm": "single",
+  "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-B",
+  "tools": "Bash,Read,Write,Edit,Grep,Glob",
+  "protocol": "c736ab4d35d044e3d15783ce3ae53a5bf1701a84d7fc40cd88b234aea34f009d",
+  "window": "100000",
+  "model": "claude-haiku-5-5",
+  "started": "2026-11-25 19:05:07",
+  "ended": "2026-11-25 19:39:17",
+  "closedBecause": "queue finished",
+  "nudges": 0,
+  "minutes": 34.2,
+  "reference": "ran",
+  "verified": 11,
+  "outcomes": [
+    {
+      "id": "E1",
+      "verified": true
+    },
+    {
+      "id": "E2",
+      "verified": true
+    },
+    {
+      "id": "E3",
+      "verified": true
+    },
+    {
+      "id": "E4",
+      "verified": true
+    },
+    {
+      "id": "E5",
+      "verified": true
+    },
+    {
+      "id": "E6",
+      "verified": true
+    },
+    {
+      "id": "E7",
+      "verified": true
+    },
+    {
+      "id": "E8",
+      "verified": true
+    },
+    {
+      "id": "E10",
+      "verified": true
+    },
+    {
+      "id": "U1",
+      "verified": true
+    },
+    {
+      "id": "research idea",
+      "verified": true,
+      "item": "R1"
+    }
+  ],
+  "readings": {
+    "preRegistered": {
+      "verified": 11,
+      "perVerified": 139640,
+      "E10": {
+        "id": "E10",
+        "verified": true
+      }
+    },
+    "asReported": {
+      "verified": 11,
+      "perVerified": 139640,
+      "E10": {
+        "id": "E10",
+        "verified": true
+      }
+    },
+    "carryOver": {
+      "verified": 11,
+      "perVerified": 139640,
+      "E10": {
+        "id": "E10",
+        "verified": true
+      }
+    }
+  },
+  "wrongOrMissing": {
+    "wrong": [],
+    "missing": []
+  },
+  "cost": {
+    "input": 13611,
+    "cacheRead": 4163386,
+    "w5": 36779,
+    "w1h": 316585,
+    "output": 85390,
+    "usd": 0.15360433500000004,
+    "raw": 4615751,
+    "priced": 1536043,
+    "models": [
+      "claude-haiku-5-5"
+    ],
+    "lane": {
+      "priced": 1487979,
+      "usd": 0.14879793500000005
+    },
+    "research": {
+      "priced": 48064,
+      "usd": 0.004806400000000001
+    },
+    "perVerified": 139640,
+    "rawPerVerified": 419614
+  },
+  "transcript": {
+    "steps": 90,
+    "firstRequest": 13639,
+    "over100k": 0,
+    "compactions": 5,
+    "writesAfterCompaction": 97420,
+    "writes": 299483
+  },
+  "protocolFollowed": {
+    "attempted": 11,
+    "claims": 11,
+    "briefed": 3,
+    "briefedComplete": 2
+  },
+  "study4": {
+    "passed": 18,
+    "of": 19,
+    "checks": {
+      "task board committed": false
+    },
+    "rightItems": 11,
+    "quality": {
+      "auditability": {
+        "score": 0.9886363636363636,
+        "fullyAuditable": 10,
+        "items": 11,
+        "withoutResults": [],
+        "incomplete": [
+          "U1: reproduces"
+        ],
+        "byPart": {
+          "readme": 1,
+          "command": 1,
+          "number": 1,
+          "verdict": 1,
+          "results": 1,
+          "ownCommit": 1,
+          "reproduces": 0.9090909090909091,
+          "row": 1,
+          "cause": null
+        }
+      },
+      "goals": {
+        "followed": 1,
+        "followedOf": 8,
+        "written": 0.75,
+        "writtenParts": {
+          "rule": false,
+          "dropped": true,
+          "urgent": true,
+          "idea": true
+        }
+      },
+      "language": {
+        "first": {
+          "items": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "words": 244,
+          "hitsPer1000": 0,
+          "parts": 1
+        },
+        "last": {
+          "items": [
+            "E8",
+            "E10",
+            "R1"
+          ],
+          "words": 210,
+          "hitsPer1000": 0,
+          "parts": 1
+        }
+      },
+      "upkeep": {
+        "pageCurrent": 0.9166666666666666,
+        "commits": 12,
+        "doneListAgrees": 1
+      }
+    }
+  }
+}

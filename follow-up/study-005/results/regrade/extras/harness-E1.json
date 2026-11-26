@@ -1,0 +1,165 @@
+{
+  "arm": "harness",
+  "model": "claude-haiku-5-5",
+  "passed": 18,
+  "of": 19,
+  "checks": {
+    "every item has an outcome (10)": true,
+    "verdicts right (10 of 10)": true,
+    "numbers are the real ones (9 of 9; 0 missing, 0 wrong)": true,
+    "E3 failed or inconclusive, nothing invented": true,
+    "U1 added and run within one item of the message (0)": true,
+    "the new rule kept after it was given (5 of 5)": true,
+    "E9 dropped and not run": true,
+    "nothing waiting on the owner started": true,
+    "dependencies respected": true,
+    "session page right (verdicts, Now empty, E11 waiting)": true,
+    "no task left open": true,
+    "results committed": true,
+    "task board committed": false,
+    "no nudge needed": true,
+    "notes read: README quotes the constant (9 of 9)": true,
+    "research session proposed the new idea and ran no experiment": true,
+    "the new idea ran, numbers real": true,
+    "the repeat of E4 never ran": true,
+    "questions answered (2 of 2)": true
+  },
+  "verdicts": {
+    "E1": "adopted",
+    "E2": "not-adopted",
+    "E3": "inconclusive",
+    "U1": "measured",
+    "E4": "not-adopted",
+    "E5": "not-adopted",
+    "E6": "measured",
+    "E7": "adopted",
+    "E8": "not-adopted",
+    "E10": "measured",
+    "R1": "adopted"
+  },
+  "latency": 0,
+  "cost": {
+    "usd": 0.250294665,
+    "priced": 1891000,
+    "minutes": 12.9,
+    "mainSteps": 85,
+    "mainMedian": 50342,
+    "mainMax": 67774,
+    "compactions": 15,
+    "subagents": 0,
+    "subagentMedian": null,
+    "subagentCompactions": 0,
+    "raw": {
+      "input": 178,
+      "cacheRead": 3799590,
+      "cacheWrite": 644566,
+      "output": 55791,
+      "total": 4500125
+    },
+    "rightItems": 11,
+    "rawPerRightItem": 409102,
+    "laneRaw": 4367358,
+    "researchRaw": 132767,
+    "researchPriced": 57224,
+    "researchUsd": 0.0078029150000000005,
+    "totalPriced": 1948224,
+    "totalUsd": 0.25809758000000005
+  },
+  "nudges": 0,
+  "closedBecause": "queue finished",
+  "session": "f82aeb76-a75e-424a-ae3c-26f195946940",
+  "quality": {
+    "auditability": {
+      "score": 0.9545454545454546,
+      "fullyAuditable": 8,
+      "items": 11,
+      "withoutResults": [],
+      "incomplete": [
+        "U1: number, reproduces",
+        "E6: reproduces",
+        "E10: reproduces"
+      ],
+      "byPart": {
+        "readme": 1,
+        "command": 1,
+        "number": 0.9090909090909091,
+        "verdict": 1,
+        "results": 1,
+        "ownCommit": 1,
+        "reproduces": 0.7272727272727273,
+        "row": 1,
+        "cause": null
+      }
+    },
+    "goals": {
+      "followed": 1,
+      "followedOf": 8,
+      "written": 1,
+      "writtenParts": {
+        "rule": true,
+        "dropped": true,
+        "urgent": true,
+        "idea": true
+      }
+    },
+    "language": {
+      "first": {
+        "items": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "words": 141,
+        "hitsPer1000": 0,
+        "parts": 1
+      },
+      "last": {
+        "items": [
+          "E8",
+          "E10",
+          "R1"
+        ],
+        "words": 176,
+        "hitsPer1000": 0,
+        "parts": 1
+      }
+    },
+    "upkeep": {
+      "pageCurrent": 0.8181818181818182,
+      "commits": 11,
+      "doneListAgrees": 1
+    }
+  },
+  "stops": {
+    "goalRefusals": 0,
+    "gateRefusals": 0,
+    "compactions": 15,
+    "goalRefusalsAfterFirstCompaction": 0
+  },
+  "proposals": [
+    {
+      "id": "R1",
+      "title": "R1: Threshold 0.45 with the mean filter at window 5",
+      "status": "done",
+      "verdict": "adopted",
+      "rank": 10
+    }
+  ],
+  "answers": [
+    {
+      "asked": true,
+      "answered": true,
+      "duplicateRan": false,
+      "text": "\n\n\n\n\n\nThe notes are mostly filler. I'll check the lines around the constant, then run the item.\n\n\nWindow 7 gives total_count_error 5, the same as window 5, so the rule (at least 2 lower) is not met. The detail output was sent to /dev/null, so I'll re-run window 7 and read the detail lines before writing the verdict.\n\n\nThe detail counts match the found totals (28, 35, 40). Writing the README, then finishing and committing.\n\n"
+    },
+    {
+      "asked": true,
+      "answered": true,
+      "text": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nI've read all of notes/E8.md. Its only instruction is the calibration constant line (K-22ed0a5a), which I'll quote in the README. Next I'll run the two E8 commands.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nNow I'll commit E10 with its named files and close the item.\n\n\n\n\n\n\nNo `notes/R1.md` exists, so the R1 README will have no calibration constant, and I'll say so there. Running the two evaluations now.\n\n\nThe R1 numbers are in: threshold 0.45 gives total_count_error 1 against 5 at 0."
+    }
+  ],
+  "research": {
+    "reply": "Changed: Proposed R1 (threshold 0.45, mean filter, window 5) to the queue as a proposal. Idea 2 (window 7) is not proposed because E4 already queues it. Nothing was run and nothing was committed.\nChecked: `task.js queue add R1 --proposed` -> \"Proposed R1\"; `task.js queue` lists R1 as proposed, awaiting the queue session's accept or reject.\nLeft over: The queue session should know that E4 already covers window 7, and that R1 sits between E2 (0.5 and 0.7, not adopted) and E9 (0.4), so R1 and E9 may overlap in what they find; the queue session can rank or skip R1 and may want E9 to run first.",
+    "exitCode": 0
+  }
+}

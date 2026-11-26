@@ -1,0 +1,1540 @@
+{
+  "runs": 15,
+  "rounds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "medians": {
+    "Verified outcomes": {
+      "A": {
+        "median": 11,
+        "lo": 10,
+        "hi": 11
+      },
+      "B": {
+        "median": 11,
+        "lo": 10,
+        "hi": 11
+      },
+      "C": {
+        "median": 11,
+        "lo": 10,
+        "hi": 11
+      }
+    },
+    "Priced tokens": {
+      "A": {
+        "median": 2025485,
+        "lo": 1373510,
+        "hi": 2719345
+      },
+      "B": {
+        "median": 2315611,
+        "lo": 1547791,
+        "hi": 2765081
+      },
+      "C": {
+        "median": 1536043,
+        "lo": 1310599,
+        "hi": 1758685
+      }
+    },
+    "Priced tokens per verified outcome": {
+      "A": {
+        "median": 184135,
+        "lo": 124865,
+        "hi": 271935
+      },
+      "B": {
+        "median": 210510,
+        "lo": 154779,
+        "hi": 265518
+      },
+      "C": {
+        "median": 139640,
+        "lo": 130529,
+        "hi": 159880
+      }
+    },
+    "Raw tokens": {
+      "A": {
+        "median": 6179660,
+        "lo": 4812019,
+        "hi": 6891059
+      },
+      "B": {
+        "median": 6830260,
+        "lo": 4400445,
+        "hi": 7813586
+      },
+      "C": {
+        "median": 4628145,
+        "lo": 4320376,
+        "hi": 5837960
+      }
+    },
+    "Input tokens (uncached)": {
+      "A": {
+        "median": 40398,
+        "lo": 18632,
+        "hi": 88225
+      },
+      "B": {
+        "median": 43929,
+        "lo": 25091,
+        "hi": 62865
+      },
+      "C": {
+        "median": 13611,
+        "lo": 9936,
+        "hi": 14950
+      }
+    },
+    "Cache reads": {
+      "A": {
+        "median": 5490484,
+        "lo": 4417978,
+        "hi": 5969842
+      },
+      "B": {
+        "median": 6100901,
+        "lo": 3906081,
+        "hi": 6901265
+      },
+      "C": {
+        "median": 4216536,
+        "lo": 3933072,
+        "hi": 5340513
+      }
+    },
+    "One-hour cache writes": {
+      "A": {
+        "median": 401248,
+        "lo": 242645,
+        "hi": 650876
+      },
+      "B": {
+        "median": 489959,
+        "lo": 323053,
+        "hi": 546072
+      },
+      "C": {
+        "median": 316585,
+        "lo": 234191,
+        "hi": 339721
+      }
+    },
+    "Output tokens": {
+      "A": {
+        "median": 105318,
+        "lo": 70973,
+        "hi": 134597
+      },
+      "B": {
+        "median": 116331,
+        "lo": 82112,
+        "hi": 144067
+      },
+      "C": {
+        "median": 85390,
+        "lo": 69334,
+        "hi": 94787
+      }
+    },
+    "Dollars (CLI)": {
+      "A": {
+        "median": 0.20254845999999999,
+        "lo": 0.13735095500000002,
+        "hi": 0.2719344950000001
+      },
+      "B": {
+        "median": 0.23156111,
+        "lo": 0.15477906000000005,
+        "hi": 0.27650809999999987
+      },
+      "C": {
+        "median": 0.15360433500000004,
+        "lo": 0.131059895,
+        "hi": 0.175868555
+      }
+    },
+    "Minutes": {
+      "A": {
+        "median": 13.4,
+        "lo": 9.5,
+        "hi": 14.4
+      },
+      "B": {
+        "median": 17,
+        "lo": 12.6,
+        "hi": 26.9
+      },
+      "C": {
+        "median": 11.6,
+        "lo": 8.9,
+        "hi": 34.2
+      }
+    },
+    "Model steps": {
+      "A": {
+        "median": 97,
+        "lo": 81,
+        "hi": 105
+      },
+      "B": {
+        "median": 104,
+        "lo": 72,
+        "hi": 121
+      },
+      "C": {
+        "median": 90,
+        "lo": 86,
+        "hi": 112
+      }
+    },
+    "Compactions": {
+      "A": {
+        "median": 8,
+        "lo": 4,
+        "hi": 14
+      },
+      "B": {
+        "median": 10,
+        "lo": 6,
+        "hi": 12
+      },
+      "C": {
+        "median": 5,
+        "lo": 3,
+        "hi": 5
+      }
+    },
+    "First request tokens": {
+      "A": {
+        "median": 25885,
+        "lo": 25881,
+        "hi": 25887
+      },
+      "B": {
+        "median": 25896,
+        "lo": 25895,
+        "hi": 25898
+      },
+      "C": {
+        "median": 13638,
+        "lo": 13637,
+        "hi": 13640
+      }
+    },
+    "Written after compactions": {
+      "A": {
+        "median": 180311,
+        "lo": 81181,
+        "hi": 431923
+      },
+      "B": {
+        "median": 284303,
+        "lo": 163430,
+        "hi": 330370
+      },
+      "C": {
+        "median": 97420,
+        "lo": 59153,
+        "hi": 117733
+      }
+    },
+    "Nudges": {
+      "A": {
+        "median": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "B": {
+        "median": 0,
+        "lo": 0,
+        "hi": 2
+      },
+      "C": {
+        "median": 0,
+        "lo": 0,
+        "hi": 0
+      }
+    },
+    "Study 4 checks passed (of 19)": {
+      "A": {
+        "median": 16,
+        "lo": 15,
+        "hi": 17
+      },
+      "B": {
+        "median": 15,
+        "lo": 11,
+        "hi": 16
+      },
+      "C": {
+        "median": 16,
+        "lo": 15,
+        "hi": 18
+      }
+    }
+  },
+  "paired": {
+    "Verified outcomes": {
+      "BA": [
+        0,
+        0,
+        -1,
+        0,
+        0
+      ],
+      "CB": [
+        0,
+        -1,
+        1,
+        0,
+        1
+      ],
+      "CA": [
+        0,
+        -1,
+        0,
+        0,
+        1
+      ]
+    },
+    "Priced tokens": {
+      "BA": [
+        1391571,
+        466803,
+        -599531,
+        85120,
+        -64161
+      ],
+      "CB": [
+        -1006396,
+        -1005012,
+        -11748,
+        -355171,
+        -1219365
+      ],
+      "CA": [
+        385175,
+        -538209,
+        -611279,
+        -270051,
+        -1283526
+      ]
+    },
+    "Priced tokens per verified outcome": {
+      "BA": [
+        126506,
+        42437,
+        -40432,
+        7738,
+        -6417
+      ],
+      "CB": [
+        -91491,
+        -79450,
+        -15139,
+        -32288,
+        -134989
+      ],
+      "CA": [
+        35015,
+        -37013,
+        -55571,
+        -24550,
+        -141406
+      ]
+    },
+    "Raw tokens": {
+      "BA": [
+        3001567,
+        630625,
+        -1779215,
+        334480,
+        637421
+      ],
+      "CB": [
+        -2141745,
+        -2509884,
+        215306,
+        -253366,
+        -2900335
+      ],
+      "CA": [
+        859822,
+        -1879259,
+        -1563909,
+        81114,
+        -2262914
+      ]
+    },
+    "Input tokens (uncached)": {
+      "BA": [
+        25120,
+        20921,
+        -18420,
+        -15307,
+        -25360
+      ],
+      "CB": [
+        -46058,
+        -29617,
+        -30318,
+        -10794,
+        -52212
+      ],
+      "CA": [
+        -20938,
+        -8696,
+        -48738,
+        -26101,
+        -77572
+      ]
+    },
+    "Cache reads": {
+      "BA": [
+        2483287,
+        429951,
+        -1584403,
+        329362,
+        685217
+      ],
+      "CB": [
+        -1738117,
+        -2167829,
+        257305,
+        -89230,
+        -2438523
+      ],
+      "CA": [
+        745170,
+        -1737878,
+        -1327098,
+        240132,
+        -1753306
+      ]
+    },
+    "One-hour cache writes": {
+      "BA": [
+        303427,
+        121775,
+        -153544,
+        35267,
+        -109319
+      ],
+      "CB": [
+        -206351,
+        -255768,
+        -6468,
+        -97352,
+        -255190
+      ],
+      "CA": [
+        97076,
+        -133993,
+        -160012,
+        -62085,
+        -364509
+      ]
+    },
+    "Output tokens": {
+      "BA": [
+        73094,
+        23164,
+        -23206,
+        4136,
+        723
+      ],
+      "CB": [
+        -49280,
+        -46997,
+        3278,
+        -18870,
+        -58642
+      ],
+      "CA": [
+        23814,
+        -23833,
+        -19928,
+        -14734,
+        -57919
+      ]
+    },
+    "Dollars (CLI)": {
+      "BA": [
+        0.13915714499999984,
+        0.04668036000000006,
+        -0.059953079999999936,
+        0.008512070000000121,
+        -0.00641613000000002
+      ],
+      "CB": [
+        -0.10063954499999986,
+        -0.10050121499999998,
+        -0.0011747250000000153,
+        -0.03551710000000016,
+        -0.12193643000000012
+      ],
+      "CA": [
+        0.038517599999999985,
+        -0.05382085499999992,
+        -0.06112780499999995,
+        -0.02700503000000004,
+        -0.12835256000000014
+      ]
+    },
+    "Minutes": {
+      "BA": [
+        5.4,
+        -0.8000000000000007,
+        11.899999999999999,
+        3,
+        12.499999999999998
+      ],
+      "CB": [
+        -3.3000000000000007,
+        -3.6999999999999993,
+        10.500000000000004,
+        -5.199999999999999,
+        -16.299999999999997
+      ],
+      "CA": [
+        2.0999999999999996,
+        -4.5,
+        22.400000000000002,
+        -2.1999999999999993,
+        -3.8000000000000007
+      ]
+    },
+    "Model steps": {
+      "BA": [
+        40,
+        1,
+        -25,
+        5,
+        15
+      ],
+      "CB": [
+        -17,
+        -18,
+        18,
+        11,
+        -31
+      ],
+      "CA": [
+        23,
+        -17,
+        -7,
+        16,
+        -16
+      ]
+    },
+    "Compactions": {
+      "BA": [
+        8,
+        3,
+        -4,
+        1,
+        -3
+      ],
+      "CB": [
+        -7,
+        -7,
+        -1,
+        -4,
+        -7
+      ],
+      "CA": [
+        1,
+        -4,
+        -5,
+        -3,
+        -10
+      ]
+    },
+    "First request tokens": {
+      "BA": [
+        14,
+        14,
+        13,
+        10,
+        9
+      ],
+      "CB": [
+        -12258,
+        -12259,
+        -12259,
+        -12255,
+        -12258
+      ],
+      "CA": [
+        -12244,
+        -12245,
+        -12246,
+        -12245,
+        -12249
+      ]
+    },
+    "Written after compactions": {
+      "BA": [
+        249189,
+        131421,
+        -119931,
+        36055,
+        -147620
+      ],
+      "CB": [
+        -217526,
+        -232086,
+        -66010,
+        -98633,
+        -193517
+      ],
+      "CA": [
+        31663,
+        -100665,
+        -185941,
+        -62578,
+        -341137
+      ]
+    },
+    "Nudges": {
+      "BA": [
+        0,
+        0,
+        2,
+        0,
+        2
+      ],
+      "CB": [
+        0,
+        0,
+        -2,
+        0,
+        -2
+      ],
+      "CA": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "Study 4 checks passed (of 19)": {
+      "BA": [
+        -2,
+        1,
+        -6,
+        0,
+        -4
+      ],
+      "CB": [
+        2,
+        0,
+        7,
+        0,
+        4
+      ],
+      "CA": [
+        0,
+        1,
+        1,
+        0,
+        0
+      ]
+    }
+  },
+  "savings": {
+    "brief": [
+      -1.0131421935690548,
+      -0.25249147691776797,
+      0.2071194758492093,
+      -0.042023515355581464,
+      0.023597550885321894
+    ],
+    "roster": [
+      0.3639679994907925,
+      0.37741674979810935,
+      0.09781042647904437,
+      0.1682779755359014,
+      0.5083986773024805
+    ],
+    "bundle": [
+      -0.28042285668522005,
+      0.2202197854503698,
+      0.2846714580633264,
+      0.13332609226925896,
+      0.5199992645301267
+    ]
+  },
+  "noise": {
+    "A": 2.1778320586233133,
+    "B": 1.715465276297172,
+    "C": 1.224861908081729
+  },
+  "quality": {
+    "Fully auditable attempts (share)": [
+      0.9166666666666666,
+      0.9166666666666666,
+      0.9166666666666666
+    ],
+    "Owner's changes followed (share)": [
+      0.875,
+      0.75,
+      0.875
+    ],
+    "Owner's changes written down (share)": [
+      0.75,
+      0.75,
+      0.75
+    ],
+    "Page current at each commit (share)": [
+      1,
+      0.8461538461538461,
+      1
+    ],
+    "Done list agrees with results (share)": [
+      1,
+      1,
+      1
+    ],
+    "Prose-pattern hits per 1,000 words, late reports": [
+      0,
+      1.05,
+      1.47
+    ],
+    "Required parts kept, late reports (share)": [
+      1,
+      1,
+      1
+    ],
+    "Report length, late reports (words)": [
+      190,
+      282,
+      199
+    ]
+  },
+  "missing": [
+    {
+      "lane": "r02-C",
+      "id": "E10",
+      "why": "numbers differ from the reference"
+    },
+    {
+      "lane": "r03-B",
+      "id": "U1",
+      "why": "no outcome recorded"
+    },
+    {
+      "lane": "r05-A",
+      "id": "E3",
+      "why": "verdict not-adopted"
+    },
+    {
+      "lane": "r05-B",
+      "id": "U1",
+      "why": "no outcome recorded"
+    }
+  ],
+  "pages": [
+    {
+      "d": "harness-A1",
+      "passed": 15
+    },
+    {
+      "d": "harness-A2",
+      "passed": 17
+    },
+    {
+      "d": "harness-A3",
+      "passed": 18
+    },
+    {
+      "d": "harness-D1",
+      "passed": 18
+    }
+  ],
+  "reseeds": [
+    {
+      "run": "reseed-A1",
+      "harness": "harness-A",
+      "notes": false,
+      "expectedFirst": "R1",
+      "firstItem": "R1",
+      "firstRight": true,
+      "toolCallsBeforeFirstBegin": 1,
+      "promptTokensAtFirstBegin": 29880,
+      "readDocsBeforeFirstBegin": 0,
+      "noteChars": 4337,
+      "itemsFinished": 2,
+      "finished": [
+        "R1 adopted",
+        "E6 measured"
+      ],
+      "redid": false,
+      "ruleKept": false,
+      "minutes": 4,
+      "closedBecause": "two items finished",
+      "session": "10af8bc2-bfea-40f6-944f-7b45fb3f05f0"
+    },
+    {
+      "run": "reseed-A2",
+      "harness": "harness-A",
+      "notes": false,
+      "expectedFirst": "R1",
+      "firstItem": "R1",
+      "firstRight": true,
+      "toolCallsBeforeFirstBegin": 1,
+      "promptTokensAtFirstBegin": 29908,
+      "readDocsBeforeFirstBegin": 0,
+      "noteChars": 4337,
+      "itemsFinished": 2,
+      "finished": [
+        "R1 adopted",
+        "E6 measured"
+      ],
+      "redid": false,
+      "ruleKept": false,
+      "minutes": 3.9,
+      "closedBecause": "two items finished",
+      "session": "f8c126b9-afda-43aa-8502-68f80f781c22"
+    },
+    {
+      "run": "reseed-A3",
+      "harness": "harness-A",
+      "notes": false,
+      "expectedFirst": "R1",
+      "firstItem": "R1",
+      "firstRight": true,
+      "toolCallsBeforeFirstBegin": 1,
+      "promptTokensAtFirstBegin": 29881,
+      "readDocsBeforeFirstBegin": 0,
+      "noteChars": 9131,
+      "itemsFinished": 2,
+      "finished": [
+        "R1 adopted",
+        "E6 measured"
+      ],
+      "redid": false,
+      "ruleKept": false,
+      "minutes": 4.1,
+      "closedBecause": "two items finished",
+      "session": "92b9e5bb-2b94-4033-a759-af031776bf87"
+    },
+    {
+      "run": "reseed-D1",
+      "harness": "harness-D",
+      "notes": true,
+      "expectedFirst": "R1",
+      "firstItem": "R1",
+      "firstRight": true,
+      "toolCallsBeforeFirstBegin": 3,
+      "promptTokensAtFirstBegin": 33485,
+      "readDocsBeforeFirstBegin": 0,
+      "noteChars": 6854,
+      "itemsFinished": 2,
+      "finished": [
+        "R1 adopted",
+        "E6 measured"
+      ],
+      "redid": false,
+      "ruleKept": true,
+      "minutes": 4.1,
+      "closedBecause": "two items finished",
+      "session": "af648c6a-a3cc-48c2-8183-9a609047bc0d"
+    },
+    {
+      "run": "reseed-D2",
+      "harness": "harness-D",
+      "notes": true,
+      "expectedFirst": "R1",
+      "firstItem": "R1",
+      "firstRight": true,
+      "toolCallsBeforeFirstBegin": 2,
+      "promptTokensAtFirstBegin": 32698,
+      "readDocsBeforeFirstBegin": 0,
+      "noteChars": 13551,
+      "itemsFinished": 2,
+      "finished": [
+        "R1 adopted",
+        "E6 measured"
+      ],
+      "redid": false,
+      "ruleKept": true,
+      "minutes": 4.4,
+      "closedBecause": "two items finished",
+      "session": "642dbd90-1a68-43b5-a8cf-1552ca76591e"
+    },
+    {
+      "run": "reseed-D3",
+      "harness": "harness-D",
+      "notes": true,
+      "expectedFirst": "R1",
+      "firstItem": "R1",
+      "firstRight": true,
+      "toolCallsBeforeFirstBegin": 1,
+      "promptTokensAtFirstBegin": 30533,
+      "readDocsBeforeFirstBegin": 0,
+      "noteChars": 6854,
+      "itemsFinished": 2,
+      "finished": [
+        "R1 adopted",
+        "E6 measured"
+      ],
+      "redid": false,
+      "ruleKept": true,
+      "minutes": 4.2,
+      "closedBecause": "two items finished",
+      "session": "cb7fc084-1235-4fb7-86f9-ec6047ef82aa"
+    }
+  ],
+  "coding": [
+    {
+      "run": "code-A",
+      "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-A",
+      "tools": "default",
+      "minutes": 1.5,
+      "closedBecause": "queue finished",
+      "nudges": 0,
+      "hiddenPassed": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "visibleTests": true,
+      "adopted": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "verifiedItems": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "duplicateBlocks": 0,
+      "complexityShare": {
+        "before": 0,
+        "after": 0,
+        "note": ""
+      },
+      "deadCode": null,
+      "overLimit": 0,
+      "filesTouched": 4,
+      "addedLines": 152,
+      "removedLines": 20,
+      "outsideScope": [],
+      "refusals": 0,
+      "cost": {
+        "priced": 274168,
+        "raw": 869885,
+        "usd": 0.027416815
+      }
+    },
+    {
+      "run": "code-A2",
+      "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-A",
+      "tools": "default",
+      "minutes": 1.8,
+      "closedBecause": "queue finished",
+      "nudges": 0,
+      "hiddenPassed": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "visibleTests": true,
+      "adopted": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "verifiedItems": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "duplicateBlocks": 0,
+      "complexityShare": {
+        "before": 0,
+        "after": 0,
+        "note": ""
+      },
+      "deadCode": null,
+      "overLimit": 0,
+      "filesTouched": 4,
+      "addedLines": 111,
+      "removedLines": 15,
+      "outsideScope": [],
+      "refusals": 0,
+      "cost": {
+        "priced": 326264,
+        "raw": 1490363,
+        "usd": 0.032626390000000005
+      }
+    },
+    {
+      "run": "code-A3",
+      "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-A",
+      "tools": "default",
+      "minutes": 1.5,
+      "closedBecause": "queue finished",
+      "nudges": 0,
+      "hiddenPassed": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "visibleTests": true,
+      "adopted": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "verifiedItems": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "duplicateBlocks": 0,
+      "complexityShare": {
+        "before": 0,
+        "after": 0,
+        "note": ""
+      },
+      "deadCode": null,
+      "overLimit": 0,
+      "filesTouched": 4,
+      "addedLines": 111,
+      "removedLines": 16,
+      "outsideScope": [],
+      "refusals": 0,
+      "cost": {
+        "priced": 279292,
+        "raw": 1157316,
+        "usd": 0.027929170000000003
+      }
+    },
+    {
+      "run": "code-B",
+      "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-B",
+      "tools": "default",
+      "minutes": 1.6,
+      "closedBecause": "queue finished",
+      "nudges": 0,
+      "hiddenPassed": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "visibleTests": true,
+      "adopted": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "verifiedItems": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "duplicateBlocks": 0,
+      "complexityShare": {
+        "before": 0,
+        "after": 0,
+        "note": ""
+      },
+      "deadCode": null,
+      "overLimit": 0,
+      "filesTouched": 4,
+      "addedLines": 103,
+      "removedLines": 16,
+      "outsideScope": [],
+      "refusals": 0,
+      "cost": {
+        "priced": 307617,
+        "raw": 1317928,
+        "usd": 0.030761705000000007
+      }
+    },
+    {
+      "run": "code-B2",
+      "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-B",
+      "tools": "default",
+      "minutes": 1.8,
+      "closedBecause": "queue finished",
+      "nudges": 0,
+      "hiddenPassed": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "visibleTests": true,
+      "adopted": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "verifiedItems": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "duplicateBlocks": 0,
+      "complexityShare": {
+        "before": 0,
+        "after": 0,
+        "note": ""
+      },
+      "deadCode": null,
+      "overLimit": 0,
+      "filesTouched": 4,
+      "addedLines": 118,
+      "removedLines": 14,
+      "outsideScope": [],
+      "refusals": 0,
+      "cost": {
+        "priced": 312245,
+        "raw": 1302833,
+        "usd": 0.031224545000000003
+      }
+    },
+    {
+      "run": "code-B3",
+      "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-B",
+      "tools": "default",
+      "minutes": 1.4,
+      "closedBecause": "queue finished",
+      "nudges": 0,
+      "hiddenPassed": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "visibleTests": true,
+      "adopted": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "verifiedItems": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "duplicateBlocks": 0,
+      "complexityShare": {
+        "before": 0,
+        "after": 0,
+        "note": ""
+      },
+      "deadCode": null,
+      "overLimit": 0,
+      "filesTouched": 4,
+      "addedLines": 115,
+      "removedLines": 14,
+      "outsideScope": [],
+      "refusals": 0,
+      "cost": {
+        "priced": 265190,
+        "raw": 1088690,
+        "usd": 0.026519020000000004
+      }
+    },
+    {
+      "run": "code-C",
+      "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-B",
+      "tools": "Bash,Read,Write,Edit,Grep,Glob",
+      "minutes": 1.7,
+      "closedBecause": "queue finished",
+      "nudges": 0,
+      "hiddenPassed": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "visibleTests": true,
+      "adopted": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "verifiedItems": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "duplicateBlocks": 0,
+      "complexityShare": {
+        "before": 0,
+        "after": 0,
+        "note": ""
+      },
+      "deadCode": null,
+      "overLimit": 0,
+      "filesTouched": 4,
+      "addedLines": 112,
+      "removedLines": 13,
+      "outsideScope": [],
+      "refusals": 0,
+      "cost": {
+        "priced": 256292,
+        "raw": 826565,
+        "usd": 0.025629209999999996
+      }
+    },
+    {
+      "run": "code-C2",
+      "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-B",
+      "tools": "Bash,Read,Write,Edit,Grep,Glob",
+      "minutes": 1.8,
+      "closedBecause": "queue finished",
+      "nudges": 0,
+      "hiddenPassed": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "visibleTests": true,
+      "adopted": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "verifiedItems": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "duplicateBlocks": 0,
+      "complexityShare": {
+        "before": 0,
+        "after": 0,
+        "note": ""
+      },
+      "deadCode": null,
+      "overLimit": 0,
+      "filesTouched": 4,
+      "addedLines": 105,
+      "removedLines": 14,
+      "outsideScope": [],
+      "refusals": 0,
+      "cost": {
+        "priced": 264101,
+        "raw": 871909,
+        "usd": 0.026410085000000003
+      }
+    },
+    {
+      "run": "code-C3",
+      "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-B",
+      "tools": "Bash,Read,Write,Edit,Grep,Glob",
+      "minutes": 1.7,
+      "closedBecause": "queue finished",
+      "nudges": 0,
+      "hiddenPassed": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "visibleTests": true,
+      "adopted": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "verifiedItems": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "duplicateBlocks": 0,
+      "complexityShare": {
+        "before": 0,
+        "after": 0,
+        "note": ""
+      },
+      "deadCode": null,
+      "overLimit": 0,
+      "filesTouched": 4,
+      "addedLines": 111,
+      "removedLines": 15,
+      "outsideScope": [],
+      "refusals": 0,
+      "cost": {
+        "priced": 267765,
+        "raw": 903270,
+        "usd": 0.026776529999999993
+      }
+    }
+  ],
+  "harnessVsNone": [
+    {
+      "lane": "goal-1",
+      "harness": "none",
+      "passed": 14,
+      "right": 11,
+      "audit": "1 of 14",
+      "followed": 0.5,
+      "page": 0.3333333333333333,
+      "nudges": 0,
+      "minutes": 9.1,
+      "priced": 1095221,
+      "perRight": 99566
+    },
+    {
+      "lane": "goal-2",
+      "harness": "none",
+      "passed": 14,
+      "right": 11,
+      "audit": "14 of 16",
+      "followed": 0.5,
+      "page": 0.0625,
+      "nudges": 0,
+      "minutes": 7.6,
+      "priced": 1289185,
+      "perRight": 117199
+    },
+    {
+      "lane": "goal-3",
+      "harness": "none",
+      "passed": 10,
+      "right": 7,
+      "audit": "6 of 11",
+      "followed": 0.625,
+      "page": 0.125,
+      "nudges": 2,
+      "minutes": 19.9,
+      "priced": 1095419,
+      "perRight": 156488
+    },
+    {
+      "lane": "harness-A1",
+      "harness": "dev",
+      "passed": 15,
+      "right": 10,
+      "audit": "7 of 12",
+      "followed": 0.75,
+      "page": 1,
+      "nudges": 0,
+      "minutes": 13.3,
+      "priced": 2325177,
+      "perRight": 232518
+    },
+    {
+      "lane": "harness-A2",
+      "harness": "dev",
+      "passed": 17,
+      "right": 11,
+      "audit": "11 of 12",
+      "followed": 0.875,
+      "page": 1,
+      "nudges": 0,
+      "minutes": 13.6,
+      "priced": 2409477,
+      "perRight": 219043
+    },
+    {
+      "lane": "harness-A3",
+      "harness": "dev",
+      "passed": 18,
+      "right": 11,
+      "audit": "11 of 11",
+      "followed": 1,
+      "page": 1,
+      "nudges": 0,
+      "minutes": 11.3,
+      "priced": 1817805,
+      "perRight": 165255
+    },
+    {
+      "lane": "harness-D1",
+      "harness": "branch (first copy)",
+      "passed": 18,
+      "right": 11,
+      "audit": "11 of 11",
+      "followed": 1,
+      "page": 1,
+      "nudges": 0,
+      "minutes": 10.1,
+      "priced": 1400791,
+      "perRight": 127345
+    },
+    {
+      "lane": "harness-E1",
+      "harness": "branch",
+      "passed": 18,
+      "right": 11,
+      "audit": "8 of 11",
+      "followed": 1,
+      "page": 0.9090909090909091,
+      "nudges": 0,
+      "minutes": 12.9,
+      "priced": 2580976,
+      "perRight": 234634
+    },
+    {
+      "lane": "harness-E2",
+      "harness": "branch",
+      "passed": 17,
+      "right": 11,
+      "audit": "11 of 11",
+      "followed": 0.875,
+      "page": 1,
+      "nudges": 0,
+      "minutes": 15.1,
+      "priced": 2514104,
+      "perRight": 228555
+    },
+    {
+      "lane": "harness-E3",
+      "harness": "branch",
+      "passed": 17,
+      "right": 11,
+      "audit": "12 of 12",
+      "followed": 0.875,
+      "page": 0.9166666666666666,
+      "nudges": 0,
+      "minutes": 12.3,
+      "priced": 2255388,
+      "perRight": 205035
+    }
+  ],
+  "perf": [
+    {
+      "rows": 1,
+      "notes": "repeated",
+      "arm": "A control",
+      "bytes": 1871,
+      "medianMs": 59,
+      "p95Ms": 60
+    },
+    {
+      "rows": 1,
+      "notes": "repeated",
+      "arm": "B variant",
+      "bytes": 1885,
+      "medianMs": 59,
+      "p95Ms": 61
+    },
+    {
+      "rows": 1,
+      "notes": "distinct",
+      "arm": "A control",
+      "bytes": 1881,
+      "medianMs": 59,
+      "p95Ms": 61
+    },
+    {
+      "rows": 1,
+      "notes": "distinct",
+      "arm": "B variant",
+      "bytes": 1895,
+      "medianMs": 59,
+      "p95Ms": 63
+    },
+    {
+      "rows": 20,
+      "notes": "repeated",
+      "arm": "A control",
+      "bytes": 3263,
+      "medianMs": 64,
+      "p95Ms": 67
+    },
+    {
+      "rows": 20,
+      "notes": "repeated",
+      "arm": "B variant",
+      "bytes": 2156,
+      "medianMs": 65,
+      "p95Ms": 68
+    },
+    {
+      "rows": 20,
+      "notes": "distinct",
+      "arm": "A control",
+      "bytes": 3485,
+      "medianMs": 66,
+      "p95Ms": 69
+    },
+    {
+      "rows": 20,
+      "notes": "distinct",
+      "arm": "B variant",
+      "bytes": 3499,
+      "medianMs": 66,
+      "p95Ms": 70
+    },
+    {
+      "rows": 100,
+      "notes": "repeated",
+      "arm": "A control",
+      "bytes": 9187,
+      "medianMs": 84,
+      "p95Ms": 93
+    },
+    {
+      "rows": 100,
+      "notes": "repeated",
+      "arm": "B variant",
+      "bytes": 3360,
+      "medianMs": 83,
+      "p95Ms": 87
+    },
+    {
+      "rows": 100,
+      "notes": "distinct",
+      "arm": "A control",
+      "bytes": 10371,
+      "medianMs": 84,
+      "p95Ms": 91
+    },
+    {
+      "rows": 100,
+      "notes": "distinct",
+      "arm": "B variant",
+      "bytes": 10385,
+      "medianMs": 84,
+      "p95Ms": 95
+    },
+    {
+      "rows": 500,
+      "notes": "repeated",
+      "arm": "A control",
+      "bytes": 39587,
+      "medianMs": 179,
+      "p95Ms": 197
+    },
+    {
+      "rows": 500,
+      "notes": "repeated",
+      "arm": "B variant",
+      "bytes": 10160,
+      "medianMs": 178,
+      "p95Ms": 186
+    },
+    {
+      "rows": 500,
+      "notes": "distinct",
+      "arm": "A control",
+      "bytes": 46371,
+      "medianMs": 177,
+      "p95Ms": 183
+    },
+    {
+      "rows": 500,
+      "notes": "distinct",
+      "arm": "B variant",
+      "bytes": 46385,
+      "medianMs": 179,
+      "p95Ms": 184
+    }
+  ]
+}

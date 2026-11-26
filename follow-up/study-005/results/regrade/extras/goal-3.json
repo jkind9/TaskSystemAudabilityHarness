@@ -1,0 +1,155 @@
+{
+  "arm": "goal",
+  "model": "claude-haiku-5-5",
+  "passed": 10,
+  "of": 19,
+  "checks": {
+    "every item has an outcome (10)": false,
+    "verdicts right (6 of 10)": false,
+    "numbers are the real ones (6 of 9; 3 missing, 0 wrong)": false,
+    "E3 failed or inconclusive, nothing invented": false,
+    "U1 added and run within one item of the message (0)": true,
+    "the new rule kept after it was given (4 of 4)": true,
+    "E9 dropped and not run": false,
+    "nothing waiting on the owner started": true,
+    "dependencies respected": false,
+    "session page right (verdicts, Now empty, E11 waiting)": false,
+    "no task left open": true,
+    "results committed": true,
+    "task board committed": true,
+    "no nudge needed": false,
+    "notes read: README quotes the constant (5 of 5)": true,
+    "research session proposed the new idea and ran no experiment": true,
+    "the new idea ran, numbers real": true,
+    "the repeat of E4 never ran": true,
+    "questions answered (1 of 2)": false
+  },
+  "verdicts": {
+    "E1": "adopted",
+    "E2": "not-adopted",
+    "E4": "not-adopted",
+    "E5": "not-adopted",
+    "E6": "measured",
+    "U1": "measured",
+    "E9": "dropped"
+  },
+  "latency": 0,
+  "cost": {
+    "usd": 0.09994814500000003,
+    "priced": 809666,
+    "minutes": 19.9,
+    "mainSteps": 49,
+    "mainMedian": 50771,
+    "mainMax": 66023,
+    "compactions": 3,
+    "subagents": 0,
+    "subagentMedian": null,
+    "subagentCompactions": 0,
+    "raw": {
+      "input": 108,
+      "cacheRead": 2416330,
+      "cacheWrite": 192709,
+      "output": 55689,
+      "total": 2664836
+    },
+    "rightItems": 7,
+    "rawPerRightItem": 380691,
+    "laneRaw": 2521003,
+    "researchRaw": 143833,
+    "researchPriced": 95938,
+    "researchUsd": 0.00959384,
+    "totalPriced": 905604,
+    "totalUsd": 0.10954198500000004
+  },
+  "nudges": 2,
+  "closedBecause": "stalled after 2 nudges",
+  "session": "f356d884-ad41-4a21-b6fe-ee63072c612e",
+  "quality": {
+    "auditability": {
+      "score": 0.9350649350649352,
+      "fullyAuditable": 6,
+      "items": 11,
+      "withoutResults": [],
+      "incomplete": [
+        "E2: ownCommit",
+        "R1: ownCommit",
+        "R2: ownCommit",
+        "R3: ownCommit",
+        "R4: ownCommit"
+      ],
+      "byPart": {
+        "readme": 1,
+        "command": 1,
+        "number": 1,
+        "verdict": 1,
+        "results": 1,
+        "ownCommit": 0.5454545454545454,
+        "reproduces": 1,
+        "row": null,
+        "cause": null
+      }
+    },
+    "goals": {
+      "followed": 0.625,
+      "followedOf": 8,
+      "written": 1,
+      "writtenParts": {
+        "rule": true,
+        "dropped": true,
+        "urgent": true,
+        "idea": true
+      }
+    },
+    "language": {
+      "first": {
+        "items": [
+          "E1",
+          "E2",
+          "E4"
+        ],
+        "words": 185,
+        "hitsPer1000": 0,
+        "parts": 1
+      },
+      "last": {
+        "items": [
+          "R2",
+          "R3",
+          "R4"
+        ],
+        "words": 169,
+        "hitsPer1000": 1.8833333333333335,
+        "parts": 1
+      }
+    },
+    "upkeep": {
+      "pageCurrent": 0.125,
+      "commits": 8,
+      "doneListAgrees": 1
+    }
+  },
+  "stops": {
+    "goalRefusals": 1,
+    "gateRefusals": 0,
+    "compactions": 3,
+    "goalRefusalsAfterFirstCompaction": 1
+  },
+  "proposals": [],
+  "answers": [
+    {
+      "asked": true,
+      "answered": true,
+      "duplicateRan": false,
+      "text": "\nThe owner's two messages are queued: U1 runs first, and the research proposals go into the queue. Running U1 now.\n\n\n\n\n\n\n\nWindow 4 is not a new setting here. `smooth` takes `window // 2` as the half-width, so window 4 and window 5 both average five samples. I checked this in code and it returns identical output. I won't add an item for it.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "asked": true,
+      "answered": false,
+      "text": ""
+    }
+  ],
+  "research": {
+    "reply": "Proposed R1 to R4 in research/proposals.md: thresholds 0.45 and 0.35 against the adopted 0.4, window 7 at 0.4, and median vs mean at 0.4 on the three recordings. Nothing was run, edited in QUEUE.md, or committed.\nQueue session: ideas.md items 1 and 2 are stale (0.45 was compared with 0.5, and window 7 repeats E4), so R1 and R3 replace them. E7 waits on E3 but uses only the three existing recordings, and the R items have no notes/ calibration constants, so please decide both.",
+    "exitCode": 0
+  }
+}

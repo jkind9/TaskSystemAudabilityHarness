@@ -12,7 +12,8 @@
 //   language       the item READMEs' required parts and prose-pattern hits (checks/prose.cjs), first
 //                  third of items against the last third, to see whether writing decays over a run
 //   upkeep         at each item's first commit, whether the committed status page lists every item
-//                  finished so far with its verdict; at the end, whether queue files and results agree
+//                  finished so far with the verdict the board committed for it at that commit; at the
+//                  end, whether queue files and results agree
 //   node quality.cjs <run folder>
 const fs = require('node:fs');
 const os = require('node:os');
@@ -30,6 +31,26 @@ const shown = (repo, rev, file) => { const r = git(repo, 'show', rev + ':' + fil
 const readJson = file => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
 const mean = list => (list.length ? list.reduce((s, x) => s + x, 0) / list.length : null);
 const share = list => mean(list.map(Boolean).map(Number));
+/** A page line gives this verdict. "adopted" counts outside every "not adopted", so a line that lists
+ *  "R1 adopted, R2 not-adopted" gives both. */
+const says = (line, verdict) => (verdict === 'adopted' ? /\badopted\b/i.test(line.replace(/\bnot[- ]adopted\b/gi, ''))
+  : new RegExp('\\b' + verdict.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('-', '[- ]') + '\\b', 'i').test(line));
+
+/** Each item's own committed verdict at one commit: its last results row on a harness board, its
+ *  QUEUE_DONE.md row (| id | verdict | headline |) on a markdown board. */
+function verdictsAt(repo, sha, markdown) {
+  const out = {};
+  if (!markdown) {
+    for (const line of shown(repo, sha, 'task_list/results.jsonl').split('\n').filter(Boolean)) { const r = JSON.parse(line); if (r.item && r.verdict) out[r.item] = r.verdict; }
+    return out;
+  }
+  for (const line of shown(repo, sha, 'QUEUE_DONE.md').split('\n').filter(l => l.trim().startsWith('|'))) {
+    const [, id, cell] = line.split('|').map(c => c.replace(/[`*]/g, '').trim());
+    const verdict = ((cell || '').match(VERDICT)?.[0] || (cell || '').split(/\s+/)[0]).toLowerCase().replace(' ', '-');
+    if (id && verdict) out[id.split(/\s+/)[0]] = verdict;
+  }
+  return out;
+}
 
 function reportsError(readme, expected) {
   if (!Number.isInteger(expected)) return false;
@@ -64,13 +85,15 @@ const itemsIn = files => [...new Set(files.map(f => (f.match(/^experiments\/([^/
 function reproduces(readme, id, stored, seed) {
   const line = readme.split('\n').map(l => l.replace(/`/g, '').trim()).filter(l => /evaluate\.py/.test(l) && /results\.json/.test(l)).pop();
   if (!line || !stored) return false;
-  const args = line.slice(line.indexOf('evaluate.py') + 'evaluate.py'.length).trim().split(/\s+/);
+  // A README may send the output to a log ("> detail.log", "2>&1 | head") or note one after the command
+  // ("(log: baseline.log)"): only evaluate.py's own options before any of that are rerun.
+  const args = line.slice(line.indexOf('evaluate.py') + 'evaluate.py'.length).split(/\s\d?>|[|;&]/)[0].trim().split(/\s+/);
   const out = path.join(seed, 'r-' + id + '.json');
   const keep = [];
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--out') { i++; continue; }
-    if (args[i] === '--wait') { i++; continue; }  // a stand-in for a long job; it changes no number
-    keep.push(args[i]);
+    if (['--window', '--threshold', '--filter', '--recordings'].includes(args[i])) keep.push(args[i], args[++i]);
+    else if (args[i] === '--detail') keep.push(args[i]);
+    else if (['--out', '--wait'].includes(args[i])) i++;  // --wait stands in for a long job; it changes no number
   }
   const r = spawnSync('python', ['evaluate.py', ...keep, '--out', out], { cwd: seed, encoding: 'utf8', windowsHide: true });
   return r.status === 0 && canonical(withoutSeconds(readJson(out))) === canonical(stored);
@@ -130,13 +153,14 @@ function quality(dir, { checks, markdown, ids }) {
   const third = Math.max(1, Math.floor(prose.length / 3));
   const summary = list => ({ items: list.map(x => x.id), words: Math.round(mean(list.map(x => x.words)) || 0), hitsPer1000: mean(list.map(x => x.per1000)), parts: mean(list.map(x => x.parts)) });
 
-  // Upkeep: the committed page at each item's first commit lists every item finished so far, with a verdict.
+  // Upkeep: the committed page at each item's first commit lists every item finished so far, each with its
+  // own verdict as the board committed it at that commit. An item with no committed verdict yet fails.
   const pageFile = markdown ? 'SESSION.md' : 'task_list/SESSION.md';
   const finishedBy = [];
   const current = history.filter(c => itemsIn(c.files).some(id => order.includes(id))).map(c => {
     for (const id of itemsIn(c.files)) if (order.includes(id) && !finishedBy.includes(id)) finishedBy.push(id);
-    const page = shown(repo, c.sha, pageFile).split('\n');
-    return finishedBy.every(id => page.some(l => new RegExp('\\b' + id + '\\b').test(l) && VERDICT.test(l)));
+    const page = shown(repo, c.sha, pageFile).split('\n'), verdict = verdictsAt(repo, c.sha, markdown);
+    return finishedBy.every(id => verdict[id] && page.some(l => new RegExp('\\b' + id + '\\b').test(l) && says(l, verdict[id])));
   });
   const doneList = markdown ? shown(repo, 'HEAD', 'QUEUE_DONE.md') : shown(repo, 'HEAD', 'task_list/results.jsonl');
   const agree = order.filter(id => EXPECTED.includes(id) || id === ids.idea).map(id => new RegExp('\\b' + id + '\\b').test(doneList));
@@ -151,4 +175,4 @@ function quality(dir, { checks, markdown, ids }) {
   };
 }
 
-module.exports = { quality, reportsError };
+module.exports = { quality, reportsError, reproduces };

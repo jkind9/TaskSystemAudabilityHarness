@@ -1,0 +1,123 @@
+[
+  {
+    "run": "harness-A1",
+    "commits": 12,
+    "done": 1,
+    "now": 1,
+    "next": 1,
+    "steers": 0.967,
+    "skipped": 1,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  },
+  {
+    "run": "harness-D1",
+    "commits": 14,
+    "done": 1,
+    "now": 1,
+    "next": 1,
+    "steers": 0.968,
+    "skipped": 0.929,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  },
+  {
+    "run": "r01-A",
+    "commits": 13,
+    "done": 1,
+    "now": 1,
+    "next": 1,
+    "steers": 1,
+    "skipped": 1,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  },
+  {
+    "run": "r01-B",
+    "commits": 15,
+    "done": 1,
+    "now": 1,
+    "next": 0.967,
+    "steers": 1,
+    "skipped": 1,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  },
+  {
+    "run": "r01-C",
+    "commits": 14,
+    "done": 1,
+    "now": 1,
+    "next": 1,
+    "steers": 1,
+    "skipped": 1,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  },
+  {
+    "run": "r02-A",
+    "commits": 15,
+    "done": 1,
+    "now": 1,
+    "next": 1,
+    "steers": 1,
+    "skipped": 1,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  },
+  {
+    "run": "r02-B",
+    "commits": 14,
+    "done": 1,
+    "now": 1,
+    "next": 0.976,
+    "steers": 1,
+    "skipped": 1,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  },
+  {
+    "run": "r02-C",
+    "commits": 14,
+    "done": 0.934,
+    "now": 1,
+    "next": 0.857,
+    "steers": 1,
+    "skipped": 0.905,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  },
+  {
+    "run": "r03-A",
+    "commits": 15,
+    "done": 1,
+    "now": 1,
+    "next": 1,
+    "steers": 1,
+    "skipped": 1,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  },
+  {
+    "run": "r03-B",
+    "commits": 13,
+    "done": 1,
+    "now": 1,
+    "next": 1,
+    "steers": 1,
+    "skipped": 1,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  },
+  {
+    "run": "r03-C",
+    "commits": 12,
+    "done": 1,
+    "now": 1,
+    "next": 1,
+    "steers": 1,
+    "skipped": 1,
+    "notesCommitsWithNotes": 0,
+    "notesMeanCommitsSinceChange": null
+  }
+]

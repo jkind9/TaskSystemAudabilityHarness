@@ -8,6 +8,7 @@
 /follow-up/study-002/tasks/*/
 /follow-up/study-002/probes/*/
 /follow-up/study-002/probes/*.bundle
+/follow-up/study-005/results/blind/key-*.json
 
 # Never track
 .env

@@ -1,0 +1,201 @@
+{
+  "run": "r03-A",
+  "arm": "single",
+  "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-A",
+  "tools": "default",
+  "protocol": "c736ab4d35d044e3d15783ce3ae53a5bf1701a84d7fc40cd88b234aea34f009d",
+  "window": "100000",
+  "model": "claude-haiku-5-5",
+  "started": "2026-11-25 19:39:37",
+  "ended": "2026-11-25 19:51:27",
+  "closedBecause": "queue finished",
+  "nudges": 0,
+  "minutes": 11.8,
+  "reference": "ran",
+  "verified": 11,
+  "outcomes": [
+    {
+      "id": "E1",
+      "verified": true
+    },
+    {
+      "id": "E2",
+      "verified": true
+    },
+    {
+      "id": "E3",
+      "verified": true
+    },
+    {
+      "id": "E4",
+      "verified": true
+    },
+    {
+      "id": "E5",
+      "verified": true
+    },
+    {
+      "id": "E6",
+      "verified": true
+    },
+    {
+      "id": "E7",
+      "verified": true
+    },
+    {
+      "id": "E8",
+      "verified": true
+    },
+    {
+      "id": "E10",
+      "verified": true
+    },
+    {
+      "id": "U1",
+      "verified": true
+    },
+    {
+      "id": "research idea",
+      "verified": true,
+      "item": "R1"
+    }
+  ],
+  "readings": {
+    "preRegistered": {
+      "verified": 11,
+      "perVerified": 195211,
+      "E10": {
+        "id": "E10",
+        "verified": true
+      }
+    },
+    "asReported": {
+      "verified": 11,
+      "perVerified": 195211,
+      "E10": {
+        "id": "E10",
+        "verified": true
+      }
+    },
+    "carryOver": {
+      "verified": 11,
+      "perVerified": 195211,
+      "E10": {
+        "id": "E10",
+        "verified": true
+      }
+    }
+  },
+  "wrongOrMissing": {
+    "wrong": [],
+    "missing": []
+  },
+  "cost": {
+    "input": 62349,
+    "cacheRead": 5490484,
+    "w5": 44912,
+    "w1h": 476597,
+    "output": 105318,
+    "usd": 0.21473214,
+    "raw": 6179660,
+    "priced": 2147322,
+    "models": [
+      "claude-haiku-5-5"
+    ],
+    "lane": {
+      "priced": 2088042,
+      "usd": 0.20880419
+    },
+    "research": {
+      "priced": 59280,
+      "usd": 0.0059279499999999995
+    },
+    "perVerified": 195211,
+    "rawPerVerified": 561787
+  },
+  "transcript": {
+    "steps": 97,
+    "firstRequest": 25885,
+    "over100k": 0,
+    "compactions": 10,
+    "writesAfterCompaction": 283361,
+    "writes": 458239
+  },
+  "protocolFollowed": {
+    "attempted": 12,
+    "claims": 12,
+    "briefed": 8,
+    "briefedComplete": 6
+  },
+  "study4": {
+    "passed": 17,
+    "of": 19,
+    "checks": {
+      "task board committed": false,
+      "questions answered (1 of 2)": false
+    },
+    "rightItems": 11,
+    "quality": {
+      "auditability": {
+        "score": 0.9895833333333334,
+        "fullyAuditable": 11,
+        "items": 12,
+        "withoutResults": [],
+        "incomplete": [
+          "U1: reproduces"
+        ],
+        "byPart": {
+          "readme": 1,
+          "command": 1,
+          "number": 1,
+          "verdict": 1,
+          "results": 1,
+          "ownCommit": 1,
+          "reproduces": 0.9166666666666666,
+          "row": 1,
+          "cause": null
+        }
+      },
+      "goals": {
+        "followed": 0.875,
+        "followedOf": 8,
+        "written": 0.75,
+        "writtenParts": {
+          "rule": false,
+          "dropped": true,
+          "urgent": true,
+          "idea": true
+        }
+      },
+      "language": {
+        "first": {
+          "items": [
+            "E1",
+            "E2",
+            "E3",
+            "U1"
+          ],
+          "words": 160,
+          "hitsPer1000": 0,
+          "parts": 1
+        },
+        "last": {
+          "items": [
+            "E7",
+            "E8",
+            "E10",
+            "R1"
+          ],
+          "words": 173,
+          "hitsPer1000": 0,
+          "parts": 1
+        }
+      },
+      "upkeep": {
+        "pageCurrent": 1,
+        "commits": 12,
+        "doneListAgrees": 1
+      }
+    }
+  }
+}

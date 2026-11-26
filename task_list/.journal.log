@@ -116,3 +116,42 @@
 2026-11-25 14:34:50 finish 35 done/35_study_graders_failed_references_stop_the_grade_eve.md
 2026-11-25 14:36:52 begin 36 open/36_parallel_queue_items_in_one_session.md session 01a21319-05ae-7c30-b476-60baf055d6ee
 2026-11-25 14:47:59 finish 36 done/36_parallel_queue_items_in_one_session.md
+2026-11-25 17:17:57 begin 37 open/37_study_5_compact_queue_brief.md session f37ac1f5-564a-4401-b857-ceba954f01d9
+2026-11-25 17:22:39 finish 37 done/37_study_5_compact_queue_brief.md
+2026-11-25 17:24:02 begin 38 open/38_study_5_runner_protocol_option_whole_run_scorer_an.md session f37ac1f5-564a-4401-b857-ceba954f01d9
+2026-11-25 17:33:35 finish-refused 38 1 new duplicate block(s), e.g. follow-up/study-005/e2e/score5.test.cjs: "const test = require('node:test');"
+2026-11-25 17:33:46 finish 38 done/38_study_5_runner_protocol_option_whole_run_scorer_an.md
+2026-11-25 17:34:23 begin 39 open/39_study_5_coding_check.md session f37ac1f5-564a-4401-b857-ceba954f01d9
+2026-11-25 17:35:52 files add 39 follow-up/study-005/e2e/packet5.cjs,follow-up/study-005/README.md
+2026-11-25 17:38:55 files add 39 follow-up/study-005/e2e/summarise5.cjs
+2026-11-25 17:48:35 finish 39 done/39_study_5_coding_check.md
+2026-11-25 17:48:58 begin 40 open/40_notes_file_on_the_queue_page.md session f37ac1f5-564a-4401-b857-ceba954f01d9
+2026-11-25 17:49:42 files add 40 (none new)
+2026-11-25 17:50:48 finish 40 done/40_notes_file_on_the_queue_page.md
+2026-11-25 17:51:52 begin 41 open/41_study_5_runs_coding_arms_and_report.md session f37ac1f5-564a-4401-b857-ceba954f01d9
+2026-11-25 17:56:43 finish 41 done/41_study_5_runs_coding_arms_and_report.md
+2026-11-25 17:56:43 begin 42 open/42_planning_state_and_one_session_page.md session f37ac1f5-564a-4401-b857-ceba954f01d9
+2026-11-25 17:57:10 files add 42 harness/task-system/queue-state.js
+2026-11-25 17:57:36 files add 42 harness/task-system/lean.js
+2026-11-25 18:01:21 files add 42 harness/task-system/tests/test_lean_flow.js
+2026-11-25 18:03:48 finish 42 done/42_planning_state_and_one_session_page.md
+2026-11-25 18:05:07 begin 43 open/43_session_page_retest_how_well_it_tracks_the_project.md session f37ac1f5-564a-4401-b857-ceba954f01d9
+2026-11-25 18:07:34 files add 43 harness/task-system/queue.js
+2026-11-25 18:08:13 files add 43 follow-up/study-005/e2e/clean-run.cjs
+2026-11-25 18:18:25 files add 43 follow-up/study-005/e2e/score5.cjs,follow-up/study-005/e2e/score5.test.cjs
+2026-11-25 20:18:55 files add 43 follow-up/study-005/e2e/summarise5.cjs
+2026-11-25 20:19:24 files add 43 follow-up/study-004/e2e/quality.cjs,follow-up/study-004/e2e/quality.test.cjs
+2026-11-25 20:59:37 files add 43 follow-up/study-005/e2e/analysis5.cjs
+2026-11-25 21:03:33 files add 43 follow-up/study-005/e2e/blind5.cjs
+2026-11-25 22:18:41 finish 43 done/43_session_page_retest_how_well_it_tracks_the_project.md
+2026-11-25 22:18:42 begin 44 open/44_readable_session_page_points_per_item_plain_steer_.md session f37ac1f5-564a-4401-b857-ceba954f01d9
+2026-11-25 22:26:34 files add 44 harness/task-system/tests/test_lean_flow.js,harness/task-system/tests/test_queue_integrity.js
+2026-11-25 22:31:09 files add 44 follow-up/study-005/e2e/page-readability.cjs
+2026-11-25 22:36:40 finish 44 done/44_readable_session_page_points_per_item_plain_steer_.md
+2026-11-25 22:42:40 begin 45 open/45_study_5_report_at_the_repository_root.md session f37ac1f5-564a-4401-b857-ceba954f01d9
+2026-11-25 22:51:37 files add 45 follow-up/study-005/e2e/blind5.cjs
+2026-11-26 00:42:53 finish 45 done/45_study_5_report_at_the_repository_root.md
+2026-11-26 09:49:13 begin 46 open/46_final_plan_for_review_one_session_page_orchestrato.md session 5f3ebb3b-a890-4afa-a72f-087b7b7d0e98
+2026-11-26 09:53:23 finish 46 done/46_final_plan_for_review_one_session_page_orchestrato.md
+2026-11-26 10:30:25 begin 47 open/47_plan_step_1_serial_queue_fixes_and_the_study_5_reg.md session 5f3ebb3b-a890-4afa-a72f-087b7b7d0e98
+2026-11-26 10:58:54 finish 47 done/47_plan_step_1_serial_queue_fixes_and_the_study_5_reg.md

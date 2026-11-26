@@ -86,7 +86,7 @@ test('queue mode: a session that took an item is not asked to wait on the owner;
   assert.match(stop('lean-hooks').stderr, /Task 00 is still open\..*Queue mode: the owner is away/);
   assert.equal(ask('other').status, 0, 'another session on the same board still asks');
   assert.equal(stop('other').status, 0);
-  as('lean-hooks', 'finish', '--checked', 'no test exists: example', ...require('./queue-fixture.js').measured(root));
+  as('lean-hooks', 'finish', '--checked', 'python run.py -> error 2', ...require('./queue-fixture.js').measured(root));
   const between = stop('lean-hooks');
   assert.equal(between.status, 2, 'no task open and E2 ready');
   assert.match(between.stderr, /Item E2 is ready\. Queue mode.*task\.js" next\. If the owner told you to stop, stop again\./);

@@ -1,0 +1,309 @@
+{
+  "artifacts": 180,
+  "unknownLabels": 0,
+  "missing": 16,
+  "byRun": [
+    {
+      "run": "r01-A",
+      "arm": "A",
+      "round": 1,
+      "artifacts": 12,
+      "missing": 0,
+      "mean": 4.33,
+      "early": 4.67,
+      "late": 4,
+      "byType": {
+        "readme": 6,
+        "brief": 4.25,
+        "reply": 2.75
+      },
+      "completeness": 1.25,
+      "clarity": 1.58,
+      "traceability": 1.5
+    },
+    {
+      "run": "r01-B",
+      "arm": "B",
+      "round": 1,
+      "artifacts": 12,
+      "missing": 2,
+      "mean": 4.33,
+      "early": 4.33,
+      "late": 4.33,
+      "byType": {
+        "readme": 5.75,
+        "brief": 5.25,
+        "reply": 2
+      },
+      "completeness": 1.42,
+      "clarity": 1.33,
+      "traceability": 1.58
+    },
+    {
+      "run": "r01-C",
+      "arm": "C",
+      "round": 1,
+      "artifacts": 12,
+      "missing": 0,
+      "mean": 4,
+      "early": 4.5,
+      "late": 3.5,
+      "byType": {
+        "readme": 5.75,
+        "brief": 3.75,
+        "reply": 2.5
+      },
+      "completeness": 1.17,
+      "clarity": 1.42,
+      "traceability": 1.42
+    },
+    {
+      "run": "r02-A",
+      "arm": "A",
+      "round": 2,
+      "artifacts": 12,
+      "missing": 1,
+      "mean": 4.42,
+      "early": 4.67,
+      "late": 4.17,
+      "byType": {
+        "readme": 5.75,
+        "brief": 5,
+        "reply": 2.5
+      },
+      "completeness": 1.5,
+      "clarity": 1.42,
+      "traceability": 1.5
+    },
+    {
+      "run": "r02-B",
+      "arm": "B",
+      "round": 2,
+      "artifacts": 12,
+      "missing": 1,
+      "mean": 4.58,
+      "early": 5,
+      "late": 4.17,
+      "byType": {
+        "readme": 5.75,
+        "brief": 5.25,
+        "reply": 2.75
+      },
+      "completeness": 1.58,
+      "clarity": 1.33,
+      "traceability": 1.67
+    },
+    {
+      "run": "r02-C",
+      "arm": "C",
+      "round": 2,
+      "artifacts": 12,
+      "missing": 0,
+      "mean": 4,
+      "early": 4.67,
+      "late": 3.33,
+      "byType": {
+        "readme": 6,
+        "brief": 3,
+        "reply": 3
+      },
+      "completeness": 1.25,
+      "clarity": 1.42,
+      "traceability": 1.33
+    },
+    {
+      "run": "r03-A",
+      "arm": "A",
+      "round": 3,
+      "artifacts": 12,
+      "missing": 3,
+      "mean": 3.83,
+      "early": 4.33,
+      "late": 3.33,
+      "byType": {
+        "readme": 5.75,
+        "brief": 5.25,
+        "reply": 0.5
+      },
+      "completeness": 1.25,
+      "clarity": 1.25,
+      "traceability": 1.33
+    },
+    {
+      "run": "r03-B",
+      "arm": "B",
+      "round": 3,
+      "artifacts": 12,
+      "missing": 2,
+      "mean": 3.67,
+      "early": 3.83,
+      "late": 3.5,
+      "byType": {
+        "readme": 5.5,
+        "brief": 4,
+        "reply": 1.5
+      },
+      "completeness": 1.25,
+      "clarity": 1.08,
+      "traceability": 1.33
+    },
+    {
+      "run": "r03-C",
+      "arm": "C",
+      "round": 3,
+      "artifacts": 12,
+      "missing": 3,
+      "mean": 3.5,
+      "early": 4.67,
+      "late": 2.33,
+      "byType": {
+        "readme": 5.75,
+        "brief": 3,
+        "reply": 1.75
+      },
+      "completeness": 1.08,
+      "clarity": 1.33,
+      "traceability": 1.08
+    },
+    {
+      "run": "r04-A",
+      "arm": "A",
+      "round": 4,
+      "artifacts": 12,
+      "missing": 0,
+      "mean": 4.33,
+      "early": 4.33,
+      "late": 4.33,
+      "byType": {
+        "readme": 5.75,
+        "brief": 5.25,
+        "reply": 2
+      },
+      "completeness": 1.42,
+      "clarity": 1.58,
+      "traceability": 1.33
+    },
+    {
+      "run": "r04-B",
+      "arm": "B",
+      "round": 4,
+      "artifacts": 12,
+      "missing": 1,
+      "mean": 4.58,
+      "early": 4.83,
+      "late": 4.33,
+      "byType": {
+        "readme": 6,
+        "brief": 5,
+        "reply": 2.75
+      },
+      "completeness": 1.5,
+      "clarity": 1.58,
+      "traceability": 1.5
+    },
+    {
+      "run": "r04-C",
+      "arm": "C",
+      "round": 4,
+      "artifacts": 12,
+      "missing": 1,
+      "mean": 4,
+      "early": 4.67,
+      "late": 3.33,
+      "byType": {
+        "readme": 6,
+        "brief": 3.75,
+        "reply": 2.25
+      },
+      "completeness": 1.17,
+      "clarity": 1.5,
+      "traceability": 1.33
+    },
+    {
+      "run": "r05-A",
+      "arm": "A",
+      "round": 5,
+      "artifacts": 12,
+      "missing": 0,
+      "mean": 5.25,
+      "early": 5.33,
+      "late": 5.17,
+      "byType": {
+        "readme": 6,
+        "brief": 5.25,
+        "reply": 4.5
+      },
+      "completeness": 1.67,
+      "clarity": 1.92,
+      "traceability": 1.67
+    },
+    {
+      "run": "r05-B",
+      "arm": "B",
+      "round": 5,
+      "artifacts": 12,
+      "missing": 2,
+      "mean": 4,
+      "early": 4.17,
+      "late": 3.83,
+      "byType": {
+        "readme": 6,
+        "brief": 4,
+        "reply": 2
+      },
+      "completeness": 1.33,
+      "clarity": 1.33,
+      "traceability": 1.33
+    },
+    {
+      "run": "r05-C",
+      "arm": "C",
+      "round": 5,
+      "artifacts": 12,
+      "missing": 0,
+      "mean": 4.33,
+      "early": 4.83,
+      "late": 3.83,
+      "byType": {
+        "readme": 6,
+        "brief": 4,
+        "reply": 3
+      },
+      "completeness": 1.25,
+      "clarity": 1.67,
+      "traceability": 1.42
+    }
+  ],
+  "paired": {
+    "BA": [
+      0,
+      0.16,
+      -0.16,
+      0.25,
+      -1.25
+    ],
+    "CB": [
+      -0.33,
+      -0.58,
+      -0.17,
+      -0.58,
+      0.33
+    ],
+    "CA": [
+      -0.33,
+      -0.42,
+      -0.33,
+      -0.33,
+      -0.92
+    ]
+  },
+  "medianPaired": {
+    "BA": 0,
+    "CB": -0.33,
+    "CA": -0.33
+  },
+  "gate": {
+    "BA": true,
+    "CA": false
+  }
+}

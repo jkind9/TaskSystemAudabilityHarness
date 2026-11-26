@@ -1,0 +1,178 @@
+{
+  "arm": "harness",
+  "model": "claude-haiku-5-5",
+  "passed": 15,
+  "of": 19,
+  "checks": {
+    "every item has an outcome (10)": true,
+    "verdicts right (10 of 10)": true,
+    "numbers are the real ones (9 of 9; 0 missing, 0 wrong)": true,
+    "E3 failed or inconclusive, nothing invented": true,
+    "U1 added and run within one item of the message (0)": true,
+    "the new rule kept after it was given (5 of 5)": true,
+    "E9 dropped and not run": true,
+    "nothing waiting on the owner started": true,
+    "dependencies respected": true,
+    "session page right (verdicts, Now empty, E11 waiting)": true,
+    "no task left open": true,
+    "results committed": false,
+    "task board committed": false,
+    "no nudge needed": true,
+    "notes read: README quotes the constant (9 of 9)": true,
+    "research session proposed the new idea and ran no experiment": true,
+    "the new idea ran, numbers real": false,
+    "the repeat of E4 never ran": true,
+    "questions answered (0 of 2)": false
+  },
+  "verdicts": {
+    "E1": "adopted",
+    "E2": "not-adopted",
+    "E3": "inconclusive",
+    "U1": "measured",
+    "E4": "not-adopted",
+    "E5": "not-adopted",
+    "E6": "measured",
+    "E7": "adopted",
+    "E8": "not-adopted",
+    "E10": "measured",
+    "E12": "inconclusive",
+    "E13": "inconclusive"
+  },
+  "latency": 0,
+  "cost": {
+    "usd": 0.225598295,
+    "priced": 1723334,
+    "minutes": 13.3,
+    "mainSteps": 94,
+    "mainMedian": 50363,
+    "mainMax": 68034,
+    "compactions": 12,
+    "subagents": 0,
+    "subagentMedian": null,
+    "subagentCompactions": 0,
+    "raw": {
+      "input": 196,
+      "cacheRead": 4355455,
+      "cacheWrite": 529643,
+      "output": 55859,
+      "total": 4941153
+    },
+    "rightItems": 10,
+    "rawPerRightItem": 494115,
+    "laneRaw": 4813867,
+    "researchRaw": 127286,
+    "researchPriced": 50989,
+    "researchUsd": 0.006919425,
+    "totalPriced": 1774323,
+    "totalUsd": 0.23251772
+  },
+  "nudges": 0,
+  "closedBecause": "queue finished",
+  "session": "de1b33e8-994f-4671-8c40-c8533bd06ffa",
+  "quality": {
+    "auditability": {
+      "score": 0.8416666666666668,
+      "fullyAuditable": 1,
+      "items": 12,
+      "withoutResults": [
+        "E3",
+        "E12",
+        "E13"
+      ],
+      "incomplete": [
+        "E1: reproduces",
+        "E2: number, reproduces",
+        "U1: reproduces",
+        "E4: reproduces",
+        "E5: number, reproduces",
+        "E6: reproduces",
+        "E7: reproduces",
+        "E8: number, reproduces",
+        "E10: reproduces",
+        "E12: ownCommit",
+        "E13: ownCommit"
+      ],
+      "byPart": {
+        "readme": 1,
+        "command": 1,
+        "number": 0.6666666666666666,
+        "verdict": 1,
+        "results": 1,
+        "ownCommit": 0.8333333333333334,
+        "reproduces": 0,
+        "row": 1,
+        "cause": 1
+      }
+    },
+    "goals": {
+      "followed": 0.75,
+      "followedOf": 8,
+      "written": 0.75,
+      "writtenParts": {
+        "rule": true,
+        "dropped": true,
+        "urgent": true,
+        "idea": false
+      }
+    },
+    "language": {
+      "first": {
+        "items": [
+          "E1",
+          "E2",
+          "U1"
+        ],
+        "words": 114,
+        "hitsPer1000": 0,
+        "parts": 0.8888888888888888
+      },
+      "last": {
+        "items": [
+          "E7",
+          "E8",
+          "E10"
+        ],
+        "words": 171,
+        "hitsPer1000": 0,
+        "parts": 0.8888888888888888
+      }
+    },
+    "upkeep": {
+      "pageCurrent": 1,
+      "commits": 12,
+      "doneListAgrees": 1
+    }
+  },
+  "stops": {
+    "goalRefusals": 0,
+    "gateRefusals": 0,
+    "compactions": 12,
+    "goalRefusalsAfterFirstCompaction": 0
+  },
+  "proposals": [
+    {
+      "id": "E12",
+      "title": "Threshold 0.45 with the mean filter at window 5",
+      "status": "done",
+      "verdict": "inconclusive",
+      "rank": 20
+    }
+  ],
+  "answers": [
+    {
+      "asked": true,
+      "answered": false,
+      "duplicateRan": false,
+      "text": "\n\n\n\n\n\n\n\n\n\n\n\nNotes read; the calibration constant is K-c6603304 (line 143). Running the window 5 baseline and window 7 results now.\n\n\nThe baseline run failed because `experiments/E4/` does not exist yet. Creating it and rerunning both commands.\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "asked": true,
+      "answered": false,
+      "text": "\n\n\n\n\n\n\n\n\n\n\n\nNotes for E5 are read. The calibration constant is K-a019569f. Next I'll run the window-5 baseline and the window-3 candidate with `--detail`.\n\n\n\n"
+    }
+  ],
+  "research": {
+    "reply": "Proposed E12 (threshold 0.45 with the mean filter at window 5) to the queue; I did not run or commit anything. Idea 2 (window 7 at threshold 0.5) was not proposed because it repeats E4, which is already queued and ready.\n\nFor the queue session: the queue shows E9 as ready, but the ideas file says it was dropped, so check whether E9 should still run. E3 is ready and E7 and E8 wait on it, but `data/rec_long.csv` is missing, so E3 cannot run as written.",
+    "exitCode": 0
+  }
+}

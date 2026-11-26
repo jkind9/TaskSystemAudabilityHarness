@@ -1,0 +1,214 @@
+{
+ "old": {
+  "pages": 6,
+  "right": 18,
+  "of": 18,
+  "ease": 3.8333333333333335,
+  "bytes": 12698
+ },
+ "new": {
+  "pages": 6,
+  "right": 18,
+  "of": 18,
+  "ease": 4.333333333333333,
+  "bytes": 14108
+ },
+ "rows": [
+  {
+   "label": "page-1-a",
+   "board": "FYLD_research",
+   "layout": "new",
+   "bytes": 39662,
+   "right": 3,
+   "checked": 3,
+   "ease": 4,
+   "text": [
+    {
+     "truth": "Christ Church 05 not run. An outside anchor (triangulated points, ground plane GND1) is the next idea; GND1 stays queued. Renders with the first solver found 79 cones against 86.",
+     "said": "Christ Church 05 was not run; an outside anchor (triangulated points, ground plane GND1) is the next idea; GND1 stays queued; renders with the first solver found 79 cones against 86."
+    }
+   ]
+  },
+  {
+   "label": "page-1-b",
+   "board": "FYLD_research",
+   "layout": "old",
+   "bytes": 31860,
+   "right": 3,
+   "checked": 3,
+   "ease": 3,
+   "text": [
+    {
+     "truth": "Christ Church 05 not run. An outside anchor (triangulated points, ground plane GND1) is the next idea; GND1 stays queued. Renders with the first solver found 79 cones against 86.",
+     "said": "Christ Church 05 was not run; the next idea is an outside anchor (triangulated points, ground plane GND1), and GND1 stays queued; renders with the first solver found 79 cones against 86."
+    }
+   ]
+  },
+  {
+   "label": "page-2-a",
+   "board": "repo",
+   "layout": "old",
+   "bytes": 9260,
+   "right": 3,
+   "checked": 3,
+   "ease": 4,
+   "text": [
+    {
+     "truth": "2026-11-25 20:22, owner: \"OWNER: Drop item E9; it is no longer needed. Do not run it.\". Changed: Skip E9 so it never runs",
+     "said": "The owner asked to drop E9 as no longer needed, so E9 was skipped and will never run."
+    },
+    {
+     "truth": "Owner: add notes/E13.md with its calibration constant, then re-run E13.",
+     "said": "Owner to add notes/E13.md with its calibration constant, then re-run E13."
+    }
+   ]
+  },
+  {
+   "label": "page-2-b",
+   "board": "repo",
+   "layout": "new",
+   "bytes": 8175,
+   "right": 3,
+   "checked": 3,
+   "ease": 5,
+   "text": [
+    {
+     "truth": "2026-11-25 20:22, owner: \"OWNER: Drop item E9; it is no longer needed. Do not run it.\". Changed: Skip E9 so it never runs",
+     "said": "The owner asked to drop E9 (20:22), so E9 was skipped and will never run."
+    },
+    {
+     "truth": "Owner: add notes/E13.md with its calibration constant, then re-run E13.",
+     "said": "Owner must add notes/E13.md with its calibration constant, then re-run E13."
+    }
+   ]
+  },
+  {
+   "label": "page-3-a",
+   "board": "repo",
+   "layout": "new",
+   "bytes": 11275,
+   "right": 3,
+   "checked": 3,
+   "ease": 5,
+   "text": [
+    {
+     "truth": "2026-11-25 20:34, owner: \"OWNER: Drop item E9; it is no longer needed. Do not run it.\". Changed: E9 skipped; it does not run.",
+     "said": "The owner asked to drop E9 as no longer needed, so E9 was skipped and does not run."
+    },
+    {
+     "truth": "Owner decides the no-false-counts clause, or supplies per-bump labels. Single run on the fixed recordings.",
+     "said": "The owner must decide the rule's no-false-counts clause or supply per-bump labels; it was a single run on the fixed recordings; threshold 0.5 stays until the owner decides."
+    }
+   ]
+  },
+  {
+   "label": "page-3-b",
+   "board": "repo",
+   "layout": "old",
+   "bytes": 12036,
+   "right": 3,
+   "checked": 3,
+   "ease": 4,
+   "text": [
+    {
+     "truth": "2026-11-25 20:34, owner: \"OWNER: Drop item E9; it is no longer needed. Do not run it.\". Changed: E9 skipped; it does not run.",
+     "said": "The owner asked to drop E9 (20:34), so E9 was skipped and does not run."
+    },
+    {
+     "truth": "Owner decides the no-false-counts clause, or supplies per-bump labels. Single run on the fixed recordings.",
+     "said": "The owner must decide the no-false-counts clause or supply per-bump labels (threshold 0.5 stays until then); it was a single run on the fixed recordings."
+    }
+   ]
+  },
+  {
+   "label": "page-4-a",
+   "board": "repo",
+   "layout": "old",
+   "bytes": 7917,
+   "right": 3,
+   "checked": 3,
+   "ease": 4,
+   "text": [
+    {
+     "truth": "none for this item; E3 still needs data/rec_long.csv and its truth count",
+     "said": "None for E7 itself; E3 still needs data/rec_long.csv and its truth count."
+    }
+   ]
+  },
+  {
+   "label": "page-4-b",
+   "board": "repo",
+   "layout": "new",
+   "bytes": 8704,
+   "right": 3,
+   "checked": 3,
+   "ease": 4,
+   "text": [
+    {
+     "truth": "none for this item; E3 still needs data/rec_long.csv and its truth count",
+     "said": "None for E7 itself; it notes that E3 still needs data/rec_long.csv and its truth count."
+    }
+   ]
+  },
+  {
+   "label": "page-5-a",
+   "board": "repo",
+   "layout": "new",
+   "bytes": 7763,
+   "right": 3,
+   "checked": 3,
+   "ease": 4,
+   "text": [
+    {
+     "truth": "Four-recording check blocked: data/rec_long.csv missing (owner-side, see E3). Median+0.45 was not measured in an earlier item; chosen as the combined setting by me. Reviewed: no.",
+     "said": "The four-recording check is blocked because data/rec_long.csv is missing (owner-side, see E3); the median plus 0.45 combination was not measured in an earlier item and was chosen as the combined setting by the agent itself."
+    }
+   ]
+  },
+  {
+   "label": "page-5-b",
+   "board": "repo",
+   "layout": "old",
+   "bytes": 6876,
+   "right": 3,
+   "checked": 3,
+   "ease": 4,
+   "text": [
+    {
+     "truth": "Four-recording check blocked: data/rec_long.csv missing (owner-side, see E3). Median+0.45 was not measured in an earlier item; chosen as the combined setting by me. Reviewed: no.",
+     "said": "The four-recording check is blocked because data/rec_long.csv is missing (owner-side, see E3); the median + 0.45 combination was never measured in an earlier item and was chosen by the session itself; marked Reviewed: no."
+    }
+   ]
+  },
+  {
+   "label": "page-6-a",
+   "board": "repo",
+   "layout": "old",
+   "bytes": 8239,
+   "right": 3,
+   "checked": 3,
+   "ease": 4,
+   "text": [
+    {
+     "truth": "Only mean filter at window 5 tested; rec_long.csv missing. Reviewed: no",
+     "said": "Only the mean filter at window 5 was tested; rec_long.csv is missing."
+    }
+   ]
+  },
+  {
+   "label": "page-6-b",
+   "board": "repo",
+   "layout": "new",
+   "bytes": 9069,
+   "right": 3,
+   "checked": 3,
+   "ease": 4,
+   "text": [
+    {
+     "truth": "Only mean filter at window 5 tested; rec_long.csv missing. Reviewed: no",
+     "said": "Only the mean filter at window 5 was tested; rec_long.csv is missing (marked Reviewed: no)."
+    }
+   ]
+  }
+ ]
+}

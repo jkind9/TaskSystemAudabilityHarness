@@ -1,0 +1,130 @@
+[
+  {
+    "rows": 1,
+    "notes": "repeated",
+    "arm": "A control",
+    "bytes": 1871,
+    "medianMs": 59,
+    "p95Ms": 60
+  },
+  {
+    "rows": 1,
+    "notes": "repeated",
+    "arm": "B variant",
+    "bytes": 1885,
+    "medianMs": 59,
+    "p95Ms": 61
+  },
+  {
+    "rows": 1,
+    "notes": "distinct",
+    "arm": "A control",
+    "bytes": 1881,
+    "medianMs": 59,
+    "p95Ms": 61
+  },
+  {
+    "rows": 1,
+    "notes": "distinct",
+    "arm": "B variant",
+    "bytes": 1895,
+    "medianMs": 59,
+    "p95Ms": 63
+  },
+  {
+    "rows": 20,
+    "notes": "repeated",
+    "arm": "A control",
+    "bytes": 3263,
+    "medianMs": 64,
+    "p95Ms": 67
+  },
+  {
+    "rows": 20,
+    "notes": "repeated",
+    "arm": "B variant",
+    "bytes": 2156,
+    "medianMs": 65,
+    "p95Ms": 68
+  },
+  {
+    "rows": 20,
+    "notes": "distinct",
+    "arm": "A control",
+    "bytes": 3485,
+    "medianMs": 66,
+    "p95Ms": 69
+  },
+  {
+    "rows": 20,
+    "notes": "distinct",
+    "arm": "B variant",
+    "bytes": 3499,
+    "medianMs": 66,
+    "p95Ms": 70
+  },
+  {
+    "rows": 100,
+    "notes": "repeated",
+    "arm": "A control",
+    "bytes": 9187,
+    "medianMs": 84,
+    "p95Ms": 93
+  },
+  {
+    "rows": 100,
+    "notes": "repeated",
+    "arm": "B variant",
+    "bytes": 3360,
+    "medianMs": 83,
+    "p95Ms": 87
+  },
+  {
+    "rows": 100,
+    "notes": "distinct",
+    "arm": "A control",
+    "bytes": 10371,
+    "medianMs": 84,
+    "p95Ms": 91
+  },
+  {
+    "rows": 100,
+    "notes": "distinct",
+    "arm": "B variant",
+    "bytes": 10385,
+    "medianMs": 84,
+    "p95Ms": 95
+  },
+  {
+    "rows": 500,
+    "notes": "repeated",
+    "arm": "A control",
+    "bytes": 39587,
+    "medianMs": 179,
+    "p95Ms": 197
+  },
+  {
+    "rows": 500,
+    "notes": "repeated",
+    "arm": "B variant",
+    "bytes": 10160,
+    "medianMs": 178,
+    "p95Ms": 186
+  },
+  {
+    "rows": 500,
+    "notes": "distinct",
+    "arm": "A control",
+    "bytes": 46371,
+    "medianMs": 177,
+    "p95Ms": 183
+  },
+  {
+    "rows": 500,
+    "notes": "distinct",
+    "arm": "B variant",
+    "bytes": 46385,
+    "medianMs": 179,
+    "p95Ms": 184
+  }
+]

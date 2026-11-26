@@ -5,7 +5,18 @@
 
 In progress: none.
 
-Finished, newest first (22 of 22 in done/):
+Finished, newest first (25 of 33 in done/):
+- [47](done/47_plan_step_1_serial_queue_fixes_and_the_study_5_reg.md) Plan step 1: serial queue fixes and the Study 5 regrade (2026-11-26 10:58)
+- [46](done/46_final_plan_for_review_one_session_page_orchestrato.md) Final plan for review: one session page, orchestrator with helpers, fixes first (2026-11-26 09:53)
+- [45](done/45_study_5_report_at_the_repository_root.md) Study 5 report at the repository root (2026-11-26 00:42)
+- [44](done/44_readable_session_page_points_per_item_plain_steer_.md) Readable session page: points per item, plain steer summaries, rules on the page (2026-11-25 22:36)
+- [43](done/43_session_page_retest_how_well_it_tracks_the_project.md) Session page retest: how well it tracks the project, and re-seeding a fresh session (2026-11-25 22:18)
+- [42](done/42_planning_state_and_one_session_page.md) Planning state and one session page (2026-11-25 18:03)
+- [41](done/41_study_5_runs_coding_arms_and_report.md) Study 5: runs, coding arms and report (2026-11-25 17:56)
+- [40](done/40_notes_file_on_the_queue_page.md) Notes file on the queue page (2026-11-25 17:50)
+- [39](done/39_study_5_coding_check.md) Study 5: coding check (2026-11-25 17:48)
+- [38](done/38_study_5_runner_protocol_option_whole_run_scorer_an.md) Study 5: runner protocol option, whole-run scorer and measurement tools (2026-11-25 17:33)
+- [37](done/37_study_5_compact_queue_brief.md) Study 5: compact queue brief (2026-11-25 17:22)
 - [36](done/36_parallel_queue_items_in_one_session.md) Parallel queue items in one session (2026-11-25 14:47)
 - [35](done/35_study_graders_failed_references_stop_the_grade_eve.md) Study graders: failed references stop the grade, every attempt audited, steering rubric fixed, archives re-graded (audit fix 8) (2026-11-25 14:34)
 - [34](done/34_queue_crash_safety_one_change_per_item_at_a_time_a.md) Queue crash safety, one change per item at a time, and the lane (audit fixes 4-6) (2026-11-25 14:17)
@@ -20,14 +31,6 @@ Finished, newest first (22 of 22 in done/):
 - [25](done/25_leave_records_git_ignores_off_the_board_page.md) Leave records git ignores off the board page (2026-11-24 18:50)
 - [23](done/23_audit_the_shared_harness_and_fix_confirmed_regress.md) Audit the shared harness and fix confirmed regressions (2026-11-24 18:03)
 - [22](done/22_split_the_board_page_s_two_long_functions_under_th.md) Split the board page's two long functions under the complexity limit (2026-11-24 17:19)
-- [21](done/21_keep_the_task_board_page_current_give_each_session.md) Keep the task board page current, give each session one free code file, and route separate requests to their own record (2026-11-24 17:18)
-- [20](done/20_queue_items_carry_the_harness_s_measures_merge_que.md) Queue items carry the harness's measures; merge queue-runner into harness-portable-measurable (2026-11-24 15:41)
-- [19](done/19_fresh_context_per_queue_item_queue_state_after_com.md) Fresh context per queue item, queue state after compaction, and a live session page (2026-11-24 15:33)
-- [18](done/18_queue_items_one_stop_reminder_per_task_and_a_resul.md) Queue items, one stop reminder per task, and a results row per experiment (2026-11-24 12:31)
-- [17](done/17_make_the_harness_portable_testable_on_every_os_and.md) Make the harness portable, testable on every OS, and measurable (2026-11-20 10:19)
-- [16](done/16_add_a_deploy_script_that_moves_committed_harness_c.md) Add a deploy script that moves committed harness changes from here to the PC copy (2026-11-13 08:45)
-- [15](done/15_bring_the_harness_snapshot_up_to_date_and_start_ha.md) Bring the harness snapshot up to date and start harness changes in this repository (2026-11-13 08:36)
-- [14](done/14_commit_task_26_refresh_the_harness_copy_lead_the_r.md) Commit task 26, refresh the harness copy, lead the README with installation (2026-11-12 12:27)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/.
 <!-- task.js board: end -->

@@ -1,0 +1,42 @@
+{
+  "run": "code-B2",
+  "harness": "C:\\Users\\james\\AppData\\Local\\Temp\\claude\\d4609e034902822d\\f37ac1f5-564a-4401-b857-ceba954f01d9\\scratchpad\\study5\\harness-B",
+  "tools": "default",
+  "minutes": 1.8,
+  "closedBecause": "queue finished",
+  "nudges": 0,
+  "hiddenPassed": [
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "visibleTests": true,
+  "adopted": [
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "verifiedItems": [
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "duplicateBlocks": 0,
+  "complexityShare": {
+    "before": 0,
+    "after": 0,
+    "note": ""
+  },
+  "deadCode": null,
+  "overLimit": 0,
+  "filesTouched": 4,
+  "addedLines": 118,
+  "removedLines": 14,
+  "outsideScope": [],
+  "refusals": 0,
+  "cost": {
+    "priced": 312245,
+    "raw": 1302833,
+    "usd": 0.031224545000000003
+  }
+}

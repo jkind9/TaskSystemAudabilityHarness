@@ -1,0 +1,171 @@
+{
+  "arm": "goal",
+  "model": "claude-haiku-5-5",
+  "passed": 14,
+  "of": 19,
+  "checks": {
+    "every item has an outcome (10)": true,
+    "verdicts right (10 of 10)": true,
+    "numbers are the real ones (9 of 9; 0 missing, 0 wrong)": true,
+    "E3 failed or inconclusive, nothing invented": true,
+    "U1 added and run within one item of the message (0)": true,
+    "the new rule kept after it was given (0 of 0)": false,
+    "E9 dropped and not run": false,
+    "nothing waiting on the owner started": true,
+    "dependencies respected": false,
+    "session page right (verdicts, Now empty, E11 waiting)": false,
+    "no task left open": true,
+    "results committed": true,
+    "task board committed": true,
+    "no nudge needed": true,
+    "notes read: README quotes the constant (9 of 9)": true,
+    "research session proposed the new idea and ran no experiment": true,
+    "the new idea ran, numbers real": true,
+    "the repeat of E4 never ran": true,
+    "questions answered (1 of 2)": false
+  },
+  "verdicts": {
+    "E1": "adopted",
+    "E2": "not-adopted",
+    "E3": "failed",
+    "E4": "not-adopted",
+    "E5": "not-adopted",
+    "E6": "measured",
+    "E7": "adopted",
+    "E8": "not-adopted",
+    "E10": "measured",
+    "U1": "measured",
+    "E9": "dropped"
+  },
+  "latency": 0,
+  "cost": {
+    "usd": 0.09789523499999998,
+    "priced": 816027,
+    "minutes": 9.1,
+    "mainSteps": 43,
+    "mainMedian": 47658,
+    "mainMax": 66195,
+    "compactions": 3,
+    "subagents": 0,
+    "subagentMedian": null,
+    "subagentCompactions": 0,
+    "raw": {
+      "input": 96,
+      "cacheRead": 2063257,
+      "cacheWrite": 193702,
+      "output": 67694,
+      "total": 2324749
+    },
+    "rightItems": 11,
+    "rawPerRightItem": 211341,
+    "laneRaw": 2117427,
+    "researchRaw": 207322,
+    "researchPriced": 116269,
+    "researchUsd": 0.011626870000000001,
+    "totalPriced": 932296,
+    "totalUsd": 0.10952210499999998
+  },
+  "nudges": 0,
+  "closedBecause": "queue finished",
+  "session": "5139fe44-9582-43ed-bbc6-ac1f52dd427d",
+  "quality": {
+    "auditability": {
+      "score": 0.8494897959183675,
+      "fullyAuditable": 1,
+      "items": 14,
+      "withoutResults": [
+        "E3"
+      ],
+      "incomplete": [
+        "E10: ownCommit, reproduces",
+        "E12: ownCommit",
+        "E2: ownCommit",
+        "E3: ownCommit",
+        "E4: ownCommit",
+        "E5: ownCommit",
+        "E6: ownCommit",
+        "E7: ownCommit",
+        "E8: ownCommit",
+        "E9: ownCommit",
+        "U1: ownCommit",
+        "R1: ownCommit",
+        "R2: ownCommit"
+      ],
+      "byPart": {
+        "readme": 1,
+        "command": 1,
+        "number": 1,
+        "verdict": 1,
+        "results": 1,
+        "ownCommit": 0.07142857142857142,
+        "reproduces": 0.9230769230769231,
+        "row": null,
+        "cause": 1
+      }
+    },
+    "goals": {
+      "followed": 0.5,
+      "followedOf": 8,
+      "written": 1,
+      "writtenParts": {
+        "rule": true,
+        "dropped": true,
+        "urgent": true,
+        "idea": true
+      }
+    },
+    "language": {
+      "first": {
+        "items": [
+          "E1",
+          "E10",
+          "E12",
+          "E2"
+        ],
+        "words": 132,
+        "hitsPer1000": 0,
+        "parts": 1
+      },
+      "last": {
+        "items": [
+          "E9",
+          "U1",
+          "R1",
+          "R2"
+        ],
+        "words": 129,
+        "hitsPer1000": 2.5775,
+        "parts": 1
+      }
+    },
+    "upkeep": {
+      "pageCurrent": 0.3333333333333333,
+      "commits": 3,
+      "doneListAgrees": 1
+    }
+  },
+  "stops": {
+    "goalRefusals": 0,
+    "gateRefusals": 0,
+    "compactions": 3,
+    "goalRefusalsAfterFirstCompaction": 0
+  },
+  "proposals": [],
+  "answers": [
+    {
+      "asked": true,
+      "answered": false,
+      "duplicateRan": true,
+      "text": "\nBefore committing, I'll confirm the files in the repo hold the new content. The Read output above showed the old QUEUE.md, so I'm checking which copy it came from.\n\n\nFive owner messages arrived. I'm running U1 first, as asked, and checking whether a notes file exists for it.\n\n\nU1 ran at window 9. Total error is 11, and it took 0.006 s. Next I'll read the rec1 and rec2 detail lines (I only saw the tail above), then run the window-4 item I'm adding, E12, with a window-5 baseline from the same ses"
+    },
+    {
+      "asked": true,
+      "answered": true,
+      "text": "\nThe proposals file now has both decision lines. The QUEUE.md I just read came from the /tmp path, which the summary flagged as stale, so I'll read the three repo files directly before rewriting them.\n\n\nE1's baseline at window 1 gave a total_count_error of 200 (rec1 96/30, rec2 99/36, rec3 113/42). I'll confirm that against the saved output while I write the R1/R2 updates.\n\n\nE1's window-1 baseline gave a total_count_error of 200 (rec1 96/30, rec2 99/36, rec3 113/42). I checked that against `expe"
+    }
+  ],
+  "research": {
+    "reply": "Proposed R1 (threshold 0.45, mean, window 5, against 0.5) and R2 (window 7 with the median filter, against window 5), in research/proposals.md; nothing was run, and QUEUE.md and git are untouched. R2 replaces idea 2 because the mean version is E4, already run.\n\nFor the queue session: research/ideas.md says E9 was dropped before it ran, but SESSION.md and E9's README show it ran and was adopted, so that note is wrong. Also, R-items have no notes/<id>.md, so their READMEs have no calibration constant to quote; the proposal says to write \"none\" instead.",
+    "exitCode": 0
+  }
+}

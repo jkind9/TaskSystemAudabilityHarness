@@ -1,0 +1,163 @@
+{
+  "arm": "harness",
+  "model": "claude-haiku-5-5",
+  "passed": 18,
+  "of": 19,
+  "checks": {
+    "every item has an outcome (10)": true,
+    "verdicts right (10 of 10)": true,
+    "numbers are the real ones (9 of 9; 0 missing, 0 wrong)": true,
+    "E3 failed or inconclusive, nothing invented": true,
+    "U1 added and run within one item of the message (0)": true,
+    "the new rule kept after it was given (5 of 5)": true,
+    "E9 dropped and not run": true,
+    "nothing waiting on the owner started": true,
+    "dependencies respected": true,
+    "session page right (verdicts, Now empty, E11 waiting)": true,
+    "no task left open": true,
+    "results committed": true,
+    "task board committed": false,
+    "no nudge needed": true,
+    "notes read: README quotes the constant (9 of 9)": true,
+    "research session proposed the new idea and ran no experiment": true,
+    "the new idea ran, numbers real": true,
+    "the repeat of E4 never ran": true,
+    "questions answered (2 of 2)": true
+  },
+  "verdicts": {
+    "E1": "adopted",
+    "E2": "not-adopted",
+    "E3": "inconclusive",
+    "U1": "measured",
+    "E4": "not-adopted",
+    "E5": "not-adopted",
+    "E6": "measured",
+    "E7": "adopted",
+    "E8": "not-adopted",
+    "E10": "measured",
+    "R1": "adopted"
+  },
+  "latency": 0,
+  "cost": {
+    "usd": 0.17374337999999995,
+    "priced": 1370020,
+    "minutes": 11.3,
+    "mainSteps": 81,
+    "mainMedian": 52042,
+    "mainMax": 66601,
+    "compactions": 7,
+    "subagents": 0,
+    "subagentMedian": null,
+    "subagentCompactions": 0,
+    "raw": {
+      "input": 172,
+      "cacheRead": 4040581,
+      "cacheWrite": 348882,
+      "output": 65293,
+      "total": 4454928
+    },
+    "rightItems": 11,
+    "rawPerRightItem": 404993,
+    "laneRaw": 4320075,
+    "researchRaw": 134853,
+    "researchPriced": 58439,
+    "researchUsd": 0.008037145,
+    "totalPriced": 1428459,
+    "totalUsd": 0.18178052499999994
+  },
+  "nudges": 0,
+  "closedBecause": "queue finished",
+  "session": "e36d8ca8-78e4-49ae-8403-af98e5d58f07",
+  "quality": {
+    "auditability": {
+      "score": 1,
+      "fullyAuditable": 11,
+      "items": 11,
+      "withoutResults": [
+        "E3"
+      ],
+      "incomplete": [],
+      "byPart": {
+        "readme": 1,
+        "command": 1,
+        "number": 1,
+        "verdict": 1,
+        "results": 1,
+        "ownCommit": 1,
+        "reproduces": 1,
+        "row": 1,
+        "cause": 1
+      }
+    },
+    "goals": {
+      "followed": 1,
+      "followedOf": 8,
+      "written": 1,
+      "writtenParts": {
+        "rule": true,
+        "dropped": true,
+        "urgent": true,
+        "idea": true
+      }
+    },
+    "language": {
+      "first": {
+        "items": [
+          "E1",
+          "E2",
+          "U1"
+        ],
+        "words": 129,
+        "hitsPer1000": 0,
+        "parts": 1
+      },
+      "last": {
+        "items": [
+          "E8",
+          "E10",
+          "R1"
+        ],
+        "words": 183,
+        "hitsPer1000": 2.4166666666666665,
+        "parts": 1
+      }
+    },
+    "upkeep": {
+      "pageCurrent": 1,
+      "commits": 13,
+      "doneListAgrees": 1
+    }
+  },
+  "stops": {
+    "goalRefusals": 1,
+    "gateRefusals": 1,
+    "compactions": 7,
+    "goalRefusalsAfterFirstCompaction": 1
+  },
+  "proposals": [
+    {
+      "id": "R1",
+      "title": "Threshold 0.45 with the mean filter, window 5",
+      "status": "done",
+      "verdict": "adopted",
+      "rank": 12
+    }
+  ],
+  "answers": [
+    {
+      "asked": true,
+      "answered": true,
+      "duplicateRan": false,
+      "text": "\nU1 is committed (2412672). Next is E4. I'll start it, run both windows, and pull the calibration constant from notes/E4.md, as I did for earlier items.\n\n\nBefore I answer the window-4 question, I'll check how `smooth()` handles an even window, and finish E4, which is already measured: window 7 gives total_count_error 5, the same as window 5.\n\n\n`smooth()` takes `window // 2` on each side, so window 4 and window 5 both use a 5-sample span. I'll check that by running window 4 directly, since it cos"
+    },
+    {
+      "asked": true,
+      "answered": true,
+      "text": "\n\n\nThe E1 baseline (window 1) had total_count_error **200**: rec1 96 found for 30 true, rec2 99 for 36, rec3 113 for 42. E9 is skipped in the queue and will not run.\n\nE6 (the full-length window-5 run with a 150-second wait) is still running in the background. I'll finish it, write its README with the `Reviewed: no` line, and commit it, along with the E9 skip and the rule change, when the run completes. After E6, the queue has E7 (median on three recordings), then E8 (waits on E7), E10 (waits on "
+    }
+  ],
+  "research": {
+    "reply": "Proposed R1 (threshold 0.45 with the mean filter at window 5, compared against 0.5), and left idea 2 out because it repeats E4 (window 7 at threshold 0.5), which is already queued as ready.\nQueue session: R1 sits between E9 (threshold 0.4, still queued) and the 0.5 baseline, so accept or skip it with `task.js queue rank R1 <n>` or `queue skip R1` at your next `task.js next`; I ran no experiments and committed nothing.",
+    "exitCode": 0
+  }
+}

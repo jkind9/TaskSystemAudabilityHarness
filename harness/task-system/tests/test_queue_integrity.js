@@ -72,8 +72,9 @@ test('steers, the end goal and earlier decisions reach the page, a brief two ite
   ok(as(root, 'S', 'begin', '--from', 'E2', '--files', 'a.py'));
   ok(as(root, 'S', 'finish', ...CHECK, ...measured(root), '--left', 'none'));
   const page = read(root, 'task_list/SESSION.md');
-  assert.match(page, /^# Queue session\n\n[^\n]*\n\n## End goal\n\n### Project goal\n\nOne bump count per walk/);
-  assert.match(page, /## Decisions and open questions, newest first\n\n- E1 \(task 00\): DECISION-X/);
+  assert.match(page, /^# Queue session\n\n\*\*Running\.\*\* [^\n]*\n\n## Now\n/);
+  assert.match(page, /## End goal\n\n### Project goal\n\nOne bump count per walk/);
+  assert.match(page, /## Decisions and open questions, newest first\n\n- \*\*E1\*\* \(task 00\)\n {2}- DECISION-X: owner away, so I chose threshold 3 for later items\n/);
   const brief = ok(as(root, 'W', 'next', '--brief'));
   assert.match(brief, /^Item E3: E3$/m);
   assert.match(brief, /The owner's end goal, which this item serves \(task_list\/queue\/GOAL\.md\):\n## Project goal\n\nOne bump count per walk/);
@@ -81,8 +82,23 @@ test('steers, the end goal and earlier decisions reach the page, a brief two ite
   assert.match(brief, /Decisions and open questions from earlier items, newest first:\n- E1 \(task 00\): DECISION-X/);
   const after = note(root, { source: 'compact' });
   assert.match(after, /The owner's end goal \(task_list\/queue\/GOAL\.md\):\nProject goal: One bump count per walk/);
-  assert.match(after, /Latest owner steers \(1 in all\):\n- [^\n]*Outdoor walks first/);
+  assert.match(after, /Latest owner steers, newest first \(1 in all\):\n- [^\n]*Outdoor walks first/);
   assert.match(after, /Decisions and open questions so far, newest first:\n- E1 \(task 00\): DECISION-X/);
+});
+
+test('NOTES.md shows on the page, is never a queue item, and is named with the board files', t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, 'S', 'queue', 'add', 'E1', '--id', 'E1'));
+  fs.writeFileSync(path.join(root, 'task_list/queue/NOTES.md'), '# Notes\n\n## Where we stand\n\n3 of 9 done; the GPU queue is slow.\n');
+  assert.match(ok(as(root, 'S', 'next')), /^Next: E1 /, 'NOTES.md is not offered as an item');
+  assert.doesNotMatch(ok(as(root, 'S', 'queue')), /NOTES/);
+  ok(as(root, 'S', 'queue', 'page'));
+  const page = read(root, 'task_list/SESSION.md');
+  assert.match(page, /The lane's notes go in task_list\/queue\/NOTES\.md/);
+  assert.match(page, /## Run order\n\n1\. E1 [^\n]*\n\n## Notes\n\n### Where we stand\n\n3 of 9 done; the GPU queue is slow\.\n/);
+  ok(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py'));
+  assert.match(ok(as(root, 'S', 'finish', ...CHECK, ...measured(root))), /Commit these task board files with the work: [^\n]*queue\/NOTES\.md/);
 });
 
 test('on a docs/tasks board every path the queue names is under docs/tasks', t => {
@@ -123,6 +139,24 @@ test('a verdict that reports a measurement needs its results file; failed and in
   assert.match(as(root, 'S', 'finish', ...CHECK, '--verdict', 'adopted').stderr, /--verdict adopted needs --result <the results file the run wrote>/);
   assert.match(as(root, 'S', 'finish', ...CHECK, '--verdict', 'inconclusive').stderr, /--verdict inconclusive needs --summary/);
   ok(as(root, 'S', 'finish', ...CHECK, '--verdict', 'inconclusive', '--summary', 'The recording was cut short.'));
+});
+
+test('a measured verdict needs the check that produced it on every try; failed keeps the one-refusal rule', t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, 'S', 'queue', 'add', 'E1', '--id', 'E1'));
+  ok(as(root, 'S', 'queue', 'add', 'E2', '--id', 'E2'));
+  ok(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py'));
+  for (const checked of ['not run', 'not run', 'no test exists: it is a timing']) {
+    const r = as(root, 'S', 'finish', '--checked', checked, ...measured(root));
+    assert.notEqual(r.status, 0, checked);
+    assert.match(r.stderr, /--verdict measured reports a measurement, so --checked names the command that measured it/);
+  }
+  ok(as(root, 'S', 'finish', ...CHECK, ...measured(root)));
+  ok(as(root, 'S', 'begin', '--from', 'E2', '--files', 'a.py'));
+  const failed = ['--checked', 'not run', '--verdict', 'failed', '--summary', 'The recording is missing.'];
+  assert.notEqual(as(root, 'S', 'finish', ...failed).status, 0);
+  ok(as(root, 'S', 'finish', ...failed));
 });
 
 test('a dependent needing a result starts once the file is committed as recorded; a replaced or removed file stops it', t => {

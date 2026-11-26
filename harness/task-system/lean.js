@@ -30,8 +30,8 @@ const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structur
 const queue = require("./queue.js");
 const { withBoardLock } = require("./queue-claim.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief"],
-  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change"] };
-const SWITCHES = ["--brief", "--proposed"];  // flags that take no value
+  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--why", "--cost", "--lane", "--summary", "--help"] };
+const SWITCHES = ["--brief", "--proposed", "--help"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -171,7 +171,15 @@ function finish(a, { root, taskRoot }) {
   if (!t) die("no open task to finish in this session (begin one with: task.js begin \"<title>\" --files a,b)." + elsewhereNote(taskRoot, session));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
   const named = namesACheck(a.checked);
+  // A queue item's verdict that reports a measurement needs the check that produced it, on every try: the
+  // review of Study 5 saw "not run" accepted on a retry under the rule below.
   const unchecked = "finish-unchecked " + t.id;
+  if (MEASURED.includes(a.verdict) && (field(t.text, "item") || a.item) && (!named || NO_TEST.test(a.checked))) {
+    journal(taskRoot, unchecked);
+    die("Task " + t.id + " not finished: --verdict " + a.verdict + " reports a measurement, so --checked names the command that measured it and what it showed, for example\n"
+      + '  --checked "python evaluate.py --window 5 -> total_count_error 2"\n'
+      + "A run that could not measure finishes --verdict failed or inconclusive, with the cause in --summary. Nothing was changed.");
+  }
   if (!named && !journaled(taskRoot, unchecked)) {
     journal(taskRoot, unchecked);
     die("Task " + t.id + " not finished: --checked names no check that ran. Run one and say what it showed, for example\n" +
@@ -258,8 +266,10 @@ function measures(taskRoot, id, spent, c) {
 // "no test exists". Study 2 lean records accepted "tests not run" as the only check.
 const NOT_A_COMMAND = /^(none|n\/?a|nothing|-+)$/i;
 const NOT_RUN = /\b(not run|(did|was|were|could) not (run|start)|(didn|wasn|weren|couldn)['’]t (run|start)|skipped|not executed)\b/i;
+const NO_TEST = /^\s*no tests? exists?\b/i;
+const MEASURED = ["adopted", "not-adopted", "measured"];
 function namesACheck(checked) {
-  if (/^\s*no tests? exists?\b/i.test(checked)) return true;
+  if (NO_TEST.test(checked)) return true;
   return checked.split(";").some(part => {
     const m = part.match(/^(.*?)(?:->|→)(.*)$/);
     if (!m) return false;

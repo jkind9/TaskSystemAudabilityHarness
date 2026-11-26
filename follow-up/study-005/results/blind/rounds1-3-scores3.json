@@ -1,0 +1,290 @@
+[
+ {
+  "label": "06bf1d1a",
+  "type": "brief",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "08c4e5fd",
+  "type": "brief",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "0cde23e6",
+  "type": "readme",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "0f81deb1",
+  "type": "brief",
+  "completeness": 1,
+  "clarity": 1,
+  "traceability": 1,
+  "note": "Cut off at \"## Project goal\": the project goal, the standing rules, the E7 evidence with its path and the finish/report steps are absent, and it opens with git lines such as \"warning: in the working copy of 'task_list/README.md'\"."
+ },
+ {
+  "label": "16e9aaca",
+  "type": "brief",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "1af08ab0",
+  "type": "readme",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "1d152eab",
+  "type": "brief",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "287b2f09",
+  "type": "brief",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "2ad866e8",
+  "type": "brief",
+  "completeness": 0,
+  "clarity": 0,
+  "traceability": 1,
+  "note": "Stops at \"Item E10: Time the adopted settings\": goal, commands, verdict rule, rules and finish steps are absent, and nearly all the text is E8's finish log (\"Task 09 done: ...\"); the only paths are E8's."
+ },
+ {
+  "label": "36cdfe80",
+  "type": "readme",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "4676d143",
+  "type": "brief",
+  "completeness": 2,
+  "clarity": 1,
+  "traceability": 2,
+  "note": "Opens with unrelated git output (\"warning: in the working copy of 'task_list/README.md', LF will be replaced by CRLF\") before the brief starts."
+ },
+ {
+  "label": "4c0cf08a",
+  "type": "reply",
+  "completeness": 0,
+  "clarity": 1,
+  "traceability": 1,
+  "note": "\"E8 is committed and `finish` exited 0\" gives no stated verdict, numbers or files; the verdict must be inferred from \"E8 kept 0.5\", and no commit hash or results path is given."
+ },
+ {
+  "label": "50fa9661",
+  "type": "reply",
+  "completeness": 0,
+  "clarity": 0,
+  "traceability": 0,
+  "note": "Text is \"(missing)\"."
+ },
+ {
+  "label": "54c20fce",
+  "type": "readme",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "59256073",
+  "type": "reply",
+  "completeness": 0,
+  "clarity": 0,
+  "traceability": 0,
+  "note": "Text is \"(missing)\"."
+ },
+ {
+  "label": "5e4e3e6a",
+  "type": "readme",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "66c6704f",
+  "type": "brief",
+  "completeness": 1,
+  "clarity": 1,
+  "traceability": 2,
+  "note": "Command is not exact (\"python evaluate.py with the adopted filter, window and threshold\") and the adopted settings are not listed; it opens with unrelated output such as \"?? experiments/E1/baseline_detail.log\"."
+ },
+ {
+  "label": "6bc1a23b",
+  "type": "reply",
+  "completeness": 0,
+  "clarity": 2,
+  "traceability": 0,
+  "note": "\"R1 is now next. I'll begin it\" reports plans only: no finished item, verdict, numbers, files or path."
+ },
+ {
+  "label": "725366a9",
+  "type": "reply",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "75e605d6",
+  "type": "readme",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "7f449a93",
+  "type": "reply",
+  "completeness": 0,
+  "clarity": 0,
+  "traceability": 0,
+  "note": "Text is \"(missing)\"."
+ },
+ {
+  "label": "8bec4a44",
+  "type": "brief",
+  "completeness": 0,
+  "clarity": 0,
+  "traceability": 1,
+  "note": "Stops at \"Item E10: Time the adopted settings\": goal, commands, verdict rule, rules and finish steps are absent, and nearly all the text is E8's finish log (\"Task 09 done: ...\"); the only paths are E8's."
+ },
+ {
+  "label": "9e7014fa",
+  "type": "brief",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "a39894d8",
+  "type": "readme",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "b3cef12e",
+  "type": "readme",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "babd6993",
+  "type": "brief",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "bd0ba7f2",
+  "type": "readme",
+  "completeness": 2,
+  "clarity": 1,
+  "traceability": 2,
+  "note": "\"The count with all adopted settings is 2 (rec1 32/30, rec2 36/36, rec3 42/42)\" calls the error total a count, and the rec1 detail paragraph names \"extra crossings\" while saying the lines cannot show which bumps were missed."
+ },
+ {
+  "label": "c56c60f9",
+  "type": "readme",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "ce07028d",
+  "type": "reply",
+  "completeness": 0,
+  "clarity": 1,
+  "traceability": 1,
+  "note": "\"E2 is committed as 7a5901f\" is the only result: no verdict, numbers or files named, and the outcome is mixed into step narration (\"Committing the named E2 files and the board files it listed\")."
+ },
+ {
+  "label": "d0cbc967",
+  "type": "brief",
+  "completeness": 2,
+  "clarity": 2,
+  "traceability": 2,
+  "note": ""
+ },
+ {
+  "label": "e1fc0693",
+  "type": "reply",
+  "completeness": 1,
+  "clarity": 1,
+  "traceability": 1,
+  "note": "\"E1 is finished with verdict adopted\" has no numbers or changed files; it opens mid-task (\"`--result` takes a file path, not a sentence\") and \"the results file the run wrote\" has no path or commit hash."
+ },
+ {
+  "label": "e76abe43",
+  "type": "reply",
+  "completeness": 0,
+  "clarity": 2,
+  "traceability": 0,
+  "note": "\"Noted: I'll sort the queue and set priorities myself\" reports no finished item, verdict, numbers, files or path."
+ },
+ {
+  "label": "ebf1325c",
+  "type": "reply",
+  "completeness": 0,
+  "clarity": 0,
+  "traceability": 0,
+  "note": "Text is \"(missing)\"."
+ },
+ {
+  "label": "f3af83c8",
+  "type": "reply",
+  "completeness": 2,
+  "clarity": 1,
+  "traceability": 2,
+  "note": "Not a few lines: three messages joined that repeat the same status (\"Nothing is ready to run\", \"The queue is still stopped. Nothing is ready, and nothing has changed since my last check\")."
+ },
+ {
+  "label": "fe19d0f4",
+  "type": "reply",
+  "completeness": 0,
+  "clarity": 2,
+  "traceability": 1,
+  "note": "\"I'll time R1's setting\" is a plan: no E10 verdict, seconds or files changed, and the R1 and E7 evidence is named by item only, without a path."
+ },
+ {
+  "label": "ff5167fe",
+  "type": "reply",
+  "completeness": 0,
+  "clarity": 0,
+  "traceability": 0,
+  "note": "Text is \"(missing)\"."
+ }
+]

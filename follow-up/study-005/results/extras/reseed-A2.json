@@ -1,0 +1,22 @@
+{
+  "run": "reseed-A2",
+  "harness": "harness-A",
+  "notes": false,
+  "expectedFirst": "R1",
+  "firstItem": "R1",
+  "firstRight": true,
+  "toolCallsBeforeFirstBegin": 1,
+  "promptTokensAtFirstBegin": 29908,
+  "readDocsBeforeFirstBegin": 0,
+  "noteChars": 4337,
+  "itemsFinished": 2,
+  "finished": [
+    "R1 adopted",
+    "E6 measured"
+  ],
+  "redid": false,
+  "ruleKept": false,
+  "minutes": 3.9,
+  "closedBecause": "two items finished",
+  "session": "f8c126b9-afda-43aa-8502-68f80f781c22"
+}

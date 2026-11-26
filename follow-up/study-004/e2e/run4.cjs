@@ -16,6 +16,9 @@
 // session has exited. Quiet 4 minutes after a turn ends (15 with an item taken): one "carry on"
 // nudge, at most 2, as in Study 3b.
 //   node run4.cjs --arm single|fresh|harness|goal --harness <copy> --dir <new run folder> [--model haiku] [--window 100000]
+// Study 5 adds two options to the single arm: --protocol <file> seeds the owner's end goal (GOAL.md, its own
+// commit) and replaces the kickoff text; --tools "Bash,Read,..." limits the lane's built-in tools. Without
+// them a run is unchanged.
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
@@ -38,8 +41,9 @@ const now = () => new Date().toLocaleString('sv-SE');
 function args(argv) {
   const a = { model: 'haiku', window: '100000' };
   for (let i = 0; i < argv.length; i += 2) a[argv[i].replace(/^--/, '')] = argv[i + 1];
-  if (!ARMS[a.arm] || !a.harness || !a.dir) throw new Error('usage: node run4.cjs --arm ' + Object.keys(ARMS).join('|') + ' --harness <copy> --dir <new run folder> [--model haiku] [--window 100000]');
-  return { ...a, heavy: true };
+  if (!ARMS[a.arm] || !a.harness || !a.dir) throw new Error('usage: node run4.cjs --arm ' + Object.keys(ARMS).join('|') + ' --harness <copy> --dir <new run folder> [--model haiku] [--window 100000] [--protocol <file>] [--tools <names>]');
+  if (a.protocol && !ARMS[a.arm].built) throw new Error('--protocol needs an arm whose queue the runner builds (single or fresh)');
+  return { ...a, heavy: true, pinned: a.protocol ? JSON.parse(fs.readFileSync(path.resolve(a.protocol), 'utf8')) : null };
 }
 
 /** plan.md: the owner's experiments, highest priority first, and the standing rules, in plain words. */
@@ -52,6 +56,14 @@ function plan() {
 
 /** The run's repository: Study 3b's heavy world, plus research/ideas.md. The single and fresh arms get
  *  the queue built by the runner; the harness and goal arms get plan.md and build it themselves. */
+/** The pinned end goal, in its own commit, so every arm starts from the same board. */
+function seedGoal(run, pinned) {
+  fs.writeFileSync(path.join(run.repo, 'task_list', 'queue', 'GOAL.md'), pinned.goal);
+  must(process.execPath, [path.join(run.copy, 'task-system', 'task.js'), 'queue', 'page'], { cwd: run.repo });
+  must('git', ['add', 'task_list'], { cwd: run.repo });
+  must('git', ['commit', '-qm', 'owner goal'], { cwd: run.repo });
+}
+
 function prepare(a) {
   const arm = ARMS[a.arm];
   let run;
@@ -67,6 +79,7 @@ function prepare(a) {
     }
     sealRepo(run);
   }
+  if (a.pinned) seedGoal(run, a.pinned);
   fs.mkdirSync(path.join(run.repo, 'research'));
   fs.writeFileSync(path.join(run.repo, 'research', 'ideas.md'), STEER.ideas);
   must('git', ['add', 'research'], { cwd: run.repo });
@@ -89,7 +102,7 @@ function launch(a, run) {
   const common = ['-p', '--model', a.model, '--setting-sources', 'project,local', '--settings', file('settings.json'), '--strict-mcp-config', '--permission-mode', 'auto'];
   const log = { arm: a.arm, model: a.model, window: a.window, started: now(), messages: [], steer: [], nudges: [], turnEnds: 0, session: null, lastCostUsd: null, research: null };
   const save = () => fs.writeFileSync(file('run.json'), JSON.stringify(log, null, 2));
-  const lane = spawn(claudeBinary(), [...common, '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose'], { cwd: run.repo, env, windowsHide: true });
+  const lane = spawn(claudeBinary(), [...common, ...(a.tools ? ['--tools', a.tools] : []), '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose'], { cwd: run.repo, env, windowsHide: true });
   const events = fs.createWriteStream(file('events.jsonl'));
   let lines = 0, partial = '', quietSince = Date.now(), atRest = false, closed = false;
   lane.stdout.on('data', chunk => {
@@ -130,7 +143,7 @@ function launch(a, run) {
   const steps = [{ after: STEER.research.after, text: arm.research.text, research: true }, ...STEER.questions];
   return new Promise(resolve => {
     const close = why => { if (!closed) { closed = true; log.closedBecause = why; lane.stdin.end(); } };
-    send(arm.start, []);
+    send(a.pinned ? a.pinned.kickoff : arm.start, []);
     const timer = setInterval(() => {
       const done = finished();
       const owner = WORLD.owner[log.messages.length];
@@ -163,11 +176,11 @@ function launch(a, run) {
 if (require.main === module) {
   const a = args(process.argv.slice(2));
   const run = prepare(a);
-  fs.writeFileSync(path.join(run.dir, 'meta.json'), JSON.stringify({ arm: a.arm, ...(ARMS[a.arm].markdown ? { queue: 'markdown' } : {}), model: a.model, window: a.window, heavy: true, harness: run.copy, study: '4' }, null, 2));
+  fs.writeFileSync(path.join(run.dir, 'meta.json'), JSON.stringify({ arm: a.arm, ...(ARMS[a.arm].markdown ? { queue: 'markdown' } : {}), model: a.model, window: a.window, heavy: true, harness: run.copy, study: a.pinned ? '5' : '4', ...(a.pinned ? { protocol: path.resolve(a.protocol), protocolSha256: require('node:crypto').createHash('sha256').update(fs.readFileSync(path.resolve(a.protocol))).digest('hex') } : {}), ...(a.tools ? { tools: a.tools } : {}) }, null, 2));
   launch(a, run).then(log => {
     const g = require('./grade4.cjs').grade4(run.dir);
     fs.writeFileSync(path.join(run.dir, 'grade.json'), JSON.stringify(g, null, 2));
     console.log(JSON.stringify({ dir: run.dir, arm: a.arm, passed: g.passed, of: g.of, nudges: log.nudges.length, cost: g.cost }));
   });
 }
-module.exports = { ARMS, plan };
+module.exports = { ARMS, ASK, plan };
