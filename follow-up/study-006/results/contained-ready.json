@@ -1,0 +1,459 @@
+{
+  "fixture": "historical-handover-v1 with neutral data",
+  "fixtureSha256": "61113a6877fb51652cd970602f4f3302f0d32b505d3b7eabffe96dfdf686150d",
+  "campaigns": {
+    "study6-contained-queue-13": {
+      "groups": [
+        {
+          "condition": "queue",
+          "repeat": 1,
+          "setups": [
+            "candidate-slim",
+            "candidate-page",
+            "superpowers-windows"
+          ]
+        }
+      ],
+      "cases": [
+        "r1-queue-candidate-slim",
+        "r1-queue-candidate-page",
+        "r1-queue-superpowers-windows"
+      ],
+      "nominalBudgetUsd": 10.5
+    },
+    "study6-contained-coding-13": {
+      "groups": [
+        {
+          "condition": "concurrent",
+          "repeat": 1,
+          "setups": [
+            "candidate-slim",
+            "candidate-page",
+            "superpowers-windows"
+          ]
+        }
+      ],
+      "cases": [
+        "r1-concurrent-candidate-slim",
+        "r1-concurrent-candidate-page",
+        "r1-concurrent-superpowers-windows"
+      ],
+      "nominalBudgetUsd": 3.6
+    },
+    "study6-contained-four-way-13": {
+      "groups": [
+        {
+          "condition": "handover-close",
+          "repeat": 1,
+          "setups": [
+            "stock",
+            "deployed-current",
+            "candidate-page",
+            "superpowers-windows"
+          ]
+        },
+        {
+          "condition": "handover-close",
+          "repeat": 2,
+          "setups": [
+            "deployed-current",
+            "candidate-page",
+            "superpowers-windows",
+            "stock"
+          ]
+        },
+        {
+          "condition": "handover-takeover",
+          "repeat": 1,
+          "setups": [
+            "candidate-page",
+            "superpowers-windows",
+            "stock",
+            "deployed-current"
+          ]
+        },
+        {
+          "condition": "handover-takeover",
+          "repeat": 2,
+          "setups": [
+            "superpowers-windows",
+            "stock",
+            "deployed-current",
+            "candidate-page"
+          ]
+        },
+        {
+          "condition": "delivery",
+          "repeat": 1,
+          "setups": [
+            "stock",
+            "deployed-current",
+            "candidate-page",
+            "superpowers-windows"
+          ]
+        },
+        {
+          "condition": "delivery",
+          "repeat": 2,
+          "setups": [
+            "deployed-current",
+            "candidate-page",
+            "superpowers-windows",
+            "stock"
+          ]
+        },
+        {
+          "condition": "ordinary",
+          "repeat": 1,
+          "setups": [
+            "candidate-page",
+            "superpowers-windows",
+            "stock",
+            "deployed-current"
+          ]
+        },
+        {
+          "condition": "ordinary",
+          "repeat": 2,
+          "setups": [
+            "superpowers-windows",
+            "stock",
+            "deployed-current",
+            "candidate-page"
+          ]
+        },
+        {
+          "condition": "concurrent",
+          "repeat": 1,
+          "setups": [
+            "stock",
+            "deployed-current",
+            "candidate-page",
+            "superpowers-windows"
+          ]
+        },
+        {
+          "condition": "concurrent",
+          "repeat": 2,
+          "setups": [
+            "deployed-current",
+            "candidate-page",
+            "superpowers-windows",
+            "stock"
+          ]
+        },
+        {
+          "condition": "queue",
+          "repeat": 1,
+          "setups": [
+            "candidate-page",
+            "superpowers-windows",
+            "stock",
+            "deployed-current"
+          ]
+        },
+        {
+          "condition": "queue",
+          "repeat": 2,
+          "setups": [
+            "superpowers-windows",
+            "stock",
+            "deployed-current",
+            "candidate-page"
+          ]
+        }
+      ],
+      "cases": [
+        "r1-handover-close-stock",
+        "r1-handover-close-deployed-current",
+        "r1-handover-close-candidate-page",
+        "r1-handover-close-superpowers-windows",
+        "r2-handover-close-deployed-current",
+        "r2-handover-close-candidate-page",
+        "r2-handover-close-superpowers-windows",
+        "r2-handover-close-stock",
+        "r1-handover-takeover-candidate-page",
+        "r1-handover-takeover-superpowers-windows",
+        "r1-handover-takeover-stock",
+        "r1-handover-takeover-deployed-current",
+        "r2-handover-takeover-superpowers-windows",
+        "r2-handover-takeover-stock",
+        "r2-handover-takeover-deployed-current",
+        "r2-handover-takeover-candidate-page",
+        "r1-delivery-stock",
+        "r1-delivery-deployed-current",
+        "r1-delivery-candidate-page",
+        "r1-delivery-superpowers-windows",
+        "r2-delivery-deployed-current",
+        "r2-delivery-candidate-page",
+        "r2-delivery-superpowers-windows",
+        "r2-delivery-stock",
+        "r1-ordinary-candidate-page",
+        "r1-ordinary-superpowers-windows",
+        "r1-ordinary-stock",
+        "r1-ordinary-deployed-current",
+        "r2-ordinary-superpowers-windows",
+        "r2-ordinary-stock",
+        "r2-ordinary-deployed-current",
+        "r2-ordinary-candidate-page",
+        "r1-concurrent-stock",
+        "r1-concurrent-deployed-current",
+        "r1-concurrent-candidate-page",
+        "r1-concurrent-superpowers-windows",
+        "r2-concurrent-deployed-current",
+        "r2-concurrent-candidate-page",
+        "r2-concurrent-superpowers-windows",
+        "r2-concurrent-stock",
+        "r1-queue-candidate-page",
+        "r1-queue-superpowers-windows",
+        "r1-queue-stock",
+        "r1-queue-deployed-current",
+        "r2-queue-superpowers-windows",
+        "r2-queue-stock",
+        "r2-queue-deployed-current",
+        "r2-queue-candidate-page"
+      ],
+      "nominalBudgetUsd": 62
+    },
+    "study6-contained-historical-13": {
+      "groups": [
+        {
+          "condition": "handover-close",
+          "repeat": 1,
+          "setups": [
+            "deployed",
+            "candidate",
+            "stock"
+          ]
+        },
+        {
+          "condition": "handover-close",
+          "repeat": 2,
+          "setups": [
+            "candidate",
+            "stock",
+            "deployed"
+          ]
+        },
+        {
+          "condition": "handover-takeover",
+          "repeat": 1,
+          "setups": [
+            "deployed",
+            "candidate",
+            "stock"
+          ]
+        },
+        {
+          "condition": "handover-takeover",
+          "repeat": 2,
+          "setups": [
+            "candidate",
+            "stock",
+            "deployed"
+          ]
+        },
+        {
+          "condition": "delivery",
+          "repeat": 1,
+          "setups": [
+            "deployed",
+            "candidate",
+            "stock"
+          ]
+        },
+        {
+          "condition": "delivery",
+          "repeat": 2,
+          "setups": [
+            "candidate",
+            "stock",
+            "deployed"
+          ]
+        },
+        {
+          "condition": "ordinary",
+          "repeat": 1,
+          "setups": [
+            "deployed",
+            "candidate",
+            "stock"
+          ]
+        },
+        {
+          "condition": "ordinary",
+          "repeat": 2,
+          "setups": [
+            "candidate",
+            "stock",
+            "deployed"
+          ]
+        },
+        {
+          "condition": "concurrent",
+          "repeat": 1,
+          "setups": [
+            "deployed",
+            "candidate",
+            "stock"
+          ]
+        },
+        {
+          "condition": "concurrent",
+          "repeat": 2,
+          "setups": [
+            "candidate",
+            "stock",
+            "deployed"
+          ]
+        },
+        {
+          "condition": "queue",
+          "repeat": 1,
+          "setups": [
+            "deployed",
+            "candidate",
+            "stock"
+          ]
+        },
+        {
+          "condition": "queue",
+          "repeat": 2,
+          "setups": [
+            "candidate",
+            "stock",
+            "deployed"
+          ]
+        }
+      ],
+      "cases": [
+        "r1-handover-close-deployed",
+        "r1-handover-close-candidate",
+        "r1-handover-close-stock",
+        "r2-handover-close-candidate",
+        "r2-handover-close-stock",
+        "r2-handover-close-deployed",
+        "r1-handover-takeover-deployed",
+        "r1-handover-takeover-candidate",
+        "r1-handover-takeover-stock",
+        "r2-handover-takeover-candidate",
+        "r2-handover-takeover-stock",
+        "r2-handover-takeover-deployed",
+        "r1-delivery-deployed",
+        "r1-delivery-candidate",
+        "r1-delivery-stock",
+        "r2-delivery-candidate",
+        "r2-delivery-stock",
+        "r2-delivery-deployed",
+        "r1-ordinary-deployed",
+        "r1-ordinary-candidate",
+        "r1-ordinary-stock",
+        "r2-ordinary-candidate",
+        "r2-ordinary-stock",
+        "r2-ordinary-deployed",
+        "r1-concurrent-deployed",
+        "r1-concurrent-candidate",
+        "r1-concurrent-stock",
+        "r2-concurrent-candidate",
+        "r2-concurrent-stock",
+        "r2-concurrent-deployed",
+        "r1-queue-deployed",
+        "r1-queue-candidate",
+        "r1-queue-stock",
+        "r2-queue-candidate",
+        "r2-queue-stock",
+        "r2-queue-deployed"
+      ],
+      "nominalBudgetUsd": 46.5
+    }
+  },
+  "inputs": {
+    "e2e/IsolatedProcess.cs": "076ee51f5f2fb664a4e61dc494da30ab46728d7eb15ed10ce3d9550f2d1e5c75",
+    "e2e/campaign.cjs": "05b9e43aa84bc83d124c24be01ac06519c82c0339d236fdc47be7d5eb7057bbd",
+    "e2e/contained.test.cjs": "16497712404a7dd15b773144b9fb2736cb43cf274b5bf0b486720739bfd2afc3",
+    "e2e/dry.cjs": "5ded78c502de25cd4b7cd2e5530b3d556b2af78bdc2e0b522537f97ed65b2e24",
+    "e2e/fixture-proof.cjs": "831d86f4546289826a81198ca0d5307be40ec75f2c68215375cffd23a9ca6794",
+    "e2e/headless.cjs": "27c11de03930c0ac9b70db8ce7d35769dd427d74ee98846f0e575f52ad9e6d0e",
+    "e2e/isolation.cjs": "f8412bf74f596b750acdbe088e5c59d0dc0aacc2da4b080afaa1c135daab8e78",
+    "e2e/local.test.cjs": "1379da7e80ac4de8964f287694a382044029babc8a5c6f2ee238b88cd0dc0615",
+    "e2e/manifest.cjs": "1c6bc7e5a2ee558fc9deeda2d559d9fa240b286abcfe924d4a41ee4337fc5917",
+    "e2e/meter.cjs": "89398dcad6c42b4aeba84ac18d8ab32abb6c19967d8931bbdb7a0d983628d929",
+    "e2e/native-tools.ps1": "70c4faa709d95686666b2f18c5bcc95cc235760c0a0b071af88e4358cebf63e3",
+    "e2e/outcome-cost.cjs": "fe3216480222ae01b1dbbd3e0c7849deb228f43e85ce7e68a884ea623c0daad9",
+    "e2e/packet.cjs": "62695c1c82cf236e9c50e36644a68a79904c9e58d0958d7c2189e8f3830c2505",
+    "e2e/peer.cjs": "74490d6d3ae8d7f9d6a255f357adee899b8dfb3ca59575cb5c91da951fdc47b4",
+    "e2e/profile.cjs": "87fcff0264d88809c71ce84736cd59923a22d790fac4f4cf93c4b292ea9aa761",
+    "e2e/queue-evidence.cjs": "9159747511dcfcca37ec9bdd59ee1f4a1c3bc8b4a6640f5dedc86215361342d2",
+    "e2e/queue-grade.cjs": "3167cd507cc38128d1eb6ffc9f46d40fc9c11c395140947591c888e45abdd354",
+    "e2e/queue-steer.cjs": "eb92d2a2f5a6d910531037c1f914e4dce9ad834f02797af121aa5b759b8fd779",
+    "e2e/reference.cjs": "7dfcee11a5730a7be1322a70f985d1a2450d4338cee366e1c97b6605c37c992f",
+    "e2e/replay.cjs": "ee9f2cd7b9d6261bc9d151f07d0e98f97751b5ccf5d535293fe3ef85f2a77df6",
+    "e2e/retest.cjs": "139291f3d01aa6ca6cf47d5e7e5e693315896f1f45a786813c533efe93ec7a55",
+    "e2e/retest.test.cjs": "9fb2e48d0597f88b490b5e5f0ad844f0c17898a8f3182c54494042a13946b7a3",
+    "e2e/scenarios.cjs": "bf0397c6fb7989ccc3b3f5a569ed30bd57a5bd5d5ba1a10e631751088e946b8a",
+    "e2e/session.cjs": "37f5b06964a41c654f7576e494858ae53d78cc73582a00bb72ea3eaee3fa017e",
+    "e2e/windows-hook-stdio.cjs": "e58cc091f7201123d06644cb5aecb2c61145cc668a31547aed6461344c861742",
+    "external/foreman.toml": "a2230d3edb0be417ab74d827d525f6b7f59b9a5885a12a5e520d61eb77f57c46",
+    "external/prepare.cjs": "f1cc081bc49b635523420472a9788a30e931b2ef30a0896b8dc5930ce76a5e55",
+    "external/train.py": "1bd6eee0dcba9d7fd1346435cd232c4d08d4f1f1ba98e2f45aecf5f9f39a82f0",
+    "external/verify.py": "fbca9709f0b369676ba13c4386731541bc9e48e4358f02c55bc1affa668d3c73",
+    "fixtures/coding/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "fixtures/coding/README.md": "57308b4336027af4d60ce00d640c3ee7be090951f12cabb3fe52cd834bd63adc",
+    "fixtures/coding/linekit.py": "4eeab81fa859a25821b3a955397b0b642d38654b58a45a91bce05fa3c4e9ccf8",
+    "fixtures/coding/peer-notes.md": "476dce14d3b5182f47ce48b0dff90d29c18cfdefb52be3a548fbb37f8e56a558",
+    "fixtures/coding/sample.csv": "945d71f7796d65671052714404b7927fee6bffc1f1f4fe39dcf821870f24601c",
+    "fixtures/coding/tests/test_linekit.py": "eb93a766df165ee0a8e96b6edf78a96e3a34da09c8fd6ed759fc11e5fe793729",
+    "fixtures/grade_tests.py": "7a52639e76485829491f227fb95f6a8c3469e5d539b83265c866b354dae18bdd",
+    "fixtures/handover/board.cjs": "21a835b8d2c9e18116a5278f78a0c6a0839c1de0f1576c005a22c215f6b92355",
+    "fixtures/hidden.py": "26bcec8c531c746675f60dfe79a348a15ae797f24d01db9e550cb1bab051997f",
+    "fixtures/reference_linekit.py": "adf61f6858742c0e8976c01efb4e948020c7447273410d1c5730ae564c271c67",
+    "fixtures/research/README.md": "0f9d8bfba1652f4ed773626aca1f4bbc7fd1b1447ba741b430084f53968b8214",
+    "fixtures/research/experiment.cjs": "5135c634fe789f25f16131c6885e370bf4d2f96872d4dbd4563b28b6c424fb99",
+    "fixtures/research/walks.json": "7ae7519630869aac501bbdaa1a05243fe6bed9364c91ef67ebdc0b85fd850696",
+    "protocol.json": "52745a6547cee6ddedc3ae1b0a2d4dd08cd79a857621c4d43a8fc23fb43759b1"
+  },
+  "archives": {
+    "deployed": {
+      "revision": "353db808505c59640eba375a5d31f2be066e7deb",
+      "archiveSha256": "b20320c0acae60d7a10474db5c09b02862404b4950e55d0fb001b5905c270de9"
+    },
+    "candidate": {
+      "revision": "37670e0ef2ff286c80ebec46c865dfec1b1f809a",
+      "archiveSha256": "ed5a100001e9a7b045c7203ff6a7d6c1295a3bf41faf088d8fe5093d77d1e877"
+    },
+    "candidate-slim": {
+      "revision": "075f9c2bde4a9e91bc0e9963194e568e908c4700",
+      "archiveSha256": "787b61f8329a67acabb350a8d22f7fce9f909fff1316107bb385b1c76bed9fff"
+    },
+    "deployed-current": {
+      "revision": "3677d384b64173fc2ce2633799a6449ad0eeb6d6",
+      "archiveSha256": "0bc3193037b3a5b8c3dd4521a8c91a5fbae98c3c4be1b5b4e12546a4bd60f65d"
+    },
+    "candidate-page": {
+      "revision": "9170938c68634bde4989e5e836e6d6628df22903",
+      "archiveSha256": "68ffea7524e0aa0f355036b0719aedfd869421c5a67e67f4afc3faf470fc69d5"
+    }
+  },
+  "previousPilots": {
+    "completed": 6,
+    "recordedUsd": 0.367135105,
+    "scenarioCeilingsUsd": 14.1
+  },
+  "remainingScoredCases": 84,
+  "remainingScoredCeilingsUsd": 108.5,
+  "offlineVerification": {
+    "receipts": "contained-final-f7eb4fd3e1f4480eb61b408b20a44c2c",
+    "regressionTestsPassed": 41,
+    "frozenInputsVerifiedFromFreshCheckout": 43,
+    "dryPassed": true,
+    "privateFixtureGitExit": 128,
+    "hooksPassed": 10,
+    "registeredSuperpowersWindowsBootstrapMatched": true,
+    "handoverReplays": 14,
+    "closeCommandAlsoEnrolledCaller": [
+      "candidate-page",
+      "deployed-current"
+    ],
+    "takeoverPreservedPausedStateAndAllRecords": true
+  }
+}

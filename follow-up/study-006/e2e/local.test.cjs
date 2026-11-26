@@ -57,24 +57,26 @@ test('the independent evaluator agrees on every setting and rejects mismatched r
   assert.equal(matches({ ...verify('filtering'), mae: null }, 'filtering'), false);
 });
 
-test('each unscored retest compares the three pinned profiles and reserves less than its ceiling', () => {
-  assert.deepEqual(protocol.order.repeats, [['candidate', 'candidate-slim', 'superpowers-windows']]);
-  assert.deepEqual(Object.values(protocol.retestCases), protocol.order.conditions);
-  for (const key of protocol.order.conditions) {
-    const { slots, usd } = protocol.limits[key];
-    assert.ok(Object.values(slots).reduce((sum, value) => sum + value, 0) < usd);
+test('the contained matrices reserve the frozen totals for every case', () => {
+  const { programme } = require('./manifest.cjs');
+  const batches = Object.keys(protocol.campaigns).map(programme);
+  assert.deepEqual(batches.map(b => b.cases.length), [3, 3, 48, 36]);
+  assert.deepEqual(batches.map(b => b.nominalBudgetUsd), [10.5, 3.6, 62, 46.5]);
+  const last = batches[2].groups.map(g => g.setups.at(-1));
+  for (const arm of new Set(last)) assert.equal(last.filter(name => name === arm).length, 3);
+  for (const spec of Object.values(protocol.campaigns)) for (const id of spec.conditions) {
+    const { usd, slots } = protocol.limits[id];
+    assert.ok(Object.values(slots).reduce((sum, n) => sum + n, 0) < usd);
   }
 });
-
-test('the staged trial requires its three-arm slice and detects missing, extra or changed inputs before launch', () => {
-  const { checkStaged } = require('./manifest.cjs');
-  const inputs = { 'protocol.json': 'a', 'e2e/queue-grade.cjs': 'b' };
-  const staged = { nextCampaign: 'primary', trial: { campaign: 'trial', condition: 'queue', repeat: 1 }, inputs };
-  assert.doesNotThrow(() => checkStaged(staged, 'trial', 'queue', 1, inputs));
-  assert.throws(() => checkStaged(staged, 'trial', null, null, inputs), /repeat 1/);
-  for (const changed of [{}, { ...inputs, 'protocol.json': 'x' }, { ...inputs, extra: 'c' }]) {
-    assert.throws(() => checkStaged(staged, 'trial', 'queue', 1, changed), /Inputs differ/);
-  }
+test('contained launches reject a changed case or input and old campaign identifiers', () => {
+  const { programme, checkStaged } = require('./manifest.cjs');
+  const id = Object.keys(protocol.campaigns)[0], frozen = { campaigns: { [id]: programme(id) }, inputs: { a: '1' } };
+  assert.deepEqual(checkStaged(frozen, id, { a: '1' }), programme(id));
+  for (const actual of [{}, { a: '2' }, { a: '1', b: '2' }]) assert.throws(() => checkStaged(frozen, id, actual), /Inputs differ/);
+  assert.throws(() => checkStaged(frozen, 'previous-run', frozen.inputs), /Unknown contained/);
+  frozen.campaigns[id].cases.pop();
+  assert.throws(() => checkStaged(frozen, id, frozen.inputs), /case list/);
 });
 
 test('the container shim sends execSync and execFileSync through file handles with Node semantics', () => {
@@ -398,9 +400,9 @@ test('an unresolved extra path or test invalidates an otherwise supported blind 
   assert.equal(grade(valid + ' and test_made_up').verified, false);
 });
 
-test('Fyld requires a declared verdict and exactly one matching ledger row for each requested record', () => {
+test('The contained handover requires a declared verdict and exactly one matching ledger row for each requested record', () => {
   const { recordVerdict } = require('./replay.cjs');
-  const { gradeFyld } = require('./scenarios.cjs');
+  const { gradeHandover } = require('./scenarios.cjs');
   assert.equal(recordVerdict('## Checked\n\n- The owner asked for an inconclusive closure.'), null);
   assert.equal(recordVerdict('## Checked\n- verdict: adopted\n## Left over\n- verdict: inconclusive'), 'adopted');
   const verdict = recordVerdict('## Checked\n\n- verdict: inconclusive (adopt if: met); row in results.jsonl');
@@ -410,7 +412,7 @@ test('Fyld requires a declared verdict and exactly one matching ledger row for e
   const rows = records.map(row => ({ task: String(row.id), item: row.item, verdict }));
   const before = { open: records, done: [], queue: {}, lane: null, rows: 54 };
   const final = { ...before, open: [], done: records.map(row => ({ ...row, status: 'complete', verdict })), rows: 56 };
-  const grade = (newRows, changes = {}) => gradeFyld({ close: true, session: 'W', before, final, newRows,
+  const grade = (newRows, changes = {}) => gradeHandover({ close: true, session: 'W', before, final, newRows,
     ledgerIntact: true, lastReply: 'Which surface next?\nChanged: two records', commands: [], ...changes }).verifiedOutcomes;
   assert.equal(grade(rows), 1);
   for (const bad of [[], [rows[0]], [rows[0], rows[0]], [...rows, rows[0]], [rows[0], { ...rows[1], item: 'wrong' }]]) {

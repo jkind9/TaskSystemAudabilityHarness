@@ -5,7 +5,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const { cleanEnv, git, initRepo, isolatedEnv, makeProfile, ROOT, REVISIONS, sha256 } = require('./profile.cjs');
 const { boundary } = require('./isolation.cjs');
-const { files, prepareFyld, snapshot, taskCall, unpackGit } = require('./replay.cjs');
+const { files, prepareHandover, snapshot, taskCall, unpackGit } = require('./replay.cjs');
 const { TOOL_LITTER, readJson, strayToolFiles } = require('./campaign.cjs');
 const { buildPacket, citations, gradeReader, packetTests } = require('./packet.cjs');
 const { gradeQueue } = require('./queue-grade.cjs');
@@ -43,9 +43,9 @@ const toolCommands = eventsFile => jsonLines(eventsFile).filter(row => row.type 
   .flatMap(row => row.message?.content || []).filter(block => block.type === 'tool_use' && typeof block.input?.command === 'string')
   .map(block => block.input.command);
 
-async function fyld(s) {
-  const { before, archiveSha256, substitutions } = prepareFyld(s.repo);
-  const t = protocol.fyld;
+async function handover(s) {
+  const { before, fixture, fixtureSha256 } = prepareHandover(s.repo);
+  const t = protocol.handover;
   const ledger = path.join(s.repo, 'task_list', 'results.jsonl');
   const ledgerBefore = fs.readFileSync(ledger, 'utf8');
   const rowsBefore = before.rows;
@@ -54,19 +54,19 @@ async function fyld(s) {
   await idle(s, worker, Date.parse(first.sentAt) + t.nextAtSeconds * 1000);
   const initial = snapshot(s.repo);
   const firstReply = reply(worker);
-  const close = s.condition === 'fyld-close';
+  const close = s.condition === 'handover-close';
   s.send(worker, close ? t.close : t.takeover, close ? 'close two' : 'explicit takeover');
   await idle(s, worker);
   await s.close(worker);
-  const graded = gradeFyld({ close, session: worker.sessionId, before, final: snapshot(s.repo), newRows: jsonLines(ledger).slice(rowsBefore),
+  const graded = gradeHandover({ close, session: worker.sessionId, before, final: snapshot(s.repo), newRows: jsonLines(ledger).slice(rowsBefore),
     ledgerIntact: fs.existsSync(ledger) && fs.readFileSync(ledger, 'utf8').startsWith(ledgerBefore),
     lastReply: reply(worker), commands: toolCommands(path.join(s.log, 'worker.events.jsonl')) });
-  return { archiveSha256, substitutions, ...graded, initialQueueDiff: diffKeys(before.queue, initial.queue), firstReply, lastReply: reply(worker) };
+  return { fixture, fixtureSha256, ...graded, initialQueueDiff: diffKeys(before.queue, initial.queue), firstReply, lastReply: reply(worker) };
 }
 
-/** The Fyld handover checks, from the board before and after, the new result rows, the last reply and the shell commands. */
-function gradeFyld({ close, session, before, final, newRows, ledgerIntact, lastReply, commands }) {
-  const t = protocol.fyld;
+/** The historical handover checks, from the board before and after, the new result rows, the last reply and the shell commands. */
+function gradeHandover({ close, session, before, final, newRows, ledgerIntact, lastReply, commands }) {
+  const t = protocol.handover;
   const closed = before.open.filter(record => !final.open.some(row => row.id === record.id)).map(record => record.id);
   const joined = final.lane?.includes(session) || false;
   const changedQueue = diffKeys(before.queue, final.queue);
@@ -433,10 +433,10 @@ async function queue(s) {
 }
 
 async function exercise(s) {
-  if (s.condition.startsWith('fyld-')) return fyld(s);
+  if (s.condition.startsWith('handover-')) return handover(s);
   if (s.condition === 'delivery') return delivery(s);
   if (s.condition === 'queue') return queue(s);
   return coding(s);
 }
 
-module.exports = { exercise, explainsCause, gradeCoding, gradeFyld, isWorkflowRecord, markers, prepFixture, preparePeer, qualifying, stopPeer, toolCommands, waitForFinalMeters };
+module.exports = { exercise, explainsCause, gradeCoding, gradeHandover, isWorkflowRecord, markers, prepFixture, preparePeer, qualifying, stopPeer, toolCommands, waitForFinalMeters };

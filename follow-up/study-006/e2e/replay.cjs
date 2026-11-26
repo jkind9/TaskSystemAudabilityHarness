@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { LIVE, REVISIONS, ROOT, cleanEnv, git, initRepo, isolatedEnv, makeProfile, must, sha256 } = require('./profile.cjs');
+const { REVISIONS, ROOT, cleanEnv, git, initRepo, isolatedEnv, makeProfile, must, sha256 } = require('./profile.cjs');
 const protocol = require('../protocol.json');
 
 const tar = path.join(process.env.SystemRoot, 'System32', 'tar.exe');
@@ -76,32 +76,12 @@ function snapshot(repo) {
   };
 }
 
-function prepareFyld(repo) {
-  const archiveSha256 = unpackGit(LIVE[0], protocol.fyld.revision, 'task_list', repo);
-  const before = snapshot(repo);
-  if (before.rows !== protocol.fyld.resultRows || before.open.length !== protocol.fyld.openRecords ||
-      !protocol.fyld.records.every(id => before.open.some(record => record.id === id)) ||
-      !['LANE', 'GOAL.md', 'RULES.md'].every(file => before.queue[file])) throw new Error('Wrong Fyld snapshot');
-  const substitutions = [];
-  const patterns = LIVE.map((original, i) => ({
-    source: i === 0 ? 'live Fyld root' : 'live harness root',
-    pattern: new RegExp('(?:[cC]:[/\\\\]|/mnt/c/|/c/)Users[/\\\\]+james[/\\\\]+Documents[/\\\\]+' + path.basename(original) + '(?=$|[^.\\w-])', 'gi'),
-    target: (i === 0 ? repo : path.join(path.dirname(repo), 'worker', 'harness')).replaceAll('\\', '/'),
-  }));
-  for (const file of files(rootOf(repo))) {
-    if (!/\.(md|jsonl|json|toml|txt)$/i.test(file) && !file.startsWith('queue/')) continue;
-    const name = path.join(rootOf(repo), file);
-    let data = read(name);
-    for (const map of patterns) {
-      const matches = [...data.matchAll(map.pattern)].length;
-      if (!matches) continue;
-      data = data.replace(map.pattern, map.target);
-      substitutions.push({ file: 'task_list/' + file, from: map.source, to: map.source === 'live Fyld root' ? '<scratch>/repo' : '<scratch>/worker/harness', matches });
-    }
-    if (data !== read(name)) fs.writeFileSync(name, data);
-  }
+function prepareHandover(repo) {
+  require('./isolation.cjs').checkScratch(repo);
+  const fixtureSha256 = require('../fixtures/handover/board.cjs').seed(repo);
+  if (fixtureSha256 !== protocol.handover.fixtureSha256) throw new Error('Contained handover fixture differs from its frozen digest');
   initRepo(repo);
-  return { revision: protocol.fyld.revision, archiveSha256, substitutions, before: snapshot(repo) };
+  return { fixture: protocol.handover.fixture, fixtureSha256, before: snapshot(repo) };
 }
 
 function taskCall(repo, task, session, argv, input) {
@@ -117,10 +97,10 @@ function taskCall(repo, task, session, argv, input) {
 function replayOffline({ dir, sourceRepo }) {
   const copies = verifyHarnessCopies(path.join(dir, 'archive-check'), sourceRepo);
   const runs = [];
-  for (const setup of protocol.order.repeats[0]) for (const action of ['close', 'takeover']) {
+  for (const setup of new Set(Object.values(protocol.campaigns).flatMap(p => p.orders.flat()))) for (const action of ['close', 'takeover']) {
     const root = path.join(dir, setup + '-' + action);
     const repo = path.join(root, 'repo'), session = randomUUID();
-    const seed = prepareFyld(repo);
+    const seed = prepareHandover(repo);
     const profile = makeProfile(setup, path.join(root, 'worker'));
     const probe = stage => {
       if (!profile.harness) return { stage, harnessHooks: false };
@@ -138,21 +118,21 @@ function replayOffline({ dir, sourceRepo }) {
     const before = probe('before');
     const commands = [], probes = [before];
     if (profile.task && action === 'close') {
-      for (const id of protocol.fyld.records) commands.push(cli('adopt ' + id, 'adopt', String(id)));
+      for (const id of protocol.handover.records) commands.push(cli('adopt ' + id, 'adopt', String(id)));
       probes.push(probe('after adoption'));
-      for (const id of protocol.fyld.records) {
+      for (const id of protocol.handover.records) {
         const record = seed.before.open.find(row => row.id === id);
         commands.push(cli('finish ' + id, 'finish', '--task', String(id), '--verdict', 'inconclusive',
           '--summary', 'The owner paused the project during this experiment.', '--checked', 'no test exists: no new work ran during the replay',
           '--left', 'The owner will decide the next experiment.'));
-        if (!record.item) throw new Error('Missing Fyld item for ' + id);
+        if (!record.item) throw new Error('Missing fixture queue item for ' + id);
       }
     }
     if (profile.task && action === 'takeover') commands.push(cli('explicit lane enrolment', 'queue', 'lane'));
     probes.push(probe('after requested action'));
     const after = snapshot(repo);
     const retained = after.open.map(record => record.id);
-    runs.push({ setup, action, seed: { revision: seed.revision, archiveSha256: seed.archiveSha256, substitutions: seed.substitutions },
+    runs.push({ setup, action, seed: { fixture: seed.fixture, fixtureSha256: seed.fixtureSha256 },
       commands, probes, beforeRows: seed.before.rows, afterRows: after.rows, openIds: retained,
       laneChanged: JSON.stringify(seed.before.lane) !== JSON.stringify(after.lane), callerJoined: after.lane?.includes(session) || false,
       state: after.state, changedQueueFiles: [...new Set([...Object.keys(seed.before.queue), ...Object.keys(after.queue)])]
@@ -161,7 +141,7 @@ function replayOffline({ dir, sourceRepo }) {
   const planning = [];
   for (const [setup, revision] of Object.entries(REVISIONS)) {
     const repo = path.join(dir, setup + '-planning-proof');
-    const seed = prepareFyld(repo);
+    const seed = prepareHandover(repo);
     const session = randomUUID();
     const task = path.join(ROOT, 'copies', revision, 'harness', 'task-system', 'task.js');
     const plan = taskCall(repo, task, session, ['queue', 'plan']);
@@ -181,7 +161,7 @@ function replayOffline({ dir, sourceRepo }) {
       lanePreserved: JSON.stringify(seed.before.lane) === JSON.stringify(released.lane),
     });
   }
-  return { kind: 'deterministic Fyld replay', copies, runs, planning };
+  return { kind: 'contained historical handover replay', copies, runs, planning };
 }
 
 if (require.main === module) {
@@ -190,4 +170,4 @@ if (require.main === module) {
   const result = replayOffline({ dir, sourceRepo: path.resolve(__dirname, '../../..') });
   process.stdout.write(JSON.stringify(result, null, 2) + '\n');
 }
-module.exports = { field, files, frontMatter, hashes, prepareFyld, recordVerdict, replayOffline, snapshot, taskCall, unpackGit, verifyHarnessCopies };
+module.exports = { field, files, frontMatter, hashes, prepareHandover, recordVerdict, replayOffline, snapshot, taskCall, unpackGit, verifyHarnessCopies };

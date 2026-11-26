@@ -19,7 +19,9 @@ function observedCalls(events) {
 }
 
 function completedWorkflow(run) {
-  if (run.status !== 'completed' || run.stopReason || !(run.verifiedOutcomes > 0) || !run.reader?.verified) return false;
+  if (run.status !== 'completed' || run.stopReason || !(run.verifiedOutcomes > 0)) return false;
+  if (['handover-close', 'handover-takeover', 'delivery'].includes(run.condition)) return run.sessions?.worker?.startup?.valid === true;
+  if (!run.reader?.verified) return false;
   if (run.condition === 'queue') return run.fixtureIntact && queueChecks.every(k => run.checkpoints?.[k]?.status === 'passed');
   return ['ordinary', 'concurrent'].includes(run.condition) && run.maintenance?.passes === true;
 }

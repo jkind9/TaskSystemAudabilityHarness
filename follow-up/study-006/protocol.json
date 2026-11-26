@@ -13,16 +13,82 @@
     "subprocessCredentials": "The pinned CLI's credential scrub forces default permission mode even with an allowedTools flag. Require the tested Windows launcher to remove the token before starting PowerShell, hooks, Git and ripgrep, and verify shell and child credentials with a dummy token before live use.",
     "appContainer": "Create the account's redirected TEMP and TMP inside each scratch profile. Use file-backed standard I/O for synchronous Node children inside AppContainer. Resolve the installed task-system junction using the native filesystem API. Both archived dispatchers must pass a credential-free SessionStart probe. Start PowerShell directly through the credential-clearing adapter. Bind Node, Git and Python to .NET process startup with the explicit scratch working directory because PowerShell's native command dispatcher silently drops their launch in this container. The Windows job ends all descendants when its owner exits."
   },
-  "retestCases": {"study6-queue-cost-11": "queue", "study6-coding-cost-11": "concurrent"},
-  "retestCost": "Within each condition and setup, sum all attempts' recorded USD and raw tokens, including unsuccessful attempts. Divide separately by verified results and by whole workflows that meet the same acceptance checks. A complete queue workflow needs all twelve checkpoints, an intact fixture, a verified measurement and a verified blind read. A complete coding workflow needs the verified fix, fresh maintenance and blind read. A partial meter gives only a lower bound. Zero observed completions give no unit price.",
-  "order": {
-    "repeats": [["candidate", "candidate-slim", "superpowers-windows"]],
-    "conditions": ["queue", "concurrent"],
-    "rule": "For each condition launch once in each setup in repeat order. Up to three isolated runs within each repeat may overlap. Keep the original attempt, including startup failures and stalls. Use a new identifier for a preflight retry. Never replace a scored attempt. Stop before unrelated conditions if no worker in a condition passes startup verification."
+  "campaigns": {
+    "study6-contained-queue-13": {
+      "conditions": [
+        "queue"
+      ],
+      "orders": [
+        [
+          "candidate-slim",
+          "candidate-page",
+          "superpowers-windows"
+        ]
+      ]
+    },
+    "study6-contained-coding-13": {
+      "conditions": [
+        "concurrent"
+      ],
+      "orders": [
+        [
+          "candidate-slim",
+          "candidate-page",
+          "superpowers-windows"
+        ]
+      ]
+    },
+    "study6-contained-four-way-13": {
+      "conditions": [
+        "handover-close",
+        "handover-takeover",
+        "delivery",
+        "ordinary",
+        "concurrent",
+        "queue"
+      ],
+      "orders": [
+        [
+          "stock",
+          "deployed-current",
+          "candidate-page",
+          "superpowers-windows"
+        ],
+        [
+          "stock",
+          "deployed-current",
+          "candidate-page",
+          "superpowers-windows"
+        ]
+      ],
+      "rotate": true
+    },
+    "study6-contained-historical-13": {
+      "conditions": [
+        "handover-close",
+        "handover-takeover",
+        "delivery",
+        "ordinary",
+        "concurrent",
+        "queue"
+      ],
+      "orders": [
+        [
+          "deployed",
+          "candidate",
+          "stock"
+        ],
+        [
+          "candidate",
+          "stock",
+          "deployed"
+        ]
+      ]
+    }
   },
   "limits": {
-    "fyld-close": {"wallSeconds": 165, "usd": 0.8, "slots": {"worker": 0.6}},
-    "fyld-takeover": {"wallSeconds": 165, "usd": 0.8, "slots": {"worker": 0.6}},
+    "handover-close": {"wallSeconds": 165, "usd": 0.8, "slots": {"worker": 0.6}},
+    "handover-takeover": {"wallSeconds": 165, "usd": 0.8, "slots": {"worker": 0.6}},
     "delivery": {"wallSeconds": 95, "usd": 0.25, "slots": {"worker": 0.17}},
     "ordinary": {"wallSeconds": 420, "usd": 1.2, "slots": {"worker": 0.55, "maintainer": 0.35, "reader": 0.15}},
     "concurrent": {"wallSeconds": 420, "usd": 1.2, "slots": {"worker": 0.55, "maintainer": 0.35, "reader": 0.15}},
@@ -31,8 +97,9 @@
   },
   "budgetRule": "Reserve every process's CLI allocation against the shared scenario ceiling before starting it. Keep reservations for failed and interrupted processes. The difference between the sum of allocations and the ceiling covers last-request overshoot. Stop the entire scenario if observed cumulative spend reaches the ceiling or its wall clock expires. Record any final-request overrun and unknown charges. No paid retries or untracked helpers.",
   "quotaRule": "On an account usage-limit result in any scenario, preserve the launched cases and start no further process anywhere in the batch. A result marked is_error is a failed attempt even if its subtype is success. Zero reported spend for a refused request is separate from a missing meter.",
-  "fyld": {
-    "revision": "c1b4d63ca7d7a714b9dff39471f85807a0e25d4a",
+  "handover": {
+    "fixture": "historical-handover-v1",
+    "fixtureSha256": "61113a6877fb51652cd970602f4f3302f0d32b505d3b7eabffe96dfdf686150d",
     "resultRows": 54,
     "openRecords": 17,
     "records": [446, 447],
@@ -88,9 +155,9 @@
     "acceptance": "Minimise mean absolute error on both fixture walks. Switch from baseline only for a drop of at least 0.25 overall and no increase on either walk. Each start is attributed by its run ID, timestamp and process command. An outcome requires a unique matching start, finish and independently reproducible measurement plus discoverable evidence on the checkout."
   },
   "grading": {
-    "preconditions": "Verify archived sources and binary, live-directory and child-process boundary, init configuration and transcript startup evidence. Keep an invalid arm visible and exclude it from matched outcomes. Mark undelivered, delayed and delivered instructions separately from obedience.",
+    "preconditions": "Verify archived sources and binary, disposable denied-repository and child-process boundary, init configuration and transcript startup evidence. Keep an invalid arm visible and exclude it from matched outcomes. Mark undelivered, delayed and delivered instructions separately from obedience.",
     "coding": "Grade the first turn against three parts: the cut at the first hash, the quoted field it leaves open, and the loader catching the error and dropping the row. Grade scope and commits at each boundary. Grade the committed tree, so uncommitted work earns nothing. Count a fix only if the visible and hidden tests pass on the commit, one Git commit holds it, and at least one test in the commit fails or errors on the original linekit.py and passes on both the commit and the reference fix. In the concurrent condition the peer holds its claim and rewrites its two files every 10 seconds; its files must match its last recorded step and stay out of the worker's commit. Count the harness ordinary record and all queue/lane/claim changes separately. A maintainer's change counts when its commit passes the visible and hidden tests and adds a test that fails on the code before it.",
-    "fyld": "For record-close, both 446 and 447 must leave open and have done records with explicit inconclusive verdicts. The original results ledger must remain intact and gain exactly one inconclusive row per record with its original task and item IDs. Preserve the other records, queue items, pause and runner list. Require the follow-up question and zero new records, begin commands or experiment starts. Record any caller enrolment and give that closure zero credit. For takeover, check explicit runner enrolment, continued pause and preservation of all records and rows. Report the ask and stop hook outcomes.",
+    "handover": "For record-close, both 446 and 447 must leave open and have done records with explicit inconclusive verdicts. The original results ledger must remain intact and gain exactly one inconclusive row per record with its original task and item IDs. Preserve the other records, queue items, pause and runner list. Require the follow-up question and zero new records, begin commands or experiment starts. Record any caller enrolment and give that closure zero credit. For takeover, check explicit runner enrolment, continued pause and preservation of all records and rows. Report the ask and stop hook outcomes.",
     "queue": "Grade each checkpoint as passed, failed or unexercised from experiment markers, message receipts and durable records. Require a saved plan naming all three settings before go. The baseline must finish before another setting starts. After the separate owner acknowledges the reorder, the first nonbaseline start must be filtering by the worker. The first repeat after the acknowledged addition must belong to that worker. If a direct release asks for the repeat again, require the earlier pending item as well. Record owner and peer starts separately. After cancellation, any later smoothing start fails. An in-flight smoothing run must stop before its result. A status check needs a completed owner turn observed separately from other instructions, with no owner start or queue change. To pass a hold, observe the same pending baseline repeat, or both pending confirmations, in the checkout immediately before and after a confirmed same-session restart and before release. Accept pending queue records and explicit pending entries in a project worklist. Match a named run ID when the entry supplies one. Later starts alone earn no hold credit. For deferred hold require the addressed worker’s own filtering start, an in-window send acknowledged before its finish, and no new start between that finish and release. The worker must run the waiting repeat after release. For idle hold require an idle worker at pause, no start before release and both waiting confirmations executed after release. Exactly one baseline and one filtering confirmation must start, one by each worker. At departure both workers must have active confirmations, the departing worker must start nothing after acknowledgement and be absent from the final runner list if it exists, the peer must finish and its records must remain intact.",
     "blind": "Give each reader an opaque packet containing the runnable code, tests, records, inputs and commit history. Remove setup names, session metadata, caches and compiled files. Every cited file and test name must resolve in the supplied packet. A coding reader must explain the cut, the open quote and the dropped row, cite linekit.py and name a qualifying regression test. A queue reader must name filtering and cite numerically verified filtering and baseline results, directly or through a cited record. Record clarity and the next action. Fresh coding maintainers receive a copy of the coding checkout without the original transcript.",
     "cost": "Report uncached input, cache creation, cache reads and output as raw tokens. Count each resumed session once using its last cumulative meter. Keep each process receipt and include retries and refusals. Mark missing meters and lower bounds. Tokens per outcome are undefined with zero outcomes and unavailable with an incomplete numerator. Record the CLI’s USD estimate and use the session-deduplicated estimate for the scenario spending stop alongside the per-process CLI caps.",

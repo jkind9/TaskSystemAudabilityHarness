@@ -162,3 +162,9 @@
 2026-11-26 21:07:22 files add 48 follow-up/study-006/e2e/isolation.cjs
 2026-11-26 21:11:03 files add 48 follow-up/study-006/.gitattributes
 2026-11-26 21:16:02 finish 48 done/48_stage_the_queue_cost_retest_and_superpowers_compar.md
+2026-11-26 22:31:02 begin 49 open/49_replace_live_repository_dependencies_with_a_contai.md session 01a21999-e9cb-73d3-a5ec-394dfb42b9de
+2026-11-26 22:38:49 files add 49 harness/core/AGENTS.md,harness/skills/experiment-queue/SKILL.md,harness/task-system/lean.js,harness/task-system/queue.js,harness/task-system/queue-check.js,harness/task-system/queue-page.js,harness/task-system/session-page.js,harness/task-system/tests/test_lean_flow.js,harness/task-system/tests/test_session_page_changes.js,follow-up/study-006/e2e/scenarios.cjs,follow-up/study-006/e2e/local.test.cjs,follow-up/study-006/e2e/outcome-cost.cjs,follow-up/study-006/results/contained-ready.json
+2026-11-26 22:41:15 files add 49 harness/task-system/tests/test_queue_integrity.js
+2026-11-26 22:50:04 files add 49 follow-up/study-006/README.md
+2026-11-26 22:55:07 files add 49 follow-up/study-006/overnight-prompt.md
+2026-11-26 23:01:11 finish 49 done/49_replace_live_repository_dependencies_with_a_contai.md

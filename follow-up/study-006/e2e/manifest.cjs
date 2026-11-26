@@ -10,14 +10,23 @@ function inputHashes() {
   return Object.fromEntries(names.map(name => [name, sha256(path.join(study, name))]));
 }
 
-function checkStaged(staged, id, phase, repeat, actual) {
-  if (!staged || id !== staged.nextCampaign && id !== staged.trial?.campaign) return;
-  if (id === staged.trial?.campaign && (phase !== staged.trial.condition || repeat !== staged.trial.repeat)) {
-    throw new Error('The staged unscored trial takes ' + staged.trial.condition + ' repeat ' + staged.trial.repeat);
-  }
-  const mismatches = [...new Set([...Object.keys(staged.inputs), ...Object.keys(actual)])]
-    .filter(key => actual[key] !== staged.inputs[key]);
-  if (mismatches.length) throw new Error('Inputs differ from the staged manifest: ' + mismatches.join(', '));
+function programme(id) {
+  const spec = require('../protocol.json').campaigns[id];
+  if (!spec) throw new Error('Unknown contained campaign: ' + id);
+  const groups = spec.conditions.flatMap((condition, c) => spec.orders.map((order, r) => {
+    const offset = spec.rotate ? (c * spec.orders.length + r) % order.length : 0;
+    return { condition, repeat: r + 1, setups: [...order.slice(offset), ...order.slice(0, offset)] };
+  }));
+  const cases = groups.flatMap(g => g.setups.map(setup => 'r' + g.repeat + '-' + g.condition + '-' + setup));
+  const limits = require('../protocol.json').limits;
+  const nominalBudgetUsd = groups.reduce((n, g) => n + Math.round(limits[g.condition].usd * 100) * g.setups.length, 0) / 100;
+  return { groups, cases, nominalBudgetUsd };
 }
-
-module.exports = { checkStaged, inputHashes };
+function checkStaged(staged, id, inputs) {
+  const schedule = programme(id);
+  if (JSON.stringify(staged?.campaigns?.[id]) !== JSON.stringify(schedule)) throw new Error('Missing or changed frozen case list for ' + id);
+  const expected = staged.inputs;
+  if (!expected || Object.keys({ ...expected, ...inputs }).some(key => expected[key] !== inputs[key])) throw new Error('Inputs differ from the contained manifest');
+  return schedule;
+}
+module.exports = { checkStaged, inputHashes, programme };

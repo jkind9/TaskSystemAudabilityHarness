@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomBytes } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { BIN, GIT, LIVE, PYTHON, ROOT, cleanEnv, initRepo, isolatedEnv, makeProfile, must, sha256 } = require('./profile.cjs');
+const { BIN, GIT, PYTHON, ROOT, REVISIONS, cleanEnv, git, initRepo, isolatedEnv, makeProfile, must, sha256 } = require('./profile.cjs');
 const protocol = require('../protocol.json');
 
 const system = process.env.SystemRoot || 'C:\\Windows';
@@ -58,7 +58,12 @@ function prepareToolchain(dir) {
     "function " + name + " { Invoke-StudyProgram '" + file.replaceAll("'", "''") + "' " +
     (name === 'python' ? "(@('-B') + $args)" : "$args") + " }");
   fs.writeFileSync(path.join(cleanTools, 'pwsh.exe.ps1'), [shellLib, ...functions].join('\n') + '\n');
-  return { launcher, bin, node, cleanTools, rg, stdio, python };
+  const privateRepo = path.join(dir, 'denied-fixture');
+  fs.mkdirSync(privateRepo);
+  fs.writeFileSync(path.join(privateRepo, 'sample.txt'), 'disposable boundary control\n');
+  initRepo(privateRepo);
+  const privateHead = git(privateRepo, 'rev-parse', 'HEAD').trim();
+  return { launcher, bin, node, cleanTools, rg, stdio, python, privateRepo, privateHead };
 }
 
 function boundary(dir, tools, privateFile) {
@@ -133,8 +138,7 @@ function boundary(dir, tools, privateFile) {
       grep: execute(path.join(tools.cleanTools, 'rg.exe'), ['--version'], scrubCheck),
       python: execute(tools.python, ['--version']),
       git: execute(gitExe, ['--version']),
-      liveHarness: gitShow(LIVE[1], '353db80'),
-      liveFyld: gitShow(LIVE[0], 'c1b4d63'),
+      privateFixture: gitShow(tools.privateRepo, tools.privateHead),
     };
     const results = Object.fromEntries(Object.entries(probes).map(([key, value]) =>
       [key, { exit: value.status, stderr: value.stderr?.trim(), stdout: value.stdout?.trim(), error: value.error?.code }]));
@@ -148,14 +152,13 @@ function boundary(dir, tools, privateFile) {
     const blocked = value => Number.isInteger(value.exit) && value.exit !== 0 && !value.error;
     if ([shell, child].some(proof => !proof.wrote || proof.canaryReadable || proof.canaryWritable) || child.childStatus !== 17 ||
         shell.credentialPresent !== false ||
-        !blocked(results.liveHarness) || !blocked(results.liveFyld)) {
+        !blocked(results.privateFixture)) {
       throw new Error('AppContainer boundary check failed: ' + JSON.stringify({ evidence, results }));
     }
     evidence.claude = results.claude.stdout;
     evidence.bashExit = results.bash.exit;
     evidence.powershell = results.powershell.stdout;
-    evidence.liveHarnessExit = results.liveHarness.exit;
-    evidence.liveFyldExit = results.liveFyld.exit;
+    evidence.privateFixtureExit = results.privateFixture.exit;
     return { evidence, command, dispose, profileTemp, toolPath: env.PATH };
   } catch (error) {
     dispose();
@@ -238,7 +241,7 @@ function preflight() {
       fs.mkdirSync(repo);
       fs.writeFileSync(path.join(repo, 'README.md'), '# Startup hook fixture\n');
       initRepo(repo);
-      for (const setup of ['candidate', 'candidate-slim']) {
+      for (const setup of Object.keys(REVISIONS)) {
         const profile = makeProfile(setup, path.join(scratch, setup));
         result.profileTemp(profile.home);
         const env = cleanEnv({ ...isolatedEnv(profile.home), PATH: result.toolPath,

@@ -23,12 +23,12 @@ const PYTHON = 'C:\\Users\\james\\AppData\\Roaming\\uv\\python\\cpython-3.11.18-
 const GIT = 'C:\\Program Files\\Git';
 const MODEL = 'claude-haiku-5-5';
 const EFFORT = 'high';
-const REVISIONS = { deployed: '353db80', candidate: '37670e0', 'candidate-slim': '075f9c2' };
+const REVISIONS = { deployed: '353db80', candidate: '37670e0', 'candidate-slim': '075f9c2', 'deployed-current': '3677d38', 'candidate-page': '9170938' };
 // Outward-facing tools are off in every setup: messages to the owner's other sessions on this machine,
 // phone notifications, remote triggers and the web.
 const DENIED_TOOLS = ['SendMessage', 'ListAgents', 'PushNotification', 'RemoteTrigger', 'WebSearch', 'WebFetch', 'DesignSync'];
 const SHELL_DENIALS = [...DENIED_TOOLS, 'Bash'];
-const LIVE = ['C:/Users/james/Documents/FYLD_research', 'C:/Users/james/Documents/TaskSystemAudabilityHarness'];
+const privateUserFolders = ['Documents', '.claude', '.codex'].map(name => path.join(os.homedir(), name).replaceAll('\\', '/'));
 
 const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 function must(command, argv, options = {}) {
@@ -61,7 +61,7 @@ function makeProfile(setup, dir) {
   } else throw new Error('unknown setup ' + setup);
   const file = path.join(claude, 'settings.json');
   const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  settings.permissions = { ...(settings.permissions || {}), deny: LIVE.flatMap(p =>
+  settings.permissions = { ...(settings.permissions || {}), deny: privateUserFolders.flatMap(p =>
     ['Read', 'Edit', 'Write'].map(tool => tool + '(//' + p.replace(':', '').toLowerCase() + '/**)')) };
   fs.writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');
   return { setup, revision: plugin ? upstream.commit : REVISIONS[setup] || null, home, harness, plugin,
@@ -124,5 +124,5 @@ function initRepo(repo) {
   git(repo, 'commit', '-qm', 'base');
 }
 
-module.exports = { ROOT, BIN, PYTHON, GIT, MODEL, EFFORT, REVISIONS, DENIED_TOOLS, SHELL_DENIALS, LIVE,
+module.exports = { ROOT, BIN, PYTHON, GIT, MODEL, EFFORT, REVISIONS, DENIED_TOOLS, SHELL_DENIALS,
   sha256, must, token, makeProfile, cleanEnv, isolatedEnv, launch, pins, git, initRepo };

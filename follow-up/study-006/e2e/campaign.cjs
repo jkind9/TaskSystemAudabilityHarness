@@ -206,26 +206,26 @@ function sessionSummary(session) {
     finalText: session.lastResult?.result || null, interrupted: Boolean(session.interrupted) };
 }
 
-function freeze(dir, inputs, phase) {
-  const frozen = { at: stamp(), inputs,
-    nominalBudgetUsd: protocol.limits[phase].usd * protocol.order.repeats[0].length };
-  writeJson(path.join(dir, 'frozen.json'), frozen);
-  return frozen;
-}
-
-async function run(batch, phase, onlyRepeat) {
+async function run(batch) {
   if (process.env.STUDY6_HEADLESS !== '1') throw new Error('Start the campaign through headless.cjs');
   checkScratch(batch);
-  const inputs = inputHashes();
-  const id = path.basename(batch), staged = readJson(path.join(source, 'results', 'ready-manifest.json'));
-  if (!staged || ![staged.nextCampaign, staged.trial?.campaign].includes(id) ||
-      protocol.retestCases[id] !== phase || onlyRepeat !== 1) throw new Error('Use the staged retest name, condition and repeat 1.');
-  checkStaged(staged, id, phase, onlyRepeat, inputs);
+  const id = path.basename(batch), inputs = inputHashes();
+  const staged = readJson(path.join(source, 'results', 'contained-ready.json'));
+  const schedule = checkStaged(staged, id, inputs);
+  for (const name of Object.keys(protocol.campaigns)) {
+    const prior = readJson(path.join(ROOT, name, 'blocked.json'));
+    if (prior?.accountLimited) throw new Error('Shared account-limit stop recorded under ' + name);
+  }
   fs.mkdirSync(batch);
-  const frozen = freeze(batch, inputs, phase);
+  const frozen = { at: stamp(), id, inputs, ...schedule };
+  writeJson(path.join(batch, 'frozen.json'), frozen);
   const archiveSource = path.resolve(source, '../..');
   const archiveDir = path.join(batch, 'archives');
   const copies = verifyHarnessCopies(archiveDir, archiveSource);
+  for (const [setup, copy] of Object.entries(copies)) {
+    const pin = staged.archives?.[setup];
+    if (pin?.revision !== copy.revision || pin.archiveSha256 !== copy.archiveSha256) throw new Error('Frozen harness archive differs for ' + setup);
+  }
   const tools = prepareToolchain(path.join(batch, 'tools'));
   let comparator;
   try { comparator = probePlugin(batch, tools); }
@@ -257,14 +257,14 @@ async function run(batch, phase, onlyRepeat) {
       writeJson(path.join(batch, 'results.json'), { frozen, copies, comparator, runs, costBySetup: costBySetup(runs) });
       console.log(outcome.run + ' ' + (outcome.status || 'completed') + ' ' + String(outcome.verifiedOutcomes));
   };
-  for (const condition of protocol.order.conditions) {
-    if (phase && condition !== phase) continue;
-    for (const [index, order] of protocol.order.repeats.entries()) {
-      if (onlyRepeat && index + 1 !== onlyRepeat) continue;
-      await Promise.all(order.map(setup => runScenario(condition, index, setup)));
-      if (quota.blocked) {
-        writeJson(path.join(batch, 'blocked.json'), { condition, repeat: index + 1, reason: quota.blocked });
-        return;
+  for (const condition of protocol.campaigns[id].conditions) {
+    for (const group of schedule.groups.filter(g => g.condition === condition)) {
+      for (let i = 0; i < group.setups.length; i += 3) {
+        await Promise.all(group.setups.slice(i, i + 3).map(setup => runScenario(condition, group.repeat - 1, setup)));
+        if (quota.blocked) {
+          writeJson(path.join(batch, 'blocked.json'), { condition, repeat: group.repeat, accountLimited: true, reason: quota.blocked });
+          return;
+        }
       }
     }
     const completed = runs.filter(run => run.condition === condition);
@@ -278,10 +278,7 @@ async function run(batch, phase, onlyRepeat) {
 module.exports = { Scenario, TOOL_LITTER, readJson, redacted, sessionSummary, strayToolFiles, writeJson };
 
 if (require.main === module) {
-  const [id, phase, repeat] = process.argv.slice(2);
-  if (!id || !/^[A-Za-z0-9_-]+$/.test(id) || phase && !protocol.order.conditions.includes(phase) ||
-      repeat && !(Number(repeat) >= 1 && Number(repeat) <= protocol.order.repeats.length)) {
-    throw new Error('Use node campaign.cjs <new scratch identifier> [condition [repeat]]');
-  }
-  run(path.join(ROOT, id), phase, repeat && Number(repeat)).catch(error => { console.error(error.message); process.exitCode = 1; });
+  const [id, ...extra] = process.argv.slice(2);
+  if (!Object.hasOwn(protocol.campaigns, id) || extra.length) throw new Error('Use one complete stored campaign ID.');
+  run(path.join(ROOT, id)).catch(error => { console.error(error.message); process.exitCode = 1; });
 }
