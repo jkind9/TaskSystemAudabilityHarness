@@ -28,7 +28,9 @@ If the work continues in a later session, either `finish` with what is left in `
 
 Do not edit the record by hand. These four commands are all you need: the other files in `~/.claude/task-system/` describe a larger task system that does not apply here.
 
-Several experiments or tasks to work through one after another (a list with priorities, or "run through these while I'm away") are a queue: use the `experiment-queue` skill. It decides between a queue and a single record.
+Use the `experiment-queue` skill for a list to run in order, by priority or while the owner is away. It decides whether the work needs a queue. When the owner asks to see the order and wait, save the queue plan on the board before replying. Wait for the go-ahead.
+
+For queue status, read the board's `SESSION.md` once. If it is missing or incomplete, check the project's worklist or run records and say what is still unknown. Read chat logs only when the owner asks about the conversation itself.
 
 ## Code
 
