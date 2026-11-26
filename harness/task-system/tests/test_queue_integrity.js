@@ -95,7 +95,7 @@ test('NOTES.md shows on the page, is never a queue item, and is named with the b
   assert.doesNotMatch(ok(as(root, 'S', 'queue')), /NOTES/);
   ok(as(root, 'S', 'queue', 'page'));
   const page = read(root, 'task_list/SESSION.md');
-  assert.match(page, /The lane's notes go in task_list\/queue\/NOTES\.md/);
+  assert.match(page, /Update a stage with task\.js queue note/);
   assert.match(page, /## Run order\n\n1\. E1 [^\n]*\n\n## Notes\n\n### Where we stand\n\n3 of 9 done; the GPU queue is slow\.\n/);
   ok(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py'));
   assert.match(ok(as(root, 'S', 'finish', ...CHECK, ...measured(root))), /Commit these task board files with the work: [^\n]*queue\/NOTES\.md/);

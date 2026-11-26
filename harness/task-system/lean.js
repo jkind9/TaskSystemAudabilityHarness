@@ -30,8 +30,8 @@ const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structur
 const queue = require("./queue.js");
 const { withBoardLock } = require("./queue-claim.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief"],
-  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--why", "--cost", "--lane", "--summary", "--help"] };
-const SWITCHES = ["--brief", "--proposed", "--help"];  // flags that take no value
+  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--why", "--cost", "--lane", "--summary", "--help", "--full", "--target", "--done", "--replace", "--steer"] };
+const SWITCHES = ["--brief", "--proposed", "--help", "--full"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }

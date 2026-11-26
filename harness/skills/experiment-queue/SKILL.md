@@ -22,13 +22,8 @@ Say which you chose in one line, then go on.
 
 ## 2. Build the queue from the owner's words
 
-- First write the end goal in `task_list/queue/GOAL.md` (`docs/tasks/queue/GOAL.md` on a `docs/tasks` board), in the owner's words:
-  - `## Project goal`: what the owner wants in the end, with who said it and when.
-  - `## Session target`: what this run should achieve.
-  - `## Done looks like`: how the owner will judge it.
-  - `## Owner steers`: `- none yet`.
-
-  `T next` starts no item until the first three are written. Check every item against the session target, and leave out one that does not serve it (say why).
+- Set the goal once with T queue goal --goal "<owner's objective and date>" --target "<this run>" --done "<success test>". Later supply just the field that changed. T next requires all three before starting an item.
+- The shared working document is SESSION.md on the board. The CLI maintains the records behind it. Save the run order on the board before replying when the owner asks to see it and wait.
 - One item per experiment: `T queue add "<title>" --id <id> --goal "<goal>" --plan "<numbered steps with the exact commands>" --adopt-if "<rule>"`. Leave `--adopt-if` out for a measurement.
 - Use the owner's ids if they gave any. Order: `--rank 1, 2, 3 ...` by their priority.
 - Dependencies: `--waits-on <id>,<id>` waits for those items to finish, even as failed. `<id>:result` needs a results file and a verdict other than failed; `<id>:adopted` needs it adopted. Something only the owner can unblock: `--waits-on "owner: <what>"`.
@@ -53,17 +48,17 @@ To hand ready items to helpers in the same session, give each helper `T next <id
 
 ## 4. While it runs
 
-- **The owner's messages:** record each one first: `T queue steer "<the owner's words>" --change "<what you change in the queue>" --summary "<one plain line the owner reads on the page>"`. The owner's words stay in `GOAL.md`; the page shows your summary and a short quote. Then make the change. New item: `T queue add` (`--rank 0` runs it next). Item no longer wanted: `T queue skip`. Re-order: `T queue rank`. New rule: a line in `RULES.md`. A changed goal: edit that section of `GOAL.md` too.
+- For a new item, reordering or cancellation, add --steer "<owner's words>" to T queue add, rank or skip. That one command records the instruction and changes the item. For a direction with no item change, use T queue steer. Update a changed goal with T queue goal.
+- For a stage result, timing, blocker or handover that finish does not already record, use T queue note "<stage>" "<update>". To correct part of an existing stage, add --replace "<exact old text>". T queue note "<stage>" reads just that entry. Keep any dated project plans as references.
 - **The owner cancels a running item:** `T queue skip <id> "<why>"` records it on the item. The task holding it is told at `T next` and when it tries to stop: stop the job, then finish it `inconclusive` with the reason, or with the verdict of what was measured.
 - **Carrying on after the session running the queue ended** (the owner says so): `T adopt <id>` for its open task; with none open, `T queue lane`. Only a session running the queue accepts or rejects proposals.
-- **Your own notes** (where you stand, timings, run order, problems): `task_list/queue/NOTES.md` (`docs/tasks/queue/NOTES.md` on a `docs/tasks` board), not a file at the repository root. `SESSION.md` shows it at the next queue change; `T queue page` rewrites it now. Keep it to what the page does not already say.
-- **The session page** (`task_list/SESSION.md`) is the one document the owner reads. You keep it true: `task.js` rewrites it after every queue command, and `NOTES.md` is the part you write. Never edit the page itself.
+- The session page is the one working document. Record the update once with the queue command. Existing handover notes remain visible.
 - **The owner's questions:** answer in a few lines, then carry on in the same turn.
 - **No questions back:** the owner is away. Decide, the safer way when unsure, and write the question and your choice in `finish --left`. An item that cannot go on without the owner finishes `inconclusive`.
 - **A refused `begin --from`:** correct a command error before retrying. For an item that cannot start, tell the dispatcher the item ID and refusal reason and stop work on that item.
 - **Other refused commands:** run the command once more on its own. If it is refused again, note it and carry on with the rest.
-- **After a compaction:** the session-start note carries the end goal, the latest steers, the rules and the decisions so far. Read `task_list/SESSION.md` only if you need more.
+- For a status question use T queue status. It returns the current summary on first use and only changed fields thereafter. After compaction use T queue status --full if you need the current state again.
 
 ## 5. Proposing items to a queue another session runs
 
-When you are a research session beside a running queue: read what the queue holds and found (`T queue`, `task_list/SESSION.md`), then add each idea worth testing with `T queue add "<title>" --id <id> --proposed --goal "..." --plan "..." --adopt-if "..."`. Leave out an idea that repeats a queued or finished item, and say why. Do not run experiments, take items or commit; the queue session decides.
+When you are a research session beside a running queue: check T queue status and the relevant result, then add each idea worth testing with `T queue add "<title>" --id <id> --proposed --goal "..." --plan "..." --adopt-if "..."`. Leave out an idea that repeats a queued or finished item, and say why. Do not run experiments, take items or commit; the queue session decides.

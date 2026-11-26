@@ -16,7 +16,10 @@ const GOAL_TEMPLATE = [
 ].join("\n");
 
 /** The end goal's required sections that are empty or still hold the template's <placeholder>. */
-const goalGaps = taskRoot => PARTS.filter(p => !section(goalText(taskRoot), p).replace(/^<[^>]*>$/, ""));
+function goalGaps(taskRoot) {
+  const text = goalText(taskRoot);
+  return PARTS.filter(p => !section(text, p).replace(/^<[^>]*>$/, ""));
+}
 
 /** Dependencies of queued items that can never be met. broken: an id not in the queue, or a cycle
  *  (planning mistakes, refused before any item starts). stuck: a dependency that was skipped or

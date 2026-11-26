@@ -30,7 +30,7 @@ Do not edit the record by hand. These four commands are all you need: the other 
 
 Use the `experiment-queue` skill for a list to run in order, by priority or while the owner is away. It decides whether the work needs a queue. When the owner asks to see the order and wait, save the queue plan on the board before replying. Wait for the go-ahead.
 
-For queue status, read the board's `SESSION.md` once. If it is missing or incomplete, check the project's worklist or run records and say what is still unknown. Read chat logs only when the owner asks about the conversation itself.
+Use the board's `SESSION.md` as the working document for a queue. Record a change once with the queue command. For status run `task.js queue status`. It shows changes since this session's last check. Use `--full` for a fresh summary after a restart. Read the named stage or result if more detail is needed. Read chat logs only when the owner asks about the conversation itself.
 
 ## Code
 

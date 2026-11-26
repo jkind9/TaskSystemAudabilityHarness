@@ -29,6 +29,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { spawnSync } = require("child_process");
 const { readText, section, replaceSection, frontOf, field, sessionId, openIn, repoTop } = require("./lean-board.js");
+const pageStore = require("./session-page.js");
 const { goalFile, goalText, goalGaps, deadEnds, GOAL_TEMPLATE, PARTS } = require("./queue-check.js");
 const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, joinLane } = require("./queue-claim.js");
 const { planned, plan: setPlanned, start: setRunning, notice, stateFile, changesFile, logChange } = require("./queue-state.js");
@@ -191,14 +192,25 @@ const fixDeps = (taskRoot, problems) => "These dependencies can never be met: " 
 const decisionLines = all => all.filter(r => r.left && !/^none\.?$/i.test(r.left.trim())).reverse()
   .map(r => "- " + (r.item ? r.item + " (task " + r.task + ")" : "task " + r.task) + ": " + r.left.replace(/\s+/g, " "));
 /** GOAL.md without its title line, for the page and briefs. */
-const goalBody = taskRoot => goalText(taskRoot).replace(/^# .*\n+/, "").trim();
+function itemDirections(all) { return all.flatMap(i => section(i.text, "Owner directions").split("\n").filter(Boolean)).sort(); }
+function goalBody(taskRoot, all = items(taskRoot)) {
+  const goal = goalText(taskRoot).replace(/^# .*\n+/, "").trim(), directions = itemDirections(all);
+  return [goal, ...(directions.length ? ["## Directions recorded with queue changes\n\n" + directions.join("\n")] : [])].filter(Boolean).join("\n\n");
+}
+function recordDirection(text, words, change) {
+  if (!words) return text;
+  const line = ", owner: " + JSON.stringify(words) + ". Changed: " + change;
+  const before = section(text, "Owner directions");
+  if (before.split("\n").at(-1)?.endsWith(line)) return text;
+  return replaceSection(text, "Owner directions", [before, "- " + new Date().toISOString() + line].filter(Boolean).join("\n"));
+}
 /** The owner's goal for a brief: the three goal sections and every steer. Other sections of GOAL.md (notes
  *  folded in by hand, say) stay on the page and out of every helper's context. */
-const goalForBrief = taskRoot => { const text = goalText(taskRoot); return [...PARTS, "Owner steers"].map(p => "## " + p + "\n\n" + section(text, p)).join("\n\n"); };
+const goalForBrief = taskRoot => { const text = goalBody(taskRoot); return [...PARTS, "Owner steers", ...(section(text, "Directions recorded with queue changes") ? ["Directions recorded with queue changes"] : [])].map(p => "## " + p + "\n\n" + section(text, p)).join("\n\n"); };
 
 /** Rewrites an item's fields under its lock, from the file as it is now, so no other command's change
  *  is lost. `fields` is an object, or a function of the current text returning one (null: no write). */
-function setFields(item, fields) {
+function setFields(item, fields, words, change) {
   return withLock(path.dirname(path.dirname(item.path)), item.id, () => {
     let text = readText(item.path);
     const set = typeof fields === "function" ? fields(text) : fields;
@@ -207,7 +219,7 @@ function setFields(item, fields) {
       const line = name + ": " + value;
       text = new RegExp("^" + name + ":.*$", "m").test(frontOf(text)) ? text.replace(new RegExp("^" + name + ":.*$", "m"), line) : text.replace(/^---\n/, "---\n" + line + "\n");
     }
-    fs.writeFileSync(item.path, text);
+    fs.writeFileSync(item.path, recordDirection(text, words, change));
     return set;
   });
 }
@@ -230,7 +242,7 @@ function add(a, { taskRoot }) {
     ...["why", "cost", "lane"].filter(k => a[k]).map(k => k + ": " + String(a[k]).replace(/\s+/g, " ")),
     ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
   fs.mkdirSync(queueDir(taskRoot), { recursive: true });
-  fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), "---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## Goal\n\n" + (a.goal || title) + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", { flag: "wx" });
+  fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), recordDirection("---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## Goal\n\n" + (a.goal || title) + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", a.steer, "Queued " + a.id), { flag: "wx" });
   // The session that builds the queue runs it, so only it decides proposals (a research session
   // could accept another's proposal while the queue was being planned).
   if (!a.proposed) joinLane(taskRoot);
@@ -255,7 +267,7 @@ function skip(a, { taskRoot }) {
     if (["queued", "proposed"].includes(was)) return { status: "skipped", skipped_because: why, changed_by: sessionId() || "unknown" };
     if (was === "taken") return { cancelled: why + " (" + local(new Date().toISOString()) + ")", changed_by: sessionId() || "unknown" };
     die("item " + item.id + " is " + was + ", so it cannot be skipped. Nothing was changed.");
-  });
+  }, a.steer, "Stop " + item.id + ": " + why);
   logChange(taskRoot, (was === "taken" ? "owner cancelled running " : was === "proposed" ? "rejected " : "skipped ") + item.id + ": " + why);
   writePage(taskRoot);
   say(was === "taken" ? "Item " + item.id + " is running in task " + holder + ", so it was not skipped: the cancellation is recorded on it, and that task is told at its next task.js next and when it tries to stop."
@@ -279,7 +291,7 @@ function rank(a, { taskRoot }) {
   setFields(item, text => {
     if (!["queued", "proposed"].includes(field(text, "status"))) die("item " + item.id + " is " + field(text, "status") + ", so it cannot be ranked. Nothing was changed.");
     return { status: "queued", rank: n, changed_by: sessionId() || "unknown" };
-  });
+  }, a.steer, "Rank " + item.id + " at " + n);
   logChange(taskRoot, (item.status === "proposed" ? "accepted " : "moved ") + item.id + " to rank " + n);
   writePage(taskRoot);
   const order = items(taskRoot).filter(i => i.status === "queued").map(i => i.id);
@@ -379,13 +391,16 @@ function next(a, { taskRoot }) {
 function steer(a, { taskRoot }) {
   const words = a._.slice(1).join(" ").trim();
   if (!words || !a.change) die('usage:  task.js queue steer "<the owner\'s words>" --change "<what you changed in the queue>" [--summary "<one plain line the owner reads on the page>"]');
-  const text = goalText(taskRoot);
-  if (!text) die("Write the owner's end goal first (" + boardName(taskRoot) + "/queue/GOAL.md), in this form:\n\n" + GOAL_TEMPLATE);
-  const before = section(text, "Owner steers");
-  // A multi-line instruction keeps its lines, indented so none reads as a steer of its own.
-  const line = ("- " + local(new Date().toISOString()) + ', owner: "' + words + '". Changed: ' + a.change + (a.summary ? " Summary: " + String(a.summary).replace(/\s+/g, " ") : "")).replace(/\r?\n\s*/g, "\n  ");
-  fs.writeFileSync(goalFile(taskRoot), replaceSection(text, "Owner steers", (!before || /^- none yet\.?$/i.test(before) ? "" : before + "\n") + line).replace(/\n+$/, "\n"));
-  logChange(taskRoot, "steer: " + (a.summary || a.change));
+  const line = withBoardLock(taskRoot, "queue-goal", () => {
+    const text = goalText(taskRoot);
+    if (!text) die("Write the owner's end goal first (" + boardName(taskRoot) + "/queue/GOAL.md), in this form:\n\n" + GOAL_TEMPLATE);
+    const before = section(text, "Owner steers");
+    // A multi-line instruction keeps its lines, indented so none reads as a steer of its own.
+    const line = ("- " + local(new Date().toISOString()) + ', owner: "' + words + '". Changed: ' + a.change + (a.summary ? " Summary: " + String(a.summary).replace(/\s+/g, " ") : "")).replace(/\r?\n\s*/g, "\n  ");
+    fs.writeFileSync(goalFile(taskRoot), replaceSection(text, "Owner steers", (!before || /^- none yet\.?$/i.test(before) ? "" : before + "\n") + line).replace(/\n+$/, "\n"));
+    logChange(taskRoot, "steer: " + (a.summary || a.change));
+    return line;
+  });
   writePage(taskRoot);
   say("Recorded under Owner steers in " + boardName(taskRoot) + "/queue/GOAL.md: " + line.slice(2));
 }
@@ -449,7 +464,7 @@ function writePage(taskRoot) {
   return withBoardLock(taskRoot, "queue-page", () => refreshPage(taskRoot));
 }
 
-const refreshPage = taskRoot => page.render(taskRoot, { items, blocker, rows, counts, local }, boardName(taskRoot));
+const refreshPage = taskRoot => page.render(taskRoot, { items, blocker, rows, itemDirections, counts, local }, boardName(taskRoot));
 
 /** One line for the session-start note: where the queue stands and where its rules and page are. */
 function stateLine(taskRoot) {
@@ -485,6 +500,7 @@ function handover(taskRoot) {
   const all = items(taskRoot);
   if (!all.some(i => ["queued", "taken", "proposed"].includes(i.status))) return "";
   const b = boardName(taskRoot), g = goalText(taskRoot);
+  const directions = itemDirections(items(taskRoot)).slice(-3);
   const cut = (text, n) => (text.length > n ? text.slice(0, n) + " ... (cut; the rest is in the file)" : text);
   const steers = ownerSteers(taskRoot);
   const rules = fs.existsSync(rulesFile(taskRoot)) ? readText(rulesFile(taskRoot)).trim() : "";
@@ -495,6 +511,7 @@ function handover(taskRoot) {
       + (steers.length ? "\nLatest owner steers, newest first (" + steers.length + " in all):\n" + steers[steers.length - 1]
         + (steers.length > 1 ? "\n" + cut(steers.slice(-5, -1).reverse().join("\n"), 1200) : "") : "")
       : "The owner's end goal is not written yet (" + b + "/queue/GOAL.md); task.js next starts no item until it is.",
+    ...(directions.length ? ["Latest directions recorded with queue changes:\n" + cut(directions.join("\n"), 900)] : []),
     ...(rules ? ["Standing rules (" + b + "/queue/RULES.md):\n" + cut(rules, 1200)] : []),
     ...(decisions.length ? ["Decisions and open questions so far, newest first:\n" + cut(decisions.join("\n"), 900)] : []),
   ].join("\n\n");
@@ -625,6 +642,7 @@ function boardChanges(root, taskRoot, known) {
   const session = sessionId(), queueFile = p => path.dirname(p) === path.resolve(queueDir(taskRoot)) && p.endsWith(".md");
   const ours = p => {
     if ([path.resolve(taskRoot, "README.md"), path.resolve(rulesFile(taskRoot)), path.resolve(notesFile(taskRoot)), path.resolve(goalFile(taskRoot)), path.resolve(laneFile(taskRoot)), path.resolve(stateFile(taskRoot)), path.resolve(changesFile(taskRoot))].includes(p)) return true;
+    if (path.dirname(p) === pageStore.notesDir(taskRoot) && fs.existsSync(p)) return JSON.parse(readText(p)).session === (session || "unknown");
     if (!queueFile(p) || !fs.existsSync(p)) return false;
     const text = readText(p);
     return !field(text, "task") && field(text, "changed_by") === (session || "unknown");
@@ -633,12 +651,25 @@ function boardChanges(root, taskRoot, known) {
   return { mine: own, others: changed.filter(p => !own.includes(p)) };
 }
 
-const QUEUE_USAGE = 'usage:  task.js queue            (list the items)\n        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--why "<reason>"] [--cost "<estimate>"] [--lane "<where>"] [--proposed]\n        task.js queue skip <id> "<why>"\n        task.js queue rank <id> <n>\n        task.js queue steer "<the owner\'s words>" --change "<what you changed>" [--summary "<one plain line>"]\n        task.js queue plan ["<why>"]   (nothing starts until queue start)\n        task.js queue start "<the owner\'s words>"\n        task.js queue lane     (this session runs the queue from now on)\n        task.js queue page\n        task.js next [<id>] [--brief]   (the next ready item, or the one named)';
+const QUEUE_USAGE = 'usage:  task.js queue            (list the items)\n        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--why "<reason>"] [--cost "<estimate>"] [--lane "<where>"] [--proposed]\n        task.js queue skip <id> "<why>"\n        task.js queue rank <id> <n>\n        task.js queue steer "<the owner\'s words>" --change "<what you changed>" [--summary "<one plain line>"]\n        task.js queue plan ["<why>"]   (nothing starts until queue start)\n        task.js queue start "<the owner\'s words>"\n        task.js queue lane     (this session runs the queue from now on)\n        task.js queue page\n        task.js queue status [--full]\n        task.js queue goal --goal <project> --target <target> --done <test>\n        task.js queue note <stage> [<update>] [--replace <old text>]\n        task.js next [<id>] [--brief]   (the next ready item, or the one named)';
 
 function run(cmd, a, board) {
   if (cmd === "next") return next(a, board);
   // Two Study 5 lanes read "unknown flag --help" as "the queue has no add command" and ran an urgent item outside it.
   if (a.help || a._[0] === "help") return say(QUEUE_USAGE);
+  if (a._[0] === "status") return say(pageStore.status(board.taskRoot, sessionId(), a.full, () => refreshPage(board.taskRoot)));
+  if (a._[0] === "goal") { pageStore.setGoal(board.taskRoot, a); writePage(board.taskRoot); return say("Goal saved on the session page."); }
+  if (a._[0] === "note") {
+    const [, name, text] = a._;
+    if (name && text === undefined) {
+      const stage = pageStore.readNote(board.taskRoot, name);
+      if (!stage) die("Unknown stage: " + name);
+      return say(stage.text);
+    }
+    pageStore.note(board.taskRoot, name, text, a.replace, sessionId() || "unknown");
+    writePage(board.taskRoot);
+    return say("Stage saved: " + name);
+  }
   if (a._[0] === "add") return add(a, board);
   if (a._[0] === "skip") return skip(a, board);
   if (a._[0] === "rank") return rank(a, board);

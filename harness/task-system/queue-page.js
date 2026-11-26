@@ -7,6 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const { readText, section, field } = require("./lean-board.js");
 const { goalText, PARTS } = require("./queue-check.js");
+const pageStore = require("./session-page.js");
 const { planned, changeLines } = require("./queue-state.js");
 
 const queueFile = (taskRoot, name) => path.join(taskRoot, "queue", name);
@@ -89,7 +90,8 @@ function steerLines(steers) {
 /** The page, from the queue's own records. q holds queue.js's readers (items, blocker, rows, counts, local). */
 function render(taskRoot, q, board) {
   const all = q.items(taskRoot);
-  if (!all.length) return null;
+  const stages = pageStore.notes(taskRoot);
+  if (!all.length && !stages.length && !goalText(taskRoot)) return null;
   const list = (lines, none) => (lines.length ? lines.join("\n") : none);
   const rows = q.rows(taskRoot), done = rows.filter(r => r.item).reverse();
   const when = r => [r.finished && q.local(r.finished), r.task && "task " + r.task, ...spentText(r.metrics)].filter(Boolean).join(", ");
@@ -98,7 +100,7 @@ function render(taskRoot, q, board) {
   const queued = all.filter(i => i.status === "queued"), onYou = queued.filter(i => i.owner.length), ready = all.filter(i => !q.blocker(i, all)), goal = goalText(taskRoot), decisions = decisionLines(rows);
   const page = [
     "# Queue session", "", (hold ? "**Planned, waiting for your go-ahead** (since " + hold.since + ": " + hold.why + "). Nothing starts until you say go." : "**Running.**") + " " + q.counts(all) + spentSoFar(done)
-      + " Written by task.js after every change to the queue; do not edit it. The lane's notes go in " + board + "/queue/NOTES.md and show under Notes. Updated " + q.local(new Date().toISOString()) + ".",
+      + " Updated by task.js when the queue changes. Update a stage with task.js queue note.",
     "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + " (task " + i.task + ")" + (field(i.text, "cancelled") ? "; cancelled by the owner: " + field(i.text, "cancelled") : "")), "- nothing running"),
     "", "## Waiting on you" + (onYou.length ? " (" + onYou.length + ")" : ""), "", list(onYou.map(i => "- " + i.id + " " + i.title + ": " + i.owner.join("; ")), "- nothing"),
     "", "## Run order", "", list(ready.flatMap(runLines), "- nothing ready"),
@@ -113,7 +115,17 @@ function render(taskRoot, q, board) {
     ...(rules ? ["", "## Standing rules", "", rules] : []),
     "", "## End goal", "", goal ? goalParts(goal).map(p => "### " + p + "\n\n" + section(goal, p)).join("\n\n") : "- not written yet: " + board + "/queue/GOAL.md. task.js next starts no item until it is.",
   ];
-  fs.writeFileSync(path.join(taskRoot, "SESSION.md"), page.join("\n") + "\n");
+  const directions = q.itemDirections(all);
+  if (directions.length) page.push("", "## Directions recorded with queue changes", "", directions.join("\n"));
+  if (stages.length) page.push("", "## Stage updates", "", ...stages.map(n => "### " + n.name + "\n\n" + n.text + "\n"));
+  const short = value => value.replace(/\s+/g, " ").slice(0, 360);
+  const view = { Queue: (hold ? "Held: " + hold.why + ". " : "") + q.counts(all), Target: short(section(goal, "Session target")) || "not set",
+    Running: all.filter(i => i.status === "taken").map(i => i.id + " (task " + i.task + ")" + (field(i.text, "cancelled") ? " cancelled" : "")).join(", ") || "none",
+    "Waiting on you": onYou.map(i => i.id + " " + i.owner.join(", ")).join("; ") || "nothing",
+    Next: ready.slice(0, 3).map(i => i.id + " " + i.title).join(", ") || "nothing ready",
+    "Latest result": done.length ? short(done[0].item + " " + done[0].verdict + " " + (done[0].summary || "")) : "none",
+    "Latest stage": stages.length ? short(stages[0].name + " - " + stages[0].text) : "none" };
+  pageStore.publish(taskRoot, page.join("\n") + "\n", view);
   return path.join(taskRoot, "SESSION.md");
 }
 
