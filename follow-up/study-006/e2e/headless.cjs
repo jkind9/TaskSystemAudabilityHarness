@@ -7,6 +7,7 @@ const { checkScratch } = require('./isolation.cjs');
 
 const root = path.resolve(__dirname, '../../..');
 const entries = {
+  comparator: path.join(__dirname, 'retest.cjs'),
   campaign: path.join(__dirname, 'campaign.cjs'),
   dry: path.join(__dirname, 'dry.cjs'),
   isolation: path.join(__dirname, 'isolation.cjs'),
@@ -28,7 +29,7 @@ function inside(controller, action, args) {
 async function main() {
   const [, , action, ...args] = process.argv;
   if (action === '--inside') return inside(args[0], args[1], args.slice(2));
-  if (action !== 'probe' && !Object.hasOwn(entries, action)) throw new Error('Expected probe, isolation, replay, dry, campaign or finish');
+  if (action !== 'probe' && !Object.hasOwn(entries, action)) throw new Error('Expected probe, comparator, isolation, replay, dry, campaign or finish');
   const dir = fs.mkdtempSync(path.join(ROOT, 'headless-'));
   checkScratch(dir);
   const controller = path.join(dir, 'controller.exe');

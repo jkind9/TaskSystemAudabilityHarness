@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 33 in done/):
+Finished, newest first (25 of 34 in done/):
+- [48](done/48_stage_the_queue_cost_retest_and_superpowers_compar.md) Stage the queue cost retest and Superpowers comparison (2026-11-26 21:16)
 - [47](done/47_plan_step_1_serial_queue_fixes_and_the_study_5_reg.md) Plan step 1: serial queue fixes and the Study 5 regrade (2026-11-26 10:58)
 - [46](done/46_final_plan_for_review_one_session_page_orchestrato.md) Final plan for review: one session page, orchestrator with helpers, fixes first (2026-11-26 09:53)
 - [45](done/45_study_5_report_at_the_repository_root.md) Study 5 report at the repository root (2026-11-26 00:42)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 33 in done/):
 - [24](done/24_verify_and_fix_the_seven_harness_audit_findings.md) Verify and fix the seven harness audit findings (2026-11-24 19:01)
 - [25](done/25_leave_records_git_ignores_off_the_board_page.md) Leave records git ignores off the board page (2026-11-24 18:50)
 - [23](done/23_audit_the_shared_harness_and_fix_confirmed_regress.md) Audit the shared harness and fix confirmed regressions (2026-11-24 18:03)
-- [22](done/22_split_the_board_page_s_two_long_functions_under_th.md) Split the board page's two long functions under the complexity limit (2026-11-24 17:19)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/.
 <!-- task.js board: end -->

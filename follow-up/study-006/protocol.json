@@ -13,9 +13,11 @@
     "subprocessCredentials": "The pinned CLI's credential scrub forces default permission mode even with an allowedTools flag. Require the tested Windows launcher to remove the token before starting PowerShell, hooks, Git and ripgrep, and verify shell and child credentials with a dummy token before live use.",
     "appContainer": "Create the account's redirected TEMP and TMP inside each scratch profile. Use file-backed standard I/O for synchronous Node children inside AppContainer. Resolve the installed task-system junction using the native filesystem API. Both archived dispatchers must pass a credential-free SessionStart probe. Start PowerShell directly through the credential-clearing adapter. Bind Node, Git and Python to .NET process startup with the explicit scratch working directory because PowerShell's native command dispatcher silently drops their launch in this container. The Windows job ends all descendants when its owner exits."
   },
+  "retestCases": {"study6-queue-cost-11": "queue", "study6-coding-cost-11": "concurrent"},
+  "retestCost": "Within each condition and setup, sum all attempts' recorded USD and raw tokens, including unsuccessful attempts. Divide separately by verified results and by whole workflows that meet the same acceptance checks. A complete queue workflow needs all twelve checkpoints, an intact fixture, a verified measurement and a verified blind read. A complete coding workflow needs the verified fix, fresh maintenance and blind read. A partial meter gives only a lower bound. Zero observed completions give no unit price.",
   "order": {
-    "repeats": [["deployed", "candidate", "stock"], ["candidate", "stock", "deployed"]],
-    "conditions": ["fyld-close", "fyld-takeover", "delivery", "ordinary", "concurrent", "queue"],
+    "repeats": [["candidate", "candidate-slim", "superpowers-windows"]],
+    "conditions": ["queue", "concurrent"],
     "rule": "For each condition launch once in each setup in repeat order. Up to three isolated runs within each repeat may overlap. Keep the original attempt, including startup failures and stalls. Use a new identifier for a preflight retry. Never replace a scored attempt. Stop before unrelated conditions if no worker in a condition passes startup verification."
   },
   "limits": {

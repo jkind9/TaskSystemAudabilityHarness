@@ -155,3 +155,10 @@
 2026-11-26 09:53:23 finish 46 done/46_final_plan_for_review_one_session_page_orchestrato.md
 2026-11-26 10:30:25 begin 47 open/47_plan_step_1_serial_queue_fixes_and_the_study_5_reg.md session 5f3ebb3b-a890-4afa-a72f-087b7b7d0e98
 2026-11-26 10:58:54 finish 47 done/47_plan_step_1_serial_queue_fixes_and_the_study_5_reg.md
+2026-11-26 20:56:29 begin 48 open/48_stage_the_queue_cost_retest_and_superpowers_compar.md session 01a21999-e9cb-73d3-a5ec-394dfb42b9de
+2026-11-26 20:59:26 files add 48 follow-up/study-006/e2e/outcome-cost.cjs
+2026-11-26 21:03:22 files add 48 follow-up/study-006/e2e/scenarios.cjs
+2026-11-26 21:05:24 files add 48 follow-up/study-006/e2e/local.test.cjs
+2026-11-26 21:07:22 files add 48 follow-up/study-006/e2e/isolation.cjs
+2026-11-26 21:11:03 files add 48 follow-up/study-006/.gitattributes
+2026-11-26 21:16:02 finish 48 done/48_stage_the_queue_cost_retest_and_superpowers_compar.md

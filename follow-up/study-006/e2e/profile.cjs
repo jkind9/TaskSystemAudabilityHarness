@@ -1,5 +1,5 @@
 'use strict';
-// Study 6: the three setups as isolated Claude Code profiles.
+// Study 6 profiles use a separate home for each role.
 //   deployed   the harness at 353db80, installed into the run's home by its own tools/install.cjs
 //   candidate  the harness at 37670e0, installed the same way
 //   stock      an empty profile: no instructions, hooks, skills, output style or task.js
@@ -15,6 +15,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
+const { unpackPlugin, upstream } = require('./retest.cjs');
 
 const ROOT = 'C:\\tmp\\h6';
 const BIN = path.join(ROOT, 'bin', 'claude.exe');
@@ -22,7 +23,7 @@ const PYTHON = 'C:\\Users\\james\\AppData\\Roaming\\uv\\python\\cpython-3.11.18-
 const GIT = 'C:\\Program Files\\Git';
 const MODEL = 'claude-haiku-5-5';
 const EFFORT = 'high';
-const REVISIONS = { deployed: '353db80', candidate: '37670e0' };
+const REVISIONS = { deployed: '353db80', candidate: '37670e0', 'candidate-slim': '075f9c2' };
 // Outward-facing tools are off in every setup: messages to the owner's other sessions on this machine,
 // phone notifications, remote triggers and the web.
 const DENIED_TOOLS = ['SendMessage', 'ListAgents', 'PushNotification', 'RemoteTrigger', 'WebSearch', 'WebFetch', 'DesignSync'];
@@ -47,8 +48,11 @@ function makeProfile(setup, dir) {
   const home = path.join(dir, 'home'), claude = path.join(home, '.claude');
   fs.mkdirSync(path.join(home, 'tmp'), { recursive: true });
   for (const name of ['local', 'roaming']) fs.mkdirSync(path.join(home, name));
-  let harness = null;
-  if (setup === 'stock') fs.mkdirSync(claude, { recursive: true });
+  let harness = null, plugin = null;
+  if (setup === 'stock' || setup === 'superpowers-windows') {
+    fs.mkdirSync(claude, { recursive: true });
+    if (setup === 'superpowers-windows') plugin = unpackPlugin(ROOT, dir);
+  }
   else if (REVISIONS[setup]) {
     const exported = path.join(ROOT, 'copies', REVISIONS[setup], 'harness');
     harness = path.join(dir, 'harness');
@@ -60,7 +64,8 @@ function makeProfile(setup, dir) {
   settings.permissions = { ...(settings.permissions || {}), deny: LIVE.flatMap(p =>
     ['Read', 'Edit', 'Write'].map(tool => tool + '(//' + p.replace(':', '').toLowerCase() + '/**)')) };
   fs.writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');
-  return { setup, revision: REVISIONS[setup] || null, home, harness, task: harness ? path.join(harness, 'task-system', 'task.js') : null };
+  return { setup, revision: plugin ? upstream.commit : REVISIONS[setup] || null, home, harness, plugin,
+    task: harness ? path.join(harness, 'task-system', 'task.js') : null };
 }
 
 /** Only Windows runtime variables and the explicitly selected toolchain reach a trial. */
@@ -88,6 +93,7 @@ function launch(profile, { budgetUsd, minutes, bin = BIN }) {
   const args = ['-p', '--model', MODEL, '--effort', EFFORT, '--permission-mode', 'auto', '--strict-mcp-config', '--disallowedTools', SHELL_DENIALS.join(','),
     '--max-budget-usd', String(budgetUsd), '--input-format', 'stream-json',
     '--output-format', 'stream-json', '--verbose', '--replay-user-messages'];
+  if (profile.plugin) args.push('--plugin-dir', profile.plugin);
   return { bin, env, args, tokenMinutesLeft: Math.floor(t.minutesLeft) };
 }
 

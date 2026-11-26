@@ -5,7 +5,9 @@ const { randomUUID } = require('node:crypto');
 const { ROOT, SHELL_DENIALS, launch, makeProfile } = require('./profile.cjs');
 const { boundary, checkScratch, prepareToolchain } = require('./isolation.cjs');
 const { Session, until } = require('./session.cjs');
-const { files, verifyHarnessCopies, replayOffline } = require('./replay.cjs');
+const { files, verifyHarnessCopies } = require('./replay.cjs');
+const { adaptHook, bootstrapReceipt, pluginRegistered, probePlugin } = require('./retest.cjs');
+const { costBySetup, observedCalls } = require('./outcome-cost.cjs');
 const { meter } = require('./meter.cjs');
 const { checkStaged, inputHashes } = require('./manifest.cjs');
 const protocol = require('../protocol.json');
@@ -54,6 +56,7 @@ class Scenario {
     if (this.stopReason || Date.now() >= this.deadline || !allocation || this.sessions.has(role) ||
         this.reserved + allocation > this.limit.usd) throw new Error('No allocation for ' + role);
     const config = profile || makeProfile(setup, path.join(this.root, role));
+    if (config.plugin && !profile) adaptHook(ROOT, config.plugin, this.tools.cleanTools);
     if (config.harness && !profile) {
       const settingsFile = path.join(config.home, '.claude', 'settings.json');
       const settings = readJson(settingsFile);
@@ -79,7 +82,7 @@ class Scenario {
     fs.mkdirSync(moduleCache, { recursive: true });
     spec.env.PSModuleAnalysisCachePath = path.join(moduleCache, 'ModuleAnalysisCache');
     this.reserved += allocation;
-    const metadata = { setup: config.setup, budgetUsd: allocation, tokenMinutesLeft: spec.tokenMinutesLeft,
+    const metadata = { setup: config.setup, revision: config.revision, budgetUsd: allocation, tokenMinutesLeft: spec.tokenMinutesLeft,
       config: path.join(config.home, '.claude'), resumed: Boolean(resume) };
     const session = new Session({ ...spec, extraArgs, cwd, dir: this.log, name: role, wrapper: guard,
       onEvent: e => {
@@ -143,7 +146,8 @@ class Scenario {
     this.guard.dispose();
     const usage = this.usage();
     const sessions = Object.fromEntries([...this.sessions].map(([role, session]) => [role, sessionSummary(session)]));
-    const valid = Boolean(sessions.worker?.startup?.valid);
+    const valid = Boolean(sessions.worker?.startup?.valid) &&
+      Object.values(sessions).filter(s => s.setup === 'superpowers-windows').every(s => s.startup.valid);
     const limited = this.stopReason?.startsWith(LIMITED);
     const verified = valid && !limited ? data.verifiedOutcomes : null;
     const perOutcome = !usage.complete || this.stopReason ? 'unavailable: incomplete meter or stopped run' :
@@ -164,7 +168,8 @@ class Scenario {
 
 function sessionSummary(session) {
   const e = session.init;
-  const expected = session.profile.setup !== 'stock';
+  const expected = Boolean(session.profile.harness);
+  const plugin = Boolean(session.profile.plugin);
   const config = session.metadata;
   const transcriptFolder = path.join(config.config, 'projects');
   const transcript = files(transcriptFolder).find(file => file.endsWith('/' + session.sessionId + '.jsonl'));
@@ -181,14 +186,16 @@ function sessionSummary(session) {
     hasInstructionFile: fs.existsSync(path.join(config.config, 'CLAUDE.md')),
     hasTaskCli: fs.existsSync(localTask), hasTranscript: Boolean(transcript),
     mergedHarnessSkill: skills.includes('experiment-queue'),
+    pluginRegistered: pluginRegistered(e), pluginBootstrap: hooks.some(bootstrapReceipt),
     ancestorLeakPattern: /C:[/\\]+Users[/\\]+james[/\\]+\.claude[/\\]+CLAUDE\.md/i.test(transcriptText),
   };
   startup.valid = Boolean(e && startup.model === protocol.claude.model && startup.version === protocol.claude.version &&
     startup.permissionMode === 'auto' && startup.mcp?.length === 0 && startup.goal && transcript &&
     !startup.ancestorLeakPattern && tools.includes('PowerShell') && !SHELL_DENIALS.some(tool => tools.includes(tool)) &&
-    startup.hasTaskCli === expected && startup.mergedHarnessSkill === expected &&
-    (expected ? hooks.some(h => h.hook_event === 'SessionStart') : hooks.length === 0));
-  return { ...config, sessionId: session.sessionId, startup,
+    startup.hasInstructionFile === expected && startup.hasTaskCli === expected && startup.mergedHarnessSkill === expected &&
+    startup.pluginRegistered === plugin && (plugin ? config.resumed || startup.pluginBootstrap :
+      expected ? hooks.some(h => h.hook_event === 'SessionStart') : hooks.length === 0));
+  return { ...config, sessionId: session.sessionId, startup, observed: observedCalls(events),
     elapsedMs: session.lastResult?.duration_ms ?? null, exit: session.exited, messages: session.messages,
     results: events.filter(row => row.type === 'result').map(row => ({ subtype: row.subtype, cost: row.total_cost_usd,
       error: row.is_error, usage: row.modelUsage, durationMs: row.duration_ms, receivedAt: row.receivedAt ?? null })),
@@ -199,9 +206,9 @@ function sessionSummary(session) {
     finalText: session.lastResult?.result || null, interrupted: Boolean(session.interrupted) };
 }
 
-function freeze(dir, inputs) {
+function freeze(dir, inputs, phase) {
   const frozen = { at: stamp(), inputs,
-    nominalBudgetUsd: protocol.order.conditions.reduce((sum, condition) => sum + protocol.limits[condition].usd * 6, protocol.limits.external.usd) };
+    nominalBudgetUsd: protocol.limits[phase].usd * protocol.order.repeats[0].length };
   writeJson(path.join(dir, 'frozen.json'), frozen);
   return frozen;
 }
@@ -210,15 +217,20 @@ async function run(batch, phase, onlyRepeat) {
   if (process.env.STUDY6_HEADLESS !== '1') throw new Error('Start the campaign through headless.cjs');
   checkScratch(batch);
   const inputs = inputHashes();
-  checkStaged(readJson(path.join(source, 'results', 'ready-manifest.json')), path.basename(batch), phase, onlyRepeat, inputs);
+  const id = path.basename(batch), staged = readJson(path.join(source, 'results', 'ready-manifest.json'));
+  if (!staged || ![staged.nextCampaign, staged.trial?.campaign].includes(id) ||
+      protocol.retestCases[id] !== phase || onlyRepeat !== 1) throw new Error('Use the staged retest name, condition and repeat 1.');
+  checkStaged(staged, id, phase, onlyRepeat, inputs);
   fs.mkdirSync(batch);
-  const frozen = freeze(batch, inputs);
+  const frozen = freeze(batch, inputs, phase);
   const archiveSource = path.resolve(source, '../..');
   const archiveDir = path.join(batch, 'archives');
   const copies = verifyHarnessCopies(archiveDir, archiveSource);
-  const offline = replayOffline({ dir: path.join(batch, 'offline'), sourceRepo: archiveSource });
-  writeJson(path.join(batch, 'fyld-replay.json'), redacted(offline, batch));
   const tools = prepareToolchain(path.join(batch, 'tools'));
+  let comparator;
+  try { comparator = probePlugin(batch, tools); }
+  catch (error) { comparator = { windows: { ready: false }, error: error.message }; }
+  writeJson(path.join(batch, 'comparator.json'), comparator);
   const canary = path.join(batch, 'private-canary');
   fs.writeFileSync(canary, 'outside the working copy');
   const { exercise } = require('./scenarios.cjs');
@@ -228,7 +240,10 @@ async function run(batch, phase, onlyRepeat) {
   const runScenario = async (condition, index, setup) => {
       const root = path.join(batch, 'r' + (index + 1) + '-' + condition + '-' + setup);
       let outcome;
-      try {
+      if (setup === 'superpowers-windows' && !comparator.windows.ready) {
+        outcome = { run: path.basename(root), condition, setup, repeat: index + 1, status: 'not run: comparator unavailable',
+          verifiedOutcomes: null, usage: { complete: false } };
+      } else try {
         const scenario = new Scenario({ root, condition, setup, repeat: index + 1, tools, canary, batch: quota });
         let data;
         try { data = await exercise(scenario); }
@@ -239,7 +254,7 @@ async function run(batch, phase, onlyRepeat) {
           error: error.message, verifiedOutcomes: null, usage: { complete: false } }, root);
       }
       runs.push(outcome);
-      writeJson(path.join(batch, 'results.json'), { frozen, copies, runs });
+      writeJson(path.join(batch, 'results.json'), { frozen, copies, comparator, runs, costBySetup: costBySetup(runs) });
       console.log(outcome.run + ' ' + (outcome.status || 'completed') + ' ' + String(outcome.verifiedOutcomes));
   };
   for (const condition of protocol.order.conditions) {

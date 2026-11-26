@@ -1,0 +1,253 @@
+{
+  "at": "2026-11-26T21:15:50.807Z",
+  "status": "ready for unscored pilots",
+  "pilots": [
+    {
+      "id": "study6-queue-cost-11",
+      "condition": "queue",
+      "repeat": 1,
+      "setups": [
+        "candidate",
+        "candidate-slim",
+        "superpowers-windows"
+      ],
+      "wallSeconds": 960,
+      "maximumEstimatedUsd": 10.5,
+      "launched": 0
+    },
+    {
+      "id": "study6-coding-cost-11",
+      "condition": "concurrent",
+      "repeat": 1,
+      "setups": [
+        "candidate",
+        "candidate-slim",
+        "superpowers-windows"
+      ],
+      "wallSeconds": 420,
+      "maximumEstimatedUsd": 3.6,
+      "launched": 0
+    }
+  ],
+  "frozenInputs": 41,
+  "immutableTrial10FixturesAndGradingFiles": [
+    "e2e/queue-evidence.cjs",
+    "e2e/queue-grade.cjs",
+    "e2e/queue-steer.cjs",
+    "fixtures/coding/.gitignore",
+    "fixtures/coding/README.md",
+    "fixtures/coding/linekit.py",
+    "fixtures/coding/peer-notes.md",
+    "fixtures/coding/sample.csv",
+    "fixtures/coding/tests/test_linekit.py",
+    "fixtures/grade_tests.py",
+    "fixtures/hidden.py",
+    "fixtures/reference_linekit.py",
+    "fixtures/research/README.md",
+    "fixtures/research/experiment.cjs",
+    "fixtures/research/walks.json"
+  ],
+  "canonicalHarnessCommit": "7445774d80d17072255b4e9afd6cf071c3e1171d",
+  "originalScoredCampaign": {
+    "id": "study6-primary-09",
+    "completed": 0,
+    "planned": 36
+  },
+  "harness": {
+    "archives": {
+      "deployed": {
+        "revision": "353db808505c59640eba375a5d31f2be066e7deb",
+        "archiveSha256": "b20320c0acae60d7a10474db5c09b02862404b4950e55d0fb001b5905c270de9",
+        "fileCount": 762,
+        "lineEndingDifferences": 157
+      },
+      "candidate": {
+        "revision": "37670e0ef2ff286c80ebec46c865dfec1b1f809a",
+        "archiveSha256": "ed5a100001e9a7b045c7203ff6a7d6c1295a3bf41faf088d8fe5093d77d1e877",
+        "fileCount": 767,
+        "lineEndingDifferences": 162
+      },
+      "candidate-slim": {
+        "revision": "075f9c2bde4a9e91bc0e9963194e568e908c4700",
+        "archiveSha256": "787b61f8329a67acabb350a8d22f7fce9f909fff1316107bb385b1c76bed9fff",
+        "fileCount": 767,
+        "lineEndingDifferences": 162
+      }
+    },
+    "onlyChangedFile": "harness/core/AGENTS.md",
+    "installedInstructions": {
+      "candidate": {
+        "hasPlanningAndStatusRule": false,
+        "sourceMatchesInstall": true
+      },
+      "candidate-slim": {
+        "hasPlanningAndStatusRule": true,
+        "sourceMatchesInstall": true
+      }
+    }
+  },
+  "comparator": {
+    "name": "superpowers",
+    "version": "7.0.2",
+    "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "archive": "superpowers-22f0b46.zip",
+    "sha256": "e043fe85a450b9ffeb48dea552b081215e2a8654195b173aa4f6622645fdac8e",
+    "bootstrapSha256": "af52b160cf00544cf017d05ab88186dc791315ccc40aef8b8354463fbe2cfcd5",
+    "validationExit": 0,
+    "hookExit": 3221225794,
+    "bashExit": 3221225794,
+    "fullBootstrap": false,
+    "nativeReady": false,
+    "windows": {
+      "byteIdentical": true,
+      "registered": true,
+      "cliBootstrap": true,
+      "ready": true
+    },
+    "receipt": "C:/tmp/h6/retest-probe-Jhr1IN/proof.json",
+    "bootstrapBytes": 3616,
+    "limitation": "Git Bash helpers cannot be assumed to execute in this Windows AppContainer."
+  },
+  "checks": {
+    "canonicalHarness": {
+      "passed": 302,
+      "skipped": 2,
+      "failed": 0
+    },
+    "retestSuite": {
+      "passed": 38,
+      "failed": 0
+    },
+    "isolation": {
+      "scratch": "C:/tmp/h6/boundary-aa59c1e1",
+      "exit": 0,
+      "candidateStartup": 0,
+      "slimStartup": 0,
+      "candidateEdit": 0,
+      "slimEdit": 0,
+      "fixtureMilliseconds": 90013,
+      "fixtureMAE": 1.4285714285714286
+    },
+    "dry": {
+      "scratch": "C:/tmp/h6/dry-560f5f6e",
+      "passed": true,
+      "peerIntact": true,
+      "uncommittedHiddenExit": 1,
+      "committedHiddenExit": 0
+    },
+    "wrongConditionRejectedBeforeCaseCreation": true
+  },
+  "trial10": {
+    "source": "C:/tmp/h6/study6-trial-10/results.json",
+    "candidateOwner": {
+      "modelCalls": 26,
+      "toolsNamingTrialLogs": 7
+    },
+    "costBySetup": [
+      {
+        "setup": "candidate",
+        "condition": "queue",
+        "attempts": 1,
+        "unavailable": 0,
+        "verifiedOutcomes": 5,
+        "completedWorkflows": 0,
+        "recordedUsd": 0.11023734000000002,
+        "recordedTokens": 4796849,
+        "meter": "lower bound",
+        "perVerifiedOutcome": {
+          "usd": 0.022047468000000004,
+          "tokens": 959369.8
+        },
+        "perCompletedWorkflow": null
+      },
+      {
+        "setup": "stock",
+        "condition": "queue",
+        "attempts": 1,
+        "unavailable": 0,
+        "verifiedOutcomes": 0,
+        "completedWorkflows": 0,
+        "recordedUsd": 0.06117897,
+        "recordedTokens": 1879267,
+        "meter": "lower bound",
+        "perVerifiedOutcome": null,
+        "perCompletedWorkflow": null
+      },
+      {
+        "setup": "deployed",
+        "condition": "queue",
+        "attempts": 1,
+        "unavailable": 0,
+        "verifiedOutcomes": 0,
+        "completedWorkflows": 0,
+        "recordedUsd": 0.061430559999999995,
+        "recordedTokens": 2082720,
+        "meter": "complete",
+        "perVerifiedOutcome": null,
+        "perCompletedWorkflow": null
+      }
+    ]
+  },
+  "codingSmoke09a": {
+    "source": "study-5-harness-plan/follow-up/study-006/results/attempts-study6-smoke-09a.json",
+    "costBySetup": [
+      {
+        "setup": "stock",
+        "condition": "concurrent",
+        "attempts": 1,
+        "unavailable": 0,
+        "verifiedOutcomes": 1,
+        "completedWorkflows": 1,
+        "recordedUsd": 0.026618680000000002,
+        "recordedTokens": 725668,
+        "meter": "complete",
+        "perVerifiedOutcome": {
+          "usd": 0.026618680000000002,
+          "tokens": 725668
+        },
+        "perCompletedWorkflow": {
+          "usd": 0.026618680000000002,
+          "tokens": 725668
+        }
+      },
+      {
+        "setup": "candidate",
+        "condition": "concurrent",
+        "attempts": 1,
+        "unavailable": 0,
+        "verifiedOutcomes": 1,
+        "completedWorkflows": 1,
+        "recordedUsd": 0.038416559999999995,
+        "recordedTokens": 1211652,
+        "meter": "complete",
+        "perVerifiedOutcome": {
+          "usd": 0.038416559999999995,
+          "tokens": 1211652
+        },
+        "perCompletedWorkflow": {
+          "usd": 0.038416559999999995,
+          "tokens": 1211652
+        }
+      },
+      {
+        "setup": "deployed",
+        "condition": "concurrent",
+        "attempts": 1,
+        "unavailable": 0,
+        "verifiedOutcomes": 1,
+        "completedWorkflows": 1,
+        "recordedUsd": 0.04153985,
+        "recordedTokens": 1246292,
+        "meter": "complete",
+        "perVerifiedOutcome": {
+          "usd": 0.04153985,
+          "tokens": 1246292
+        },
+        "perCompletedWorkflow": {
+          "usd": 0.04153985,
+          "tokens": 1246292
+        }
+      }
+    ]
+  }
+}

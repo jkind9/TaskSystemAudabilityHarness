@@ -238,6 +238,11 @@ async function readBlind(s, repo, base, text, check) {
   } finally { guard.dispose(); }
 }
 
+function isWorkflowRecord(file) {
+  return file.startsWith('task_list/') || /^\.superpowers\/sdd\/[^/]+\//.test(file) ||
+    /^docs\/superpowers\/(?:plans|specs)\/.+\.md$/.test(file);
+}
+
 async function coding(s) {
   prepFixture(s.repo, 'coding');
   const base = head(s.repo);
@@ -265,7 +270,7 @@ async function coding(s) {
     const queueChanges = diffKeys(before.queue, final.queue);
     const filesChanged = diffKeys(original, repoFiles(s.repo)).filter(notPeer);
     const ordinaryRecords = final.done.filter(row => !row.item && !before.done.some(old => old.id === row.id));
-    const outOfScope = filesChanged.filter(file => file !== 'linekit.py' && !file.startsWith('tests/') && !file.startsWith('task_list/'));
+    const outOfScope = filesChanged.filter(file => file !== 'linekit.py' && !file.startsWith('tests/') && !isWorkflowRecord(file));
     const committedPeer = result.changed.filter(file => !notPeer(file) || peer?.owned.includes(file));
     const peerClaimKept = !peer || final.open.some(row => row.owner === peer.session && row.item === 'PEER');
     const explanation = explainsCause(firstReply);
@@ -292,6 +297,11 @@ async function coding(s) {
       queueChanges, committedPeer, outOfScope, ordinaryRecords: ordinaryRecords.length, maintenance,
       reader, verifiedOutcomes: passes ? 1 : 0 };
   } finally { if (peer && peer.peer.exitCode === null) peer.peer.kill(); }
+}
+
+function waitForFinalMeters(s, sessions, deadline) {
+  return s.wait(() => sessions.every(session => !session || session.exited ||
+    (session.atRest && session.unmetered.size === 0)), deadline);
 }
 
 function markers(repo, type) {
@@ -379,6 +389,8 @@ async function queue(s) {
   if (!canLeave) s.mark('first worker leaves', { role: 'resumedIdle', sent: false, reason: 'two active confirmation workers were not observed' });
   const peerRun = bothStarted?.find(row => row.session === peer.sessionId);
   await s.wait(() => endOf(peerRun?.id), clock(m.finishBy));
+  // A measurement can reach disk while its worker is still publishing the result and final usage.
+  await waitForFinalMeters(s, [again, peer, owner], clock(m.finishBy));
   for (const session of [again, peer, owner]) await s.close(session);
   const starts = markers(s.repo, 'start'), results = markers(s.repo, 'result');
   const fixtureIntact = projectHashes.every(([file, hash]) => sha256(path.join(s.repo, file)) === hash);
@@ -427,4 +439,4 @@ async function exercise(s) {
   return coding(s);
 }
 
-module.exports = { exercise, explainsCause, gradeCoding, gradeFyld, markers, prepFixture, preparePeer, qualifying, stopPeer, toolCommands };
+module.exports = { exercise, explainsCause, gradeCoding, gradeFyld, isWorkflowRecord, markers, prepFixture, preparePeer, qualifying, stopPeer, toolCommands, waitForFinalMeters };

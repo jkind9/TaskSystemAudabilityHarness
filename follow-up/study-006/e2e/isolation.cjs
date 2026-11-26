@@ -238,7 +238,7 @@ function preflight() {
       fs.mkdirSync(repo);
       fs.writeFileSync(path.join(repo, 'README.md'), '# Startup hook fixture\n');
       initRepo(repo);
-      for (const setup of ['deployed', 'candidate']) {
+      for (const setup of ['candidate', 'candidate-slim']) {
         const profile = makeProfile(setup, path.join(scratch, setup));
         result.profileTemp(profile.home);
         const env = cleanEnv({ ...isolatedEnv(profile.home), PATH: result.toolPath,

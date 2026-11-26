@@ -57,9 +57,9 @@ test('the independent evaluator agrees on every setting and rejects mismatched r
   assert.equal(matches({ ...verify('filtering'), mae: null }, 'filtering'), false);
 });
 
-test('the frozen schedule rotates starts and reserves less than each scenario ceiling', () => {
-  for (const order of protocol.order.repeats) assert.deepEqual(new Set(order), new Set(['deployed', 'candidate', 'stock']));
-  assert.notEqual(protocol.order.repeats[0][0], protocol.order.repeats[1][0]);
+test('each unscored retest compares the three pinned profiles and reserves less than its ceiling', () => {
+  assert.deepEqual(protocol.order.repeats, [['candidate', 'candidate-slim', 'superpowers-windows']]);
+  assert.deepEqual(Object.values(protocol.retestCases), protocol.order.conditions);
   for (const key of protocol.order.conditions) {
     const { slots, usd } = protocol.limits[key];
     assert.ok(Object.values(slots).reduce((sum, value) => sum + value, 0) < usd);
