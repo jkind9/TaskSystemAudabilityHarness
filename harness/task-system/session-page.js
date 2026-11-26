@@ -38,7 +38,27 @@ function patchBlock(fd, position, old, next) {
   while (first < last) first += fs.writeSync(fd, next, first, last - first, position + first);
   return count;
 }
-function publish(root, text, view) {
+function sourceStamp(root) {
+  const hash = crypto.createHash("sha256");
+  const include = file => hash.update(path.relative(root, file)).update("\0").update(signature(file) || "missing").update("\0");
+  include(path.join(root, "results.jsonl"));
+  for (const dir of [path.join(root, "queue"), notesDir(root)]) {
+    if (!fs.existsSync(dir)) continue;
+    for (const name of fs.readdirSync(dir).sort()) {
+      if (name !== "stage-updates" && !name.endsWith(".tmp")) include(path.join(dir, name));
+    }
+  }
+  return hash.digest("hex");
+}
+function latest(root, rebuild) {
+  const inputs = sourceStamp(root), cached = json(indexFile(root));
+  if (cached?.inputs === inputs && cached.stamp === signature(path.join(root, "SESSION.md"))) return cached;
+  return rebuild(inputs) ? json(indexFile(root)) : null;
+}
+function refresh(root, rebuild) {
+  return latest(root, rebuild) ? path.join(root, "SESSION.md") : null;
+}
+function publish(root, text, view, inputs = sourceStamp(root)) {
   const file = path.join(root, "SESSION.md"), prior = json(indexFile(root)), stamp = signature(file);
   const known = stamp && prior?.stamp === stamp ? prior.blocks : [];
   const body = Buffer.from(text), blocks = [], oldSize = stamp ? fs.statSync(file).size : 0;
@@ -57,17 +77,14 @@ function publish(root, text, view) {
   } finally { if (fd !== undefined) fs.closeSync(fd); }
   // The queue records survive an interrupted write. A changed stamp forces repair on the next lookup.
   const sections = Object.fromEntries(text.split(/\n(?=## )/).map(part => [part.split("\n", 1)[0].replace(/^#+ /, ""), digest(part)]));
-  const index = { stamp: signature(file), blocks, view, sections };
+  const index = { stamp: signature(file), inputs, blocks, view, sections };
   if (JSON.stringify(prior) !== JSON.stringify(index)) save(indexFile(root), index);
   return { file, bytes };
 }
 function status(root, session, full, refresh) {
   return withBoardLock(root, "queue-page", () => {
-    let index = json(indexFile(root));
-    if (!index || index.stamp !== signature(path.join(root, "SESSION.md"))) {
-      if (!refresh()) return "The queue is empty.";
-      index = json(indexFile(root));
-    }
+    const index = latest(root, refresh);
+    if (!index) return "The queue is empty.";
     const cursor = session && path.join(stateDir(root), "session-status-" + digest(session) + ".json");
     const last = cursor && json(cursor), current = {}, lines = [];
     for (const [name, value] of Object.entries(index.view)) {
@@ -120,4 +137,4 @@ function note(root, name, value, oldText, session) {
     return file;
   });
 }
-module.exports = { publish, status, setGoal, notes, note, notesDir, readNote };
+module.exports = { publish, refresh, status, setGoal, notes, note, notesDir, readNote };

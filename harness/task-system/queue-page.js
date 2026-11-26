@@ -88,7 +88,7 @@ function steerLines(steers) {
 }
 
 /** The page, from the queue's own records. q holds queue.js's readers (items, blocker, rows, counts, local). */
-function render(taskRoot, q, board) {
+function render(taskRoot, q, board, inputs) {
   const all = q.items(taskRoot);
   const stages = pageStore.notes(taskRoot);
   if (!all.length && !stages.length && !goalText(taskRoot)) return null;
@@ -125,7 +125,7 @@ function render(taskRoot, q, board) {
     Next: ready.slice(0, 3).map(i => i.id + " " + i.title).join(", ") || "nothing ready",
     "Latest result": done.length ? short(done[0].item + " " + done[0].verdict + " " + (done[0].summary || "")) : "none",
     "Latest stage": stages.length ? short(stages[0].name + " - " + stages[0].text) : "none" };
-  pageStore.publish(taskRoot, page.join("\n") + "\n", view);
+  pageStore.publish(taskRoot, page.join("\n") + "\n", view, inputs);
   return path.join(taskRoot, "SESSION.md");
 }
 

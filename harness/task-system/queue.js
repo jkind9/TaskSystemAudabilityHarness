@@ -461,10 +461,10 @@ function brief(taskRoot, item) {
  *  every add, skip, begin --from and finish, so it is current without the model writing it. */
 function writePage(taskRoot) {
   if (!fs.existsSync(queueDir(taskRoot))) return null;
-  return withBoardLock(taskRoot, "queue-page", () => refreshPage(taskRoot));
+  return withBoardLock(taskRoot, "queue-page", () => pageStore.refresh(taskRoot, inputs => refreshPage(taskRoot, inputs)));
 }
 
-const refreshPage = taskRoot => page.render(taskRoot, { items, blocker, rows, itemDirections, counts, local }, boardName(taskRoot));
+const refreshPage = (taskRoot, inputs) => page.render(taskRoot, { items, blocker, rows, itemDirections, counts, local }, boardName(taskRoot), inputs);
 
 /** One line for the session-start note: where the queue stands and where its rules and page are. */
 function stateLine(taskRoot) {
@@ -657,7 +657,7 @@ function run(cmd, a, board) {
   if (cmd === "next") return next(a, board);
   // Two Study 5 lanes read "unknown flag --help" as "the queue has no add command" and ran an urgent item outside it.
   if (a.help || a._[0] === "help") return say(QUEUE_USAGE);
-  if (a._[0] === "status") return say(pageStore.status(board.taskRoot, sessionId(), a.full, () => refreshPage(board.taskRoot)));
+  if (a._[0] === "status") return say(pageStore.status(board.taskRoot, sessionId(), a.full, inputs => refreshPage(board.taskRoot, inputs)));
   if (a._[0] === "goal") { pageStore.setGoal(board.taskRoot, a); writePage(board.taskRoot); return say("Goal saved on the session page."); }
   if (a._[0] === "note") {
     const [, name, text] = a._;

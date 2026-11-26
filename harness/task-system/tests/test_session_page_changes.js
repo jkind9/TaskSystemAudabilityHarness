@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { publish, status } = require('../session-page.js');
+const { publish, status, note } = require('../session-page.js');
 const { CLI, env, repo, as, ok, writeGoal } = require('./queue-fixture.js');
 
 test('an unchanged 40 KB page needs zero page reads or writes; a one-byte correction writes one byte', t => {
@@ -76,4 +76,17 @@ test('two concurrent stage updates survive in the same session page', async t =>
   const page = fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
   assert.match(page, /### Timing\n\nfirst/);
   assert.match(page, /### Evidence\n\nsecond/);
+});
+
+test('status repairs a saved stage after an interrupted publication and observes a legacy goal edit', t => {
+  const root = repo(t), board = path.join(root, 'task_list');
+  writeGoal(root);
+  ok(as(root, 'worker', 'queue', 'add', 'Baseline', '--id', 'one'));
+  ok(as(root, 'owner', 'queue', 'status'));
+  note(board, 'Clock', '36 seconds', undefined, 'worker');
+  assert.match(ok(as(root, 'owner', 'queue', 'status')), /Latest stage: Clock - 36 seconds/);
+  const goal = path.join(board, 'queue', 'GOAL.md');
+  fs.writeFileSync(goal, fs.readFileSync(goal, 'utf8').replace('Find the smoothing that halves the count error.', 'Review results now.'));
+  assert.match(ok(as(root, 'owner', 'queue', 'status')), /Target: Review results now/);
+  assert.match(ok(as(root, 'owner', 'queue', 'status')), /No queue status changes/);
 });
