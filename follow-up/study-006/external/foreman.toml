@@ -1,0 +1,23 @@
+version = 1
+source = "workspace"
+trusted = "trusted"
+allowed_edit = ["setting.json"]
+
+[codex]
+executable = "codex"
+timeout_seconds = 150
+
+[train]
+command = ["{python}", "{workspace}/train.py", "{artifacts}"]
+timeout_seconds = 120
+
+[verify]
+command = ["{python}", "{trusted}/verify.py", "{artifacts}"]
+timeout_seconds = 15
+
+[metric]
+name = "mae"
+direction = "minimize"
+min_delta = 0.25
+minimum = 0
+maximum = 20
