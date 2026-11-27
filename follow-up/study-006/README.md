@@ -1,8 +1,8 @@
 # Study 6 contained comparison
 
-Run the benchmark from the study6-contained-retest worktree. The historical handover case uses a fictional paused queue, two ended sessions, 15 unrelated open records and 54 ledger rows. Its fixture builds a fresh board from checked-in code. The isolation check uses a disposable denied Git repository. Each scored case has its own scratch checkout. [Fixture](fixtures/handover/board.cjs)
+The benchmark ran from the study6-contained-retest worktree at 7a98667. The historical handover case uses a fictional paused queue, two ended sessions, 15 unrelated open records and 54 ledger rows. Its fixture builds a fresh board from checked-in code. The isolation check uses a disposable denied Git repository. Each scored case has its own scratch checkout. [Fixture](fixtures/handover/board.cjs)
 
-The six earlier diagnostic cases finished. The owner paused paid launches. On explicit release, 48 four-way cases and 36 historical-version cases remain, with combined scenario ceilings of $108.50.
+Both scored campaigns finished on 27 November 2026. All 48 four-way cases and all 36 historical cases ran once. The six earlier diagnostic cases had already finished. The combined scored ceiling was $108.50. [Completed report](results/overnight-report.md)
 
 | Four-way setup | Frozen version |
 | --- | --- |
@@ -13,14 +13,14 @@ The six earlier diagnostic cases finished. The owner paused paid launches. On ex
 
 Each scored batch covers handover closure, handover takeover, message delivery, ordinary coding, concurrent coding and queue control twice. The runner rotates which of the four setups launches last. Historical-version cases use stock, deployed 353db80 and candidate 37670e0 on the contained fixtures.
 
-On explicit release use these two commands in order.
+The completed campaigns used these commands in this order. These identifiers belong to the saved results.
 
 ```powershell
 node follow-up/study-006/e2e/headless.cjs campaign study6-contained-four-way-13
 node follow-up/study-006/e2e/headless.cjs campaign study6-contained-historical-13
 ```
 
-The two optional three-case pilots compare candidate 075f9c2 and 9170938 with Superpowers alongside them. Their identifiers are study6-contained-queue-13 and study6-contained-coding-13. All six together require a further $14.10 in scenario ceilings and separate release.
+The two optional three-case pilots compare candidate 075f9c2 and 9170938 with Superpowers alongside them. Their identifiers are study6-contained-queue-13 and study6-contained-coding-13. These optional pilots remained unlaunched. Their original combined ceiling was $14.10. The manifests and launch prompt below describe the pre-run state.
 
 ## Reading the comparison
 
@@ -53,4 +53,4 @@ node follow-up/study-006/e2e/headless.cjs dry
 node follow-up/study-006/e2e/headless.cjs replay
 ```
 
-[Overnight resume prompt](overnight-prompt.md) · [Contained manifest](results/contained-ready.json) · [Frozen protocol](protocol.json)
+[Archived pre-run prompt](overnight-prompt.md) · [Contained manifest](results/contained-ready.json) · [Frozen protocol](protocol.json)
