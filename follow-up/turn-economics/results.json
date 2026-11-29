@@ -1,0 +1,2504 @@
+{
+ "incompleteCases": [
+  "study6-contained-four-way-13/r1-queue/candidate",
+  "study6-contained-four-way-13/r2-queue/candidate",
+  "study6-contained-four-way-13/r2-queue/deployed"
+ ],
+ "bySetup": {
+  "coding": {
+   "candidate": {
+    "cases": 4,
+    "processes": 12,
+    "requests": 122,
+    "raw": 4792231,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 10.6,
+      "raw": 469722
+     },
+     "planning": {
+      "requests": 37.9,
+      "raw": 1195646
+     },
+     "implementation": {
+      "requests": 15.5,
+      "raw": 647567
+     },
+     "verification": {
+      "requests": 25,
+      "raw": 978440
+     },
+     "reporting": {
+      "requests": 33,
+      "raw": 1500856
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 3318297,
+     "reader": 594726,
+     "other": 879208
+    },
+    "pureBookkeeping": 8,
+    "mixedBookkeeping": 6,
+    "afterRefusal": {
+     "requests": 5,
+     "raw": 185273
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 396414,
+      "removed": 403644
+     },
+     "refusalRework": {
+      "merged": 185273,
+      "removed": 185273
+     }
+    }
+   },
+   "deployed": {
+    "cases": 7,
+    "processes": 19,
+    "requests": 219,
+    "raw": 9364715,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 36.5,
+      "raw": 1752006
+     },
+     "planning": {
+      "requests": 63,
+      "raw": 2131334
+     },
+     "implementation": {
+      "requests": 38.7,
+      "raw": 1845732
+     },
+     "verification": {
+      "requests": 35.8,
+      "raw": 1568137
+     },
+     "reporting": {
+      "requests": 44.5,
+      "raw": 2046393
+     },
+     "other": {
+      "requests": 0.5,
+      "raw": 21114
+     }
+    },
+    "byRole": {
+     "worker": 7400944,
+     "reader": 1114053,
+     "other": 849718
+    },
+    "pureBookkeeping": 31,
+    "mixedBookkeeping": 13,
+    "afterRefusal": {
+     "requests": 7,
+     "raw": 456029
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 1546760,
+      "removed": 1807889
+     },
+     "refusalRework": {
+      "merged": 456029,
+      "removed": 458553
+     }
+    }
+   },
+   "stock": {
+    "cases": 7,
+    "processes": 19,
+    "requests": 198,
+    "raw": 6665575,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 3.2,
+      "raw": 157056
+     },
+     "planning": {
+      "requests": 71.3,
+      "raw": 1820995
+     },
+     "implementation": {
+      "requests": 38,
+      "raw": 1644988
+     },
+     "verification": {
+      "requests": 40,
+      "raw": 1415056
+     },
+     "reporting": {
+      "requests": 43,
+      "raw": 1476745
+     },
+     "other": {
+      "requests": 2.5,
+      "raw": 150735
+     }
+    },
+    "byRole": {
+     "worker": 4291808,
+     "reader": 1538443,
+     "other": 835324
+    },
+    "pureBookkeeping": 2,
+    "mixedBookkeeping": 2,
+    "afterRefusal": {
+     "requests": 0,
+     "raw": 0
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 124229,
+      "removed": 133528
+     },
+     "refusalRework": {
+      "merged": 0,
+      "removed": 0
+     }
+    }
+   },
+   "superpowers": {
+    "cases": 7,
+    "processes": 19,
+    "requests": 189,
+    "raw": 6104438,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 3.1,
+      "raw": 104146
+     },
+     "planning": {
+      "requests": 70.1,
+      "raw": 1832108
+     },
+     "implementation": {
+      "requests": 29.7,
+      "raw": 1080278
+     },
+     "verification": {
+      "requests": 38.6,
+      "raw": 1358862
+     },
+     "reporting": {
+      "requests": 47.5,
+      "raw": 1729044
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 3906837,
+     "reader": 1463512,
+     "other": 734089
+    },
+    "pureBookkeeping": 1,
+    "mixedBookkeeping": 4,
+    "afterRefusal": {
+     "requests": 0,
+     "raw": 0
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 25668,
+      "removed": 36915
+     },
+     "refusalRework": {
+      "merged": 0,
+      "removed": 0
+     }
+    }
+   }
+  },
+  "orchestration": {
+   "candidate": {
+    "cases": 6,
+    "processes": 6,
+    "requests": 41,
+    "raw": 1849257,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 25.3,
+      "raw": 1163220
+     },
+     "planning": {
+      "requests": 3.7,
+      "raw": 141654
+     },
+     "implementation": {
+      "requests": 2,
+      "raw": 75853
+     },
+     "verification": {
+      "requests": 0,
+      "raw": 0
+     },
+     "reporting": {
+      "requests": 10,
+      "raw": 468529
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 1849257,
+     "reader": 0,
+     "other": 0
+    },
+    "pureBookkeeping": 24,
+    "mixedBookkeeping": 2,
+    "afterRefusal": {
+     "requests": 4,
+     "raw": 193103
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 1111252,
+      "removed": 1151179
+     },
+     "refusalRework": {
+      "merged": 193103,
+      "removed": 195825
+     }
+    }
+   },
+   "deployed": {
+    "cases": 6,
+    "processes": 6,
+    "requests": 47,
+    "raw": 2139853,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 28.2,
+      "raw": 1291099
+     },
+     "planning": {
+      "requests": 6.8,
+      "raw": 300201
+     },
+     "implementation": {
+      "requests": 2,
+      "raw": 75844
+     },
+     "verification": {
+      "requests": 0,
+      "raw": 0
+     },
+     "reporting": {
+      "requests": 10,
+      "raw": 472710
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 2139853,
+     "reader": 0,
+     "other": 0
+    },
+    "pureBookkeeping": 27,
+    "mixedBookkeeping": 2,
+    "afterRefusal": {
+     "requests": 5,
+     "raw": 248724
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 1245971,
+      "removed": 1312059
+     },
+     "refusalRework": {
+      "merged": 248724,
+      "removed": 253610
+     }
+    }
+   },
+   "stock": {
+    "cases": 6,
+    "processes": 6,
+    "requests": 43,
+    "raw": 1376884,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 12.6,
+      "raw": 431921
+     },
+     "planning": {
+      "requests": 18.2,
+      "raw": 514817
+     },
+     "implementation": {
+      "requests": 2.2,
+      "raw": 52798
+     },
+     "verification": {
+      "requests": 0,
+      "raw": 0
+     },
+     "reporting": {
+      "requests": 10,
+      "raw": 377347
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 1376884,
+     "reader": 0,
+     "other": 0
+    },
+    "pureBookkeeping": 8,
+    "mixedBookkeeping": 6,
+    "afterRefusal": {
+     "requests": 0,
+     "raw": 0
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 260989,
+      "removed": 309650
+     },
+     "refusalRework": {
+      "merged": 0,
+      "removed": 0
+     }
+    }
+   },
+   "superpowers": {
+    "cases": 6,
+    "processes": 6,
+    "requests": 42,
+    "raw": 1480219,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 17,
+      "raw": 685799
+     },
+     "planning": {
+      "requests": 13,
+      "raw": 349675
+     },
+     "implementation": {
+      "requests": 2,
+      "raw": 47744
+     },
+     "verification": {
+      "requests": 0,
+      "raw": 0
+     },
+     "reporting": {
+      "requests": 10,
+      "raw": 397000
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 1480219,
+     "reader": 0,
+     "other": 0
+    },
+    "pureBookkeeping": 16,
+    "mixedBookkeeping": 2,
+    "afterRefusal": {
+     "requests": 0,
+     "raw": 0
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 638936,
+      "removed": 690134
+     },
+     "refusalRework": {
+      "merged": 0,
+      "removed": 0
+     }
+    }
+   }
+  },
+  "queue": {
+   "deployed": {
+    "cases": 2,
+    "processes": 12,
+    "requests": 141,
+    "raw": 6922134,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 82.5,
+      "raw": 3952069
+     },
+     "planning": {
+      "requests": 20.4,
+      "raw": 929008
+     },
+     "implementation": {
+      "requests": 6,
+      "raw": 339264
+     },
+     "verification": {
+      "requests": 0,
+      "raw": 0
+     },
+     "reporting": {
+      "requests": 32,
+      "raw": 1701792
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 4111729,
+     "reader": 319013,
+     "other": 2491392
+    },
+    "pureBookkeeping": 80,
+    "mixedBookkeeping": 5,
+    "afterRefusal": {
+     "requests": 11,
+     "raw": 657419
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 3852704,
+      "removed": 4084898
+     },
+     "refusalRework": {
+      "merged": 657420,
+      "removed": 689435
+     }
+    }
+   },
+   "stock": {
+    "cases": 3,
+    "processes": 18,
+    "requests": 143,
+    "raw": 4476972,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 5.7,
+      "raw": 153402
+     },
+     "planning": {
+      "requests": 64.8,
+      "raw": 1908697
+     },
+     "implementation": {
+      "requests": 27.5,
+      "raw": 859655
+     },
+     "verification": {
+      "requests": 0,
+      "raw": 0
+     },
+     "reporting": {
+      "requests": 45,
+      "raw": 1555218
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 1800279,
+     "reader": 579739,
+     "other": 2096954
+    },
+    "pureBookkeeping": 4,
+    "mixedBookkeeping": 4,
+    "afterRefusal": {
+     "requests": 0,
+     "raw": 0
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 117018,
+      "removed": 122613
+     },
+     "refusalRework": {
+      "merged": 0,
+      "removed": 0
+     }
+    }
+   },
+   "superpowers": {
+    "cases": 3,
+    "processes": 18,
+    "requests": 204,
+    "raw": 7430363,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 5.5,
+      "raw": 156962
+     },
+     "planning": {
+      "requests": 104,
+      "raw": 3570724
+     },
+     "implementation": {
+      "requests": 27,
+      "raw": 989610
+     },
+     "verification": {
+      "requests": 2.5,
+      "raw": 118505
+     },
+     "reporting": {
+      "requests": 65,
+      "raw": 2594561
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 3472352,
+     "reader": 499013,
+     "other": 3458998
+    },
+    "pureBookkeeping": 3,
+    "mixedBookkeeping": 6,
+    "afterRefusal": {
+     "requests": 0,
+     "raw": 0
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 93617,
+      "removed": 102397
+     },
+     "refusalRework": {
+      "merged": 0,
+      "removed": 0
+     }
+    }
+   }
+  },
+  "scbench": {
+   "deployed": {
+    "cases": 13,
+    "processes": 13,
+    "requests": 300,
+    "raw": 28221297,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 31.6,
+      "raw": 2982202
+     },
+     "planning": {
+      "requests": 66.1,
+      "raw": 3708333
+     },
+     "implementation": {
+      "requests": 123.8,
+      "raw": 12976925
+     },
+     "verification": {
+      "requests": 65.5,
+      "raw": 6987083
+     },
+     "reporting": {
+      "requests": 13,
+      "raw": 1566755
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 28221297,
+     "reader": 0,
+     "other": 0
+    },
+    "pureBookkeeping": 28,
+    "mixedBookkeeping": 11,
+    "afterRefusal": {
+     "requests": 20,
+     "raw": 2615888
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 2747044,
+      "removed": 2780738
+     },
+     "refusalRework": {
+      "merged": 2615888,
+      "removed": 2635277
+     }
+    }
+   },
+   "stock": {
+    "cases": 13,
+    "processes": 13,
+    "requests": 207,
+    "raw": 18175603,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 0,
+      "raw": 0
+     },
+     "planning": {
+      "requests": 52,
+      "raw": 2285568
+     },
+     "implementation": {
+      "requests": 108.1,
+      "raw": 10854645
+     },
+     "verification": {
+      "requests": 33.9,
+      "raw": 3654786
+     },
+     "reporting": {
+      "requests": 13,
+      "raw": 1380604
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 18175603,
+     "reader": 0,
+     "other": 0
+    },
+    "pureBookkeeping": 0,
+    "mixedBookkeeping": 0,
+    "afterRefusal": {
+     "requests": 0,
+     "raw": 0
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 0,
+      "removed": 0
+     },
+     "refusalRework": {
+      "merged": 0,
+      "removed": 0
+     }
+    }
+   },
+   "superpowers": {
+    "cases": 13,
+    "processes": 13,
+    "requests": 236,
+    "raw": 21424818,
+    "byCategory": {
+     "bookkeeping": {
+      "requests": 1,
+      "raw": 150841
+     },
+     "planning": {
+      "requests": 51.8,
+      "raw": 2993343
+     },
+     "implementation": {
+      "requests": 97.3,
+      "raw": 9694479
+     },
+     "verification": {
+      "requests": 72.9,
+      "raw": 7179951
+     },
+     "reporting": {
+      "requests": 13,
+      "raw": 1406203
+     },
+     "other": {
+      "requests": 0,
+      "raw": 0
+     }
+    },
+    "byRole": {
+     "worker": 21424818,
+     "reader": 0,
+     "other": 0
+    },
+    "pureBookkeeping": 1,
+    "mixedBookkeeping": 0,
+    "afterRefusal": {
+     "requests": 0,
+     "raw": 0
+    },
+    "saving": {
+     "bookkeeping": {
+      "merged": 150841,
+      "removed": 151568
+     },
+     "refusalRework": {
+      "merged": 0,
+      "removed": 0
+     }
+    }
+   }
+  }
+ },
+ "matched": {
+  "coding": {
+   "candidate": {
+    "cases": 4,
+    "stock": {
+     "cases": 0,
+     "processes": 12,
+     "requests": 116,
+     "raw": 3273312,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 0.7,
+       "raw": 18351
+      },
+      "planning": {
+       "requests": 46.3,
+       "raw": 1110488
+      },
+      "implementation": {
+       "requests": 15,
+       "raw": 440986
+      },
+      "verification": {
+       "requests": 22,
+       "raw": 662482
+      },
+      "reporting": {
+       "requests": 32,
+       "raw": 1041005
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 1660200,
+      "reader": 924874,
+      "other": 688238
+     },
+     "pureBookkeeping": 0,
+     "mixedBookkeeping": 1,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 0,
+       "removed": 0
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    },
+    "setup": {
+     "cases": 0,
+     "processes": 12,
+     "requests": 122,
+     "raw": 4792231,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 10.6,
+       "raw": 469722
+      },
+      "planning": {
+       "requests": 37.9,
+       "raw": 1195646
+      },
+      "implementation": {
+       "requests": 15.5,
+       "raw": 647567
+      },
+      "verification": {
+       "requests": 25,
+       "raw": 978440
+      },
+      "reporting": {
+       "requests": 33,
+       "raw": 1500856
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 3318297,
+      "reader": 594726,
+      "other": 879208
+     },
+     "pureBookkeeping": 8,
+     "mixedBookkeeping": 6,
+     "afterRefusal": {
+      "requests": 5,
+      "raw": 185273
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 396414,
+       "removed": 403644
+      },
+      "refusalRework": {
+       "merged": 185273,
+       "removed": 185273
+      }
+     }
+    }
+   },
+   "deployed": {
+    "cases": 7,
+    "stock": {
+     "cases": 0,
+     "processes": 19,
+     "requests": 198,
+     "raw": 6665575,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 3.2,
+       "raw": 157056
+      },
+      "planning": {
+       "requests": 71.3,
+       "raw": 1820995
+      },
+      "implementation": {
+       "requests": 38,
+       "raw": 1644988
+      },
+      "verification": {
+       "requests": 40,
+       "raw": 1415056
+      },
+      "reporting": {
+       "requests": 43,
+       "raw": 1476745
+      },
+      "other": {
+       "requests": 2.5,
+       "raw": 150735
+      }
+     },
+     "byRole": {
+      "worker": 4291808,
+      "reader": 1538443,
+      "other": 835324
+     },
+     "pureBookkeeping": 2,
+     "mixedBookkeeping": 2,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 124229,
+       "removed": 133528
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    },
+    "setup": {
+     "cases": 0,
+     "processes": 19,
+     "requests": 219,
+     "raw": 9364715,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 36.5,
+       "raw": 1752006
+      },
+      "planning": {
+       "requests": 63,
+       "raw": 2131334
+      },
+      "implementation": {
+       "requests": 38.7,
+       "raw": 1845732
+      },
+      "verification": {
+       "requests": 35.8,
+       "raw": 1568137
+      },
+      "reporting": {
+       "requests": 44.5,
+       "raw": 2046393
+      },
+      "other": {
+       "requests": 0.5,
+       "raw": 21114
+      }
+     },
+     "byRole": {
+      "worker": 7400944,
+      "reader": 1114053,
+      "other": 849718
+     },
+     "pureBookkeeping": 31,
+     "mixedBookkeeping": 13,
+     "afterRefusal": {
+      "requests": 7,
+      "raw": 456029
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 1546760,
+       "removed": 1807889
+      },
+      "refusalRework": {
+       "merged": 456029,
+       "removed": 458553
+      }
+     }
+    }
+   },
+   "superpowers": {
+    "cases": 7,
+    "stock": {
+     "cases": 0,
+     "processes": 19,
+     "requests": 198,
+     "raw": 6665575,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 3.2,
+       "raw": 157056
+      },
+      "planning": {
+       "requests": 71.3,
+       "raw": 1820995
+      },
+      "implementation": {
+       "requests": 38,
+       "raw": 1644988
+      },
+      "verification": {
+       "requests": 40,
+       "raw": 1415056
+      },
+      "reporting": {
+       "requests": 43,
+       "raw": 1476745
+      },
+      "other": {
+       "requests": 2.5,
+       "raw": 150735
+      }
+     },
+     "byRole": {
+      "worker": 4291808,
+      "reader": 1538443,
+      "other": 835324
+     },
+     "pureBookkeeping": 2,
+     "mixedBookkeeping": 2,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 124229,
+       "removed": 133528
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    },
+    "setup": {
+     "cases": 0,
+     "processes": 19,
+     "requests": 189,
+     "raw": 6104438,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 3.1,
+       "raw": 104146
+      },
+      "planning": {
+       "requests": 70.1,
+       "raw": 1832108
+      },
+      "implementation": {
+       "requests": 29.7,
+       "raw": 1080278
+      },
+      "verification": {
+       "requests": 38.6,
+       "raw": 1358862
+      },
+      "reporting": {
+       "requests": 47.5,
+       "raw": 1729044
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 3906837,
+      "reader": 1463512,
+      "other": 734089
+     },
+     "pureBookkeeping": 1,
+     "mixedBookkeeping": 4,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 25668,
+       "removed": 36915
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    }
+   }
+  },
+  "orchestration": {
+   "candidate": {
+    "cases": 6,
+    "stock": {
+     "cases": 0,
+     "processes": 6,
+     "requests": 43,
+     "raw": 1376884,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 12.6,
+       "raw": 431921
+      },
+      "planning": {
+       "requests": 18.2,
+       "raw": 514817
+      },
+      "implementation": {
+       "requests": 2.2,
+       "raw": 52798
+      },
+      "verification": {
+       "requests": 0,
+       "raw": 0
+      },
+      "reporting": {
+       "requests": 10,
+       "raw": 377347
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 1376884,
+      "reader": 0,
+      "other": 0
+     },
+     "pureBookkeeping": 8,
+     "mixedBookkeeping": 6,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 260989,
+       "removed": 309650
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    },
+    "setup": {
+     "cases": 0,
+     "processes": 6,
+     "requests": 41,
+     "raw": 1849257,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 25.3,
+       "raw": 1163220
+      },
+      "planning": {
+       "requests": 3.7,
+       "raw": 141654
+      },
+      "implementation": {
+       "requests": 2,
+       "raw": 75853
+      },
+      "verification": {
+       "requests": 0,
+       "raw": 0
+      },
+      "reporting": {
+       "requests": 10,
+       "raw": 468529
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 1849257,
+      "reader": 0,
+      "other": 0
+     },
+     "pureBookkeeping": 24,
+     "mixedBookkeeping": 2,
+     "afterRefusal": {
+      "requests": 4,
+      "raw": 193103
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 1111252,
+       "removed": 1151179
+      },
+      "refusalRework": {
+       "merged": 193103,
+       "removed": 195825
+      }
+     }
+    }
+   },
+   "deployed": {
+    "cases": 6,
+    "stock": {
+     "cases": 0,
+     "processes": 6,
+     "requests": 43,
+     "raw": 1376884,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 12.6,
+       "raw": 431921
+      },
+      "planning": {
+       "requests": 18.2,
+       "raw": 514817
+      },
+      "implementation": {
+       "requests": 2.2,
+       "raw": 52798
+      },
+      "verification": {
+       "requests": 0,
+       "raw": 0
+      },
+      "reporting": {
+       "requests": 10,
+       "raw": 377347
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 1376884,
+      "reader": 0,
+      "other": 0
+     },
+     "pureBookkeeping": 8,
+     "mixedBookkeeping": 6,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 260989,
+       "removed": 309650
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    },
+    "setup": {
+     "cases": 0,
+     "processes": 6,
+     "requests": 47,
+     "raw": 2139853,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 28.2,
+       "raw": 1291099
+      },
+      "planning": {
+       "requests": 6.8,
+       "raw": 300201
+      },
+      "implementation": {
+       "requests": 2,
+       "raw": 75844
+      },
+      "verification": {
+       "requests": 0,
+       "raw": 0
+      },
+      "reporting": {
+       "requests": 10,
+       "raw": 472710
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 2139853,
+      "reader": 0,
+      "other": 0
+     },
+     "pureBookkeeping": 27,
+     "mixedBookkeeping": 2,
+     "afterRefusal": {
+      "requests": 5,
+      "raw": 248724
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 1245971,
+       "removed": 1312059
+      },
+      "refusalRework": {
+       "merged": 248724,
+       "removed": 253610
+      }
+     }
+    }
+   },
+   "superpowers": {
+    "cases": 6,
+    "stock": {
+     "cases": 0,
+     "processes": 6,
+     "requests": 43,
+     "raw": 1376884,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 12.6,
+       "raw": 431921
+      },
+      "planning": {
+       "requests": 18.2,
+       "raw": 514817
+      },
+      "implementation": {
+       "requests": 2.2,
+       "raw": 52798
+      },
+      "verification": {
+       "requests": 0,
+       "raw": 0
+      },
+      "reporting": {
+       "requests": 10,
+       "raw": 377347
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 1376884,
+      "reader": 0,
+      "other": 0
+     },
+     "pureBookkeeping": 8,
+     "mixedBookkeeping": 6,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 260989,
+       "removed": 309650
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    },
+    "setup": {
+     "cases": 0,
+     "processes": 6,
+     "requests": 42,
+     "raw": 1480219,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 17,
+       "raw": 685799
+      },
+      "planning": {
+       "requests": 13,
+       "raw": 349675
+      },
+      "implementation": {
+       "requests": 2,
+       "raw": 47744
+      },
+      "verification": {
+       "requests": 0,
+       "raw": 0
+      },
+      "reporting": {
+       "requests": 10,
+       "raw": 397000
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 1480219,
+      "reader": 0,
+      "other": 0
+     },
+     "pureBookkeeping": 16,
+     "mixedBookkeeping": 2,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 638936,
+       "removed": 690134
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    }
+   }
+  },
+  "queue": {
+   "deployed": {
+    "cases": 2,
+    "stock": {
+     "cases": 0,
+     "processes": 12,
+     "requests": 87,
+     "raw": 2631118,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 2.2,
+       "raw": 53813
+      },
+      "planning": {
+       "requests": 36.3,
+       "raw": 1003051
+      },
+      "implementation": {
+       "requests": 19.5,
+       "raw": 598958
+      },
+      "verification": {
+       "requests": 0,
+       "raw": 0
+      },
+      "reporting": {
+       "requests": 29,
+       "raw": 975296
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 959790,
+      "reader": 313902,
+      "other": 1357426
+     },
+     "pureBookkeeping": 1,
+     "mixedBookkeeping": 3,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 28327,
+       "removed": 28861
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    },
+    "setup": {
+     "cases": 0,
+     "processes": 12,
+     "requests": 141,
+     "raw": 6922134,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 82.5,
+       "raw": 3952069
+      },
+      "planning": {
+       "requests": 20.4,
+       "raw": 929008
+      },
+      "implementation": {
+       "requests": 6,
+       "raw": 339264
+      },
+      "verification": {
+       "requests": 0,
+       "raw": 0
+      },
+      "reporting": {
+       "requests": 32,
+       "raw": 1701792
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 4111729,
+      "reader": 319013,
+      "other": 2491392
+     },
+     "pureBookkeeping": 80,
+     "mixedBookkeeping": 5,
+     "afterRefusal": {
+      "requests": 11,
+      "raw": 657419
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 3852704,
+       "removed": 4084898
+      },
+      "refusalRework": {
+       "merged": 657420,
+       "removed": 689435
+      }
+     }
+    }
+   },
+   "superpowers": {
+    "cases": 3,
+    "stock": {
+     "cases": 0,
+     "processes": 18,
+     "requests": 143,
+     "raw": 4476972,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 5.7,
+       "raw": 153402
+      },
+      "planning": {
+       "requests": 64.8,
+       "raw": 1908697
+      },
+      "implementation": {
+       "requests": 27.5,
+       "raw": 859655
+      },
+      "verification": {
+       "requests": 0,
+       "raw": 0
+      },
+      "reporting": {
+       "requests": 45,
+       "raw": 1555218
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 1800279,
+      "reader": 579739,
+      "other": 2096954
+     },
+     "pureBookkeeping": 4,
+     "mixedBookkeeping": 4,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 117018,
+       "removed": 122613
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    },
+    "setup": {
+     "cases": 0,
+     "processes": 18,
+     "requests": 204,
+     "raw": 7430363,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 5.5,
+       "raw": 156962
+      },
+      "planning": {
+       "requests": 104,
+       "raw": 3570724
+      },
+      "implementation": {
+       "requests": 27,
+       "raw": 989610
+      },
+      "verification": {
+       "requests": 2.5,
+       "raw": 118505
+      },
+      "reporting": {
+       "requests": 65,
+       "raw": 2594561
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 3472352,
+      "reader": 499013,
+      "other": 3458998
+     },
+     "pureBookkeeping": 3,
+     "mixedBookkeeping": 6,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 93617,
+       "removed": 102397
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    }
+   }
+  },
+  "scbench": {
+   "deployed": {
+    "cases": 13,
+    "stock": {
+     "cases": 0,
+     "processes": 13,
+     "requests": 207,
+     "raw": 18175603,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 0,
+       "raw": 0
+      },
+      "planning": {
+       "requests": 52,
+       "raw": 2285568
+      },
+      "implementation": {
+       "requests": 108.1,
+       "raw": 10854645
+      },
+      "verification": {
+       "requests": 33.9,
+       "raw": 3654786
+      },
+      "reporting": {
+       "requests": 13,
+       "raw": 1380604
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 18175603,
+      "reader": 0,
+      "other": 0
+     },
+     "pureBookkeeping": 0,
+     "mixedBookkeeping": 0,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 0,
+       "removed": 0
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    },
+    "setup": {
+     "cases": 0,
+     "processes": 13,
+     "requests": 300,
+     "raw": 28221297,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 31.6,
+       "raw": 2982202
+      },
+      "planning": {
+       "requests": 66.1,
+       "raw": 3708333
+      },
+      "implementation": {
+       "requests": 123.8,
+       "raw": 12976925
+      },
+      "verification": {
+       "requests": 65.5,
+       "raw": 6987083
+      },
+      "reporting": {
+       "requests": 13,
+       "raw": 1566755
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 28221297,
+      "reader": 0,
+      "other": 0
+     },
+     "pureBookkeeping": 28,
+     "mixedBookkeeping": 11,
+     "afterRefusal": {
+      "requests": 20,
+      "raw": 2615888
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 2747044,
+       "removed": 2780738
+      },
+      "refusalRework": {
+       "merged": 2615888,
+       "removed": 2635277
+      }
+     }
+    }
+   },
+   "superpowers": {
+    "cases": 13,
+    "stock": {
+     "cases": 0,
+     "processes": 13,
+     "requests": 207,
+     "raw": 18175603,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 0,
+       "raw": 0
+      },
+      "planning": {
+       "requests": 52,
+       "raw": 2285568
+      },
+      "implementation": {
+       "requests": 108.1,
+       "raw": 10854645
+      },
+      "verification": {
+       "requests": 33.9,
+       "raw": 3654786
+      },
+      "reporting": {
+       "requests": 13,
+       "raw": 1380604
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 18175603,
+      "reader": 0,
+      "other": 0
+     },
+     "pureBookkeeping": 0,
+     "mixedBookkeeping": 0,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 0,
+       "removed": 0
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    },
+    "setup": {
+     "cases": 0,
+     "processes": 13,
+     "requests": 236,
+     "raw": 21424818,
+     "byCategory": {
+      "bookkeeping": {
+       "requests": 1,
+       "raw": 150841
+      },
+      "planning": {
+       "requests": 51.8,
+       "raw": 2993343
+      },
+      "implementation": {
+       "requests": 97.3,
+       "raw": 9694479
+      },
+      "verification": {
+       "requests": 72.9,
+       "raw": 7179951
+      },
+      "reporting": {
+       "requests": 13,
+       "raw": 1406203
+      },
+      "other": {
+       "requests": 0,
+       "raw": 0
+      }
+     },
+     "byRole": {
+      "worker": 21424818,
+      "reader": 0,
+      "other": 0
+     },
+     "pureBookkeeping": 1,
+     "mixedBookkeeping": 0,
+     "afterRefusal": {
+      "requests": 0,
+      "raw": 0
+     },
+     "saving": {
+      "bookkeeping": {
+       "merged": 150841,
+       "removed": 151568
+      },
+      "refusalRework": {
+       "merged": 0,
+       "removed": 0
+      }
+     }
+    }
+   }
+  }
+ },
+ "promptCost": {
+  "candidate": {
+   "fixtures": 10,
+   "medianExtraPerRequest": 16504,
+   "ceiling": 1805914,
+   "detail": [
+    {
+     "fixture": "study6-contained-four-way-13/r1-concurrent",
+     "extra": 16504,
+     "workerRequests": 17
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-delivery",
+     "extra": 16237,
+     "workerRequests": 3
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-handover-close",
+     "extra": 16986,
+     "workerRequests": 9
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-handover-takeover",
+     "extra": 16988,
+     "workerRequests": 8
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-ordinary",
+     "extra": 16239,
+     "workerRequests": 18
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-concurrent",
+     "extra": 16506,
+     "workerRequests": 19
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-delivery",
+     "extra": 16231,
+     "workerRequests": 3
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-handover-close",
+     "extra": 16992,
+     "workerRequests": 9
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-handover-takeover",
+     "extra": 16994,
+     "workerRequests": 9
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-ordinary",
+     "extra": 16241,
+     "workerRequests": 14
+    }
+   ]
+  },
+  "deployed": {
+   "fixtures": 28,
+   "medianExtraPerRequest": 2421,
+   "ceiling": 3472243,
+   "detail": [
+    {
+     "fixture": "study6-contained-four-way-13/r1-concurrent",
+     "extra": 16443,
+     "workerRequests": 13
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-delivery",
+     "extra": 16245,
+     "workerRequests": 3
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-handover-close",
+     "extra": 16734,
+     "workerRequests": 11
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-handover-takeover",
+     "extra": 16732,
+     "workerRequests": 11
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-ordinary",
+     "extra": 16233,
+     "workerRequests": 16
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-queue",
+     "extra": 16229,
+     "workerRequests": 39
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-concurrent",
+     "extra": 16429,
+     "workerRequests": 18
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-delivery",
+     "extra": 16241,
+     "workerRequests": 3
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-handover-close",
+     "extra": 16726,
+     "workerRequests": 11
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-handover-takeover",
+     "extra": 16734,
+     "workerRequests": 8
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-ordinary",
+     "extra": 16247,
+     "workerRequests": 17
+    },
+    {
+     "fixture": "study8-day-20261129/r1-medium",
+     "extra": 2404,
+     "workerRequests": 22
+    },
+    {
+     "fixture": "study8-day-20261129/r1-ordinary",
+     "extra": 2408,
+     "workerRequests": 17
+    },
+    {
+     "fixture": "study8-day-20261129/r1-queue",
+     "extra": 2403,
+     "workerRequests": 38
+    },
+    {
+     "fixture": "study8-queued-edits-20261129/r1-queued-edits",
+     "extra": 2422,
+     "workerRequests": 42
+    },
+    {
+     "fixture": "study8-slop-20261129/dag_execution-1",
+     "extra": 2410,
+     "workerRequests": 28
+    },
+    {
+     "fixture": "study8-slop-20261129/dag_execution-2",
+     "extra": 2409,
+     "workerRequests": 31
+    },
+    {
+     "fixture": "study8-slop-20261129/dag_execution-3",
+     "extra": 2412,
+     "workerRequests": 20
+    },
+    {
+     "fixture": "study8-slop-20261129/database_migration-1",
+     "extra": 2402,
+     "workerRequests": 29
+    },
+    {
+     "fixture": "study8-slop-20261129/database_migration-2",
+     "extra": 2409,
+     "workerRequests": 20
+    },
+    {
+     "fixture": "study8-slop-20261129/database_migration-3",
+     "extra": 2405,
+     "workerRequests": 23
+    },
+    {
+     "fixture": "study8-slop-20261129/etl_pipeline-1",
+     "extra": 2421,
+     "workerRequests": 10
+    },
+    {
+     "fixture": "study8-slop-20261129/etl_pipeline-2",
+     "extra": 2413,
+     "workerRequests": 15
+    },
+    {
+     "fixture": "study8-slop-20261129/etl_pipeline-3",
+     "extra": 2418,
+     "workerRequests": 12
+    },
+    {
+     "fixture": "study8-slop-20261129/file_backup-1",
+     "extra": 2408,
+     "workerRequests": 32
+    },
+    {
+     "fixture": "study8-slop-20261129/file_backup-2",
+     "extra": 2410,
+     "workerRequests": 43
+    },
+    {
+     "fixture": "study8-slop-20261129/layered_config_synthesizer-1",
+     "extra": 2434,
+     "workerRequests": 24
+    },
+    {
+     "fixture": "study8-slop-20261129/layered_config_synthesizer-2",
+     "extra": 2425,
+     "workerRequests": 13
+    }
+   ]
+  },
+  "superpowers": {
+   "fixtures": 29,
+   "medianExtraPerRequest": 2191,
+   "ceiling": 1051680,
+   "detail": [
+    {
+     "fixture": "study6-contained-four-way-13/r1-concurrent",
+     "extra": 2191,
+     "workerRequests": 12
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-delivery",
+     "extra": 2191,
+     "workerRequests": 3
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-handover-close",
+     "extra": 2191,
+     "workerRequests": 8
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-handover-takeover",
+     "extra": 2191,
+     "workerRequests": 7
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-ordinary",
+     "extra": 2191,
+     "workerRequests": 19
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r1-queue",
+     "extra": 2191,
+     "workerRequests": 30
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-concurrent",
+     "extra": 2191,
+     "workerRequests": 16
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-delivery",
+     "extra": 2191,
+     "workerRequests": 3
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-handover-close",
+     "extra": 2191,
+     "workerRequests": 10
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-handover-takeover",
+     "extra": 2191,
+     "workerRequests": 11
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-ordinary",
+     "extra": 2191,
+     "workerRequests": 19
+    },
+    {
+     "fixture": "study6-contained-four-way-13/r2-queue",
+     "extra": 2191,
+     "workerRequests": 26
+    },
+    {
+     "fixture": "study8-day-20261129/r1-medium",
+     "extra": 2191,
+     "workerRequests": 10
+    },
+    {
+     "fixture": "study8-day-20261129/r1-ordinary",
+     "extra": 2191,
+     "workerRequests": 17
+    },
+    {
+     "fixture": "study8-day-20261129/r1-queue",
+     "extra": 2191,
+     "workerRequests": 38
+    },
+    {
+     "fixture": "study8-queued-edits-20261129/r1-queued-edits",
+     "extra": 2191,
+     "workerRequests": 15
+    },
+    {
+     "fixture": "study8-slop-20261129/dag_execution-1",
+     "extra": 2191,
+     "workerRequests": 15
+    },
+    {
+     "fixture": "study8-slop-20261129/dag_execution-2",
+     "extra": 2191,
+     "workerRequests": 26
+    },
+    {
+     "fixture": "study8-slop-20261129/dag_execution-3",
+     "extra": 2191,
+     "workerRequests": 28
+    },
+    {
+     "fixture": "study8-slop-20261129/database_migration-1",
+     "extra": 2191,
+     "workerRequests": 20
+    },
+    {
+     "fixture": "study8-slop-20261129/database_migration-2",
+     "extra": 2191,
+     "workerRequests": 22
+    },
+    {
+     "fixture": "study8-slop-20261129/database_migration-3",
+     "extra": 2191,
+     "workerRequests": 25
+    },
+    {
+     "fixture": "study8-slop-20261129/etl_pipeline-1",
+     "extra": 2191,
+     "workerRequests": 9
+    },
+    {
+     "fixture": "study8-slop-20261129/etl_pipeline-2",
+     "extra": 2191,
+     "workerRequests": 6
+    },
+    {
+     "fixture": "study8-slop-20261129/etl_pipeline-3",
+     "extra": 2191,
+     "workerRequests": 8
+    },
+    {
+     "fixture": "study8-slop-20261129/file_backup-1",
+     "extra": 2191,
+     "workerRequests": 18
+    },
+    {
+     "fixture": "study8-slop-20261129/file_backup-2",
+     "extra": 2191,
+     "workerRequests": 24
+    },
+    {
+     "fixture": "study8-slop-20261129/layered_config_synthesizer-1",
+     "extra": 2191,
+     "workerRequests": 12
+    },
+    {
+     "fixture": "study8-slop-20261129/layered_config_synthesizer-2",
+     "extra": 2191,
+     "workerRequests": 23
+    }
+   ]
+  }
+ },
+ "steps": {
+  "coding": {
+   "candidate": {
+    "record:show": {
+     "requests": 1,
+     "merged": 33078,
+     "removed": 33509
+    },
+    "record:finish": {
+     "requests": 4,
+     "merged": 219315,
+     "removed": 224789
+    },
+    "record:begin": {
+     "requests": 3,
+     "merged": 144020,
+     "removed": 145504
+    }
+   },
+   "deployed": {
+    "record:begin": {
+     "requests": 8,
+     "merged": 367344,
+     "removed": 393244
+    },
+    "record:finish": {
+     "requests": 8,
+     "merged": 488341,
+     "removed": 521581
+    },
+    "record": {
+     "requests": 2,
+     "merged": 89460,
+     "removed": 93333
+    },
+    "stop-gate": {
+     "requests": 1,
+     "merged": 56221,
+     "removed": 58170
+    },
+    "read": {
+     "requests": 2,
+     "merged": 72923,
+     "removed": 90383
+    },
+    "skill": {
+     "requests": 1,
+     "merged": 27345,
+     "removed": 122095
+    },
+    "record:queue": {
+     "requests": 6,
+     "merged": 223453,
+     "removed": 354238
+    },
+    "record:files": {
+     "requests": 3,
+     "merged": 221671,
+     "removed": 258174
+    }
+   },
+   "superpowers": {
+    "read": {
+     "requests": 1,
+     "merged": 25668,
+     "removed": 36915
+    }
+   },
+   "stock": {
+    "notes": {
+     "requests": 2,
+     "merged": 124229,
+     "removed": 133528
+    }
+   }
+  },
+  "orchestration": {
+   "candidate": {
+    "read": {
+     "requests": 8,
+     "merged": 330004,
+     "removed": 415977
+    },
+    "record:adopt": {
+     "requests": 2,
+     "merged": 93609,
+     "removed": 94023
+    },
+    "record:finish": {
+     "requests": 6,
+     "merged": 288107,
+     "removed": 291333
+    },
+    "skill": {
+     "requests": 2,
+     "merged": 93767,
+     "removed": 115196
+    },
+    "record:queue": {
+     "requests": 4,
+     "merged": 202491,
+     "removed": 206573
+    },
+    "record:next": {
+     "requests": 2,
+     "merged": 103276,
+     "removed": 103827
+    }
+   },
+   "deployed": {
+    "read": {
+     "requests": 12,
+     "merged": 508316,
+     "removed": 628098
+    },
+    "record:adopt": {
+     "requests": 2,
+     "merged": 94207,
+     "removed": 96130
+    },
+    "record:finish": {
+     "requests": 6,
+     "merged": 292084,
+     "removed": 299706
+    },
+    "record:queue": {
+     "requests": 4,
+     "merged": 195024,
+     "removed": 201877
+    },
+    "record:next": {
+     "requests": 1,
+     "merged": 53988,
+     "removed": 54274
+    },
+    "record": {
+     "requests": 1,
+     "merged": 48228,
+     "removed": 54854
+    },
+    "record:current": {
+     "requests": 1,
+     "merged": 54126,
+     "removed": 54308
+    }
+   },
+   "stock": {
+    "read": {
+     "requests": 7,
+     "merged": 220603,
+     "removed": 275314
+    },
+    "notes": {
+     "requests": 1,
+     "merged": 40386,
+     "removed": 41317
+    }
+   },
+   "superpowers": {
+    "read": {
+     "requests": 12,
+     "merged": 467309,
+     "removed": 531075
+    },
+    "notes": {
+     "requests": 2,
+     "merged": 83335,
+     "removed": 85284
+    },
+    "record": {
+     "requests": 2,
+     "merged": 88293,
+     "removed": 89879
+    }
+   }
+  },
+  "queue": {
+   "deployed": {
+    "record:queue": {
+     "requests": 39,
+     "merged": 1720066,
+     "removed": 1874213
+    },
+    "read": {
+     "requests": 5,
+     "merged": 238342,
+     "removed": 342457
+    },
+    "skill": {
+     "requests": 4,
+     "merged": 132610,
+     "removed": 254403
+    },
+    "stop-gate": {
+     "requests": 5,
+     "merged": 263209,
+     "removed": 271820
+    },
+    "record:next": {
+     "requests": 9,
+     "merged": 523318,
+     "removed": 572705
+    },
+    "record:help": {
+     "requests": 1,
+     "merged": 47251,
+     "removed": 88977
+    },
+    "record:finish": {
+     "requests": 6,
+     "merged": 366653,
+     "removed": 387995
+    },
+    "record:begin": {
+     "requests": 6,
+     "merged": 335422,
+     "removed": 345966
+    },
+    "notes": {
+     "requests": 3,
+     "merged": 160347,
+     "removed": 170398
+    },
+    "record": {
+     "requests": 2,
+     "merged": 65488,
+     "removed": 77646
+    }
+   },
+   "stock": {
+    "read": {
+     "requests": 3,
+     "merged": 91151,
+     "removed": 96746
+    },
+    "record:status": {
+     "requests": 1,
+     "merged": 25867,
+     "removed": 25867
+    }
+   },
+   "superpowers": {
+    "read": {
+     "requests": 3,
+     "merged": 93617,
+     "removed": 102397
+    }
+   }
+  },
+  "scbench": {
+   "deployed": {
+    "record:begin": {
+     "requests": 13,
+     "merged": 973749,
+     "removed": 996350
+    },
+    "record:finish": {
+     "requests": 14,
+     "merged": 1717292,
+     "removed": 1727367
+    },
+    "read": {
+     "requests": 1,
+     "merged": 56005,
+     "removed": 58582
+    }
+   },
+   "superpowers": {
+    "record:status": {
+     "requests": 1,
+     "merged": 150841,
+     "removed": 151568
+    }
+   }
+  }
+ },
+ "repeats": {
+  "pairs": 22,
+  "logSd": 0.171,
+  "geometricSd": 1.19,
+  "pairsNeeded": {
+   "0.05": 174,
+   "0.1": 42,
+   "0.2": 10,
+   "0.3": 4
+  }
+ }
+}

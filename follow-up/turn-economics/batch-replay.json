@@ -1,0 +1,84 @@
+{
+ "unbatched, peer owns a.py: the edit is tried before begin": [
+  {
+   "call": "write a.py",
+   "exit": 2,
+   "message": "[Hook] This write (a.py) is listed by open task \"00\", which belongs to another session. Ask the user first."
+  }
+ ],
+ "batched, peer owns a.py: begin then the edit in one message": [
+  {
+   "call": "begin a.py,b.py",
+   "exit": 0,
+   "message": "Task 01 begun: task_list/open/01_work_by_me.md (files: a.py, b.py) Note: open task 00 in another session also lists a.py. Session peer (last recorded activity: 2026-11-29 16:57). Confirm who owns the edits before writing"
+  },
+  {
+   "call": "write a.py",
+   "exit": 0,
+   "message": ""
+  }
+ ],
+ "batched, no peer: begin then two edits in one message": [
+  {
+   "call": "begin a.py,b.py",
+   "exit": 0,
+   "message": "Task 00 begun: task_list/open/00_work_by_me.md (files: a.py, b.py)"
+  },
+  {
+   "call": "write a.py",
+   "exit": 0,
+   "message": ""
+  },
+  {
+   "call": "write b.py",
+   "exit": 0,
+   "message": ""
+  }
+ ],
+ "batched in the wrong order, no peer: two edits then begin": [
+  {
+   "call": "write a.py",
+   "exit": 0,
+   "message": ""
+  },
+  {
+   "call": "write b.py",
+   "exit": 2,
+   "message": "[Hook] 2nd+ code file this session and no task is open. Start one, then re-issue the write:"
+  },
+  {
+   "call": "begin a.py,b.py",
+   "exit": 0,
+   "message": "Task 00 begun: task_list/open/00_work_by_me.md (files: a.py, b.py)"
+  }
+ ],
+ "refusing begin, batched, peer owns a.py: begin then the edit in one message": [
+  {
+   "call": "begin a.py,b.py",
+   "exit": 1,
+   "message": "Open task 00 in another session lists one of these files. Ask the user who edits it first. Nothing was changed."
+  },
+  {
+   "call": "write a.py",
+   "exit": 2,
+   "message": "[Hook] This write (a.py) is listed by open task \"00\", which belongs to another session. Ask the user first."
+  }
+ ],
+ "refusing begin, batched, no peer: begin then two edits in one message": [
+  {
+   "call": "begin a.py,b.py",
+   "exit": 0,
+   "message": "Task 00 begun: task_list/open/00_work_by_me.md (files: a.py, b.py)"
+  },
+  {
+   "call": "write a.py",
+   "exit": 0,
+   "message": ""
+  },
+  {
+   "call": "write b.py",
+   "exit": 0,
+   "message": ""
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "study8-four-arm-candidate-20261129",
+  "candidateRepository": "../..",
+  "candidateRevision": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+  "nativeStage": "C:/tmp/h6/study8-stage-vKK6fz",
+  "ledger": {
+    "primary": "C:/tmp/h6/study8-day-20261129",
+    "official": "C:/tmp/h6/study8-slop-20261129",
+    "queued": "C:/tmp/h6/study8-queued-edits-20261129",
+    "continuation": "C:/tmp/h6/study8-day-20261129-continuation"
+  },
+  "arms": ["stock", "everyday", "candidate", "superpowers-windows"],
+  "conditions": ["medium", "queued-edits"],
+  "orders": {
+    "medium": ["stock", "everyday", "candidate", "superpowers-windows"],
+    "queued-edits": ["everyday", "candidate", "superpowers-windows", "stock"]
+  },
+  "limits": {
+    "medium": { "wallSeconds": 540, "usd": 0.7, "slots": { "worker": 0.55, "reader": 0.1 } },
+    "queued-edits": { "wallSeconds": 600, "usd": 0.7, "slots": { "worker": 0.55, "reader": 0.1 } },
+    "public": { "wallSeconds": 720, "usd": 0.65, "slots": { "worker": 0.55 } }
+  },
+  "public": {
+    "problem": "dag_execution",
+    "checkpoint": 1,
+    "controlsSha256": "b4a292bc49c1c2f461290a6770c74a254d24e627b4d19586d6cacb499dba1c97",
+    "referenceReceiptSha256": "769a96543b418941de93249f0b3e3cded3b1313b811d6829f7d1bee5747c81dc"
+  },
+  "budgetUsd": 15,
+  "nativeDeadlineOnly": true,
+  "gate": "All four setups must have completed valid profiles, complete meters, structurally valid private grader receipts, and comparable worktrees for both custom conditions. Correctness failures remain in the results and do not exclude an arm. The optional public checkpoint runs only if all eight custom receipts pass this validity gate."
+}

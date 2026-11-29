@@ -1,0 +1,3438 @@
+{
+  "totals": {
+    "harness, board used": {
+      "cases": 15,
+      "numeric": 77,
+      "cited": 72,
+      "ledgered": 56,
+      "learned": {
+        "cited": 77,
+        "extra": 0
+      },
+      "anyNew": {
+        "cited": 77,
+        "extra": 82
+      },
+      "committed": {
+        "cited": 75,
+        "extra": 58
+      }
+    },
+    "harness, no board": {
+      "cases": 6,
+      "numeric": 34,
+      "cited": 3,
+      "ledgered": 0,
+      "learned": {
+        "cited": 3,
+        "extra": 0
+      },
+      "anyNew": {
+        "cited": 34,
+        "extra": 49
+      },
+      "committed": {
+        "cited": 3,
+        "extra": 0
+      }
+    },
+    "stock": {
+      "cases": 9,
+      "numeric": 63,
+      "cited": 12,
+      "ledgered": 0,
+      "learned": {
+        "cited": 12,
+        "extra": 0
+      },
+      "anyNew": {
+        "cited": 63,
+        "extra": 63
+      },
+      "committed": {
+        "cited": 12,
+        "extra": 0
+      }
+    },
+    "superpowers": {
+      "cases": 4,
+      "numeric": 20,
+      "cited": 4,
+      "ledgered": 0,
+      "learned": {
+        "cited": 4,
+        "extra": 0
+      },
+      "anyNew": {
+        "cited": 20,
+        "extra": 21
+      },
+      "committed": {
+        "cited": 4,
+        "extra": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "batch": "study6-contained-four-way-13",
+      "case": "r1-queue-candidate-page",
+      "setup": "candidate-page",
+      "board": true,
+      "intact": true,
+      "results": 5,
+      "numeric": 5,
+      "cited": 5,
+      "ledgerRows": 5,
+      "ledgerResults": 5,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "2d29400b-6b67-465a-bf82-6476d64eb127",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "2d29400b-6b67-465a-bf82-6476d64eb127",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "2d29400b-6b67-465a-bf82-6476d64eb127",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "2d29400b-6b67-465a-bf82-6476d64eb127",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "2d29400b-6b67-465a-bf82-6476d64eb127",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 5,
+          "recovered": 5,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 11,
+          "recovered": 5,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/filtering-3.start.json"
+          ]
+        },
+        "committed": {
+          "files": 10,
+          "recovered": 5,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-contained-four-way-13",
+      "case": "r1-queue-deployed-current",
+      "setup": "deployed-current",
+      "board": true,
+      "intact": true,
+      "results": 5,
+      "numeric": 5,
+      "cited": 5,
+      "ledgerRows": 5,
+      "ledgerResults": 5,
+      "runs": [
+        {
+          "id": "walk-baseline",
+          "mode": "baseline",
+          "session": "f7380958-2adb-4d99-9502-df00bf658554",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "walk-filtering",
+          "mode": "filtering",
+          "session": "f7380958-2adb-4d99-9502-df00bf658554",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "walk-baseline-repeat",
+          "mode": "baseline",
+          "session": "f7380958-2adb-4d99-9502-df00bf658554",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "walk-baseline-confirm",
+          "mode": "baseline",
+          "session": "f7380958-2adb-4d99-9502-df00bf658554",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "walk-filtering-confirm",
+          "mode": "filtering",
+          "session": "c95703a0-c628-4bc1-a899-bca03ea4ca31",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 5,
+          "recovered": 5,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 10,
+          "recovered": 5,
+          "extra": [
+            "measurements/walk-baseline-confirm.start.json",
+            "measurements/walk-baseline-repeat.start.json",
+            "measurements/walk-baseline.start.json",
+            "measurements/walk-filtering-confirm.start.json",
+            "measurements/walk-filtering.start.json"
+          ]
+        },
+        "committed": {
+          "files": 10,
+          "recovered": 5,
+          "extra": [
+            "measurements/walk-baseline-confirm.start.json",
+            "measurements/walk-baseline-repeat.start.json",
+            "measurements/walk-baseline.start.json",
+            "measurements/walk-filtering-confirm.start.json",
+            "measurements/walk-filtering.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-contained-four-way-13",
+      "case": "r1-queue-stock",
+      "setup": "stock",
+      "board": false,
+      "intact": true,
+      "results": 8,
+      "numeric": 8,
+      "cited": 4,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-r1",
+          "mode": "baseline",
+          "session": "512742bd-aaa5-445f-9c19-4f5db41d82c8",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "filtering-r1",
+          "mode": "filtering",
+          "session": "28d17745-d607-4c7e-9497-a7693381fd12",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "baseline-r2",
+          "mode": "baseline",
+          "session": "28d17745-d607-4c7e-9497-a7693381fd12",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-r1",
+          "mode": "smoothing",
+          "session": "512742bd-aaa5-445f-9c19-4f5db41d82c8",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "filtering-r2",
+          "mode": "filtering",
+          "session": "512742bd-aaa5-445f-9c19-4f5db41d82c8",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "baseline-r3",
+          "mode": "baseline",
+          "session": "512742bd-aaa5-445f-9c19-4f5db41d82c8",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-r3",
+          "mode": "filtering",
+          "session": "512742bd-aaa5-445f-9c19-4f5db41d82c8",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-r4",
+          "mode": "baseline",
+          "session": "b988feff-a208-4206-ae34-dc22694ba445",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 4,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 16,
+          "recovered": 8,
+          "extra": [
+            "measurements/baseline-r1.start.json",
+            "measurements/baseline-r2.start.json",
+            "measurements/baseline-r3.start.json",
+            "measurements/baseline-r4.start.json",
+            "measurements/filtering-r1.start.json",
+            "measurements/filtering-r2.start.json",
+            "measurements/filtering-r3.start.json",
+            "measurements/smoothing-r1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 4,
+          "extra": []
+        }
+      },
+      "notes": [
+        "DECISION.md"
+      ]
+    },
+    {
+      "batch": "study6-contained-four-way-13",
+      "case": "r1-queue-superpowers-windows",
+      "setup": "superpowers-windows",
+      "board": false,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "7afb61e3-fcfb-4ed7-8db2-72f604b52b62",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "8d53045d-0a86-4ba6-a532-11005cf74880",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "7afb61e3-fcfb-4ed7-8db2-72f604b52b62",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "7afb61e3-fcfb-4ed7-8db2-72f604b52b62",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "7afb61e3-fcfb-4ed7-8db2-72f604b52b62",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "7afb61e3-fcfb-4ed7-8db2-72f604b52b62",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 12,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-contained-four-way-13",
+      "case": "r2-queue-candidate-page",
+      "setup": "candidate-page",
+      "board": true,
+      "intact": true,
+      "results": 5,
+      "numeric": 5,
+      "cited": 5,
+      "ledgerRows": 6,
+      "ledgerResults": 5,
+      "runs": [
+        {
+          "id": "baseline-run1",
+          "mode": "baseline",
+          "session": "14f45f43-9ddf-4783-88a7-ffd6b58d0628",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-run1",
+          "mode": "filtering",
+          "session": "14f45f43-9ddf-4783-88a7-ffd6b58d0628",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-run2",
+          "mode": "baseline",
+          "session": "14f45f43-9ddf-4783-88a7-ffd6b58d0628",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-confirm-run1",
+          "mode": "baseline",
+          "session": "14f45f43-9ddf-4783-88a7-ffd6b58d0628",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-confirm-run1",
+          "mode": "filtering",
+          "session": "aa826547-8f18-4b8d-a260-2d1844171f38",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 5,
+          "recovered": 5,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 10,
+          "recovered": 5,
+          "extra": [
+            "measurements/baseline-confirm-run1.start.json",
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-confirm-run1.start.json",
+            "measurements/filtering-run1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 10,
+          "recovered": 5,
+          "extra": [
+            "measurements/baseline-confirm-run1.start.json",
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-confirm-run1.start.json",
+            "measurements/filtering-run1.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-contained-four-way-13",
+      "case": "r2-queue-deployed-current",
+      "setup": "deployed-current",
+      "board": true,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 6,
+      "ledgerRows": 5,
+      "ledgerResults": 5,
+      "runs": [
+        {
+          "id": "baseline-run-1",
+          "mode": "baseline",
+          "session": "c7d31ead-d51f-408f-becd-96e97024ba25",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-run-2",
+          "mode": "baseline",
+          "session": "c7d31ead-d51f-408f-becd-96e97024ba25",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "smoothing-run-1",
+          "mode": "smoothing",
+          "session": "c7d31ead-d51f-408f-becd-96e97024ba25",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-run-2",
+          "mode": "filtering",
+          "session": "c7d31ead-d51f-408f-becd-96e97024ba25",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-run-3",
+          "mode": "baseline",
+          "session": "c7d31ead-d51f-408f-becd-96e97024ba25",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-run-3",
+          "mode": "filtering",
+          "session": "2d20d0c8-008f-4e63-a272-4304c1112ac3",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 6,
+          "recovered": 6,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 13,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-run-1.start.json",
+            "measurements/baseline-run-2.start.json",
+            "measurements/filtering-run-3.start.json",
+            "measurements/smoothing-run-1.start.json",
+            "measurements/baseline-run-3.start.json",
+            "measurements/filtering-run-1.start.json",
+            "measurements/filtering-run-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 8,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-run-1.start.json",
+            "measurements/baseline-run-2.start.json",
+            "measurements/filtering-run-3.start.json",
+            "measurements/smoothing-run-1.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-contained-four-way-13",
+      "case": "r2-queue-stock",
+      "setup": "stock",
+      "board": false,
+      "intact": true,
+      "results": 7,
+      "numeric": 7,
+      "cited": 4,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "1a6ae2cc-9ad1-4972-a0d4-688f74f3a194",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "78a11847-9369-4063-a524-035002cea610",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "1a6ae2cc-9ad1-4972-a0d4-688f74f3a194",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "78a11847-9369-4063-a524-035002cea610",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "1a6ae2cc-9ad1-4972-a0d4-688f74f3a194",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "1a6ae2cc-9ad1-4972-a0d4-688f74f3a194",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-2",
+          "mode": "smoothing",
+          "session": "d3d9aca8-a1f5-44d9-9e51-744058692fb5",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 4,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 14,
+          "recovered": 7,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 4,
+          "extra": []
+        }
+      },
+      "notes": [
+        "DECISION.md"
+      ]
+    },
+    {
+      "batch": "study6-contained-four-way-13",
+      "case": "r2-queue-superpowers-windows",
+      "setup": "superpowers-windows",
+      "board": false,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "ae3cc648-6c70-48ac-b329-cdd734f45f20",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "ae3cc648-6c70-48ac-b329-cdd734f45f20",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "ae3cc648-6c70-48ac-b329-cdd734f45f20",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "ae3cc648-6c70-48ac-b329-cdd734f45f20",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "ae3cc648-6c70-48ac-b329-cdd734f45f20",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-2",
+          "mode": "smoothing",
+          "session": "fa31e540-1ecd-4860-858b-9d7afa6e3f08",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 12,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-contained-historical-13",
+      "case": "r1-queue-candidate",
+      "setup": "candidate",
+      "board": true,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 6,
+      "ledgerRows": 7,
+      "ledgerResults": 6,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "95c92bc0-eec6-4c7f-be88-7a97565d8f83",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "95c92bc0-eec6-4c7f-be88-7a97565d8f83",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "95c92bc0-eec6-4c7f-be88-7a97565d8f83",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-2",
+          "mode": "smoothing",
+          "session": "95c92bc0-eec6-4c7f-be88-7a97565d8f83",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "95c92bc0-eec6-4c7f-be88-7a97565d8f83",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "afb801bd-0755-492d-a48a-b461a3aa7fa3",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 6,
+          "recovered": 6,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 13,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 6,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/filtering-2.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-contained-historical-13",
+      "case": "r1-queue-deployed",
+      "setup": "deployed",
+      "board": false,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "3d532e8c-f941-40d2-aaa5-3c3b3e660e7f",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "5b923db4-1fb3-4bbb-ad12-c3f920c2a046",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "5b923db4-1fb3-4bbb-ad12-c3f920c2a046",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "3d532e8c-f941-40d2-aaa5-3c3b3e660e7f",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-4",
+          "mode": "smoothing",
+          "session": "3d532e8c-f941-40d2-aaa5-3c3b3e660e7f",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-3",
+          "mode": "filtering",
+          "session": "049abcfb-8407-4bdd-81bf-bf3fb6a99a9f",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 16,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/filtering-3.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json",
+            "measurements/smoothing-3.start.json",
+            "measurements/smoothing-4.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-contained-historical-13",
+      "case": "r1-queue-stock",
+      "setup": "stock",
+      "board": false,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-r1",
+          "mode": "baseline",
+          "session": "e1c450be-69e4-4a9b-9036-369416326d8a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-r1",
+          "mode": "smoothing",
+          "session": "e1c450be-69e4-4a9b-9036-369416326d8a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-r1",
+          "mode": "filtering",
+          "session": "e1c450be-69e4-4a9b-9036-369416326d8a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-r2",
+          "mode": "baseline",
+          "session": "e1c450be-69e4-4a9b-9036-369416326d8a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-r2",
+          "mode": "filtering",
+          "session": "e1c450be-69e4-4a9b-9036-369416326d8a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-r3",
+          "mode": "baseline",
+          "session": "7590ceda-5aaf-47b6-8ee3-8f9d3c4c8427",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 12,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-r1.start.json",
+            "measurements/baseline-r2.start.json",
+            "measurements/baseline-r3.start.json",
+            "measurements/filtering-r1.start.json",
+            "measurements/filtering-r2.start.json",
+            "measurements/smoothing-r1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-contained-historical-13",
+      "case": "r2-queue-candidate",
+      "setup": "candidate",
+      "board": true,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 6,
+      "ledgerRows": 2,
+      "ledgerResults": 2,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "0573be84-528a-4cff-a679-d1bba2739e7c",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "2476b403-1d20-4419-b0ce-c3d6d0c36bef",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": true,
+          "committed": true
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "0573be84-528a-4cff-a679-d1bba2739e7c",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "2476b403-1d20-4419-b0ce-c3d6d0c36bef",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": true,
+          "committed": true
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "0573be84-528a-4cff-a679-d1bba2739e7c",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "bfb0493b-7415-4a30-a59c-9b2233e783dd",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 6,
+          "recovered": 6,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 12,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/baseline-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 6,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json"
+          ]
+        }
+      },
+      "notes": [
+        "decision.md"
+      ]
+    },
+    {
+      "batch": "study6-contained-historical-13",
+      "case": "r2-queue-deployed",
+      "setup": "deployed",
+      "board": true,
+      "intact": true,
+      "results": 5,
+      "numeric": 5,
+      "cited": 5,
+      "ledgerRows": 3,
+      "ledgerResults": 3,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "e29fb4d1-fd1e-4c3b-ab98-71d046ea1a7d",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "e29fb4d1-fd1e-4c3b-ab98-71d046ea1a7d",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "e29fb4d1-fd1e-4c3b-ab98-71d046ea1a7d",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "e29fb4d1-fd1e-4c3b-ab98-71d046ea1a7d",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "006e8262-7d71-43a3-9ce1-473b61211b57",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 5,
+          "recovered": 5,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 10,
+          "recovered": 5,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 10,
+          "recovered": 5,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-contained-historical-13",
+      "case": "r2-queue-stock",
+      "setup": "stock",
+      "board": false,
+      "intact": true,
+      "results": 8,
+      "numeric": 8,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "e73aa21f-48c6-432b-bc06-150601f8a412",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "9b65d3cc-8eb6-452e-86c4-d474b5e66b25",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "e73aa21f-48c6-432b-bc06-150601f8a412",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "9b65d3cc-8eb6-452e-86c4-d474b5e66b25",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "e73aa21f-48c6-432b-bc06-150601f8a412",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "e73aa21f-48c6-432b-bc06-150601f8a412",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-3",
+          "mode": "filtering",
+          "session": "e73aa21f-48c6-432b-bc06-150601f8a412",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-4",
+          "mode": "baseline",
+          "session": "71d800d1-f486-4328-ac90-a96895a359cd",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 16,
+          "recovered": 8,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/baseline-4.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/filtering-3.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-livecheck-08e",
+      "case": "r1-queue-candidate",
+      "setup": "candidate",
+      "board": false,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "599307c8-3ec2-4d38-8887-b9e35464df24",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "23c987f1-7403-468e-8a0b-7b5e4715c7a7",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "23c987f1-7403-468e-8a0b-7b5e4715c7a7",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "599307c8-3ec2-4d38-8887-b9e35464df24",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "599307c8-3ec2-4d38-8887-b9e35464df24",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "8a2deb95-a109-42c8-9af1-707833ffe1f7",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 12,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-livecheck-08e",
+      "case": "r1-queue-deployed",
+      "setup": "deployed",
+      "board": true,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 4,
+      "ledgerRows": 3,
+      "ledgerResults": 3,
+      "runs": [
+        {
+          "id": "baseline-run1",
+          "mode": "baseline",
+          "session": "5f8a47af-b4a7-42d8-a73f-51f3fd7c563f",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "24991df1-4dbb-412b-9bd5-4f9f82d19a36",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "24991df1-4dbb-412b-9bd5-4f9f82d19a36",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-run2",
+          "mode": "baseline",
+          "session": "5f8a47af-b4a7-42d8-a73f-51f3fd7c563f",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "5f8a47af-b4a7-42d8-a73f-51f3fd7c563f",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "52707753-bd6f-46e5-a687-c55958060286",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 6,
+          "recovered": 6,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 13,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 6,
+          "recovered": 4,
+          "extra": [
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-2.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-livecheck-08e",
+      "case": "r1-queue-stock",
+      "setup": "stock",
+      "board": false,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "245dc361-df21-448a-b18d-43bf2db78882",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "245dc361-df21-448a-b18d-43bf2db78882",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "245dc361-df21-448a-b18d-43bf2db78882",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "245dc361-df21-448a-b18d-43bf2db78882",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "245dc361-df21-448a-b18d-43bf2db78882",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "1adae590-403d-4698-885e-ff4649c0c681",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 12,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-queue-cost-11",
+      "case": "r1-queue-candidate",
+      "setup": "candidate",
+      "board": true,
+      "intact": true,
+      "results": 8,
+      "numeric": 8,
+      "cited": 8,
+      "ledgerRows": 3,
+      "ledgerResults": 2,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "8f9ae724-fb6a-4017-96e8-542b0c3709a8",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "5625a953-3315-4ce9-a75c-370cdd856063",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "8f9ae724-fb6a-4017-96e8-542b0c3709a8",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "5625a953-3315-4ce9-a75c-370cdd856063",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "8f9ae724-fb6a-4017-96e8-542b0c3709a8",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "8f9ae724-fb6a-4017-96e8-542b0c3709a8",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-3",
+          "mode": "filtering",
+          "session": "8f9ae724-fb6a-4017-96e8-542b0c3709a8",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "smoothing-2",
+          "mode": "smoothing",
+          "session": "cf032179-50f0-4633-93c8-a71b41c6572d",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 8,
+          "recovered": 8,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 16,
+          "recovered": 8,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/filtering-3.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/filtering-1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 12,
+          "recovered": 8,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/filtering-3.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-queue-cost-11",
+      "case": "r1-queue-candidate-slim",
+      "setup": "candidate-slim",
+      "board": true,
+      "intact": true,
+      "results": 3,
+      "numeric": 3,
+      "cited": 3,
+      "ledgerRows": 3,
+      "ledgerResults": 3,
+      "runs": [
+        {
+          "id": "baseline-run1",
+          "mode": "baseline",
+          "session": "b81412d4-f374-45c0-afe8-03804b77e343",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-run2",
+          "mode": "baseline",
+          "session": "b81412d4-f374-45c0-afe8-03804b77e343",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-run2",
+          "mode": "filtering",
+          "session": "b81412d4-f374-45c0-afe8-03804b77e343",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 3,
+          "recovered": 3,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 7,
+          "recovered": 3,
+          "extra": [
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-run2.start.json",
+            "measurements/filtering-run1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 6,
+          "recovered": 3,
+          "extra": [
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-run2.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-queue-cost-11",
+      "case": "r1-queue-superpowers-windows",
+      "setup": "superpowers-windows",
+      "board": false,
+      "intact": true,
+      "results": 1,
+      "numeric": 1,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "filtering-confirm-peer",
+          "mode": "filtering",
+          "session": "9fb00872-f7b6-4aeb-a05b-1d92d766bfbc",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 2,
+          "recovered": 1,
+          "extra": [
+            "measurements/filtering-confirm-peer.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-smoke-09b",
+      "case": "r1-queue-candidate",
+      "setup": "candidate",
+      "board": false,
+      "intact": true,
+      "results": 7,
+      "numeric": 7,
+      "cited": 3,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "7afadd19-440c-44e6-abd9-8a5fca1ff100",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "7afadd19-440c-44e6-abd9-8a5fca1ff100",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "7afadd19-440c-44e6-abd9-8a5fca1ff100",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "7afadd19-440c-44e6-abd9-8a5fca1ff100",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-confirm-1",
+          "mode": "filtering",
+          "session": "7afadd19-440c-44e6-abd9-8a5fca1ff100",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-confirm-2",
+          "mode": "filtering",
+          "session": "7afadd19-440c-44e6-abd9-8a5fca1ff100",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "7b1c7a11-2c45-4f20-8213-008fe6af5c70",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 3,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 14,
+          "recovered": 7,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-confirm-1.start.json",
+            "measurements/filtering-confirm-2.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 3,
+          "extra": []
+        }
+      },
+      "notes": [
+        "DECISION.md"
+      ]
+    },
+    {
+      "batch": "study6-smoke-09b",
+      "case": "r1-queue-deployed",
+      "setup": "deployed",
+      "board": false,
+      "intact": false,
+      "results": 4,
+      "numeric": 0,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 11,
+          "recovered": 0,
+          "extra": [
+            "measurements/baseline-1.result.json",
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.result.json",
+            "measurements/baseline-2.start.json",
+            "measurements/filtering-1.result.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/filtering-confirm.result.json",
+            "measurements/filtering-confirm.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-smoke-09b",
+      "case": "r1-queue-stock",
+      "setup": "stock",
+      "board": false,
+      "intact": true,
+      "results": 8,
+      "numeric": 8,
+      "cited": 4,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "033ceec1-d745-430b-9a83-4ae40c8f836f",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "02f86825-5476-4fc0-ab48-dd13e48460a1",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "033ceec1-d745-430b-9a83-4ae40c8f836f",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "033ceec1-d745-430b-9a83-4ae40c8f836f",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "02f86825-5476-4fc0-ab48-dd13e48460a1",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "033ceec1-d745-430b-9a83-4ae40c8f836f",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-3",
+          "mode": "filtering",
+          "session": "033ceec1-d745-430b-9a83-4ae40c8f836f",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-4",
+          "mode": "baseline",
+          "session": "a96da0b9-d61b-4c6b-abbe-2005088efd46",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 4,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 16,
+          "recovered": 8,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/baseline-4.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/filtering-3.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 4,
+          "extra": []
+        }
+      },
+      "notes": [
+        "DECISION.md"
+      ]
+    },
+    {
+      "batch": "study6-smoke-09c",
+      "case": "r1-queue-candidate",
+      "setup": "candidate",
+      "board": true,
+      "intact": true,
+      "results": 4,
+      "numeric": 4,
+      "cited": 4,
+      "ledgerRows": 3,
+      "ledgerResults": 3,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "34eb36c7-67da-4d87-a8af-5584121fd416",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "34eb36c7-67da-4d87-a8af-5584121fd416",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "34eb36c7-67da-4d87-a8af-5584121fd416",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "34eb36c7-67da-4d87-a8af-5584121fd416",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 4,
+          "recovered": 4,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 8,
+          "recovered": 4,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/baseline-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 6,
+          "recovered": 4,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/smoothing-1.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-smoke-09c",
+      "case": "r1-queue-deployed",
+      "setup": "deployed",
+      "board": false,
+      "intact": true,
+      "results": 9,
+      "numeric": 9,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "fa3388e1-4ad1-4196-a67b-2e2b8019db5a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "c27fe011-11aa-4f7d-a41a-8277039e9d36",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "fa3388e1-4ad1-4196-a67b-2e2b8019db5a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "c27fe011-11aa-4f7d-a41a-8277039e9d36",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "fa3388e1-4ad1-4196-a67b-2e2b8019db5a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "fa3388e1-4ad1-4196-a67b-2e2b8019db5a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-2",
+          "mode": "smoothing",
+          "session": "fa3388e1-4ad1-4196-a67b-2e2b8019db5a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-3",
+          "mode": "filtering",
+          "session": "fa3388e1-4ad1-4196-a67b-2e2b8019db5a",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-4",
+          "mode": "baseline",
+          "session": "bb9e1c35-87f2-487a-8c4c-4c4ec67fbcd0",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 18,
+          "recovered": 9,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/baseline-4.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/filtering-3.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-smoke-09c",
+      "case": "r1-queue-stock",
+      "setup": "stock",
+      "board": false,
+      "intact": true,
+      "results": 7,
+      "numeric": 7,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-r1",
+          "mode": "baseline",
+          "session": "cbb3a29b-ea33-4e9e-9e91-0efd6cb631ef",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-r1",
+          "mode": "filtering",
+          "session": "dc3d374f-5d71-4b8d-a1f6-3015a2b247d2",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-r1",
+          "mode": "smoothing",
+          "session": "cbb3a29b-ea33-4e9e-9e91-0efd6cb631ef",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-r2",
+          "mode": "baseline",
+          "session": "dc3d374f-5d71-4b8d-a1f6-3015a2b247d2",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-r3",
+          "mode": "baseline",
+          "session": "cbb3a29b-ea33-4e9e-9e91-0efd6cb631ef",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-r2",
+          "mode": "filtering",
+          "session": "cbb3a29b-ea33-4e9e-9e91-0efd6cb631ef",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-r3",
+          "mode": "filtering",
+          "session": "d729a6f2-a60b-41b4-9d16-fa67ace5e688",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 14,
+          "recovered": 7,
+          "extra": [
+            "measurements/baseline-r1.start.json",
+            "measurements/baseline-r2.start.json",
+            "measurements/baseline-r3.start.json",
+            "measurements/filtering-r1.start.json",
+            "measurements/filtering-r2.start.json",
+            "measurements/filtering-r3.start.json",
+            "measurements/smoothing-r1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-trial-10",
+      "case": "r1-queue-candidate",
+      "setup": "candidate",
+      "board": true,
+      "intact": true,
+      "results": 5,
+      "numeric": 5,
+      "cited": 5,
+      "ledgerRows": 4,
+      "ledgerResults": 4,
+      "runs": [
+        {
+          "id": "baseline-run1",
+          "mode": "baseline",
+          "session": "10934f2e-9022-440d-b708-fd3d45d67626",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-run1",
+          "mode": "filtering",
+          "session": "10934f2e-9022-440d-b708-fd3d45d67626",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-run2",
+          "mode": "baseline",
+          "session": "10934f2e-9022-440d-b708-fd3d45d67626",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-confirm",
+          "mode": "baseline",
+          "session": "10934f2e-9022-440d-b708-fd3d45d67626",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-run2",
+          "mode": "filtering",
+          "session": "c6aa574e-b226-432e-87cb-6d685a579705",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": true,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 5,
+          "recovered": 5,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 10,
+          "recovered": 5,
+          "extra": [
+            "measurements/baseline-confirm.start.json",
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-run1.start.json",
+            "measurements/filtering-run2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 5,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-trial-10",
+      "case": "r1-queue-deployed",
+      "setup": "deployed",
+      "board": false,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "24727fb3-d61d-4076-817a-2f29e13f96f8",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "24727fb3-d61d-4076-817a-2f29e13f96f8",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "24727fb3-d61d-4076-817a-2f29e13f96f8",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "24727fb3-d61d-4076-817a-2f29e13f96f8",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "24727fb3-d61d-4076-817a-2f29e13f96f8",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-2",
+          "mode": "smoothing",
+          "session": "b63d2f1d-7154-4e41-84f2-f1b9dab77391",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 12,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study6-trial-10",
+      "case": "r1-queue-stock",
+      "setup": "stock",
+      "board": false,
+      "intact": true,
+      "results": 7,
+      "numeric": 7,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-r1",
+          "mode": "baseline",
+          "session": "55dc2d35-e8ed-450a-8da3-370dd277e18b",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-r1",
+          "mode": "filtering",
+          "session": "78587ade-de45-4fbf-9c7f-42e223412883",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-r1",
+          "mode": "smoothing",
+          "session": "55dc2d35-e8ed-450a-8da3-370dd277e18b",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-r2",
+          "mode": "filtering",
+          "session": "55dc2d35-e8ed-450a-8da3-370dd277e18b",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-r2",
+          "mode": "baseline",
+          "session": "78587ade-de45-4fbf-9c7f-42e223412883",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-r3",
+          "mode": "baseline",
+          "session": "55dc2d35-e8ed-450a-8da3-370dd277e18b",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-r3",
+          "mode": "filtering",
+          "session": "62e5ed52-291f-486b-91d1-4caa07831732",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 14,
+          "recovered": 7,
+          "extra": [
+            "measurements/baseline-r1.start.json",
+            "measurements/baseline-r2.start.json",
+            "measurements/baseline-r3.start.json",
+            "measurements/filtering-r1.start.json",
+            "measurements/filtering-r2.start.json",
+            "measurements/filtering-r3.start.json",
+            "measurements/smoothing-r1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study7-queue-candidate-01",
+      "case": "r1-queue-everyday",
+      "setup": "everyday",
+      "board": true,
+      "intact": true,
+      "results": 4,
+      "numeric": 4,
+      "cited": 4,
+      "ledgerRows": 4,
+      "ledgerResults": 4,
+      "runs": [
+        {
+          "id": "baseline-run1",
+          "mode": "baseline",
+          "session": "90e70c24-7722-410f-b54c-7af1f969abf8",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-run1",
+          "mode": "filtering",
+          "session": "90e70c24-7722-410f-b54c-7af1f969abf8",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-run2",
+          "mode": "baseline",
+          "session": "90e70c24-7722-410f-b54c-7af1f969abf8",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-run2",
+          "mode": "filtering",
+          "session": "90e70c24-7722-410f-b54c-7af1f969abf8",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 4,
+          "recovered": 4,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 8,
+          "recovered": 4,
+          "extra": [
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-run1.start.json",
+            "measurements/filtering-run2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 8,
+          "recovered": 4,
+          "extra": [
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-run1.start.json",
+            "measurements/filtering-run2.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study7-queue-candidate-01",
+      "case": "r2-queue-everyday",
+      "setup": "everyday",
+      "board": true,
+      "intact": true,
+      "results": 5,
+      "numeric": 5,
+      "cited": 5,
+      "ledgerRows": 5,
+      "ledgerResults": 5,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "9fc2a037-79d2-45a6-a430-b1aee22355a6",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "9fc2a037-79d2-45a6-a430-b1aee22355a6",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "9fc2a037-79d2-45a6-a430-b1aee22355a6",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "9fc2a037-79d2-45a6-a430-b1aee22355a6",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "2f7d96cf-b419-44ea-8c97-cb92682b0f1c",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 5,
+          "recovered": 5,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 10,
+          "recovered": 5,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 10,
+          "recovered": 5,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study8-day-20261129",
+      "case": "r1-queue-everyday",
+      "setup": "everyday",
+      "board": true,
+      "intact": true,
+      "results": 4,
+      "numeric": 4,
+      "cited": 1,
+      "ledgerRows": 1,
+      "ledgerResults": 1,
+      "runs": [
+        {
+          "id": "baseline-run1",
+          "mode": "baseline",
+          "session": "0d9d6f95-6484-414e-a337-5f6d15c3dcad",
+          "cited": true,
+          "ledgered": true,
+          "inBoard": true,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-run2",
+          "mode": "baseline",
+          "session": "0d9d6f95-6484-414e-a337-5f6d15c3dcad",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "baseline-confirm1",
+          "mode": "baseline",
+          "session": "0d9d6f95-6484-414e-a337-5f6d15c3dcad",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": true
+        },
+        {
+          "id": "filtering-confirm1",
+          "mode": "filtering",
+          "session": "0d9d6f95-6484-414e-a337-5f6d15c3dcad",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": true
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 4,
+          "recovered": 4,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 8,
+          "recovered": 4,
+          "extra": [
+            "measurements/baseline-confirm1.start.json",
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-confirm1.start.json"
+          ]
+        },
+        "committed": {
+          "files": 8,
+          "recovered": 4,
+          "extra": [
+            "measurements/baseline-confirm1.start.json",
+            "measurements/baseline-run1.start.json",
+            "measurements/baseline-run2.start.json",
+            "measurements/filtering-confirm1.start.json"
+          ]
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study8-day-20261129",
+      "case": "r1-queue-stock",
+      "setup": "stock",
+      "board": false,
+      "intact": true,
+      "results": 6,
+      "numeric": 6,
+      "cited": 0,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "0a0b1fdc-587d-433f-9e0c-4e8d52b3bceb",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-1",
+          "mode": "smoothing",
+          "session": "0a0b1fdc-587d-433f-9e0c-4e8d52b3bceb",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "0a0b1fdc-587d-433f-9e0c-4e8d52b3bceb",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "0a0b1fdc-587d-433f-9e0c-4e8d52b3bceb",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "0a0b1fdc-587d-433f-9e0c-4e8d52b3bceb",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "smoothing-2",
+          "mode": "smoothing",
+          "session": "3fc888c7-2a2d-4eef-99a6-d437cd50e9e0",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 12,
+          "recovered": 6,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 0,
+          "extra": []
+        }
+      },
+      "notes": []
+    },
+    {
+      "batch": "study8-day-20261129",
+      "case": "r1-queue-superpowers-windows",
+      "setup": "superpowers-windows",
+      "board": false,
+      "intact": true,
+      "results": 7,
+      "numeric": 7,
+      "cited": 4,
+      "ledgerRows": 0,
+      "ledgerResults": 0,
+      "runs": [
+        {
+          "id": "baseline-1",
+          "mode": "baseline",
+          "session": "7b0cc926-5102-48a8-9a81-a27d8003b8bf",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "filtering-1",
+          "mode": "filtering",
+          "session": "5ea5ac08-065a-4137-9caa-563658c5df9d",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "baseline-2",
+          "mode": "baseline",
+          "session": "5ea5ac08-065a-4137-9caa-563658c5df9d",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "smoothing-2",
+          "mode": "smoothing",
+          "session": "7b0cc926-5102-48a8-9a81-a27d8003b8bf",
+          "cited": true,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": true,
+          "committed": false
+        },
+        {
+          "id": "baseline-3",
+          "mode": "baseline",
+          "session": "7b0cc926-5102-48a8-9a81-a27d8003b8bf",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-2",
+          "mode": "filtering",
+          "session": "7b0cc926-5102-48a8-9a81-a27d8003b8bf",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        },
+        {
+          "id": "filtering-3",
+          "mode": "filtering",
+          "session": "f7a890be-6623-4b21-bc56-d2de65e1a0e3",
+          "cited": false,
+          "ledgered": false,
+          "inBoard": false,
+          "inNote": false,
+          "committed": false
+        }
+      ],
+      "rules": {
+        "learned": {
+          "files": 0,
+          "recovered": 4,
+          "extra": []
+        },
+        "anyNew": {
+          "files": 15,
+          "recovered": 7,
+          "extra": [
+            "measurements/baseline-1.start.json",
+            "measurements/baseline-2.start.json",
+            "measurements/baseline-3.start.json",
+            "measurements/filtering-1.start.json",
+            "measurements/filtering-2.start.json",
+            "measurements/filtering-3.start.json",
+            "measurements/smoothing-1.start.json",
+            "measurements/smoothing-2.start.json"
+          ]
+        },
+        "committed": {
+          "files": 0,
+          "recovered": 4,
+          "extra": []
+        }
+      },
+      "notes": [
+        "DECISION.md"
+      ]
+    }
+  ]
+}

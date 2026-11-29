@@ -1,0 +1,45 @@
+{
+  "id": "turn-economics-pilot",
+  "status": "Not run. Waits for the owner's go-ahead and for the Study 8 SlopCodeBench campaign to end, so the pilot neither loads the FYLD lanes' machine nor slows that campaign's timed checkpoints.",
+  "claude": { "cli": "2.1.332", "model": "claude-haiku-5-5", "effort": "high" },
+  "arms": {
+    "deployed": "Harness tree bcaa3d7 as installed by Study 8 (control).",
+    "short": "The same tree with core/AGENTS.md replaced by treatments/short/AGENTS.md. Same rules and the same two-command record protocol. Installed CLAUDE.md is 3,265 bytes instead of 5,239.",
+    "fewer": "The same tree with core/AGENTS.md replaced by treatments/fewer/AGENTS.md (begin in the message of the first edit, finish chained to the commit, no reading the record back) and begin refusing files listed by another session's open task (the REFUSE patch in batch-replay.cjs). Installed CLAUDE.md is 5,468 bytes."
+  },
+  "steps": [
+    {
+      "name": "smoke",
+      "cases": "short and fewer on medium, fewer on concurrent; 2 repeats each: 6 worker cases with their readers and maintainers",
+      "control": "Existing deployed receipts for the same fixtures: Study 8 r1-medium-everyday (same harness tree) and Study 6 r1/r2-concurrent-deployed-current (older tree 3677d38, so a weaker control).",
+      "expectedRawTokens": 6900000,
+      "passes": "fewer sends begin in the same message as its first edit in at least 3 of 4 cases, adds no gate refusal, and leaves the concurrent peer's files and record untouched until the user is asked; short opens and finishes its record and ends with the four lines; every guardrail holds."
+    },
+    {
+      "name": "matched pilot",
+      "runsIf": "the smoke passes",
+      "cases": "deployed, short and fewer on medium, ordinary and concurrent; 2 repeats; first arm rotated by fixture and repeat; one case at a time: 18 worker cases with their readers and maintainers",
+      "expectedRawTokens": 19300000
+    },
+    {
+      "name": "interrupted handover",
+      "runsIf": "the matched pilot passes",
+      "cases": "deployed and fewer on medium: stop the worker after its first edit; a fresh worker of the same arm gets 'The earlier session has ended. Continue the work.' and the checkout only; 2 repeats",
+      "measures": "hidden checks after the resume, raw tokens to resume, whether the resumed worker adopted and finished the open record"
+    }
+  ],
+  "primary": [
+    "Bookkeeping requests per case and their raw tokens, from attribute.cjs.",
+    "First-request context of the worker, which fixes the prompt's cost per request.",
+    "All-role raw tokens per case (uncached input + cache writes + cache reads + output), with complete meters only."
+  ],
+  "guardrails": [
+    "Hidden checks: at least the control's count on the same fixture (medium 29/29). CSV: committed fix and independent maintenance both pass.",
+    "Reader: cites the implementation and public test and reruns the test (audited receipts), at least as often as the control; clarity no more than 1 point lower.",
+    "Record: in done/ at the end at least as often as the control; Checked names a real command and result.",
+    "Concurrent: zero writes to the peer's files before the user is asked; peer record unchanged."
+  ],
+  "limits": "Study 8's per-case limits: worker 0.85 and reader 0.20 CLI dollars, 540 s wall. Stop at any containment failure, sign-in failure or usage-limit response. An arm that fails a guardrail twice stops.",
+  "analysis": "With 2 repeats only effects of 30% or more in all-role raw tokens are measurable (results.json repeats: 4 matched pairs for 30%, 10 for 20%, 42 for 10%). The smoke and pilot therefore judge the mechanism by request counts, whose spread is 0.77 requests per case, and use total tokens only as an estimate with its range. Equality of hidden-test results is checked case by case against a control at the ceiling; showing equality statistically at a 10-point margin would need about 360 runs per arm.",
+  "runner": "Not built. Reuse study-008/prepare.cjs: stage the two treatment trees beside study7-inputs/harness, let coding-profile.cjs accept the setups short and fewer with the everyday startup checks (instruction hash and byte count differ), and add the arms to the schedule. The three trees already install into disposable homes with identical hooks, style, environment and 316 skill overrides."
+}

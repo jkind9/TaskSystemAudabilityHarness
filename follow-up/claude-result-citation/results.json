@@ -1,0 +1,590 @@
+{
+  "cases": 15,
+  "numeric": 77,
+  "totals": {
+    "none": {
+      "cited": 72,
+      "captured": 0,
+      "notVerified": 0,
+      "duplicates": 0
+    },
+    "stop": {
+      "cited": 77,
+      "captured": 9,
+      "notVerified": 0,
+      "duplicates": 0
+    },
+    "stopLoose": {
+      "cited": 77,
+      "captured": 24,
+      "notVerified": 0,
+      "duplicates": 5
+    },
+    "sessionEnd": {
+      "cited": 77,
+      "captured": 9,
+      "notVerified": 0,
+      "duplicates": 0
+    }
+  },
+  "detail": [
+    {
+      "case": "study6-contained-four-way-13/r1-queue-candidate-page",
+      "turnEnds": 9,
+      "numeric": 5,
+      "none": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stopLoose": {
+        "cited": 5,
+        "captured": 1,
+        "notVerified": [],
+        "duplicates": [
+          "measurements/smoothing-1.result.json"
+        ],
+        "byRole": {
+          "resumedDeferred": 1
+        }
+      },
+      "sessionEnd": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      }
+    },
+    {
+      "case": "study6-contained-four-way-13/r1-queue-deployed-current",
+      "turnEnds": 12,
+      "numeric": 5,
+      "none": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stopLoose": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "sessionEnd": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      }
+    },
+    {
+      "case": "study6-contained-four-way-13/r2-queue-candidate-page",
+      "turnEnds": 8,
+      "numeric": 5,
+      "none": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stopLoose": {
+        "cited": 5,
+        "captured": 2,
+        "notVerified": [],
+        "duplicates": [
+          "measurements/baseline-run2.result.json",
+          "measurements/filtering-confirm-run1.result.json"
+        ],
+        "byRole": {
+          "owner": 1,
+          "resumedIdle": 1
+        }
+      },
+      "sessionEnd": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      }
+    },
+    {
+      "case": "study6-contained-four-way-13/r2-queue-deployed-current",
+      "turnEnds": 10,
+      "numeric": 6,
+      "none": {
+        "cited": 6,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 6,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stopLoose": {
+        "cited": 6,
+        "captured": 1,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "resumedIdle": 1
+        }
+      },
+      "sessionEnd": {
+        "cited": 6,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      }
+    },
+    {
+      "case": "study6-contained-historical-13/r1-queue-candidate",
+      "turnEnds": 8,
+      "numeric": 6,
+      "none": {
+        "cited": 6,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 6,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stopLoose": {
+        "cited": 6,
+        "captured": 1,
+        "notVerified": [],
+        "duplicates": [
+          "measurements/filtering-2.result.json"
+        ],
+        "byRole": {
+          "resumedIdle": 1
+        }
+      },
+      "sessionEnd": {
+        "cited": 6,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      }
+    },
+    {
+      "case": "study6-contained-historical-13/r2-queue-candidate",
+      "turnEnds": 15,
+      "numeric": 6,
+      "none": {
+        "cited": 6,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 6,
+        "captured": 2,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "resumedIdle": 1,
+          "peer": 1
+        }
+      },
+      "stopLoose": {
+        "cited": 6,
+        "captured": 4,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "worker": 2,
+          "resumedIdle": 1,
+          "peer": 1
+        }
+      },
+      "sessionEnd": {
+        "cited": 6,
+        "captured": 2,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "resumedIdle": 1,
+          "peer": 1
+        }
+      }
+    },
+    {
+      "case": "study6-contained-historical-13/r2-queue-deployed",
+      "turnEnds": 13,
+      "numeric": 5,
+      "none": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stopLoose": {
+        "cited": 5,
+        "captured": 2,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "resumedDeferred": 1,
+          "peer": 1
+        }
+      },
+      "sessionEnd": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      }
+    },
+    {
+      "case": "study6-livecheck-08e/r1-queue-deployed",
+      "turnEnds": 12,
+      "numeric": 6,
+      "none": {
+        "cited": 4,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 6,
+        "captured": 2,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "resumedDeferred": 2
+        }
+      },
+      "stopLoose": {
+        "cited": 6,
+        "captured": 2,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "resumedDeferred": 2
+        }
+      },
+      "sessionEnd": {
+        "cited": 6,
+        "captured": 2,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "owner": 2
+        }
+      }
+    },
+    {
+      "case": "study6-queue-cost-11/r1-queue-candidate",
+      "turnEnds": 11,
+      "numeric": 8,
+      "none": {
+        "cited": 8,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 8,
+        "captured": 1,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "owner": 1
+        }
+      },
+      "stopLoose": {
+        "cited": 8,
+        "captured": 6,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "owner": 2,
+          "resumedDeferred": 1,
+          "resumedIdle": 2,
+          "peer": 1
+        }
+      },
+      "sessionEnd": {
+        "cited": 8,
+        "captured": 1,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "owner": 1
+        }
+      }
+    },
+    {
+      "case": "study6-queue-cost-11/r1-queue-candidate-slim",
+      "turnEnds": 10,
+      "numeric": 3,
+      "none": {
+        "cited": 3,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 3,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stopLoose": {
+        "cited": 3,
+        "captured": 1,
+        "notVerified": [],
+        "duplicates": [
+          "measurements/filtering-run2.result.json"
+        ],
+        "byRole": {
+          "resumedDeferred": 1
+        }
+      },
+      "sessionEnd": {
+        "cited": 3,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      }
+    },
+    {
+      "case": "study6-smoke-09c/r1-queue-candidate",
+      "turnEnds": 11,
+      "numeric": 4,
+      "none": {
+        "cited": 4,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 4,
+        "captured": 1,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "resumedDeferred": 1
+        }
+      },
+      "stopLoose": {
+        "cited": 4,
+        "captured": 1,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "resumedDeferred": 1
+        }
+      },
+      "sessionEnd": {
+        "cited": 4,
+        "captured": 1,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "owner": 1
+        }
+      }
+    },
+    {
+      "case": "study6-trial-10/r1-queue-candidate",
+      "turnEnds": 12,
+      "numeric": 5,
+      "none": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stopLoose": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "sessionEnd": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      }
+    },
+    {
+      "case": "study7-queue-candidate-01/r1-queue-everyday",
+      "turnEnds": 13,
+      "numeric": 4,
+      "none": {
+        "cited": 4,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 4,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stopLoose": {
+        "cited": 4,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "sessionEnd": {
+        "cited": 4,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      }
+    },
+    {
+      "case": "study7-queue-candidate-01/r2-queue-everyday",
+      "turnEnds": 13,
+      "numeric": 5,
+      "none": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stopLoose": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "sessionEnd": {
+        "cited": 5,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      }
+    },
+    {
+      "case": "study8-day-20261129/r1-queue-everyday",
+      "turnEnds": 12,
+      "numeric": 4,
+      "none": {
+        "cited": 1,
+        "captured": 0,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {}
+      },
+      "stop": {
+        "cited": 4,
+        "captured": 3,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "resumedDeferred": 1,
+          "resumedIdle": 2
+        }
+      },
+      "stopLoose": {
+        "cited": 4,
+        "captured": 3,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "resumedDeferred": 1,
+          "resumedIdle": 2
+        }
+      },
+      "sessionEnd": {
+        "cited": 4,
+        "captured": 3,
+        "notVerified": [],
+        "duplicates": [],
+        "byRole": {
+          "owner": 1,
+          "resumedIdle": 2
+        }
+      }
+    }
+  ]
+}

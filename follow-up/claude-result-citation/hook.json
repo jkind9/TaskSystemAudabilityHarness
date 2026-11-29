@@ -1,0 +1,52 @@
+{
+  "capture": {
+    "status": 0,
+    "stdout": "{}",
+    "contextChars": 0,
+    "hooks": [
+      "result-capture:0",
+      "lean-stop-gate:0"
+    ],
+    "rowsBefore": 1,
+    "rowsAfterFirstStop": 4,
+    "rowsAfterSecondStop": 4,
+    "captured": [
+      "measurements/baseline-confirm1.result.json",
+      "measurements/baseline-run2.result.json",
+      "measurements/filtering-confirm1.result.json"
+    ],
+    "citedAfter": "4/4",
+    "rowBlobsSet": true
+  },
+  "order_first": {
+    "status": 2,
+    "blocked": true,
+    "ran": [
+      "result-capture:0",
+      "lean-stop-gate:2"
+    ],
+    "rows": 4
+  },
+  "order_after": {
+    "status": 2,
+    "blocked": true,
+    "ran": [
+      "lean-stop-gate:2"
+    ],
+    "rows": 1
+  },
+  "guards": {
+    "fresh": false,
+    "halfWritten": false,
+    "duringTask": false,
+    "startMarkers": 0
+  },
+  "race": {
+    "rows": 3,
+    "distinctPaths": 3
+  },
+  "latencyMs": {
+    "without": 140,
+    "withCapture": 229
+  }
+}

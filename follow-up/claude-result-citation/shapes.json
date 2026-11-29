@@ -1,0 +1,38 @@
+{
+  "journalSpans": 386,
+  "rules": {
+    "folder": {
+      "rows": 105,
+      "predicted": 7,
+      "of": 104,
+      "matchingFiles": 415,
+      "unrecorded": 310,
+      "unrecordedAfterFirstRow": 308,
+      "writtenWithNoTaskOpen": 1,
+      "offTaskCitedInMarkdown": 1,
+      "offTaskDataFiles": 0
+    },
+    "sibling": {
+      "rows": 105,
+      "predicted": 65,
+      "of": 104,
+      "matchingFiles": 142,
+      "unrecorded": 38,
+      "unrecordedAfterFirstRow": 22,
+      "writtenWithNoTaskOpen": 0,
+      "offTaskCitedInMarkdown": 0,
+      "offTaskDataFiles": 0
+    },
+    "either": {
+      "rows": 105,
+      "predicted": 72,
+      "of": 104,
+      "matchingFiles": 446,
+      "unrecorded": 341,
+      "unrecordedAfterFirstRow": 323,
+      "writtenWithNoTaskOpen": 1,
+      "offTaskCitedInMarkdown": 1,
+      "offTaskDataFiles": 0
+    }
+  }
+}

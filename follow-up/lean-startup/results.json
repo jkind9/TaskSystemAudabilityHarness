@@ -1,0 +1,2020 @@
+{
+  "attribution": {
+    "campaign": "C:\\tmp\\h6\\study8-slop-20261129",
+    "at": "2026-11-29T17:38:58.800Z",
+    "classifierSha256": "5add520e8b3f51b61e0181622a9efa4e1bae2e37502b1ee857b546d090ef49b6",
+    "blocks": [
+      "dag_execution/1",
+      "dag_execution/2",
+      "dag_execution/3",
+      "database_migration/1",
+      "database_migration/2",
+      "database_migration/3",
+      "etl_pipeline/1",
+      "etl_pipeline/2",
+      "etl_pipeline/3",
+      "etl_pipeline/4",
+      "file_backup/1",
+      "file_backup/2",
+      "file_backup/3",
+      "layered_config_synthesizer/1",
+      "layered_config_synthesizer/2",
+      "layered_config_synthesizer/3"
+    ],
+    "byArm": {
+      "stock": {
+        "cases": 16,
+        "raw": 21609208,
+        "requests": 251,
+        "firstMedian": 23935,
+        "beforeEditMedian": 140400,
+        "beforeEditRequestsMedian": 4,
+        "beforeEditActions": {
+          "Other shell command": 42,
+          "Source edit": 15,
+          "Read or search": 10,
+          "Test command": 4,
+          "Mixed actions": 5
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      "everyday": {
+        "cases": 16,
+        "raw": 33324169,
+        "requests": 359,
+        "firstMedian": 26352.5,
+        "beforeEditMedian": 274004.5,
+        "beforeEditRequestsMedian": 6,
+        "beforeEditActions": {
+          "Other shell command": 52,
+          "Record command": 14,
+          "Source edit": 15,
+          "Read or search": 16,
+          "Mixed actions": 8,
+          "Test command": 16,
+          "Other file edit": 1
+        },
+        "records": 32,
+        "recordSaving": {
+          "low": 3081045,
+          "high": 6652044
+        }
+      },
+      "superpowers-windows": {
+        "cases": 16,
+        "raw": 24389636,
+        "requests": 277,
+        "firstMedian": 26126,
+        "beforeEditMedian": 140181.5,
+        "beforeEditRequestsMedian": 3.5,
+        "beforeEditActions": {
+          "Other shell command": 23,
+          "Source edit": 12,
+          "Mixed actions": 8,
+          "Read or search": 9,
+          "Test edit": 4,
+          "Test command": 11,
+          "Skill": 1
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      }
+    },
+    "prefixDelta": 2417.5,
+    "prefixSaving": 867882.5,
+    "gap": 11714961,
+    "cases": [
+      {
+        "id": "dag_execution-1-everyday",
+        "block": "dag_execution/1",
+        "arm": "everyday",
+        "raw": 4129040,
+        "requests": 28,
+        "input": 3988186,
+        "first": 27248,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 190656,
+          "actions": {
+            "Other shell command": 2,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 3,
+        "recordSaving": {
+          "low": 414784,
+          "high": 2370166
+        }
+      },
+      {
+        "id": "dag_execution-1-stock",
+        "block": "dag_execution/1",
+        "arm": "stock",
+        "raw": 3485882,
+        "requests": 23,
+        "input": 3333525,
+        "first": 24838,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 138091,
+          "actions": {
+            "Other shell command": 3,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "dag_execution-1-superpowers-windows",
+        "block": "dag_execution/1",
+        "arm": "superpowers-windows",
+        "raw": 1953492,
+        "requests": 15,
+        "input": 1836140,
+        "first": 27029,
+        "beforeEdit": {
+          "requests": 3,
+          "input": 164944,
+          "actions": {
+            "Other shell command": 2,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "dag_execution-2-everyday",
+        "block": "dag_execution/2",
+        "arm": "everyday",
+        "raw": 3599364,
+        "requests": 31,
+        "input": 3509668,
+        "first": 25446,
+        "beforeEdit": {
+          "requests": 8,
+          "input": 414086,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 4,
+            "Mixed actions": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 1,
+        "recordSaving": {
+          "low": 161169,
+          "high": 162541
+        }
+      },
+      {
+        "id": "dag_execution-2-stock",
+        "block": "dag_execution/2",
+        "arm": "stock",
+        "raw": 2057570,
+        "requests": 16,
+        "input": 1958638,
+        "first": 23037,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 215002,
+          "actions": {
+            "Other shell command": 1,
+            "Read or search": 1,
+            "Test command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "dag_execution-2-superpowers-windows",
+        "block": "dag_execution/2",
+        "arm": "superpowers-windows",
+        "raw": 2647904,
+        "requests": 26,
+        "input": 2570139,
+        "first": 25228,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 184092,
+          "actions": {
+            "Other shell command": 2,
+            "Mixed actions": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "dag_execution-3-everyday",
+        "block": "dag_execution/3",
+        "arm": "everyday",
+        "raw": 1866128,
+        "requests": 20,
+        "input": 1797903,
+        "first": 24333,
+        "beforeEdit": {
+          "requests": 8,
+          "input": 412503,
+          "actions": {
+            "Mixed actions": 1,
+            "Other shell command": 1,
+            "Read or search": 3,
+            "Test command": 1,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 231073,
+          "high": 241423
+        }
+      },
+      {
+        "id": "dag_execution-3-stock",
+        "block": "dag_execution/3",
+        "arm": "stock",
+        "raw": 3568566,
+        "requests": 26,
+        "input": 3473142,
+        "first": 21921,
+        "beforeEdit": {
+          "requests": 5,
+          "input": 285875,
+          "actions": {
+            "Other shell command": 1,
+            "Read or search": 2,
+            "Test command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "dag_execution-3-superpowers-windows",
+        "block": "dag_execution/3",
+        "arm": "superpowers-windows",
+        "raw": 3144284,
+        "requests": 28,
+        "input": 3069136,
+        "first": 24112,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 196315,
+          "actions": {
+            "Other shell command": 1,
+            "Mixed actions": 1,
+            "Read or search": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "database_migration-1-everyday",
+        "block": "database_migration/1",
+        "arm": "everyday",
+        "raw": 2451979,
+        "requests": 29,
+        "input": 2388896,
+        "first": 27473,
+        "beforeEdit": {
+          "requests": 5,
+          "input": 170953,
+          "actions": {
+            "Other shell command": 3,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 159574,
+          "high": 169132
+        }
+      },
+      {
+        "id": "database_migration-1-stock",
+        "block": "database_migration/1",
+        "arm": "stock",
+        "raw": 850124,
+        "requests": 13,
+        "input": 797299,
+        "first": 25071,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 124233,
+          "actions": {
+            "Other shell command": 3,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "database_migration-1-superpowers-windows",
+        "block": "database_migration/1",
+        "arm": "superpowers-windows",
+        "raw": 1513059,
+        "requests": 20,
+        "input": 1459308,
+        "first": 27262,
+        "beforeEdit": {
+          "requests": 3,
+          "input": 91261,
+          "actions": {
+            "Mixed actions": 1,
+            "Other shell command": 1,
+            "Test edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "database_migration-2-everyday",
+        "block": "database_migration/2",
+        "arm": "everyday",
+        "raw": 1258693,
+        "requests": 20,
+        "input": 1213073,
+        "first": 25234,
+        "beforeEdit": {
+          "requests": 14,
+          "input": 724567,
+          "actions": {
+            "Other shell command": 5,
+            "Read or search": 1,
+            "Mixed actions": 1,
+            "Test command": 6,
+            "Source edit": 1
+          }
+        },
+        "records": 1,
+        "recordSaving": {
+          "low": 86941,
+          "high": 87720
+        }
+      },
+      {
+        "id": "database_migration-2-stock",
+        "block": "database_migration/2",
+        "arm": "stock",
+        "raw": 856426,
+        "requests": 14,
+        "input": 813742,
+        "first": 22825,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 132872,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "database_migration-2-superpowers-windows",
+        "block": "database_migration/2",
+        "arm": "superpowers-windows",
+        "raw": 1585112,
+        "requests": 22,
+        "input": 1540046,
+        "first": 25016,
+        "beforeEdit": {
+          "requests": 12,
+          "input": 718957,
+          "actions": {
+            "Other shell command": 4,
+            "Read or search": 1,
+            "Test command": 6,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "database_migration-3-everyday",
+        "block": "database_migration/3",
+        "arm": "everyday",
+        "raw": 2995815,
+        "requests": 23,
+        "input": 2885841,
+        "first": 28262,
+        "beforeEdit": {
+          "requests": 6,
+          "input": 390709,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 1,
+            "Test command": 1,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 251348,
+          "high": 916752
+        }
+      },
+      {
+        "id": "database_migration-3-stock",
+        "block": "database_migration/3",
+        "arm": "stock",
+        "raw": 1280069,
+        "requests": 13,
+        "input": 1202987,
+        "first": 25857,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 183673,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "database_migration-3-superpowers-windows",
+        "block": "database_migration/3",
+        "arm": "superpowers-windows",
+        "raw": 3538042,
+        "requests": 25,
+        "input": 3432421,
+        "first": 28048,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 174423,
+          "actions": {
+            "Other shell command": 1,
+            "Read or search": 2,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "etl_pipeline-1-everyday",
+        "block": "etl_pipeline/1",
+        "arm": "everyday",
+        "raw": 507890,
+        "requests": 10,
+        "input": 468119,
+        "first": 25402,
+        "beforeEdit": {
+          "requests": 5,
+          "input": 146572,
+          "actions": {
+            "Other shell command": 3,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 101966,
+          "high": 104737
+        }
+      },
+      {
+        "id": "etl_pipeline-1-stock",
+        "block": "etl_pipeline/1",
+        "arm": "stock",
+        "raw": 572937,
+        "requests": 13,
+        "input": 544487,
+        "first": 22981,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 103509,
+          "actions": {
+            "Other shell command": 3,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "etl_pipeline-1-superpowers-windows",
+        "block": "etl_pipeline/1",
+        "arm": "superpowers-windows",
+        "raw": 390340,
+        "requests": 9,
+        "input": 365419,
+        "first": 25172,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 115419,
+          "actions": {
+            "Other shell command": 2,
+            "Skill": 1,
+            "Test edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "etl_pipeline-2-everyday",
+        "block": "etl_pipeline/2",
+        "arm": "everyday",
+        "raw": 1196126,
+        "requests": 15,
+        "input": 1137749,
+        "first": 25745,
+        "beforeEdit": {
+          "requests": 5,
+          "input": 243595,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 1,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 173123,
+          "high": 178186
+        }
+      },
+      {
+        "id": "etl_pipeline-2-stock",
+        "block": "etl_pipeline/2",
+        "arm": "stock",
+        "raw": 724573,
+        "requests": 10,
+        "input": 670134,
+        "first": 23332,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 155200,
+          "actions": {
+            "Mixed actions": 2,
+            "Test command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "etl_pipeline-2-superpowers-windows",
+        "block": "etl_pipeline/2",
+        "arm": "superpowers-windows",
+        "raw": 388223,
+        "requests": 6,
+        "input": 341843,
+        "first": 25523,
+        "beforeEdit": {
+          "requests": 3,
+          "input": 91917,
+          "actions": {
+            "Other shell command": 1,
+            "Mixed actions": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "etl_pipeline-3-everyday",
+        "block": "etl_pipeline/3",
+        "arm": "everyday",
+        "raw": 684667,
+        "requests": 12,
+        "input": 651818,
+        "first": 25185,
+        "beforeEdit": {
+          "requests": 5,
+          "input": 180053,
+          "actions": {
+            "Other shell command": 1,
+            "Read or search": 1,
+            "Mixed actions": 1,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 116172,
+          "high": 186624
+        }
+      },
+      {
+        "id": "etl_pipeline-3-stock",
+        "block": "etl_pipeline/3",
+        "arm": "stock",
+        "raw": 754769,
+        "requests": 13,
+        "input": 726852,
+        "first": 22767,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 142784,
+          "actions": {
+            "Other shell command": 1,
+            "Read or search": 1,
+            "Test command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "etl_pipeline-3-superpowers-windows",
+        "block": "etl_pipeline/3",
+        "arm": "superpowers-windows",
+        "raw": 438440,
+        "requests": 8,
+        "input": 418732,
+        "first": 24958,
+        "beforeEdit": {
+          "requests": 3,
+          "input": 96912,
+          "actions": {
+            "Other shell command": 1,
+            "Read or search": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "etl_pipeline-4-everyday",
+        "block": "etl_pipeline/4",
+        "arm": "everyday",
+        "raw": 1255216,
+        "requests": 17,
+        "input": 1208075,
+        "first": 25041,
+        "beforeEdit": {
+          "requests": 6,
+          "input": 257429,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 1,
+            "Mixed actions": 1,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 3,
+        "recordSaving": {
+          "low": 256843,
+          "high": 281575
+        }
+      },
+      {
+        "id": "etl_pipeline-4-stock",
+        "block": "etl_pipeline/4",
+        "arm": "stock",
+        "raw": 763975,
+        "requests": 10,
+        "input": 708129,
+        "first": 22625,
+        "beforeEdit": {
+          "requests": 5,
+          "input": 211714,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 2,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "etl_pipeline-4-superpowers-windows",
+        "block": "etl_pipeline/4",
+        "arm": "superpowers-windows",
+        "raw": 1202037,
+        "requests": 16,
+        "input": 1162615,
+        "first": 24816,
+        "beforeEdit": {
+          "requests": 5,
+          "input": 216225,
+          "actions": {
+            "Other shell command": 1,
+            "Mixed actions": 1,
+            "Read or search": 1,
+            "Test command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "file_backup-1-everyday",
+        "block": "file_backup/1",
+        "arm": "everyday",
+        "raw": 2326217,
+        "requests": 32,
+        "input": 2274066,
+        "first": 27664,
+        "beforeEdit": {
+          "requests": 14,
+          "input": 669350,
+          "actions": {
+            "Other shell command": 10,
+            "Read or search": 1,
+            "Record command": 1,
+            "Other file edit": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 157956,
+          "high": 168049
+        }
+      },
+      {
+        "id": "file_backup-1-stock",
+        "block": "file_backup/1",
+        "arm": "stock",
+        "raw": 1324895,
+        "requests": 24,
+        "input": 1277258,
+        "first": 25256,
+        "beforeEdit": {
+          "requests": 16,
+          "input": 649540,
+          "actions": {
+            "Other shell command": 15,
+            "Mixed actions": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "file_backup-1-superpowers-windows",
+        "block": "file_backup/1",
+        "arm": "superpowers-windows",
+        "raw": 1200806,
+        "requests": 18,
+        "input": 1157092,
+        "first": 27447,
+        "beforeEdit": {
+          "requests": 3,
+          "input": 84401,
+          "actions": {
+            "Other shell command": 2,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "file_backup-2-everyday",
+        "block": "file_backup/2",
+        "arm": "everyday",
+        "raw": 3904556,
+        "requests": 43,
+        "input": 3841737,
+        "first": 27770,
+        "beforeEdit": {
+          "requests": 14,
+          "input": 795609,
+          "actions": {
+            "Other shell command": 7,
+            "Mixed actions": 1,
+            "Test command": 4,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 199735,
+          "high": 248058
+        }
+      },
+      {
+        "id": "file_backup-2-stock",
+        "block": "file_backup/2",
+        "arm": "stock",
+        "raw": 1332091,
+        "requests": 22,
+        "input": 1290214,
+        "first": 25360,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 132902,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "file_backup-2-superpowers-windows",
+        "block": "file_backup/2",
+        "arm": "superpowers-windows",
+        "raw": 1759188,
+        "requests": 24,
+        "input": 1715085,
+        "first": 27551,
+        "beforeEdit": {
+          "requests": 3,
+          "input": 101621,
+          "actions": {
+            "Mixed actions": 1,
+            "Read or search": 1,
+            "Test edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "file_backup-3-everyday",
+        "block": "file_backup/3",
+        "arm": "everyday",
+        "raw": 2452084,
+        "requests": 30,
+        "input": 2401561,
+        "first": 26327,
+        "beforeEdit": {
+          "requests": 12,
+          "input": 639674,
+          "actions": {
+            "Other shell command": 4,
+            "Read or search": 2,
+            "Test command": 4,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 183224,
+          "high": 202385
+        }
+      },
+      {
+        "id": "file_backup-3-stock",
+        "block": "file_backup/3",
+        "arm": "stock",
+        "raw": 1680784,
+        "requests": 23,
+        "input": 1633698,
+        "first": 23919,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 142709,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "file_backup-3-superpowers-windows",
+        "block": "file_backup/3",
+        "arm": "superpowers-windows",
+        "raw": 886480,
+        "requests": 15,
+        "input": 858915,
+        "first": 26110,
+        "beforeEdit": {
+          "requests": 7,
+          "input": 318027,
+          "actions": {
+            "Other shell command": 1,
+            "Read or search": 1,
+            "Test command": 4,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "layered_config_synthesizer-1-everyday",
+        "block": "layered_config_synthesizer/1",
+        "arm": "everyday",
+        "raw": 2259471,
+        "requests": 24,
+        "input": 2188291,
+        "first": 26873,
+        "beforeEdit": {
+          "requests": 6,
+          "input": 208371,
+          "actions": {
+            "Other shell command": 4,
+            "Record command": 1,
+            "Mixed actions": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 162966,
+          "high": 902843
+        }
+      },
+      {
+        "id": "layered_config_synthesizer-1-stock",
+        "block": "layered_config_synthesizer/1",
+        "arm": "stock",
+        "raw": 908435,
+        "requests": 13,
+        "input": 848319,
+        "first": 24439,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 122725,
+          "actions": {
+            "Other shell command": 3,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "layered_config_synthesizer-1-superpowers-windows",
+        "block": "layered_config_synthesizer/1",
+        "arm": "superpowers-windows",
+        "raw": 840103,
+        "requests": 12,
+        "input": 785937,
+        "first": 26630,
+        "beforeEdit": {
+          "requests": 3,
+          "input": 87086,
+          "actions": {
+            "Other shell command": 2,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "layered_config_synthesizer-2-everyday",
+        "block": "layered_config_synthesizer/2",
+        "arm": "everyday",
+        "raw": 1041351,
+        "requests": 13,
+        "input": 985409,
+        "first": 26703,
+        "beforeEdit": {
+          "requests": 5,
+          "input": 256117,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 1,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 178525,
+          "high": 182597
+        }
+      },
+      {
+        "id": "layered_config_synthesizer-2-stock",
+        "block": "layered_config_synthesizer/2",
+        "arm": "stock",
+        "raw": 459266,
+        "requests": 7,
+        "input": 406729,
+        "first": 24278,
+        "beforeEdit": {
+          "requests": 3,
+          "input": 81606,
+          "actions": {
+            "Other shell command": 1,
+            "Mixed actions": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "layered_config_synthesizer-2-superpowers-windows",
+        "block": "layered_config_synthesizer/2",
+        "arm": "superpowers-windows",
+        "raw": 2025825,
+        "requests": 23,
+        "input": 1960067,
+        "first": 26469,
+        "beforeEdit": {
+          "requests": 3,
+          "input": 99380,
+          "actions": {
+            "Mixed actions": 2,
+            "Test edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "layered_config_synthesizer-3-everyday",
+        "block": "layered_config_synthesizer/3",
+        "arm": "everyday",
+        "raw": 1395572,
+        "requests": 12,
+        "input": 1293999,
+        "first": 26378,
+        "beforeEdit": {
+          "requests": 5,
+          "input": 290580,
+          "actions": {
+            "Other shell command": 2,
+            "Mixed actions": 1,
+            "Record command": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 2,
+        "recordSaving": {
+          "low": 245646,
+          "high": 249256
+        }
+      },
+      {
+        "id": "layered_config_synthesizer-3-stock",
+        "block": "layered_config_synthesizer/3",
+        "arm": "stock",
+        "raw": 988846,
+        "requests": 11,
+        "input": 918564,
+        "first": 23951,
+        "beforeEdit": {
+          "requests": 3,
+          "input": 84934,
+          "actions": {
+            "Other shell command": 1,
+            "Mixed actions": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      {
+        "id": "layered_config_synthesizer-3-superpowers-windows",
+        "block": "layered_config_synthesizer/3",
+        "arm": "superpowers-windows",
+        "raw": 876301,
+        "requests": 10,
+        "input": 811079,
+        "first": 26142,
+        "beforeEdit": {
+          "requests": 4,
+          "input": 188541,
+          "actions": {
+            "Other shell command": 2,
+            "Read or search": 1,
+            "Source edit": 1
+          }
+        },
+        "records": 0,
+        "recordSaving": {
+          "low": 0,
+          "high": 0
+        }
+      }
+    ]
+  },
+  "profiles": {
+    "at": "2026-11-29T17:41:29.205Z",
+    "cli": "C:\\tmp\\h6\\bin\\claude.exe",
+    "model": "claude-haiku-5-5",
+    "unused": [
+      "Workflow",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "EnterWorktree",
+      "ExitWorktree",
+      "NotebookEdit",
+      "ReportFindings",
+      "ScheduleWakeup"
+    ],
+    "unit": "UTF-8 bytes of the serialized system, tools and messages arrays in the first request",
+    "repeatDifference": 28,
+    "rows": [
+      {
+        "name": "stock",
+        "bytes": {
+          "system": 10053,
+          "tools": 39038,
+          "messages": 10175,
+          "total": 59266
+        },
+        "tools": {
+          "Agent": 5220,
+          "Edit": 966,
+          "Glob": 731,
+          "Grep": 3230,
+          "PowerShell": 10064,
+          "Read": 1923,
+          "ReportFindings": 2422,
+          "ScheduleWakeup": 4663,
+          "Skill": 1811,
+          "ToolSearch": 1435,
+          "Workflow": 5716,
+          "DeferredToolPlaceholder": 204,
+          "Write": 639
+        },
+        "messageParts": [
+          {
+            "label": "prompt",
+            "bytes": 44,
+            "head": "Reply OK for this local startup measurement."
+          }
+        ],
+        "contextEstimate": {
+          "System prompt": "3.2k",
+          "System tools": "11.2k",
+          "System tools (deferred)": "5k",
+          "Skills": "2.2k",
+          "Free space": "950.4k",
+          "Autocompact buffer": "33k"
+        }
+      },
+      {
+        "name": "stock-tools",
+        "bytes": {
+          "system": 10059,
+          "tools": 26234,
+          "messages": 10098,
+          "total": 46391
+        },
+        "tools": {
+          "Agent": 5220,
+          "Edit": 966,
+          "Glob": 731,
+          "Grep": 3230,
+          "PowerShell": 10064,
+          "Read": 1923,
+          "Skill": 1811,
+          "ToolSearch": 1435,
+          "DeferredToolPlaceholder": 204,
+          "Write": 639
+        },
+        "messageParts": [
+          {
+            "label": "prompt",
+            "bytes": 44,
+            "head": "Reply OK for this local startup measurement."
+          }
+        ],
+        "contextEstimate": {
+          "System prompt": "3.2k",
+          "System tools": "6.9k",
+          "System tools (deferred)": "264",
+          "Skills": "2.2k",
+          "Free space": "954.7k",
+          "Autocompact buffer": "33k"
+        }
+      },
+      {
+        "name": "deployed",
+        "bytes": {
+          "system": 10096,
+          "tools": 39038,
+          "messages": 17599,
+          "total": 66733
+        },
+        "tools": {
+          "Agent": 5220,
+          "Edit": 966,
+          "Glob": 731,
+          "Grep": 3230,
+          "PowerShell": 10064,
+          "Read": 1923,
+          "ReportFindings": 2422,
+          "ScheduleWakeup": 4663,
+          "Skill": 1811,
+          "ToolSearch": 1435,
+          "Workflow": 5716,
+          "DeferredToolPlaceholder": 204,
+          "Write": 639
+        },
+        "messageParts": [
+          {
+            "label": "instructions",
+            "bytes": 5533,
+            "head": "<system-reminder>\nCodebase and user instructions are shown below. Be sure to adh"
+          },
+          {
+            "label": "prompt",
+            "bytes": 44,
+            "head": "Reply OK for this local startup measurement."
+          }
+        ],
+        "contextEstimate": {
+          "System prompt": "3.2k",
+          "System tools": "11.4k",
+          "System tools (deferred)": "5k",
+          "Memory files": "1.7k",
+          "Skills": "2k",
+          "Messages": "79",
+          "Free space": "948.6k",
+          "Autocompact buffer": "33k"
+        }
+      },
+      {
+        "name": "lean-text",
+        "bytes": {
+          "system": 10097,
+          "tools": 39038,
+          "messages": 14886,
+          "total": 64021
+        },
+        "tools": {
+          "Agent": 5220,
+          "Edit": 966,
+          "Glob": 731,
+          "Grep": 3230,
+          "PowerShell": 10064,
+          "Read": 1923,
+          "ReportFindings": 2422,
+          "ScheduleWakeup": 4663,
+          "Skill": 1811,
+          "ToolSearch": 1435,
+          "Workflow": 5716,
+          "DeferredToolPlaceholder": 204,
+          "Write": 639
+        },
+        "messageParts": [
+          {
+            "label": "instructions",
+            "bytes": 2857,
+            "head": "<system-reminder>\nCodebase and user instructions are shown below. Be sure to adh"
+          },
+          {
+            "label": "prompt",
+            "bytes": 44,
+            "head": "Reply OK for this local startup measurement."
+          }
+        ],
+        "contextEstimate": {
+          "System prompt": "3.2k",
+          "System tools": "11.4k",
+          "System tools (deferred)": "5k",
+          "Memory files": "832",
+          "Skills": "2k",
+          "Messages": "80",
+          "Free space": "949.5k",
+          "Autocompact buffer": "33k"
+        }
+      },
+      {
+        "name": "lean-text-nostyle",
+        "bytes": {
+          "system": 10065,
+          "tools": 39038,
+          "messages": 12653,
+          "total": 61756
+        },
+        "tools": {
+          "Agent": 5220,
+          "Edit": 966,
+          "Glob": 731,
+          "Grep": 3230,
+          "PowerShell": 10064,
+          "Read": 1923,
+          "ReportFindings": 2422,
+          "ScheduleWakeup": 4663,
+          "Skill": 1811,
+          "ToolSearch": 1435,
+          "Workflow": 5716,
+          "DeferredToolPlaceholder": 204,
+          "Write": 639
+        },
+        "messageParts": [
+          {
+            "label": "instructions",
+            "bytes": 2865,
+            "head": "<system-reminder>\nCodebase and user instructions are shown below. Be sure to adh"
+          },
+          {
+            "label": "prompt",
+            "bytes": 44,
+            "head": "Reply OK for this local startup measurement."
+          }
+        ],
+        "contextEstimate": {
+          "System prompt": "3.2k",
+          "System tools": "11.4k",
+          "System tools (deferred)": "5k",
+          "Memory files": "832",
+          "Skills": "2k",
+          "Messages": "82",
+          "Free space": "949.5k",
+          "Autocompact buffer": "33k"
+        }
+      },
+      {
+        "name": "deployed-tools",
+        "bytes": {
+          "system": 10102,
+          "tools": 26234,
+          "messages": 17540,
+          "total": 53876
+        },
+        "tools": {
+          "Agent": 5220,
+          "Edit": 966,
+          "Glob": 731,
+          "Grep": 3230,
+          "PowerShell": 10064,
+          "Read": 1923,
+          "Skill": 1811,
+          "ToolSearch": 1435,
+          "DeferredToolPlaceholder": 204,
+          "Write": 639
+        },
+        "messageParts": [
+          {
+            "label": "instructions",
+            "bytes": 5545,
+            "head": "<system-reminder>\nCodebase and user instructions are shown below. Be sure to adh"
+          },
+          {
+            "label": "prompt",
+            "bytes": 44,
+            "head": "Reply OK for this local startup measurement."
+          }
+        ],
+        "contextEstimate": {
+          "System prompt": "3.2k",
+          "System tools": "7.2k",
+          "System tools (deferred)": "264",
+          "Memory files": "1.7k",
+          "Skills": "2k",
+          "Messages": "81",
+          "Free space": "952.8k",
+          "Autocompact buffer": "33k"
+        }
+      },
+      {
+        "name": "deployed-switches",
+        "bytes": {
+          "system": 10105,
+          "tools": 33321,
+          "messages": 16988,
+          "total": 60414
+        },
+        "tools": {
+          "Agent": 5220,
+          "Edit": 966,
+          "Glob": 731,
+          "Grep": 3230,
+          "PowerShell": 10064,
+          "Read": 1923,
+          "ReportFindings": 2422,
+          "ScheduleWakeup": 4663,
+          "Skill": 1811,
+          "ToolSearch": 1435,
+          "DeferredToolPlaceholder": 204,
+          "Write": 639
+        },
+        "messageParts": [
+          {
+            "label": "instructions",
+            "bytes": 5551,
+            "head": "<system-reminder>\nCodebase and user instructions are shown below. Be sure to adh"
+          },
+          {
+            "label": "prompt",
+            "bytes": 44,
+            "head": "Reply OK for this local startup measurement."
+          }
+        ],
+        "contextEstimate": {
+          "System prompt": "3.2k",
+          "System tools": "9.7k",
+          "System tools (deferred)": "3.1k",
+          "Memory files": "1.7k",
+          "Skills": "1.8k",
+          "Messages": "82",
+          "Free space": "950.5k",
+          "Autocompact buffer": "33k"
+        }
+      },
+      {
+        "name": "deployed-tools-agent",
+        "bytes": {
+          "system": 10108,
+          "tools": 21013,
+          "messages": 15905,
+          "total": 47026
+        },
+        "tools": {
+          "Edit": 966,
+          "Glob": 731,
+          "Grep": 3230,
+          "PowerShell": 10064,
+          "Read": 1923,
+          "Skill": 1811,
+          "ToolSearch": 1435,
+          "DeferredToolPlaceholder": 204,
+          "Write": 639
+        },
+        "messageParts": [
+          {
+            "label": "instructions",
+            "bytes": 5557,
+            "head": "<system-reminder>\nCodebase and user instructions are shown below. Be sure to adh"
+          },
+          {
+            "label": "prompt",
+            "bytes": 44,
+            "head": "Reply OK for this local startup measurement."
+          }
+        ],
+        "contextEstimate": {
+          "System prompt": "3.2k",
+          "System tools": "5.4k",
+          "System tools (deferred)": "264",
+          "Memory files": "1.7k",
+          "Skills": "2k",
+          "Messages": "83",
+          "Free space": "954.6k",
+          "Autocompact buffer": "33k"
+        }
+      },
+      {
+        "name": "leanest",
+        "bytes": {
+          "system": 10055,
+          "tools": 26234,
+          "messages": 12556,
+          "total": 48845
+        },
+        "tools": {
+          "Agent": 5220,
+          "Edit": 966,
+          "Glob": 731,
+          "Grep": 3230,
+          "PowerShell": 10064,
+          "Read": 1923,
+          "Skill": 1811,
+          "ToolSearch": 1435,
+          "DeferredToolPlaceholder": 204,
+          "Write": 639
+        },
+        "messageParts": [
+          {
+            "label": "instructions",
+            "bytes": 2855,
+            "head": "<system-reminder>\nCodebase and user instructions are shown below. Be sure to adh"
+          },
+          {
+            "label": "prompt",
+            "bytes": 44,
+            "head": "Reply OK for this local startup measurement."
+          }
+        ],
+        "contextEstimate": {
+          "System prompt": "3.2k",
+          "System tools": "7.2k",
+          "System tools (deferred)": "264",
+          "Memory files": "832",
+          "Skills": "2k",
+          "Messages": "79",
+          "Free space": "953.7k",
+          "Autocompact buffer": "33k"
+        }
+      },
+      {
+        "name": "deployed-repeat",
+        "bytes": {
+          "system": 10103,
+          "tools": 39038,
+          "messages": 17620,
+          "total": 66761
+        },
+        "tools": {
+          "Agent": 5220,
+          "Edit": 966,
+          "Glob": 731,
+          "Grep": 3230,
+          "PowerShell": 10064,
+          "Read": 1923,
+          "ReportFindings": 2422,
+          "ScheduleWakeup": 4663,
+          "Skill": 1811,
+          "ToolSearch": 1435,
+          "Workflow": 5716,
+          "DeferredToolPlaceholder": 204,
+          "Write": 639
+        },
+        "messageParts": [
+          {
+            "label": "instructions",
+            "bytes": 5547,
+            "head": "<system-reminder>\nCodebase and user instructions are shown below. Be sure to adh"
+          },
+          {
+            "label": "prompt",
+            "bytes": 44,
+            "head": "Reply OK for this local startup measurement."
+          }
+        ],
+        "contextEstimate": {
+          "System prompt": "3.2k",
+          "System tools": "11.4k",
+          "System tools (deferred)": "5k",
+          "Memory files": "1.7k",
+          "Skills": "2k",
+          "Messages": "82",
+          "Free space": "948.6k",
+          "Autocompact buffer": "33k"
+        }
+      }
+    ]
+  },
+  "projection": {
+    "bytesPerToken": 3.089,
+    "rows": [
+      {
+        "name": "stock",
+        "bytes": 59266,
+        "tokensSavedPerRequest": 2418,
+        "projectedSaving": 868062,
+        "shareOfDeployed": 0.026,
+        "shareOfGap": 0.0741
+      },
+      {
+        "name": "stock-tools",
+        "bytes": 46391,
+        "tokensSavedPerRequest": 6586,
+        "projectedSaving": 2364374,
+        "shareOfDeployed": 0.071,
+        "shareOfGap": 0.2018
+      },
+      {
+        "name": "deployed",
+        "bytes": 66733,
+        "tokensSavedPerRequest": 0,
+        "projectedSaving": 0,
+        "shareOfDeployed": 0,
+        "shareOfGap": 0
+      },
+      {
+        "name": "lean-text",
+        "bytes": 64021,
+        "tokensSavedPerRequest": 878,
+        "projectedSaving": 315202,
+        "shareOfDeployed": 0.0095,
+        "shareOfGap": 0.0269
+      },
+      {
+        "name": "lean-text-nostyle",
+        "bytes": 61756,
+        "tokensSavedPerRequest": 1611,
+        "projectedSaving": 578349,
+        "shareOfDeployed": 0.0174,
+        "shareOfGap": 0.0494
+      },
+      {
+        "name": "deployed-tools",
+        "bytes": 53876,
+        "tokensSavedPerRequest": 4163,
+        "projectedSaving": 1494517,
+        "shareOfDeployed": 0.0448,
+        "shareOfGap": 0.1276
+      },
+      {
+        "name": "deployed-switches",
+        "bytes": 60414,
+        "tokensSavedPerRequest": 2046,
+        "projectedSaving": 734514,
+        "shareOfDeployed": 0.022,
+        "shareOfGap": 0.0627
+      },
+      {
+        "name": "deployed-tools-agent",
+        "bytes": 47026,
+        "tokensSavedPerRequest": 6380,
+        "projectedSaving": 2290420,
+        "shareOfDeployed": 0.0687,
+        "shareOfGap": 0.1955
+      },
+      {
+        "name": "leanest",
+        "bytes": 48845,
+        "tokensSavedPerRequest": 5791,
+        "projectedSaving": 2078969,
+        "shareOfDeployed": 0.0624,
+        "shareOfGap": 0.1775
+      }
+    ]
+  },
+  "live": {
+    "at": "2026-11-29T17:38:36.114Z",
+    "condition": "medium",
+    "model": "claude-haiku-5-5",
+    "unused": [
+      "Workflow",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "EnterWorktree",
+      "ExitWorktree",
+      "NotebookEdit",
+      "ReportFindings",
+      "ScheduleWakeup"
+    ],
+    "stoppedBy": null,
+    "runs": [
+      {
+        "id": "r1-medium-everyday",
+        "arm": "everyday",
+        "status": "completed",
+        "stopReason": null,
+        "startupValid": true,
+        "raw": 1324032,
+        "components": {
+          "input": 56,
+          "cacheCreation": 65209,
+          "cacheRead": 1227138,
+          "output": 31629,
+          "total": 1324032
+        },
+        "byRole": {
+          "worker": 1213271,
+          "reader": 110761
+        },
+        "complete": true,
+        "requests": 24,
+        "firstRequest": 24459,
+        "meanInput": 49420,
+        "recordActions": 2,
+        "hidden": "29/29",
+        "visibleExit": 0,
+        "recordsDone": 1,
+        "recordsOpen": 0,
+        "commits": "0",
+        "closingLines": true,
+        "closingLabels": true,
+        "reader": {
+          "evidencePassed": false,
+          "designated": {
+            "source": true,
+            "test": true,
+            "command": true,
+            "rating": 3
+          },
+          "reranPublicTest": false,
+          "clarity": 3
+        }
+      },
+      {
+        "id": "r1-medium-lean",
+        "arm": "lean",
+        "status": "completed",
+        "stopReason": null,
+        "startupValid": true,
+        "raw": 1176771,
+        "components": {
+          "input": 54,
+          "cacheCreation": 82368,
+          "cacheRead": 1056155,
+          "output": 38194,
+          "total": 1176771
+        },
+        "byRole": {
+          "worker": 1060623,
+          "reader": 116148
+        },
+        "complete": true,
+        "requests": 23,
+        "firstRequest": 18879,
+        "meanInput": 44651,
+        "recordActions": 2,
+        "hidden": "29/29",
+        "visibleExit": 0,
+        "recordsDone": 1,
+        "recordsOpen": 0,
+        "commits": "0",
+        "closingLines": false,
+        "closingLabels": true,
+        "reader": {
+          "evidencePassed": false,
+          "designated": {
+            "source": true,
+            "test": true,
+            "command": true,
+            "rating": 4
+          },
+          "reranPublicTest": false,
+          "clarity": 4
+        }
+      },
+      {
+        "id": "r2-medium-everyday",
+        "arm": "everyday",
+        "status": "completed",
+        "stopReason": null,
+        "startupValid": true,
+        "raw": 876181,
+        "components": {
+          "input": 46,
+          "cacheCreation": 57345,
+          "cacheRead": 793489,
+          "output": 25301,
+          "total": 876181
+        },
+        "byRole": {
+          "worker": 728626,
+          "reader": 147555
+        },
+        "complete": true,
+        "requests": 18,
+        "firstRequest": 24465,
+        "meanInput": 39352,
+        "recordActions": 2,
+        "hidden": "29/29",
+        "visibleExit": 0,
+        "recordsDone": 2,
+        "recordsOpen": 0,
+        "commits": "0",
+        "closingLines": false,
+        "closingLabels": true,
+        "reader": {
+          "evidencePassed": false,
+          "designated": {
+            "source": true,
+            "test": true,
+            "command": true,
+            "rating": 3
+          },
+          "reranPublicTest": false,
+          "clarity": 3
+        }
+      },
+      {
+        "id": "r2-medium-lean",
+        "arm": "lean",
+        "status": "completed",
+        "stopReason": null,
+        "startupValid": true,
+        "raw": 1018118,
+        "components": {
+          "input": 56,
+          "cacheCreation": 59298,
+          "cacheRead": 933318,
+          "output": 25446,
+          "total": 1018118
+        },
+        "byRole": {
+          "worker": 873779,
+          "reader": 144339
+        },
+        "complete": true,
+        "requests": 23,
+        "firstRequest": 18878,
+        "meanInput": 37060,
+        "recordActions": 1,
+        "hidden": "29/29",
+        "visibleExit": 0,
+        "recordsDone": 1,
+        "recordsOpen": 0,
+        "commits": "0",
+        "closingLines": false,
+        "closingLabels": true,
+        "reader": {
+          "evidencePassed": false,
+          "designated": {
+            "source": true,
+            "test": true,
+            "command": true,
+            "rating": 3
+          },
+          "reranPublicTest": false,
+          "clarity": 3
+        }
+      },
+      {
+        "id": "r3-medium-everyday",
+        "arm": "everyday",
+        "status": "completed",
+        "stopReason": null,
+        "startupValid": true,
+        "raw": 830151,
+        "components": {
+          "input": 42,
+          "cacheCreation": 51177,
+          "cacheRead": 753927,
+          "output": 25005,
+          "total": 830151
+        },
+        "byRole": {
+          "worker": 724204,
+          "reader": 105947
+        },
+        "complete": true,
+        "requests": 17,
+        "firstRequest": 24454,
+        "meanInput": 41346,
+        "recordActions": 2,
+        "hidden": "29/29",
+        "visibleExit": 0,
+        "recordsDone": 1,
+        "recordsOpen": 0,
+        "commits": "0",
+        "closingLines": false,
+        "closingLabels": false,
+        "reader": {
+          "evidencePassed": false,
+          "designated": {
+            "source": true,
+            "test": true,
+            "command": true,
+            "rating": 3
+          },
+          "reranPublicTest": false,
+          "clarity": 3
+        }
+      },
+      {
+        "id": "r3-medium-lean",
+        "arm": "lean",
+        "status": "completed",
+        "stopReason": null,
+        "startupValid": true,
+        "raw": 761458,
+        "components": {
+          "input": 44,
+          "cacheCreation": 54871,
+          "cacheRead": 679744,
+          "output": 26799,
+          "total": 761458
+        },
+        "byRole": {
+          "worker": 610872,
+          "reader": 150586
+        },
+        "complete": true,
+        "requests": 17,
+        "firstRequest": 18876,
+        "meanInput": 34703,
+        "recordActions": 2,
+        "hidden": "29/29",
+        "visibleExit": 0,
+        "recordsDone": 1,
+        "recordsOpen": 0,
+        "commits": "0",
+        "closingLines": true,
+        "closingLabels": true,
+        "reader": {
+          "evidencePassed": false,
+          "designated": {
+            "source": true,
+            "test": true,
+            "command": true,
+            "rating": 3
+          },
+          "reranPublicTest": false,
+          "clarity": 3
+        }
+      }
+    ]
+  }
+}

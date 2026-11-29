@@ -1,0 +1,57 @@
+{
+  "rows": 3,
+  "rowBytes": [
+    656,
+    663,
+    616
+  ],
+  "report": {
+    "queue": {
+      "exit": [
+        0,
+        0
+      ],
+      "bytesBefore": 918,
+      "bytesAfter": 918,
+      "added": []
+    },
+    "queue status --full": {
+      "exit": [
+        0,
+        0
+      ],
+      "bytesBefore": 615,
+      "bytesAfter": 615,
+      "added": []
+    },
+    "next": {
+      "exit": [
+        0,
+        0
+      ],
+      "bytesBefore": 174,
+      "bytesAfter": 174,
+      "added": []
+    },
+    "queue page": {
+      "exit": [
+        0,
+        0
+      ],
+      "bytesBefore": 150,
+      "bytesAfter": 149,
+      "added": [
+        "Wrote C:\\Users\\james\\AppData\\Local\\Temp\\claude\\da66fbc5e7aa2255\\939a148c-3337-488f-810c-751cc3212f56\\scratchpad\\integrate\\after\\task_list\\SESSION.md"
+      ]
+    },
+    "SESSION.md": {
+      "exit": [
+        0,
+        0
+      ],
+      "bytesBefore": 1738,
+      "bytesAfter": 1738,
+      "added": []
+    }
+  }
+}
