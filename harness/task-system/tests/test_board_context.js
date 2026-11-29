@@ -1,7 +1,7 @@
 'use strict';
 // What a running worker is told about the queue (board-context.js, scripts/hooks/board-changes.js):
 // the state on first attachment, each owner change once, nothing when nothing changed, at most
-// 1,024 bytes, and the facts count as given only once the note is written.
+// 1,024 bytes on recovery or 4,096 for changes. The cursor advances after delivery.
 // Run: node --test task-system/tests/test_board_context.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -58,18 +58,85 @@ test('a note that was not written is given again; the next one is not', t => {
   assert.equal(context.changes(path.join(root, 'task_list'), 'W').text, '');
 });
 
-test('notes stay within 1,024 bytes and keep hold, runners and the next action first', t => {
+test('change notes keep whole pending facts within 4,096 bytes and recovery keeps queue priority', t => {
   const root = running(t);
   context.changes(path.join(root, 'task_list'), 'W').commit();
-  for (let i = 0; i < 6; i++) ok(as(root, 'OWNER', 'queue', 'steer', 'Steer ' + i + ' ' + 'x'.repeat(250), '--change', 'none'));
-  for (let i = 0; i < 6; i++) ok(as(root, 'W', 'queue', 'add', 'Held ' + i + ' ' + 'y'.repeat(120), '--id', 'H' + i, '--waits-on', 'owner: ' + 'z'.repeat(80)));
+  for (let i = 0; i < 20; i++) ok(as(root, 'OWNER', 'queue', 'steer', 'Steer ' + i + ' ' + 'x'.repeat(250), '--change', 'none'));
+  for (let i = 0; i < 20; i++) ok(as(root, 'W', 'queue', 'add', 'Held ' + i + ' ' + 'y'.repeat(120), '--id', 'H' + i, '--waits-on', 'owner: ' + 'z'.repeat(100)));
   const delta = context.changes(path.join(root, 'task_list'), 'W').text;
-  assert.ok(Buffer.byteLength(delta) <= 1024, Buffer.byteLength(delta) + ' bytes');
-  assert.match(delta, /\(more in task_list\/SESSION\.md\)$/);
+  assert.ok(Buffer.byteLength(delta) <= 4096, Buffer.byteLength(delta) + ' bytes');
+  assert.match(delta, /more owner changes at the next tool call; owner words in full: task_list\/queue\/STEERS\)$/);
   const state = context.recovery(path.join(root, 'task_list'), 'W');
   assert.ok(Buffer.byteLength(state) <= 1024, Buffer.byteLength(state) + ' bytes');
   assert.match(state, /^Queue state\. Hold: H0 waits on you[^\n]*\nRunners: W \(you\)[^\n]*\nNext allowed action: finish task 00 \(item E1\)\.\n/);
   assert.match(state, /\nDetail: task_list\/queue\/E1\.md, task_list\/SESSION\.md\.$/);
+});
+
+test('an eight-steer burst arrives whole in one note in the order the owner gave it', t => {
+  const root = running(t), board = path.join(root, 'task_list');
+  context.changes(board, 'W').commit();
+  for (let i = 1; i <= 8; i++) ok(as(root, 'OWNER', 'queue', 'steer', 'Burst ' + i + ': instruction ' + i, '--change', 'none'));
+  const note = context.changes(board, 'W');
+  assert.match(note.text, /Owner steer: .*Burst 8/);
+  assert.ok(note.text.indexOf('Burst 8') > note.text.indexOf('Burst 1'));
+  assert.equal((note.text.match(/Owner steer:/g) || []).length, 8);
+  note.commit();
+  assert.equal(context.changes(board, 'W').text, '');
+});
+
+test('a twenty-steer overflow stays pending and is delivered whole without repeats', t => {
+  const root = running(t), board = path.join(root, 'task_list'), delivered = [];
+  context.changes(board, 'W').commit();
+  for (let i = 1; i <= 20; i++) ok(as(root, 'OWNER', 'queue', 'steer', 'Burst ' + i + ': ' + 'x'.repeat(230), '--change', 'none'));
+  for (let call = 0; call < 5; call++) {
+    const note = context.changes(board, 'W');
+    if (!note.text) break;
+    assert.ok(Buffer.byteLength(note.text) <= 4096);
+    if (delivered.length === 0) assert.match(note.text, /more owner changes at the next tool call; owner words in full: task_list\/queue\/STEERS\)$/);
+    const found = [...note.text.matchAll(/(?:Owner steer|Earlier owner steer): [^\n]*Burst (\d+):/g)].map(m => Number(m[1]));
+    assert.ok(found.length > 0);
+    if (call === 0) assert.ok(found.includes(20));
+    else assert.match(note.text, /Earlier owner steer:/);
+    delivered.push(...found);
+    note.commit();
+    if (call === 0) context.attach(board, 'W').commit();
+  }
+  assert.equal(delivered.length, 20);
+  assert.equal(new Set(delivered).size, 20);
+  assert.deepEqual(new Set(delivered), new Set(Array.from({ length: 20 }, (_, i) => i + 1)));
+  assert.equal(context.changes(board, 'W').text, '');
+});
+
+test('holds and a running-item cancellation precede a burst of steers', t => {
+  const root = running(t), board = path.join(root, 'task_list');
+  context.changes(board, 'W').commit();
+  for (let i = 1; i <= 6; i++) ok(as(root, 'OWNER', 'queue', 'steer', 'Older ' + i, '--change', 'none'));
+  ok(as(root, 'OWNER', 'queue', 'pause', 'Owner review first'));
+  ok(as(root, 'OWNER', 'queue', 'skip', 'E1', 'wrong window', '--steer', 'Stop E1 now'));
+  ok(as(root, 'OWNER', 'queue', 'steer', 'Newest instruction', '--change', 'none'));
+  const note = context.changes(board, 'W');
+  assert.ok(note.text.indexOf('Hold:') < note.text.indexOf('Cancelled:'));
+  assert.ok(note.text.indexOf('Cancelled:') < note.text.indexOf('Owner steer:'));
+  assert.match(note.text, /Cancelled: E1: wrong window/);
+  assert.match(note.text, /Owner steer: .*Newest instruction/);
+});
+
+test('long owner words retain their distinct endings and a clipped note names the full record', t => {
+  const root = running(t), board = path.join(root, 'task_list');
+  context.changes(board, 'W').commit();
+  const prefix = 'w'.repeat(400);
+  ok(as(root, 'OWNER', 'queue', 'steer', prefix + ' use small', '--change', 'dataset'));
+  const first = context.changes(board, 'W');
+  assert.match(first.text, /use small/);
+  first.commit();
+  ok(as(root, 'OWNER', 'queue', 'steer', prefix + ' use large', '--change', 'dataset'));
+  ok(as(root, 'OWNER', 'queue', 'steer', 'v'.repeat(3000), '--change', 'very long note'));
+  const next = context.changes(board, 'W');
+  assert.match(next.text, /use large/);
+  assert.match(next.text, /full text: task_list\/queue\/STEERS/);
+  assert.ok(Buffer.byteLength(next.text) <= 4096);
+  next.commit();
+  assert.equal(context.changes(board, 'W').text, '');
 });
 
 test('an unreadable board says to make no claim, once', t => {

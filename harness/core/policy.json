@@ -37,6 +37,16 @@
       "timeout": 30
     },
     {
+      "id": "result-capture",
+      "event": "Stop",
+      "matcher": "*",
+      "args": [
+        "node",
+        "scripts/hooks/result-capture.js"
+      ],
+      "timeout": 30
+    },
+    {
       "id": "lean-stop-gate",
       "event": "Stop",
       "matcher": "*",
