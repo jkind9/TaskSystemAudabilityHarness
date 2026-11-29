@@ -1,10 +1,10 @@
 "use strict";
 // A queue of work items, one file per item in task_list/queue/<id>.md, so a session asks for the next
 // ready item instead of reading a long queue document, and parallel sessions never edit one file.
-//   queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal ..] [--plan ..] [--rank n] [--proposed]
+//   queue add "<title>" --id <id> [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--goal ..] [--plan ..] [--rank n] [--proposed]
 //   queue                    lists every item with its status and verdict (for the owner)
 //   queue skip <id> "<why>"  takes an item off the queue without running it, or rejects a proposal
-//   queue rank <id> <n>      accepts a proposal, or moves a queued item; the lowest rank runs first
+//   queue rank <id> <n> [--remove-wait "<entry>"]  moves an item; an explicit removal changes one prerequisite
 //   queue steer "<owner's words>" --change "<what changed>"   records the change on SESSION.md
 //   queue pause [reason] / queue release   hold new claims until the owner gives the go-ahead
 //   queue page               rewrites task_list/SESSION.md
@@ -175,24 +175,26 @@ function setFields(item, fields, words, change) {
     if (!set) return null;
     for (const [name, value] of Object.entries(set)) {
       const line = name + ": " + value;
-      text = new RegExp("^" + name + ":.*$", "m").test(frontOf(text)) ? text.replace(new RegExp("^" + name + ":.*$", "m"), line) : text.replace(/^---\n/, "---\n" + line + "\n");
+      text = new RegExp("^" + name + ":.*$", "m").test(frontOf(text)) ? text.replace(new RegExp("^" + name + ":.*$", "m"), () => line) : text.replace(/^---\n/, () => "---\n" + line + "\n");
     }
     fs.writeFileSync(item.path, recordDirection(text, words, change));
     return set;
   });
 }
 /** Only a lane may decide a proposal once the queue has one (LANE); before, the owner is building it. */
-function laneOnly(taskRoot, item, verb) {
+function laneOnly(taskRoot, item, verb, changingWait = false) {
   const all = lanes(taskRoot), me = laneId();
-  if (item.status === "proposed" && all.length && me && !all.includes(me)) die("only a session running this queue (" + boardName(taskRoot) + "/queue/LANE: " + all.join(", ") + ") " + verb + " proposals. Nothing was changed. If the owner says this session runs the queue now, run task.js queue lane first.");
+  if ((item.status === "proposed" || changingWait) && all.length && me && !all.includes(me)) die("only a session running this queue (" + boardName(taskRoot) + "/queue/LANE: " + all.join(", ") + ") " + (changingWait ? "removes a wait" : verb + " proposals") + ". Nothing was changed. If the owner says this session runs the queue now, run task.js queue lane first.");
 }
 
 function add(a, { taskRoot }) {
   const title = a._[1];
-  if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--proposed]');
+  if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--proposed]');
   if (!/^[0-9A-Za-z][0-9A-Za-z._-]*$/.test(a.id)) die("--id may hold letters, digits, dots, dashes and underscores only.");
   if (find(taskRoot, a.id)) die("item " + a.id + " is already in the queue. Nothing was changed.");
-  const odd = String(a["waits-on"] || "").split(",").map(s => s.trim()).filter(w => w && !/^owner\b/i.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
+  const waits = String(a["waits-on"] || "").split(",").map(s => s.trim());
+  if (a["waits-on"] !== undefined && (!a["waits-on"].trim() || a._.length > 2 || waits.some(w => /^owner\s*:?\s*$/i.test(w)))) die('Give the reason and quote the complete argument, for example --waits-on "owner: confirm the dataset".');
+  const odd = waits.filter(w => w && !/^owner\b/i.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
   if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
   const active = items(taskRoot).filter(i => !i.archived);
   const rank = a.rank || String(active.length ? Math.max(...active.map(i => i.rank)) + 1 : 1);
@@ -238,18 +240,26 @@ function cancelNote(taskRoot, record) {
  *  so 2.5 puts an item between ranks 2 and 3, and 0 runs it before every item ranked 1 or more. */
 function rank(a, { taskRoot }) {
   const [, id, n] = a._;
-  const item = id && find(taskRoot, id);
-  if (!item || !/^-?\d+(\.\d+)?$/.test(n || "")) die("usage:  task.js queue rank <id> <n>   (accepts a proposed item or moves a queued one; the lowest rank runs first)");
+  const item = id && find(taskRoot, id), remove = a["remove-wait"];
+  if (!item || a._.length !== 3 || !/^-?\d+(\.\d+)?$/.test(n || "")) die('usage:  task.js queue rank <id> <n> [--remove-wait "<one complete wait entry>"]');
   if (!["queued", "proposed"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so it cannot be ranked. Nothing was changed.");
   if (item.status === "proposed" && field(item.text, "proposed_by") === sessionId()) die("this session proposed " + item.id + "; the queue session decides whether it runs. Nothing was changed.");
-  laneOnly(taskRoot, item, "accepts");
+  laneOnly(taskRoot, item, "accepts", Boolean(remove));
   setFields(item, text => {
     if (!["queued", "proposed"].includes(field(text, "status"))) die("item " + item.id + " is " + field(text, "status") + ", so it cannot be ranked. Nothing was changed.");
-    return { status: "queued", rank: n, changed_by: sessionId() || "unknown" };
-  }, a.steer, "Rank " + item.id + " at " + n);
+    const update = { status: "queued", rank: n, changed_by: sessionId() || "unknown" };
+    if (remove) {
+      const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
+      if (!waits.includes(remove)) die("Item " + item.id + " has no wait named " + JSON.stringify(remove) + ". Current waits: " + waits.join(", "));
+      update.waits_on = waits.filter(w => w !== remove).join(", ");
+    }
+    return update;
+  }, a.steer, "Rank " + item.id + " at " + n + (remove ? " and remove wait " + remove : ""));
   writePage(taskRoot);
-  const order = items(taskRoot).filter(i => i.status === "queued").map(i => i.id);
-  say((item.status === "proposed" ? "Accepted " : "Moved ") + item.id + " to rank " + n + ". Queued items in run order: " + order.join(", ") + ".");
+  const all = items(taskRoot), order = all.filter(i => i.status === "queued").map(i => i.id);
+  const current = all.find(i => i.id === item.id), why = blocker(current, all);
+  say((item.status === "proposed" ? "Accepted " : "Moved ") + item.id + " to rank " + n + ". Queue by rank: " + order.join(", ") + ".");
+  if (why) say(item.id + " " + why + "." + (why.startsWith("waits on ") ? ' If the owner changed a prerequisite, use --remove-wait "<one complete wait entry>". Current waits: ' + field(current.text, "waits_on") : ""));
 }
 
 /** The proposals waiting on the queue session, as one paragraph, or "". */
@@ -587,7 +597,13 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
       + (row.result?.blob ? ". Commit " + row.result.path + " with the work: an item that needs this result starts once it is committed" : ""),
     files: [path.join(taskRoot, "results.jsonl"), ...(item ? [item.path] : []), ...(items(taskRoot).length ? [pageFile(taskRoot)] : [])],
     publish() {
-      if (!earlier) fs.appendFileSync(path.join(taskRoot, "results.jsonl"), JSON.stringify(row) + "\n");
+      if (!earlier) withBoardLock(taskRoot, "results", () => {
+        const known = rows(taskRoot);
+        if (known.some(r => r.task === taskId && r.item === row.item)) return;
+        const captured = result && known.find(r => r.captured && r.result?.path === result.path && r.result.sha256 === result.sha256);
+        if (captured) row.previouslyCapturedAt = captured.finished;
+        fs.appendFileSync(path.join(taskRoot, "results.jsonl"), JSON.stringify(row) + "\n");
+      });
       if (item) setFields(item, { status: "done", verdict: row.verdict, task: taskId });
       writePage(taskRoot);
     },
@@ -645,9 +661,9 @@ function stateDiffers(root, state, rel) {
 const USAGE = [
   'usage:  task.js queue            (list the items)',
   '        task.js queue --help     (show the commands)',
-  '        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--proposed]',
+  '        task.js queue add "<title>" --id <id> [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--proposed]',
   '        task.js queue skip <id> "<why>"',
-  '        task.js queue rank <id> <n>',
+  '        task.js queue rank <id> <n> [--remove-wait "<one complete wait entry>"] [--steer "<owner words>"]',
   '        task.js queue steer "<the owner\'s words>" --change "<what you changed>"',
   '        task.js queue lane [--replace <ended lane>] [--mode interactive|unattended]',
   '        task.js queue leave    (this session stops running the queue)',
@@ -662,6 +678,8 @@ const USAGE = [
 
 function run(cmd, a, board) {
   if (cmd === "next") return next(a, board);
+  if (a["remove-wait"] !== undefined && (a._[0] !== "rank" || !a["remove-wait"].trim())) die('--remove-wait needs one complete wait entry and applies to queue rank.');
+  if (a._[0] === "rank" && a["waits-on"] !== undefined) die('To remove a prerequisite, use queue rank with --remove-wait "<one complete wait entry>".');
   if (["pause", "release"].includes(a._[0])) {
     const paused = a._[0] === "pause";
     if (!paused && a._.length > 1) die("usage: task.js queue release");

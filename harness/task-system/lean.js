@@ -33,7 +33,7 @@ const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief"],
-  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode"] };
+  queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode"] };
 const SWITCHES = ["--brief", "--proposed", "--full", "--archive"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }

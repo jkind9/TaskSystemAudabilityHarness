@@ -51,7 +51,7 @@ try {
   check('Core policy includes the task and board hooks and at most 100 instruction lines', () => {
     const lean = JSON.parse(fs.readFileSync(path.join(root, 'core/policy.json'), 'utf8'));
     assert.deepEqual(lean.hooks.map(h => h.id), ['task-gate', 'file-size-gate', 'queue-ask-gate',
-      'lean-stop-gate', 'board-changes', 'board-changes-turn', 'lean-session-note']);
+      'result-capture', 'lean-stop-gate', 'board-changes', 'board-changes-turn', 'lean-session-note']);
     assert.equal(lean.env.ECC_TASK_FLOW, 'lean');
     for (const hook of lean.hooks) {
       const p = spawnSync(process.execPath, ['--check', path.join(root, hook.args[1])], { encoding: 'utf8', windowsHide: true });

@@ -19,7 +19,7 @@ const queue = require("./queue.js");
 
 // The paired endurance trials turn off automatic delivery while keeping the same queue commands.
 const enabled = process.env.HARNESS_BOARD_CONTEXT !== "off";
-const LIMIT = 1024, LINE = 280;
+const LIMIT = 1024, CHANGE_LIMIT = 4096, LINE = 280;
 const bytes = s => Buffer.byteLength(s, "utf8");
 const boardName = taskRoot => (/[\\/]docs[\\/]tasks$/.test(taskRoot) ? "docs/tasks" : "task_list");
 const cursorFile = (taskRoot, session) => path.join(taskRoot, ".ids", "session-owner-" + crypto.createHash("sha256").update(session).digest("hex").slice(0, 32) + ".json");
@@ -49,7 +49,7 @@ function facts(taskRoot) {
   return {
     Hold: hold ? [flat(hold)] : [],
     Goal: PARTS.map(p => [p, section(g, p)]).filter(([, v]) => v).map(([p, v]) => flat(p + ": " + v)),
-    "Owner steer": queue.steerLines(taskRoot).map(flat),
+    "Owner steer": queue.steerLines(taskRoot),
     Direction: queue.itemDirections(all).map(flat),
     "Waiting on you": all.filter(i => i.status === "queued" && i.owner.length).map(i => flat(i.id + " " + i.title + ": " + i.owner.join("; "))),
     Cancelled: all.filter(i => i.status === "taken" && field(i.text, "cancelled")).map(i => flat(i.id + ": " + field(i.text, "cancelled"))),
@@ -92,10 +92,12 @@ function recovery(taskRoot, session) {
   return [...lines, detail].join("\n");
 }
 
-/** The whole state for a reader whose context starts empty, and commit() to record every fact as given. */
+/** A recovery note summarizes the board. Keep an existing delivery cursor through resume or compaction. */
 function attach(taskRoot, session) {
+  const cursor = readCursor(taskRoot, session), text = recovery(taskRoot, session);
+  if (cursor?.facts) return { text, commit() {} };
   const now = facts(taskRoot);
-  return { text: recovery(taskRoot, session), commit: () => saveCursor(taskRoot, session, { facts: now }) };
+  return { text, commit: () => saveCursor(taskRoot, session, { facts: now }) };
 }
 
 /** What this reader should be told now, and commit() to record it as given. text is "" for a session
@@ -110,18 +112,47 @@ function changes(taskRoot, session) {
     return cursor?.error === text ? none : { text, commit: () => saveCursor(taskRoot, session, { ...cursor, error: text }) };
   }
   if (!cursor?.facts) return attach(taskRoot, session);
-  const commit = () => saveCursor(taskRoot, session, { facts: now });
-  const lines = [];
+  const entries = [];
   for (const [key, list] of Object.entries(now)) {
     const had = cursor.facts[key] || [];
-    for (const line of list.filter(l => !had.includes(l))) lines.push(key + ": " + line);
-    for (const line of had.filter(l => !list.includes(l))) lines.push(key + " no longer: " + line);
+    const timed = key === "Owner steer" || key === "Direction";
+    const newestGiven = timed ? list.findLastIndex(line => had.includes(line)) : -1;
+    const added = list.map((line, index) => ({ line, index })).filter(e => !had.includes(e.line));
+    for (const { line, index } of added) {
+      const label = timed && index < newestGiven ? "Earlier " + key.toLowerCase() : key;
+      const display = key === "Owner steer" && bytes(line) > LIMIT ? cut(line, LIMIT) + " (full text: " + boardName(taskRoot) + "/queue/STEERS)" : line;
+      entries.push({ key, line, add: true, latest: timed && index === list.length - 1, text: label + ": " + display });
+    }
+    for (const line of had.filter(l => !list.includes(l))) entries.push({ key, line, add: false, text: key + " no longer: " + cut(line, LINE) });
   }
-  if (!lines.length) return cursor.error ? { text: "", commit } : none;
-  const more = " (more in " + boardName(taskRoot) + "/SESSION.md)";
-  let text = "Owner changes since this session last read the board:\n" + lines.join("\n");
-  if (bytes(text) > LIMIT) text = cut(text, LIMIT - bytes(more)) + more;
-  return { text, commit };
+  if (!entries.length) return cursor.error ? { text: "", commit: () => saveCursor(taskRoot, session, { facts: now }) } : none;
+
+  // Reserve space for the latest steer even when several items carry older directions.
+  const safety = entries.filter(e => e.key === "Hold" || e.key === "Cancelled");
+  const history = entries.filter(e => e.key === "Owner steer" || e.key === "Direction");
+  const ordered = [...safety, ...history.filter(e => e.latest), ...history.filter(e => !e.latest).reverse(),
+    ...entries.filter(e => !safety.includes(e) && !history.includes(e))];
+  const head = "Owner changes since this session last read the board:";
+  const tail = n => n ? " (" + n + " more owner change" + (n === 1 ? "" : "s") + " at the next tool call; owner words in full: " + boardName(taskRoot) + "/queue/STEERS)" : "";
+  const selected = new Set();
+  let size = bytes(head);
+  for (const entry of ordered) {
+    const addedBytes = 1 + bytes(entry.text);
+    if (size + addedBytes + bytes(tail(ordered.length - selected.size - 1)) > CHANGE_LIMIT) break;
+    selected.add(entry);
+    size += addedBytes;
+  }
+  // Within a batch, an older steer appears before the one that superseded it. An older
+  // steer delivered in a later batch has the "Earlier owner steer" label.
+  const shown = [...safety, ...entries.filter(e => !safety.includes(e))].filter(e => selected.has(e));
+  const text = [head, ...shown.map(e => e.text)].join("\n") + tail(ordered.length - shown.length);
+  const next = {};
+  for (const key of Object.keys(now)) {
+    const delivered = shown.filter(e => e.key === key);
+    next[key] = [...(cursor.facts[key] || []).filter(line => !delivered.some(e => !e.add && e.line === line)),
+      ...delivered.filter(e => e.add).map(e => e.line)];
+  }
+  return { text, commit: () => saveCursor(taskRoot, session, { facts: next }) };
 }
 
 /** After this session's own command: what it changed counts as given; other changes stay to be told. */
