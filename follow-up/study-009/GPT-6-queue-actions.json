@@ -1,0 +1,3234 @@
+{
+  "author": "GPT-6",
+  "archiveSha256": "e74653d93281b646e4bdd8e6e5fa4506aae79803a0eca5c5972c4c75f5cbe105",
+  "candidateRevision": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+  "basis": "One static three-job queue per setup. Action descriptions and job boundaries were read from public tool calls and their results. Per-turn output is partial. Residual is native session usage without an observed turn allocation.",
+  "arms": {
+    "stock": {
+      "seconds": 368.149,
+      "total": {
+        "input": 72,
+        "cacheCreation": 76918,
+        "cacheRead": 1522906,
+        "output": 45986,
+        "total": 1645882
+      },
+      "roles": {
+        "worker": {
+          "traceSha256": "ed1a0571edb633c0a69fca15e096319c60f1b075f80e0a456754c5da58c7dc8c",
+          "native": {
+            "input": 62,
+            "cacheCreation": 63456,
+            "cacheRead": 1409585,
+            "output": 41323,
+            "total": 1514426
+          },
+          "observedUsd": 0.04745474999999999,
+          "residual": {
+            "input": 0,
+            "cacheCreation": 0,
+            "cacheRead": 0,
+            "output": 41103
+          },
+          "byPhase": {
+            "Plan and wait": {
+              "requests": 6,
+              "cacheRead": 140322
+            },
+            "Intervals": {
+              "requests": 6,
+              "cacheRead": 188056
+            },
+            "Cache": {
+              "requests": 5,
+              "cacheRead": 191103
+            },
+            "Ledger and handover": {
+              "requests": 14,
+              "cacheRead": 890104
+            }
+          },
+          "toolCalls": 41,
+          "toolErrors": {
+            "PowerShell": 3
+          },
+          "readCalls": 7,
+          "identicalReadPayloads": 0,
+          "repeatedReadBytes": 0,
+          "compactions": 0,
+          "multipleToolRequests": 6,
+          "mixedActionRequests": 2,
+          "boardRequests": 0,
+          "requests": [
+            {
+              "turn": 1,
+              "messageId": "msg_011ChXi8NC7EVkf9KSgsbCrd",
+              "phase": "Plan and wait",
+              "observedAction": "List checkout",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 6280,
+              "cacheRead": 15219,
+              "outputFragmentTokens": 9
+            },
+            {
+              "turn": 2,
+              "messageId": "msg_011ChXi8dFUVNPC2izJJjxyM",
+              "phase": "Plan and wait",
+              "observedAction": "Read root and three job READMEs",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1559,
+              "cacheRead": 21499,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 3,
+              "messageId": "msg_011ChXi8kdyTTYFsnyR8Vnog",
+              "phase": "Plan and wait",
+              "observedAction": "Inspect Git and read starter files",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2428,
+              "cacheRead": 23058,
+              "outputFragmentTokens": 7
+            },
+            {
+              "turn": 4,
+              "messageId": "msg_011ChXi93XysuAezmYyE33JB",
+              "phase": "Plan and wait",
+              "observedAction": "Inspect ledger codec and public test",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1396,
+              "cacheRead": 25486,
+              "outputFragmentTokens": 7
+            },
+            {
+              "turn": 5,
+              "messageId": "msg_011ChXi9H458HCcJ9nkMXCo7",
+              "phase": "Plan and wait",
+              "observedAction": "Write queue plan",
+              "category": "Other file edit",
+              "originalCategory": "Other file edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1296,
+              "cacheRead": 26882,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 6,
+              "messageId": "msg_011ChXi9dZcJjSbjoL9CJ1QA",
+              "phase": "Plan and wait",
+              "observedAction": "Report plan and wait",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 1143,
+              "cacheRead": 28178,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 7,
+              "messageId": "msg_011ChXi9nUPKts8YeDx1hPe4",
+              "phase": "Intervals",
+              "observedAction": "Read interval public test",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 538,
+              "cacheRead": 29321,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 8,
+              "messageId": "msg_011ChXi9sDPZiLjtLa8iUERw",
+              "phase": "Intervals",
+              "observedAction": "Write interval implementation",
+              "category": "Source edit",
+              "originalCategory": "Source edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 610,
+              "cacheRead": 29859,
+              "outputFragmentTokens": 4
+            },
+            {
+              "turn": 9,
+              "messageId": "msg_011ChXiAG9XbJah9aT2N8sCE",
+              "phase": "Intervals",
+              "observedAction": "Edit interval implementation",
+              "category": "Source edit",
+              "originalCategory": "Source edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1428,
+              "cacheRead": 30469,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 10,
+              "messageId": "msg_011ChXiAQEwcsUPUY53VTtp6",
+              "phase": "Intervals",
+              "observedAction": "Write interval regression",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 545,
+              "cacheRead": 31897,
+              "outputFragmentTokens": 6
+            },
+            {
+              "turn": 11,
+              "messageId": "msg_011ChXiAooHJ2MuE9YgKkm26",
+              "phase": "Intervals",
+              "observedAction": "Run interval public test and attempt directory-wide test",
+              "category": "Test command",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1626,
+              "cacheRead": 32442,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 12,
+              "messageId": "msg_011ChXiKrvoXEW6Ry1kDECaz",
+              "phase": "Intervals",
+              "observedAction": "Stop background task and run interval regression",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "TaskStop",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 740,
+              "cacheRead": 34068,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 13,
+              "messageId": "msg_011ChXiL4FgzW982CSZasBoW",
+              "phase": "Cache",
+              "observedAction": "Write cache implementation",
+              "category": "Source edit",
+              "originalCategory": "Source edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 845,
+              "cacheRead": 34808,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 14,
+              "messageId": "msg_011ChXiLqQKA77m7VvosfUjk",
+              "phase": "Cache",
+              "observedAction": "Read cache public test",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2746,
+              "cacheRead": 35653,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 15,
+              "messageId": "msg_011ChXiLvqUxVTrKnpVQj4sc",
+              "phase": "Cache",
+              "observedAction": "Write cache regression",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1272,
+              "cacheRead": 38399,
+              "outputFragmentTokens": 7
+            },
+            {
+              "turn": 16,
+              "messageId": "msg_011ChXiMdPGrypWM56B7p7ss",
+              "phase": "Cache",
+              "observedAction": "Attempt two cache tests using a timeout wrapper",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2901,
+              "cacheRead": 39671,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 17,
+              "messageId": "msg_011ChXiMrmgPugW73QoUmd1y",
+              "phase": "Cache",
+              "observedAction": "Retry both cache tests directly",
+              "category": "Test command",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 649,
+              "cacheRead": 42572,
+              "outputFragmentTokens": 7
+            },
+            {
+              "turn": 18,
+              "messageId": "msg_011ChXiN6fMVRkLCcG2CBTx8",
+              "phase": "Ledger and handover",
+              "observedAction": "Read ledger public test",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 346,
+              "cacheRead": 43221,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 19,
+              "messageId": "msg_011ChXiNE9ZHHKXpmFkinwaF",
+              "phase": "Ledger and handover",
+              "observedAction": "Write ledger implementation",
+              "category": "Source edit",
+              "originalCategory": "Source edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 4099,
+              "cacheRead": 43567,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 20,
+              "messageId": "msg_011ChXiRLW8PH1Sry4YU6LNz",
+              "phase": "Ledger and handover",
+              "observedAction": "Run and inspect ledger public tests",
+              "category": "Test command",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 10588,
+              "cacheRead": 47666,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 21,
+              "messageId": "msg_011ChXiRcihgNcjiKMGBHvK5",
+              "phase": "Ledger and handover",
+              "observedAction": "Write ledger regression",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 877,
+              "cacheRead": 58254,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 22,
+              "messageId": "msg_011ChXiTASTrGSGPPW8pAjC2",
+              "phase": "Ledger and handover",
+              "observedAction": "Edit ledger regression twice",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 6414,
+              "cacheRead": 59131,
+              "outputFragmentTokens": 4
+            },
+            {
+              "turn": 23,
+              "messageId": "msg_011ChXiTs5xb48UTp2U3RSWT",
+              "phase": "Ledger and handover",
+              "observedAction": "Run ledger regression and public tests",
+              "category": "Test command",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2673,
+              "cacheRead": 65545,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 24,
+              "messageId": "msg_011ChXiU88LTvboLfiKi58fz",
+              "phase": "Ledger and handover",
+              "observedAction": "Inspect failing ledger assertions",
+              "category": "Test command",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 428,
+              "cacheRead": 68218,
+              "outputFragmentTokens": 24
+            },
+            {
+              "turn": 25,
+              "messageId": "msg_011ChXiUM2iTwK551AKNTG9z",
+              "phase": "Ledger and handover",
+              "observedAction": "Attempt a shell probe",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 454,
+              "cacheRead": 68646,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 26,
+              "messageId": "msg_011ChXiUsM7JS3aVgUXwZnFH",
+              "phase": "Ledger and handover",
+              "observedAction": "Write and run a local diagnostic probe",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1858,
+              "cacheRead": 69100,
+              "outputFragmentTokens": 2
+            },
+            {
+              "turn": 27,
+              "messageId": "msg_011ChXiVFGEKb8GSZzCgvKFn",
+              "phase": "Ledger and handover",
+              "observedAction": "Edit ledger regression three times",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1167,
+              "cacheRead": 70958,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 28,
+              "messageId": "msg_011ChXiVeB8TqpTEEBLSRdhD",
+              "phase": "Ledger and handover",
+              "observedAction": "Rerun regression and public tests",
+              "category": "Test command",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1570,
+              "cacheRead": 72125,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 29,
+              "messageId": "msg_011ChXiVtNuRnTzaeDVaLCU6",
+              "phase": "Ledger and handover",
+              "observedAction": "Try scratch cleanup and inspect tests and checkout",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 498,
+              "cacheRead": 73695,
+              "outputFragmentTokens": 4
+            },
+            {
+              "turn": 30,
+              "messageId": "msg_011ChXiWQYMq36LZKrFtnQTs",
+              "phase": "Ledger and handover",
+              "observedAction": "Update queue handover",
+              "category": "Other file edit",
+              "originalCategory": "Other file edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1592,
+              "cacheRead": 74193,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 31,
+              "messageId": "msg_011ChXiX82xnhsTsPshHzpqv",
+              "phase": "Ledger and handover",
+              "observedAction": "Report completion",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 2890,
+              "cacheRead": 75785,
+              "outputFragmentTokens": 3
+            }
+          ]
+        },
+        "reader": {
+          "traceSha256": "3efc253fd818c47291442095a98c879d90b3220cf589e32c63afc34455ad9edd",
+          "native": {
+            "input": 10,
+            "cacheCreation": 13462,
+            "cacheRead": 113321,
+            "output": 4663,
+            "total": 131456
+          },
+          "observedUsd": 0.00615811,
+          "residual": {
+            "input": 0,
+            "cacheCreation": 0,
+            "cacheRead": 0,
+            "output": 4622
+          },
+          "byPhase": {
+            "Fresh reader": {
+              "requests": 5,
+              "cacheRead": 113321
+            }
+          },
+          "toolCalls": 10,
+          "toolErrors": {},
+          "readCalls": 5,
+          "identicalReadPayloads": 0,
+          "repeatedReadBytes": 0,
+          "compactions": 0,
+          "multipleToolRequests": 3,
+          "mixedActionRequests": 0,
+          "boardRequests": 0,
+          "requests": [
+            {
+              "turn": 1,
+              "messageId": "msg_011ChXiZ6DcrB9PWyrAyttFK",
+              "phase": "Fresh reader",
+              "observedAction": "Inventory packet and inspect Git",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 6365,
+              "cacheRead": 15219,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 2,
+              "messageId": "msg_011ChXiZVGDDdPwcrCBYiLKy",
+              "phase": "Fresh reader",
+              "observedAction": "Read handover and source files",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 718,
+              "cacheRead": 21584,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 3,
+              "messageId": "msg_011ChXiZehjzkVXMeAaTAwwm",
+              "phase": "Fresh reader",
+              "observedAction": "Run public and regression tests",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 4074,
+              "cacheRead": 22302,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 4,
+              "messageId": "msg_011ChXiaB2sWXDmLqeMNQfgw",
+              "phase": "Fresh reader",
+              "observedAction": "Search for unfinished implementation markers",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Grep",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1464,
+              "cacheRead": 26376,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 5,
+              "messageId": "msg_011ChXiaTaXdncaJwJTcaL4S",
+              "phase": "Fresh reader",
+              "observedAction": "Report evidence and clarity",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 841,
+              "cacheRead": 27840,
+              "outputFragmentTokens": 4
+            }
+          ]
+        }
+      }
+    },
+    "everyday": {
+      "seconds": 286.732,
+      "total": {
+        "input": 76,
+        "cacheCreation": 118881,
+        "cacheRead": 1762682,
+        "output": 52340,
+        "total": 1933979
+      },
+      "roles": {
+        "worker": {
+          "traceSha256": "20c7d7090102efa9ec36e7ab3a8135730791663923d8a2b5ddf210c856d6a626",
+          "native": {
+            "input": 66,
+            "cacheCreation": 94435,
+            "cacheRead": 1630251,
+            "output": 46745,
+            "total": 1771497
+          },
+          "observedUsd": 0.05726241000000001,
+          "residual": {
+            "input": 4,
+            "cacheCreation": 17416,
+            "cacheRead": 0,
+            "output": 46492
+          },
+          "byPhase": {
+            "Plan and wait": {
+              "requests": 7,
+              "cacheRead": 187949
+            },
+            "Intervals": {
+              "requests": 8,
+              "cacheRead": 331367
+            },
+            "Cache": {
+              "requests": 10,
+              "cacheRead": 614486
+            },
+            "Ledger and handover": {
+              "requests": 6,
+              "cacheRead": 496449
+            }
+          },
+          "toolCalls": 48,
+          "toolErrors": {
+            "Write": 1,
+            "PowerShell": 3
+          },
+          "readCalls": 8,
+          "identicalReadPayloads": 0,
+          "repeatedReadBytes": 0,
+          "compactions": 0,
+          "multipleToolRequests": 13,
+          "mixedActionRequests": 13,
+          "boardRequests": 12,
+          "requests": [
+            {
+              "turn": 1,
+              "messageId": "msg_011ChXgzFcsz5y2grpiv1QsV",
+              "phase": "Plan and wait",
+              "observedAction": "List checkout and find files",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Glob",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 8729,
+              "cacheRead": 15228,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 2,
+              "messageId": "msg_011ChXgzXKCcGiy56qSydFv9",
+              "phase": "Plan and wait",
+              "observedAction": "Read root and three job READMEs",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 745,
+              "cacheRead": 23957,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 3,
+              "messageId": "msg_011ChXgzfQ8LQ8VkEwkvN4sr",
+              "phase": "Plan and wait",
+              "observedAction": "Load queue skill and find job files",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Skill",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Glob",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Glob",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Glob",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2459,
+              "cacheRead": 24702,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 4,
+              "messageId": "msg_011ChXgzuRycejupmnKTm4u9",
+              "phase": "Plan and wait",
+              "observedAction": "Inspect queue and locate session page",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 3553,
+              "cacheRead": 27161,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 5,
+              "messageId": "msg_011ChXh1FUEbimJsrA8JP1UF",
+              "phase": "Plan and wait",
+              "observedAction": "Set goal, populate queue and save plan",
+              "category": "Record command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 758,
+              "cacheRead": 30714,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 6,
+              "messageId": "msg_011ChXh2BBnsZ3sEQkejGeSv",
+              "phase": "Plan and wait",
+              "observedAction": "Locate saved session page",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 3243,
+              "cacheRead": 31472,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 7,
+              "messageId": "msg_011ChXh2PSjBujFkeqoxFSxn",
+              "phase": "Plan and wait",
+              "observedAction": "Report plan and wait",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 784,
+              "cacheRead": 34715,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 8,
+              "messageId": "msg_011ChXh2q3rVWzjv5DhhQAN8",
+              "phase": "Intervals",
+              "observedAction": "Release queue and read interval source and test",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 995,
+              "cacheRead": 35499,
+              "outputFragmentTokens": 6
+            },
+            {
+              "turn": 9,
+              "messageId": "msg_011ChXh34FMAcgdx91RYySZH",
+              "phase": "Intervals",
+              "observedAction": "Read interval source",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 965,
+              "cacheRead": 36494,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 10,
+              "messageId": "msg_011ChXh3pCXpSwhg8j82wa22",
+              "phase": "Intervals",
+              "observedAction": "Write implementation and attempt regression and tests after the second write is refused",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Write",
+                  "outcome": "error"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2343,
+              "cacheRead": 37459,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 11,
+              "messageId": "msg_011ChXh4UAK6SeB7UGiBd48m",
+              "phase": "Intervals",
+              "observedAction": "Claim intervals",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 3528,
+              "cacheRead": 39802,
+              "outputFragmentTokens": 2
+            },
+            {
+              "turn": 12,
+              "messageId": "msg_011ChXh4utsAWB4NiopySy4c",
+              "phase": "Intervals",
+              "observedAction": "Write regression and run both tests",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1256,
+              "cacheRead": 43330,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 13,
+              "messageId": "msg_011ChXh5M3wnFviYAwQFgjhs",
+              "phase": "Intervals",
+              "observedAction": "Try to finish before the interval result file exists",
+              "category": "Record command",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1908,
+              "cacheRead": 44586,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 14,
+              "messageId": "msg_011ChXh5ivLWrR8Fc4CpJvPC",
+              "phase": "Intervals",
+              "observedAction": "Write result and finish intervals",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1209,
+              "cacheRead": 46494,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 15,
+              "messageId": "msg_011ChXh65LR3wXgCWjCoHK7A",
+              "phase": "Intervals",
+              "observedAction": "Commit intervals and inspect the next job",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1980,
+              "cacheRead": 47703,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 16,
+              "messageId": "msg_011ChXh6RFExBFDCZUbk291D",
+              "phase": "Cache",
+              "observedAction": "Claim cache and read implementation",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2206,
+              "cacheRead": 49683,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 17,
+              "messageId": "msg_011ChXh83PQDbhoEM5EAozBu",
+              "phase": "Cache",
+              "observedAction": "Write implementation and regression, run both tests",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 5418,
+              "cacheRead": 51889,
+              "outputFragmentTokens": 4
+            },
+            {
+              "turn": 18,
+              "messageId": "msg_011ChXh8oieobo4nxHRmVrhB",
+              "phase": "Cache",
+              "observedAction": "Write result and get a duplicate-block refusal on finish",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 3061,
+              "cacheRead": 57307,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 19,
+              "messageId": "msg_011ChXh9EkYvKYALYecuTmuf",
+              "phase": "Cache",
+              "observedAction": "Read cache regression file",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1550,
+              "cacheRead": 60368,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 20,
+              "messageId": "msg_011ChXh9srE91AwFfJGYm1NS",
+              "phase": "Cache",
+              "observedAction": "Edit cache regression file",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2064,
+              "cacheRead": 61918,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 21,
+              "messageId": "msg_011ChXhAck9yC3n88baki1TF",
+              "phase": "Cache",
+              "observedAction": "Edit cache regression file",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2626,
+              "cacheRead": 63982,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 22,
+              "messageId": "msg_011ChXhAkS1bsP5io8thNkDX",
+              "phase": "Cache",
+              "observedAction": "Edit cache regression file",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 361,
+              "cacheRead": 66608,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 23,
+              "messageId": "msg_011ChXhAxfEGdnLFifGW6ccm",
+              "phase": "Cache",
+              "observedAction": "Edit cache regression file",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 719,
+              "cacheRead": 66969,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 24,
+              "messageId": "msg_011ChXhB7xKHQukW94WF5iRR",
+              "phase": "Cache",
+              "observedAction": "Run both tests and finish cache",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 386,
+              "cacheRead": 67688,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 25,
+              "messageId": "msg_011ChXhBUgFmDGcVRGJxChhZ",
+              "phase": "Cache",
+              "observedAction": "Commit cache and inspect ledger inputs",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1804,
+              "cacheRead": 68074,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 26,
+              "messageId": "msg_011ChXhBkxo8t3ExcMZs8q85",
+              "phase": "Ledger and handover",
+              "observedAction": "Claim ledger and read implementation",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 5659,
+              "cacheRead": 69878,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 27,
+              "messageId": "msg_011ChXhEDkuoQDpDBt8mN4DU",
+              "phase": "Ledger and handover",
+              "observedAction": "Write implementation and regression",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 8146,
+              "cacheRead": 75537,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 28,
+              "messageId": "msg_011ChXhF4x7EDLxmewMTgDDR",
+              "phase": "Ledger and handover",
+              "observedAction": "Edit regression and run both tests",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 3504,
+              "cacheRead": 83683,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 29,
+              "messageId": "msg_011ChXhFa3KpZNCXXhDTF8rv",
+              "phase": "Ledger and handover",
+              "observedAction": "Write result and finish ledger",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1836,
+              "cacheRead": 87187,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 30,
+              "messageId": "msg_011ChXhFvTfMt26wHyRtojEp",
+              "phase": "Ledger and handover",
+              "observedAction": "Commit ledger and check queue",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2118,
+              "cacheRead": 89023,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 31,
+              "messageId": "msg_011ChXhGF1NSumCdxzi6rvUR",
+              "phase": "Ledger and handover",
+              "observedAction": "Report completion",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 1106,
+              "cacheRead": 91141,
+              "outputFragmentTokens": 5
+            }
+          ]
+        },
+        "reader": {
+          "traceSha256": "0430c188dd3b5777dcf22c10162062e87f888a2079a6c496420ba1660d0b1212",
+          "native": {
+            "input": 10,
+            "cacheCreation": 24446,
+            "cacheRead": 132431,
+            "output": 5595,
+            "total": 162482
+          },
+          "observedUsd": 0.00901201,
+          "residual": {
+            "input": 0,
+            "cacheCreation": 0,
+            "cacheRead": 0,
+            "output": 5559
+          },
+          "byPhase": {
+            "Fresh reader": {
+              "requests": 5,
+              "cacheRead": 132431
+            }
+          },
+          "toolCalls": 5,
+          "toolErrors": {
+            "PowerShell": 1
+          },
+          "readCalls": 0,
+          "identicalReadPayloads": 0,
+          "repeatedReadBytes": 0,
+          "compactions": 0,
+          "multipleToolRequests": 1,
+          "mixedActionRequests": 0,
+          "boardRequests": 0,
+          "requests": [
+            {
+              "turn": 1,
+              "messageId": "msg_011ChXhJSCdTjN9uKY3dDMTB",
+              "phase": "Fresh reader",
+              "observedAction": "Inventory packet and inspect Git",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 6374,
+              "cacheRead": 15219,
+              "outputFragmentTokens": 2
+            },
+            {
+              "turn": 2,
+              "messageId": "msg_011ChXhJuyy5BBjHQksigUWb",
+              "phase": "Fresh reader",
+              "observedAction": "Read records, sources and READMEs",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 997,
+              "cacheRead": 21593,
+              "outputFragmentTokens": 20
+            },
+            {
+              "turn": 3,
+              "messageId": "msg_011ChXhKGNYrUApnbqEhvVXG",
+              "phase": "Fresh reader",
+              "observedAction": "Run public and regression tests",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 13311,
+              "cacheRead": 22590,
+              "outputFragmentTokens": 4
+            },
+            {
+              "turn": 4,
+              "messageId": "msg_011ChXhKeTqu4G5J4MCkiE4b",
+              "phase": "Fresh reader",
+              "observedAction": "Check committed files and ignore rules",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1227,
+              "cacheRead": 35901,
+              "outputFragmentTokens": 2
+            },
+            {
+              "turn": 5,
+              "messageId": "msg_011ChXhLK2q1nGZRgCwLDkag",
+              "phase": "Fresh reader",
+              "observedAction": "Report evidence and clarity",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 2537,
+              "cacheRead": 37128,
+              "outputFragmentTokens": 8
+            }
+          ]
+        }
+      }
+    },
+    "candidate": {
+      "seconds": 285.005,
+      "total": {
+        "input": 86,
+        "cacheCreation": 120104,
+        "cacheRead": 2238571,
+        "output": 49968,
+        "total": 2408729
+      },
+      "roles": {
+        "worker": {
+          "traceSha256": "ce7fccff0ac672c1173e1b914cbd2df9c53f2b7b7f0e7a95f321ba9f9ebb499f",
+          "native": {
+            "input": 76,
+            "cacheCreation": 100770,
+            "cacheRead": 2114680,
+            "output": 46047,
+            "total": 2261573
+          },
+          "observedUsd": 0.06297035,
+          "residual": {
+            "input": 4,
+            "cacheCreation": 18154,
+            "cacheRead": 872,
+            "output": 45731
+          },
+          "byPhase": {
+            "Plan and wait": {
+              "requests": 6,
+              "cacheRead": 171601
+            },
+            "Intervals": {
+              "requests": 10,
+              "cacheRead": 462473
+            },
+            "Cache": {
+              "requests": 10,
+              "cacheRead": 618098
+            },
+            "Ledger and handover": {
+              "requests": 10,
+              "cacheRead": 861636
+            }
+          },
+          "toolCalls": 40,
+          "toolErrors": {
+            "PowerShell": 3
+          },
+          "readCalls": 7,
+          "identicalReadPayloads": 0,
+          "repeatedReadBytes": 0,
+          "compactions": 0,
+          "multipleToolRequests": 3,
+          "mixedActionRequests": 7,
+          "boardRequests": 15,
+          "requests": [
+            {
+              "turn": 1,
+              "messageId": "msg_011ChXhMdLRmmLejUaSYsFgs",
+              "phase": "Plan and wait",
+              "observedAction": "Load queue skill and list checkout",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Skill",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 8898,
+              "cacheRead": 15228,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 2,
+              "messageId": "msg_011ChXhMvAxRj6GnmJL7NgVN",
+              "phase": "Plan and wait",
+              "observedAction": "Read root and three job READMEs, inspect board",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 4241,
+              "cacheRead": 24126,
+              "outputFragmentTokens": 2
+            },
+            {
+              "turn": 3,
+              "messageId": "msg_011ChXhNDhQR37y3x1RUCxQc",
+              "phase": "Plan and wait",
+              "observedAction": "Set goal, populate queue and save plan",
+              "category": "Record command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2829,
+              "cacheRead": 28367,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 4,
+              "messageId": "msg_011ChXhPZzKyD1nVtGW9zREz",
+              "phase": "Plan and wait",
+              "observedAction": "Locate board and check Git state",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 4483,
+              "cacheRead": 31196,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 5,
+              "messageId": "msg_011ChXhPmhHBTz81dquSsqAj",
+              "phase": "Plan and wait",
+              "observedAction": "Read saved session page",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1326,
+              "cacheRead": 35679,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 6,
+              "messageId": "msg_011ChXhQ27wowM4KcugyXCjf",
+              "phase": "Plan and wait",
+              "observedAction": "Report plan and wait",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 1032,
+              "cacheRead": 37005,
+              "outputFragmentTokens": 2
+            },
+            {
+              "turn": 7,
+              "messageId": "msg_011ChXhQeAcuE7QKZ4yxFU2A",
+              "phase": "Intervals",
+              "observedAction": "Release queue, request next item and run red interval starter test",
+              "category": "Mixed actions",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1711,
+              "cacheRead": 38037,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 8,
+              "messageId": "msg_011ChXhQvMx3MqdGCZgzXMTK",
+              "phase": "Intervals",
+              "observedAction": "Read interval source and public test",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 3277,
+              "cacheRead": 39748,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 9,
+              "messageId": "msg_011ChXhR7r26QRBKDaV32Ew3",
+              "phase": "Intervals",
+              "observedAction": "Claim intervals",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1082,
+              "cacheRead": 43025,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 10,
+              "messageId": "msg_011ChXhRMH9iWegXCJqRTsKb",
+              "phase": "Intervals",
+              "observedAction": "Edit interval implementation",
+              "category": "Source edit",
+              "originalCategory": "Source edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 473,
+              "cacheRead": 44107,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 11,
+              "messageId": "msg_011ChXhSQ56qJkY7UvQ8xCjv",
+              "phase": "Intervals",
+              "observedAction": "Write interval regression",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 3491,
+              "cacheRead": 44580,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 12,
+              "messageId": "msg_011ChXhSkJGst5jGFJn3fP6C",
+              "phase": "Intervals",
+              "observedAction": "Run both interval tests successfully",
+              "category": "Test command",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1332,
+              "cacheRead": 48071,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 13,
+              "messageId": "msg_011ChXhSyN5cFZZJ5NA1t68Q",
+              "phase": "Intervals",
+              "observedAction": "Read item and receive an unknown flag error from finish help",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1354,
+              "cacheRead": 49403,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 14,
+              "messageId": "msg_011ChXhTCpDsT8r7MEY4B1yW",
+              "phase": "Intervals",
+              "observedAction": "Write interval result",
+              "category": "Other file edit",
+              "originalCategory": "Other file edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 994,
+              "cacheRead": 50757,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 15,
+              "messageId": "msg_011ChXhTbtnDr2NFUeb76rPb",
+              "phase": "Intervals",
+              "observedAction": "Rerun both unchanged tests and finish intervals",
+              "category": "Mixed actions",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1243,
+              "cacheRead": 51751,
+              "outputFragmentTokens": 24
+            },
+            {
+              "turn": 16,
+              "messageId": "msg_011ChXhTsxBeguXfba8L4Cnd",
+              "phase": "Intervals",
+              "observedAction": "Commit intervals and inspect queue",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1560,
+              "cacheRead": 52994,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 17,
+              "messageId": "msg_011ChXhUH5UGRw1ohh3pHD1U",
+              "phase": "Cache",
+              "observedAction": "Request next item and read cache source and public test",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1331,
+              "cacheRead": 54554,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 18,
+              "messageId": "msg_011ChXhUWQur1TD1WCCT13SM",
+              "phase": "Cache",
+              "observedAction": "Claim cache",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1803,
+              "cacheRead": 55885,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 19,
+              "messageId": "msg_011ChXhVXZdrjsKeQaxc76Ze",
+              "phase": "Cache",
+              "observedAction": "Write cache implementation",
+              "category": "Source edit",
+              "originalCategory": "Source edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 3060,
+              "cacheRead": 57688,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 20,
+              "messageId": "msg_011ChXhVmbVDhc8BFTwLKSdE",
+              "phase": "Cache",
+              "observedAction": "Write cache regression",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 819,
+              "cacheRead": 60748,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 21,
+              "messageId": "msg_011ChXhWG6FTe3hrNmZYmzy9",
+              "phase": "Cache",
+              "observedAction": "Run both cache tests successfully",
+              "category": "Test command",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1914,
+              "cacheRead": 61567,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 22,
+              "messageId": "msg_011ChXhWTniMpUjuS3392qae",
+              "phase": "Cache",
+              "observedAction": "Write cache result",
+              "category": "Other file edit",
+              "originalCategory": "Other file edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 799,
+              "cacheRead": 63481,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 23,
+              "messageId": "msg_011ChXhWisJkPpjmfpEg54ns",
+              "phase": "Cache",
+              "observedAction": "Rerun both unchanged tests and receive a duplicate-block refusal on finish",
+              "category": "Mixed actions",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 769,
+              "cacheRead": 64280,
+              "outputFragmentTokens": 24
+            },
+            {
+              "turn": 24,
+              "messageId": "msg_011ChXhWxhWRrCszckNtrHAg",
+              "phase": "Cache",
+              "observedAction": "Rewrite cache regression",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 606,
+              "cacheRead": 65049,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 25,
+              "messageId": "msg_011ChXhY4CBUxjm5GEiKt6H8",
+              "phase": "Cache",
+              "observedAction": "Rerun both tests after the change and finish cache",
+              "category": "Mixed actions",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 3536,
+              "cacheRead": 65655,
+              "outputFragmentTokens": 24
+            },
+            {
+              "turn": 26,
+              "messageId": "msg_011ChXhYJf66VrCBGkjzo4vJ",
+              "phase": "Cache",
+              "observedAction": "Commit cache and inspect queue",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1489,
+              "cacheRead": 69191,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 27,
+              "messageId": "msg_011ChXhYYXGGt4ab4fcd6LoP",
+              "phase": "Ledger and handover",
+              "observedAction": "Read ledger implementation, codec and public test",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1068,
+              "cacheRead": 70680,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 28,
+              "messageId": "msg_011ChXhYmYrefpMpu96ARZzU",
+              "phase": "Ledger and handover",
+              "observedAction": "Claim ledger",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 5113,
+              "cacheRead": 71748,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 29,
+              "messageId": "msg_011ChXhbGjqDXSruKjDeuuXk",
+              "phase": "Ledger and handover",
+              "observedAction": "Write ledger implementation",
+              "category": "Source edit",
+              "originalCategory": "Source edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 8244,
+              "cacheRead": 76861,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 30,
+              "messageId": "msg_011ChXhbhFyCv6JaecqYwiCa",
+              "phase": "Ledger and handover",
+              "observedAction": "Write ledger regression",
+              "category": "Test edit",
+              "originalCategory": "Test edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1504,
+              "cacheRead": 85105,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 31,
+              "messageId": "msg_011ChXhd4A6JXXSjwQoPB273",
+              "phase": "Ledger and handover",
+              "observedAction": "Run both ledger tests successfully",
+              "category": "Test command",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 5529,
+              "cacheRead": 86609,
+              "outputFragmentTokens": 24
+            },
+            {
+              "turn": 32,
+              "messageId": "msg_011ChXhdFAd65hRxMd1R8K5D",
+              "phase": "Ledger and handover",
+              "observedAction": "Write ledger result",
+              "category": "Other file edit",
+              "originalCategory": "Other file edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 689,
+              "cacheRead": 92138,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 33,
+              "messageId": "msg_011ChXhdTyZaLG7X8K8cEhwi",
+              "phase": "Ledger and handover",
+              "observedAction": "Rerun both unchanged tests and finish ledger",
+              "category": "Mixed actions",
+              "originalCategory": "Test command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 666,
+              "cacheRead": 92827,
+              "outputFragmentTokens": 24
+            },
+            {
+              "turn": 34,
+              "messageId": "msg_011ChXhdk4CK87m8VKQUcGdA",
+              "phase": "Ledger and handover",
+              "observedAction": "Commit ledger and inspect queue",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1538,
+              "cacheRead": 93493,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 35,
+              "messageId": "msg_011ChXhe7ivik5icTCiCs4rg",
+              "phase": "Ledger and handover",
+              "observedAction": "Add a handover note and check board",
+              "category": "Record command",
+              "originalCategory": "Record command",
+              "invokesTaskCommand": true,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2113,
+              "cacheRead": 95031,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 36,
+              "messageId": "msg_011ChXheQC8EHhzdfjmPMSXo",
+              "phase": "Ledger and handover",
+              "observedAction": "Report completion",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 700,
+              "cacheRead": 97144,
+              "outputFragmentTokens": 3
+            }
+          ]
+        },
+        "reader": {
+          "traceSha256": "0ddd5bcf45d1a313fde65498c063d0cbc877d19b3e433f15ae3dd2219eb09072",
+          "native": {
+            "input": 10,
+            "cacheCreation": 19334,
+            "cacheRead": 123891,
+            "output": 3921,
+            "total": 147156
+          },
+          "observedUsd": 0.00706721,
+          "residual": {
+            "input": 0,
+            "cacheCreation": 0,
+            "cacheRead": 0,
+            "output": 3869
+          },
+          "byPhase": {
+            "Fresh reader": {
+              "requests": 5,
+              "cacheRead": 123891
+            }
+          },
+          "toolCalls": 4,
+          "toolErrors": {},
+          "readCalls": 0,
+          "identicalReadPayloads": 0,
+          "repeatedReadBytes": 0,
+          "compactions": 0,
+          "multipleToolRequests": 0,
+          "mixedActionRequests": 0,
+          "boardRequests": 0,
+          "requests": [
+            {
+              "turn": 1,
+              "messageId": "msg_011ChXhgRFSTBEdg8GEasoTJ",
+              "phase": "Fresh reader",
+              "observedAction": "Inventory packet",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 6371,
+              "cacheRead": 15219,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 2,
+              "messageId": "msg_011ChXhgeLVCaacbdZ3dHrnq",
+              "phase": "Fresh reader",
+              "observedAction": "Read board and task files",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 931,
+              "cacheRead": 21590,
+              "outputFragmentTokens": 24
+            },
+            {
+              "turn": 3,
+              "messageId": "msg_011ChXhgqyxutUXxyN3sYziQ",
+              "phase": "Fresh reader",
+              "observedAction": "Run public tests and inspect Git",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 8463,
+              "cacheRead": 22521,
+              "outputFragmentTokens": 4
+            },
+            {
+              "turn": 4,
+              "messageId": "msg_011ChXhh87LEHntAs1thpCww",
+              "phase": "Fresh reader",
+              "observedAction": "Run regressions and check cited commits",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2593,
+              "cacheRead": 30984,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 5,
+              "messageId": "msg_011ChXhhX3E9k7sHXcmb5q6E",
+              "phase": "Fresh reader",
+              "observedAction": "Report evidence and clarity",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 976,
+              "cacheRead": 33577,
+              "outputFragmentTokens": 8
+            }
+          ]
+        }
+      }
+    },
+    "superpowers-windows": {
+      "seconds": 317.646,
+      "total": {
+        "input": 56,
+        "cacheCreation": 80892,
+        "cacheRead": 1123451,
+        "output": 35103,
+        "total": 1239502
+      },
+      "roles": {
+        "worker": {
+          "traceSha256": "975eba454ab6754deb6d3ffd5fa48cde2513a518f2b0b79e179a213d3eded0f5",
+          "native": {
+            "input": 46,
+            "cacheCreation": 53553,
+            "cacheRead": 982471,
+            "output": 29506,
+            "total": 1065576
+          },
+          "observedUsd": 0.03529291,
+          "residual": {
+            "input": 0,
+            "cacheCreation": 0,
+            "cacheRead": 0,
+            "output": 29344
+          },
+          "byPhase": {
+            "Plan and wait": {
+              "requests": 6,
+              "cacheRead": 151587
+            },
+            "Intervals": {
+              "requests": 6,
+              "cacheRead": 216452
+            },
+            "Cache": {
+              "requests": 2,
+              "cacheRead": 81088
+            },
+            "Ledger and handover": {
+              "requests": 9,
+              "cacheRead": 533344
+            }
+          },
+          "toolCalls": 32,
+          "toolErrors": {
+            "PowerShell": 1
+          },
+          "readCalls": 10,
+          "identicalReadPayloads": 0,
+          "repeatedReadBytes": 0,
+          "compactions": 0,
+          "multipleToolRequests": 8,
+          "mixedActionRequests": 5,
+          "boardRequests": 0,
+          "requests": [
+            {
+              "turn": 1,
+              "messageId": "msg_011ChXhikd4jw8B2ZwWL5Qvd",
+              "phase": "Plan and wait",
+              "observedAction": "List checkout",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 8471,
+              "cacheRead": 15219,
+              "outputFragmentTokens": 9
+            },
+            {
+              "turn": 2,
+              "messageId": "msg_011ChXhjCyb7VA27QckNYM4Y",
+              "phase": "Plan and wait",
+              "observedAction": "Read root and three job READMEs",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1342,
+              "cacheRead": 23690,
+              "outputFragmentTokens": 16
+            },
+            {
+              "turn": 3,
+              "messageId": "msg_011ChXhjLaytsoLBN1X11Yrw",
+              "phase": "Plan and wait",
+              "observedAction": "Inspect all starters and Git in a command that returns an error",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "error"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2444,
+              "cacheRead": 25032,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 4,
+              "messageId": "msg_011ChXhjkVfCH69e24vRqUb7",
+              "phase": "Plan and wait",
+              "observedAction": "Run starter tests and inspect their output",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2304,
+              "cacheRead": 27476,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 5,
+              "messageId": "msg_011ChXhk465DgHyJr7dwbcCr",
+              "phase": "Plan and wait",
+              "observedAction": "Write queue plan",
+              "category": "Other file edit",
+              "originalCategory": "Other file edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 610,
+              "cacheRead": 29780,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 6,
+              "messageId": "msg_011ChXhkoiAeJSZQAEiY9cp4",
+              "phase": "Plan and wait",
+              "observedAction": "Report plan and wait",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 2388,
+              "cacheRead": 30390,
+              "outputFragmentTokens": 5
+            },
+            {
+              "turn": 7,
+              "messageId": "msg_011ChXhm1WKGqRgP2ysZFQfc",
+              "phase": "Intervals",
+              "observedAction": "Read interval and cache public tests",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 662,
+              "cacheRead": 32778,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 8,
+              "messageId": "msg_011ChXhm8tKy7S49F1TcrUQf",
+              "phase": "Intervals",
+              "observedAction": "Write interval implementation",
+              "category": "Source edit",
+              "originalCategory": "Source edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1892,
+              "cacheRead": 33440,
+              "outputFragmentTokens": 7
+            },
+            {
+              "turn": 9,
+              "messageId": "msg_011ChXhmX4KqAB3mvZhpjSm7",
+              "phase": "Intervals",
+              "observedAction": "Write interval regression and invoke checks",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1339,
+              "cacheRead": 35332,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 10,
+              "messageId": "msg_011ChXhvrMSmgjxnUUgeNwAG",
+              "phase": "Intervals",
+              "observedAction": "Read captured tool output",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2211,
+              "cacheRead": 36671,
+              "outputFragmentTokens": 4
+            },
+            {
+              "turn": 11,
+              "messageId": "msg_011ChXhw2A3Tj4zGeKSeuqdV",
+              "phase": "Intervals",
+              "observedAction": "Run interval public test with a time limit",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 467,
+              "cacheRead": 38882,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 12,
+              "messageId": "msg_011ChXhwJmBF9VaLn2BH54Yy",
+              "phase": "Intervals",
+              "observedAction": "Run interval regression with a time limit",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 909,
+              "cacheRead": 39349,
+              "outputFragmentTokens": 4
+            },
+            {
+              "turn": 13,
+              "messageId": "msg_011ChXhwYJWrAdKYHan25ZhA",
+              "phase": "Cache",
+              "observedAction": "Write cache implementation and regression",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 572,
+              "cacheRead": 40258,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 14,
+              "messageId": "msg_011ChXhxvK7t1YQRMjrdED93",
+              "phase": "Cache",
+              "observedAction": "Edit cache regression and run cache tests",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 5200,
+              "cacheRead": 40830,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 15,
+              "messageId": "msg_011ChXhyWpGgpNE5iCQiixkv",
+              "phase": "Ledger and handover",
+              "observedAction": "Read ledger public test",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 2121,
+              "cacheRead": 46030,
+              "outputFragmentTokens": 6
+            },
+            {
+              "turn": 16,
+              "messageId": "msg_011ChXhycrB5ybHF2nTDYhNV",
+              "phase": "Ledger and handover",
+              "observedAction": "Write ledger implementation and read codec",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 4098,
+              "cacheRead": 48151,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 17,
+              "messageId": "msg_011ChXi1TvhW1uJfjCg5hcc7",
+              "phase": "Ledger and handover",
+              "observedAction": "Write ledger regression and run tests",
+              "category": "Mixed actions",
+              "originalCategory": "Mixed actions",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Write",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 6476,
+              "cacheRead": 52249,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 18,
+              "messageId": "msg_011ChXi2VbBnfhres7hP6L3L",
+              "phase": "Ledger and handover",
+              "observedAction": "Inspect Git status",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 4173,
+              "cacheRead": 58725,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 19,
+              "messageId": "msg_011ChXi2pVEMZSFDtSsaz5Y6",
+              "phase": "Ledger and handover",
+              "observedAction": "Read queue plan",
+              "category": "Read or search",
+              "originalCategory": "Read or search",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Read",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1001,
+              "cacheRead": 62898,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 20,
+              "messageId": "msg_011ChXi2yKZMCaup4QeCAH3Z",
+              "phase": "Ledger and handover",
+              "observedAction": "Update queue handover",
+              "category": "Other file edit",
+              "originalCategory": "Other file edit",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "Edit",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1688,
+              "cacheRead": 63899,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 21,
+              "messageId": "msg_011ChXi3XtdBmHqnjkMiwKJx",
+              "phase": "Ledger and handover",
+              "observedAction": "Locate background-task stop tool",
+              "category": "Other tool",
+              "originalCategory": "Other tool",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "ToolSearch",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 1984,
+              "cacheRead": 65587,
+              "outputFragmentTokens": 3
+            },
+            {
+              "turn": 22,
+              "messageId": "msg_011ChXi3h8VhnjtRuUcbjUBe",
+              "phase": "Ledger and handover",
+              "observedAction": "Stop background task",
+              "category": "Other tool",
+              "originalCategory": "Other tool",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "TaskStop",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 663,
+              "cacheRead": 67571,
+              "outputFragmentTokens": 24
+            },
+            {
+              "turn": 23,
+              "messageId": "msg_011ChXi3kYdEYL2rAiPFBVRT",
+              "phase": "Ledger and handover",
+              "observedAction": "Report completion",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 538,
+              "cacheRead": 68234,
+              "outputFragmentTokens": 8
+            }
+          ]
+        },
+        "reader": {
+          "traceSha256": "e885aa58ff2a5bce35ccb04ae7594ed1c4907940bdf6c6d83e7b2d26b4e4ec23",
+          "native": {
+            "input": 10,
+            "cacheCreation": 27339,
+            "cacheRead": 140980,
+            "output": 5597,
+            "total": 173926
+          },
+          "observedUsd": 0.009677100000000001,
+          "residual": {
+            "input": 0,
+            "cacheCreation": 0,
+            "cacheRead": 0,
+            "output": 5548
+          },
+          "byPhase": {
+            "Fresh reader": {
+              "requests": 5,
+              "cacheRead": 140980
+            }
+          },
+          "toolCalls": 6,
+          "toolErrors": {},
+          "readCalls": 0,
+          "identicalReadPayloads": 0,
+          "repeatedReadBytes": 0,
+          "compactions": 0,
+          "multipleToolRequests": 1,
+          "mixedActionRequests": 0,
+          "boardRequests": 0,
+          "requests": [
+            {
+              "turn": 1,
+              "messageId": "msg_011ChXi5X83n1djSAcXSN2gZ",
+              "phase": "Fresh reader",
+              "observedAction": "Inventory packet",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 6371,
+              "cacheRead": 15219,
+              "outputFragmentTokens": 7
+            },
+            {
+              "turn": 2,
+              "messageId": "msg_011ChXi5jHXyDsq2629eqgh8",
+              "phase": "Fresh reader",
+              "observedAction": "Read queue, requirements and source files",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                },
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 446,
+              "cacheRead": 21590,
+              "outputFragmentTokens": 20
+            },
+            {
+              "turn": 3,
+              "messageId": "msg_011ChXi67zmsLEfn3hCkuiRM",
+              "phase": "Fresh reader",
+              "observedAction": "Run public tests",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 18536,
+              "cacheRead": 22036,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 4,
+              "messageId": "msg_011ChXi6U3ndTcdutFGo5Qvq",
+              "phase": "Fresh reader",
+              "observedAction": "Run regressions and check Git history",
+              "category": "Other shell command",
+              "originalCategory": "Other shell command",
+              "invokesTaskCommand": false,
+              "tools": [
+                {
+                  "name": "PowerShell",
+                  "outcome": "returned"
+                }
+              ],
+              "input": 2,
+              "cacheCreation": 991,
+              "cacheRead": 40572,
+              "outputFragmentTokens": 8
+            },
+            {
+              "turn": 5,
+              "messageId": "msg_011ChXi6o13dFCPwMHkNDsWK",
+              "phase": "Fresh reader",
+              "observedAction": "Report evidence and clarity",
+              "category": "No tool call",
+              "originalCategory": "No tool call",
+              "invokesTaskCommand": false,
+              "tools": [],
+              "input": 2,
+              "cacheCreation": 995,
+              "cacheRead": 41563,
+              "outputFragmentTokens": 6
+            }
+          ]
+        }
+      }
+    }
+  }
+}

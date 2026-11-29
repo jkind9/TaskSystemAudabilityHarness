@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 53 in done/):
+Finished, newest first (25 of 54 in done/):
+- [79](done/79_gpt_6_review_of_four_systems_and_the_cost_of_queue.md) GPT-6 review of four systems and the cost of queued coding (2026-11-29 20:43)
 - [78](done/78_compare_a_research_based_harness_candidate_on_cust.md) Compare a research-based harness candidate on custom coding and queues (2026-11-29 19:21)
 - [75](done/75_test_contract_derived_negative_and_regression_test.md) Test contract-derived negative and regression tests on three Study 8 misses (2026-11-29 18:28)
 - [76](done/76_test_a_leaner_routine_coding_startup.md) Test a leaner routine-coding startup (2026-11-29 17:41)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 53 in done/):
 - [63](done/63_verify_the_four_additional_harness_reports.md) Verify the four additional harness reports (2026-11-27)
 - [62](done/62_watch_harness_bug_reports_and_add_fast_smoke_runs.md) Watch harness bug reports and add fast smoke runs (2026-11-27)
 - [61](done/61_refresh_the_queue_at_fresh_session_startup.md) Refresh the queue at fresh session startup (2026-11-27)
-- [60](done/60_reproduce_and_fix_the_harness_queue_report.md) Reproduce and fix the harness queue report (2026-11-27)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 8 in queue/.
 <!-- task.js board: end -->
