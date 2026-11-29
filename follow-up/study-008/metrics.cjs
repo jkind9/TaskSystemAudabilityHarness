@@ -337,7 +337,7 @@ function report(all) {
   return text.join('\n') + '\n';
 }
 
-module.exports = { compact, comparisons, firstQueueChecks, group, matched, summarize, usageOf, report };
+module.exports = { compact, comparisons, firstQueueChecks, group, matched, sourceDiff, structure, summarize, usageOf, report };
 if (require.main === module) {
   const data = collect();
   fs.writeFileSync(path.join(__dirname, 'results.json'), JSON.stringify(data, null, 2) + '\n');

@@ -221,8 +221,8 @@ function queued() {
   return { state, rows };
 }
 
-function reviewFinding(version, receipt) {
-  if (!receipt) return 'No receipt';
+function reviewFinding(version, receipt, skipped) {
+  if (!receipt) return skipped ? 'Skipped (' + skipped + ')' : 'No receipt';
   if (receipt.version !== version || receipt.status !== 'completed' || receipt.stopReason) return 'Incomplete review';
   if (!receipt.unchanged) return 'Implementation changed';
   if (version === 'fault' && receipt.qualified) return 'Seeded defect reproduced';
@@ -233,9 +233,11 @@ function reviewFinding(version, receipt) {
 
 function blindReviews() {
   const folder = path.join(scratch, primary.id + '-continuation'), ready = optional(folder + '-ready.json');
-  return { controls: ready?.controls || null, rows: reviewSchedule().map(({ setup, condition, version }) => {
+  const schedule = reviewSchedule(), state = optional(path.join(folder, 'progress.json'));
+  const skipped = state?.skipped?.find(block => block.repeat === 1 && block.condition === schedule[0].condition)?.reason;
+  return { controls: ready?.controls || null, rows: schedule.map(({ setup, condition, version }) => {
     const id = 'r1-' + condition + '-' + setup, file = path.join(folder, id + '.json'), r = optional(file);
-    return { id, arm: setup, version, finding: reviewFinding(version, r), status: r?.status ?? null,
+    return { id, arm: setup, version, finding: reviewFinding(version, r, skipped), status: r?.status ?? null,
       claim: r?.claim || null, probeHash: r?.probeHash || null, exits: r?.runs || null, unchanged: r?.unchanged ?? null,
       stop: r?.stopReason || r?.error || null, elapsedSeconds: r?.elapsedSeconds ?? null, usage: usageOf(r?.usage),
       receiptHash: r ? fingerprint(file) : null };
@@ -326,7 +328,8 @@ function collect() {
     ledger: ledger(), queued: queued(), blindReviews: blindReviews() };
 }
 
-function replaySample(rows) {
+function replaySample(rows, all = false) {
+  if (all) return rows.filter(row => row.official && row.snapshotMatches);
   const selected = [];
   for (const problem of Object.keys(spec.problems)) for (const arm of spec.arms) {
     const chain = rows.filter(r => r.problem === problem && r.arm === arm && r.official && r.snapshotMatches).sort((a, b) => a.checkpoint - b.checkpoint);
@@ -336,9 +339,9 @@ function replaySample(rows) {
   return selected;
 }
 
-async function replay(rows) {
+async function replay(rows, all = false) {
   const script = path.join(__dirname, 'scbench_grade.py').replace(/^([A-Za-z]):/, (_, drive) => '/mnt/' + drive.toLowerCase()).replaceAll('\\', '/');
-  const selected = replaySample(rows);
+  const selected = replaySample(rows, all);
   for (let i = 0; i < selected.length; i += 3) {
     await Promise.all(selected.slice(i, i + 3).map(async row => {
       const commands = [];
@@ -373,14 +376,14 @@ function report(data) {
     if (ended.length) lines.push('', 'Chains whose later checkpoints were withheld include ' + ended.map(([p, why]) => p + ' (' + why + ')').join(', ') + '.');
   }
   const phaseNames = ['Original local fixtures', 'SlopCodeBench', 'Three-job coding queues', 'Blind reviews and further local fixtures'];
-  lines.push('', '## Shared six-hour ledger', '', '| Phase | Returned model cases | Complete meters | Raw tokens observed | CLI USD observed |',
+  lines.push('', '## Original three-setup study ledger', '', '| Phase | Returned model cases | Complete meters | Raw tokens observed | CLI USD observed |',
     '| --- | ---: | ---: | ---: | ---: |');
   data.ledger.phases.forEach((p, i) => lines.push('| ' + [phaseNames[i], p.returnedModelCases, p.completeMeters,
     display(p.observedTokens), display(p.observedUsd)].join(' | ') + ' |'));
   lines.push('| **Total** | ' + [data.ledger.returnedModelCases, data.ledger.completeMeters, display(data.ledger.observedTokens),
     display(data.ledger.observedUsd)].join(' | ') + ' |', '',
     'Each returned model case appears once, including every metered role. The spending guard has allocated $' +
-    display(data.ledger.netGuardCharge) + ' from the $15 allowance. Partial meters reserve the full case ceiling. The original guard also reserved $1.20 for a verified administrative deferral with zero model calls. The final continuation reconciles that reservation. CLI USD is the client’s estimate on the signed-in subscription.');
+    display(data.ledger.netGuardCharge) + ' for the original phases of the $15 allowance. Partial meters reserve the full case ceiling. The original guard also reserved $1.20 for a verified administrative deferral with zero model calls. The final continuation reconciles that reservation. CLI USD is the client’s estimate on the signed-in subscription. [Combined spending and tokens including the four-way trial](../study-009/RESULTS.md#shared-six-hour-usage)');
   lines.push('', 'A strict pass requires every collected official check. The isolated rate grades the current checkpoint. The core rate grades its core checks. Earlier checks recur on later changes. A test count therefore describes check executions, not independent examples.',
     '', '## Measured checkpoints', '', '| Measure | Stock | Deployed | Superpowers |', '| --- | ---: | ---: | ---: |');
   const row = (label, fn) => lines.push('| ' + [label, ...spec.arms.map(a => fn(data.byArm[a]))].join(' | ') + ' |');
@@ -461,9 +464,10 @@ function report(data) {
   return lines.join('\n') + '\n';
 }
 
-module.exports = { checkpointTable, confirmedRegressions, equalOutcomes, footprint, gradeReplay, median, missedChecks, pairedEffects, replaySample, reviewFinding, summary, testNames, transitions };
+module.exports = { checkpointTable, confirmedRegressions, equalOutcomes, footprint, gradeReplay, ledger, median, missedChecks, pairedEffects, replaySample, reviewFinding, summary, testNames, transitions };
 async function main() {
-  if (process.argv.includes('--replay')) await replay(collect().rows);
+  const all = process.argv.includes('--replay-all');
+  if (all || process.argv.includes('--replay')) await replay(collect().rows, all);
   const data = collect();
   fs.writeFileSync(path.join(__dirname, 'scb-results.json'), JSON.stringify(data, null, 2) + '\n');
   fs.writeFileSync(path.join(__dirname, 'SLOPCODE.md'), report(data));

@@ -5,7 +5,14 @@
 
 In progress: none.
 
-Finished, newest first (25 of 36 in done/):
+Finished, newest first (25 of 53 in done/):
+- [78](done/78_compare_a_research_based_harness_candidate_on_cust.md) Compare a research-based harness candidate on custom coding and queues (2026-11-29 19:21)
+- [75](done/75_test_contract_derived_negative_and_regression_test.md) Test contract-derived negative and regression tests on three Study 8 misses (2026-11-29 18:28)
+- [76](done/76_test_a_leaner_routine_coding_startup.md) Test a leaner routine-coding startup (2026-11-29 17:41)
+- [72](done/72_compare_stock_claude_the_deployed_harness_and_supe.md) Compare stock Claude, the deployed harness and Superpowers across coding and queue work (2026-11-29 17:23)
+- [77](done/77_measure_which_turns_cost_tokens_and_test_shorter_p.md) Measure which turns cost tokens and test shorter-prompt and fewer-bookkeeping treatments (2026-11-29 17:07)
+- [74](done/74_test_saving_each_numerical_result_with_its_project.md) Test saving each numerical result with its project path when a queue job finishes (2026-11-29 17:05)
+- [73](done/73_test_delivering_the_newest_owner_steer_before_the_.md) Test delivering the newest owner steer before the board cursor advances (2026-11-29 17:00)
 - [71](done/71_use_the_wide_eyed_octopus_for_the_readme_cover.md) Use the wide-eyed octopus for the README cover (2026-11-28 00:25)
 - [70](done/70_place_the_approved_octopus_cover_in_the_root_readm.md) Place the approved octopus cover in the root README (2026-11-27 23:47)
 - [56](done/56_prepare_the_next_coding_and_queue_tests_offline.md) Prepare the next coding and queue tests offline (2026-11-27 15:28)
@@ -14,23 +21,16 @@ Finished, newest first (25 of 36 in done/):
 - [53](done/53_name_the_regression_test_and_commit_in_each_record.md) Name the regression test and commit in each record (2026-11-27 14:21)
 - [52](done/52_freeze_the_everyday_stock_and_pure_ecc_profiles.md) Freeze the everyday, stock and pure ECC profiles (2026-11-27 14:13)
 - [51](done/51_organise_the_study_worktrees_and_finalise_the_next.md) Organise the study worktrees and finalise the next harness plan (2026-11-27 13:33)
-- [59](done/59_refresh_dev_documentation_and_retire_study_worktre.md) Refresh dev documentation and retire study worktrees (2026-11-27)
-- [58](done/58_help_fresh_queue_workers_join_and_take_over.md) Help fresh queue workers join and take over (2026-11-27)
-- [57](done/57_measure_routine_coding_records_and_plain_english.md) Measure routine coding, records and plain English (2026-11-27)
-- [39](done/39_refresh_status_after_an_interrupted_board_publicat.md) Refresh status after an interrupted board publication (2026-11-26 22:50)
-- [38](done/38_update_the_shared_session_page_by_change_and_repor.md) Update the shared session page by change and report only new status (2026-11-26 22:35)
-- [37](done/37_use_the_shared_project_board_for_queue_planning_an.md) Use the shared project board for queue planning and status (2026-11-26 20:55)
-- [36](done/36_parallel_queue_items_in_one_session.md) Parallel queue items in one session (2026-11-25 14:47)
-- [35](done/35_study_graders_failed_references_stop_the_grade_eve.md) Study graders: failed references stop the grade, every attempt audited, steering rubric fixed, archives re-graded (audit fix 8) (2026-11-25 14:34)
-- [34](done/34_queue_crash_safety_one_change_per_item_at_a_time_a.md) Queue crash safety, one change per item at a time, and the lane (audit fixes 4-6) (2026-11-25 14:17)
-- [33](done/33_queue_readiness_rule_and_committed_evidence_before.md) Queue readiness rule and committed evidence before release (audit fixes 2 and 3) (2026-11-25 14:04)
-- [32](done/32_queue_end_goal_launch_check_and_handover_audit_fix.md) Queue end goal, launch check and handover (audit fixes 1 and 7) (2026-11-25 13:58)
-- [30](done/30_queue_review_fixes_finish_lists_only_its_own_files.md) Queue review fixes: finish lists only its own files, no self-accepted proposals, no brief while proposals wait, dependencies that need a result (2026-11-25 11:09)
-- [29](done/29_queue_integrity_one_claim_per_item_finish_closes_o.md) Queue integrity: one claim per item, finish closes only its own item, a retried finish adds no second row, adopt moves the claim (2026-11-25 11:02)
-- [28](done/28_queue_steering_by_message_proposals_from_a_paralle.md) Queue steering by message: proposals from a parallel session, re-ranking, questions; trial compaction against a fresh worker per item (2026-11-25 10:57)
-- [27](done/27_queue_sessions_never_wait_on_the_owner_for_an_answ.md) Queue sessions never wait on the owner for an answer (2026-11-25 08:41)
-- [26](done/26_merge_every_harness_branch_into_a_dev_branch_and_t.md) Merge every harness branch into a dev branch and test it (2026-11-25 08:33)
-- [24](done/24_verify_and_fix_the_seven_harness_audit_findings.md) Verify and fix the seven harness audit findings (2026-11-24 19:01)
+- [69](done/69_use_the_octopus_clerk_for_the_readme_cover.md) Use the octopus clerk for the README cover (2026-11-27)
+- [68](done/68_style_the_harness_readme.md) Style the harness README (2026-11-27)
+- [67](done/67_show_the_new_queue_session_document.md) Show the new queue session document (2026-11-27)
+- [66](done/66_protect_running_bash_scripts_from_edits.md) Protect running Bash scripts from edits (2026-11-27)
+- [65](done/65_verify_two_sequential_queue_plans.md) Verify two sequential queue plans (2026-11-27)
+- [64](done/64_compare_six_one_minute_harness_smoke_runs.md) Compare six one-minute harness smoke runs (2026-11-27)
+- [63](done/63_verify_the_four_additional_harness_reports.md) Verify the four additional harness reports (2026-11-27)
+- [62](done/62_watch_harness_bug_reports_and_add_fast_smoke_runs.md) Watch harness bug reports and add fast smoke runs (2026-11-27)
+- [61](done/61_refresh_the_queue_at_fresh_session_startup.md) Refresh the queue at fresh session startup (2026-11-27)
+- [60](done/60_reproduce_and_fix_the_harness_queue_report.md) Reproduce and fix the harness queue report (2026-11-27)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 8 in queue/.
 <!-- task.js board: end -->

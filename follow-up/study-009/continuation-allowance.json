@@ -1,0 +1,8 @@
+{
+  "id": "study8-four-arm-candidate-20261129-run-d164eba46de1",
+  "deadline": 1795983111768,
+  "sharedCapUsd": 15,
+  "fourWayGuardChargeUsd": 2.2224727399999997,
+  "limitForOriginalPhasesUsd": 12.77752726,
+  "reason": "The original runner calculates the other phase charges and revalidates its administrative credit."
+}

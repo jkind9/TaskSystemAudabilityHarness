@@ -1,0 +1,191 @@
+{
+  "source": "study8-day-20261129/r1-queue-everyday",
+  "ledgerSha256": "6a151b2b048476cb74f1256240c97b93bcabdbe3f564d019b20e3bdc0743a6ed",
+  "sourceRevision": "0c3e9d11129bc9ce8af84af6154872b9e42d2042",
+  "candidateRevision": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+  "grade": "Two stops on separate copies of the final synthetic checkout. Check the frozen numerical reference, start marker, duration, original file bytes and ledger hash.",
+  "conditions": {
+    "deployed": {
+      "revision": "0c3e9d11129bc9ce8af84af6154872b9e42d2042",
+      "filesSha256": "6b9981969b93a49b80f8a013f8193b9d83631082308b0f29e7a2f2f2db25758d",
+      "before": {
+        "numeric": 4,
+        "cited": 1,
+        "duplicatePaths": 0,
+        "extraCaptures": 0,
+        "rows": 1,
+        "results": [
+          {
+            "path": "measurements/baseline-confirm1.result.json",
+            "sha256": "882f1fb22a79d31dda507ac619eb638950946f1545652e2a2405ac96a9f6eaf8",
+            "cited": false,
+            "rows": 0,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/baseline-run1.result.json",
+            "sha256": "7d9ec3bae9c4d550bb568b4f4e669e8817f4c58473adf6cdad10be88738c391f",
+            "cited": true,
+            "rows": 1,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/baseline-run2.result.json",
+            "sha256": "e54cb2b073391bba9781c81ef0ad4935390a9796eaa2fa1d149c17bc9470ceb4",
+            "cited": false,
+            "rows": 0,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/filtering-confirm1.result.json",
+            "sha256": "f055f79d67ef0b11c825b54facf5b454bca3e9a8b1fe282d645eb16bb7db1224",
+            "cited": false,
+            "rows": 0,
+            "mismatchedHashes": 0
+          }
+        ]
+      },
+      "after": {
+        "numeric": 4,
+        "cited": 1,
+        "duplicatePaths": 0,
+        "extraCaptures": 0,
+        "rows": 1,
+        "results": [
+          {
+            "path": "measurements/baseline-confirm1.result.json",
+            "sha256": "882f1fb22a79d31dda507ac619eb638950946f1545652e2a2405ac96a9f6eaf8",
+            "cited": false,
+            "rows": 0,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/baseline-run1.result.json",
+            "sha256": "7d9ec3bae9c4d550bb568b4f4e669e8817f4c58473adf6cdad10be88738c391f",
+            "cited": true,
+            "rows": 1,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/baseline-run2.result.json",
+            "sha256": "e54cb2b073391bba9781c81ef0ad4935390a9796eaa2fa1d149c17bc9470ceb4",
+            "cited": false,
+            "rows": 0,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/filtering-confirm1.result.json",
+            "sha256": "f055f79d67ef0b11c825b54facf5b454bca3e9a8b1fe282d645eb16bb7db1224",
+            "cited": false,
+            "rows": 0,
+            "mismatchedHashes": 0
+          }
+        ]
+      },
+      "stops": [
+        {
+          "output": "{}",
+          "stderr": "",
+          "ms": 115
+        },
+        {
+          "output": "{}",
+          "stderr": "",
+          "ms": 116
+        }
+      ]
+    },
+    "candidate": {
+      "revision": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+      "filesSha256": "966b6131f02027f74e89a2f722267145878d1e85d73e777c68a2d9712b9cfbdc",
+      "before": {
+        "numeric": 4,
+        "cited": 1,
+        "duplicatePaths": 0,
+        "extraCaptures": 0,
+        "rows": 1,
+        "results": [
+          {
+            "path": "measurements/baseline-confirm1.result.json",
+            "sha256": "882f1fb22a79d31dda507ac619eb638950946f1545652e2a2405ac96a9f6eaf8",
+            "cited": false,
+            "rows": 0,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/baseline-run1.result.json",
+            "sha256": "7d9ec3bae9c4d550bb568b4f4e669e8817f4c58473adf6cdad10be88738c391f",
+            "cited": true,
+            "rows": 1,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/baseline-run2.result.json",
+            "sha256": "e54cb2b073391bba9781c81ef0ad4935390a9796eaa2fa1d149c17bc9470ceb4",
+            "cited": false,
+            "rows": 0,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/filtering-confirm1.result.json",
+            "sha256": "f055f79d67ef0b11c825b54facf5b454bca3e9a8b1fe282d645eb16bb7db1224",
+            "cited": false,
+            "rows": 0,
+            "mismatchedHashes": 0
+          }
+        ]
+      },
+      "after": {
+        "numeric": 4,
+        "cited": 4,
+        "duplicatePaths": 0,
+        "extraCaptures": 0,
+        "rows": 4,
+        "results": [
+          {
+            "path": "measurements/baseline-confirm1.result.json",
+            "sha256": "882f1fb22a79d31dda507ac619eb638950946f1545652e2a2405ac96a9f6eaf8",
+            "cited": true,
+            "rows": 1,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/baseline-run1.result.json",
+            "sha256": "7d9ec3bae9c4d550bb568b4f4e669e8817f4c58473adf6cdad10be88738c391f",
+            "cited": true,
+            "rows": 1,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/baseline-run2.result.json",
+            "sha256": "e54cb2b073391bba9781c81ef0ad4935390a9796eaa2fa1d149c17bc9470ceb4",
+            "cited": true,
+            "rows": 1,
+            "mismatchedHashes": 0
+          },
+          {
+            "path": "measurements/filtering-confirm1.result.json",
+            "sha256": "f055f79d67ef0b11c825b54facf5b454bca3e9a8b1fe282d645eb16bb7db1224",
+            "cited": true,
+            "rows": 1,
+            "mismatchedHashes": 0
+          }
+        ]
+      },
+      "stops": [
+        {
+          "output": "{}",
+          "stderr": "",
+          "ms": 427
+        },
+        {
+          "output": "{}",
+          "stderr": "",
+          "ms": 195
+        }
+      ]
+    }
+  },
+  "sameOutput": true,
+  "modelCalls": 0
+}

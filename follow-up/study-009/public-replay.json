@@ -1,0 +1,44 @@
+{
+  "run": "study8-four-arm-candidate-20261129-run-d164eba46de1",
+  "candidate": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+  "decision": "completed",
+  "canonicalGradeSha256": "769a96543b418941de93249f0b3e3cded3b1313b811d6829f7d1bee5747c81dc",
+  "arms": {
+    "stock": {
+      "status": "matched",
+      "matching": 33,
+      "total": 33,
+      "changed": {},
+      "snapshotSha256": "1f5257906d14f0f07486489deab2981c780e1a7c2d4c0a7e6c9b0df52d07bda7",
+      "originalGradeSha256": "d206c4ea68ffcc34d412731538e61801ff760d8881c4747579a03beeef5c0a89",
+      "replayGradeSha256": "773169b8c43a80230584461dab65414e384d1462d5330e5bb0919bb8a04fb7ea"
+    },
+    "everyday": {
+      "status": "matched",
+      "matching": 33,
+      "total": 33,
+      "changed": {},
+      "snapshotSha256": "b51ace5c8266c7246383840eec0e563c0bdce92dc965bbdfc7584722e0060a78",
+      "originalGradeSha256": "0338e6e14d89e3019675a493dcd3522f510becc5e1dd8b86a5461a940fc64c2d",
+      "replayGradeSha256": "8f105f8536881a45301d723d76d156558ef0994ed0e128d759850ed98a2096fc"
+    },
+    "candidate": {
+      "status": "matched",
+      "matching": 33,
+      "total": 33,
+      "changed": {},
+      "snapshotSha256": "dedeb6659c2de087a5f2d29beaccb51599420eab4d3ca17d3e0086bd233f2b0b",
+      "originalGradeSha256": "357a1a0fb4984b5ae50ecbd4974e253c9fd5ac03b64acaf3e29fbfbfaf776431",
+      "replayGradeSha256": "23b78755fd7cc6822fa3a680f40bcaebaeec313e34ca374a3345215bcfa515e9"
+    },
+    "superpowers-windows": {
+      "status": "matched",
+      "matching": 33,
+      "total": 33,
+      "changed": {},
+      "snapshotSha256": "0a0a5f168aead5764103ddc0bb371cd3c88113a368ee5d4c2f83cb936a2a6b3d",
+      "originalGradeSha256": "f75ef577bf4e41c05c1b2d55365855bc018aac326a2e18a0c957d04a7a3a9248",
+      "replayGradeSha256": "f361cfdd590d1ccbc8d21be1e24166a7c1caf24d90882f87f3067414af277f43"
+    }
+  }
+}

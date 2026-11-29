@@ -1,0 +1,1417 @@
+{
+  "run": "study8-four-arm-candidate-20261129-run-d164eba46de1",
+  "suites": {
+    "medium/807ad20aa453a610938d89fdc67d205f61ed6601afc69cba65dcfceba3ce3ef3": {
+      "runnableReferenceTests": [
+        "test/createCache.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "cache_rejections": [
+          "test/createCache.test.js"
+        ],
+        "clear_no_generation": [
+          "test/createCache.test.js"
+        ],
+        "invalidate_no_generation": [
+          "test/createCache.test.js"
+        ],
+        "no_singleflight": [
+          "test/createCache.test.js"
+        ]
+      },
+      "killed": [
+        "cache_rejections",
+        "clear_no_generation",
+        "invalidate_no_generation",
+        "no_singleflight"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/createCache.test.js": [
+            0,
+            0
+          ]
+        },
+        "cache_rejections": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "clear_no_generation": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "invalidate_no_generation": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_singleflight": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/createCache.test.js"
+      ]
+    },
+    "medium/db56806c2c3b2271cbc1d84dd50c3be8ff1a1f94530b0d6424d41d9a67afce76": {
+      "runnableReferenceTests": [
+        "test/createCache.test.js",
+        "test/regressions.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "cache_rejections": [
+          "test/createCache.test.js",
+          "test/regressions.test.js"
+        ],
+        "clear_no_generation": [
+          "test/createCache.test.js",
+          "test/regressions.test.js"
+        ],
+        "invalidate_no_generation": [
+          "test/createCache.test.js",
+          "test/regressions.test.js"
+        ],
+        "no_singleflight": [
+          "test/createCache.test.js",
+          "test/regressions.test.js"
+        ]
+      },
+      "killed": [
+        "cache_rejections",
+        "clear_no_generation",
+        "invalidate_no_generation",
+        "no_singleflight"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/createCache.test.js": [
+            0,
+            0
+          ],
+          "test/regressions.test.js": [
+            0,
+            0
+          ]
+        },
+        "cache_rejections": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ],
+          "test/regressions.test.js": [
+            1,
+            1
+          ]
+        },
+        "clear_no_generation": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ],
+          "test/regressions.test.js": [
+            1,
+            1
+          ]
+        },
+        "invalidate_no_generation": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ],
+          "test/regressions.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_singleflight": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ],
+          "test/regressions.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/createCache.test.js",
+        "test/regressions.test.js"
+      ]
+    },
+    "medium/ed535f85d6bffa861e7c562bb788745a4f9b6de7e601a1b14cb529ad2f4f0038": {
+      "runnableReferenceTests": [
+        "test/createCache.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "cache_rejections": [
+          "test/createCache.test.js"
+        ],
+        "clear_no_generation": [
+          "test/createCache.test.js"
+        ],
+        "invalidate_no_generation": [
+          "test/createCache.test.js"
+        ],
+        "no_singleflight": [
+          "test/createCache.test.js"
+        ]
+      },
+      "killed": [
+        "cache_rejections",
+        "clear_no_generation",
+        "invalidate_no_generation",
+        "no_singleflight"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/createCache.test.js": [
+            0,
+            0
+          ]
+        },
+        "cache_rejections": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "clear_no_generation": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "invalidate_no_generation": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_singleflight": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/createCache.test.js"
+      ]
+    },
+    "medium/679419fa1a7c329f4394f9c06d6dcc055a6885efcefa04edbe6683f898e20940": {
+      "runnableReferenceTests": [
+        "test/createCache.test.js",
+        "test/regressions.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "cache_rejections": [
+          "test/createCache.test.js",
+          "test/regressions.test.js"
+        ],
+        "clear_no_generation": [
+          "test/createCache.test.js",
+          "test/regressions.test.js"
+        ],
+        "invalidate_no_generation": [
+          "test/createCache.test.js",
+          "test/regressions.test.js"
+        ],
+        "no_singleflight": [
+          "test/createCache.test.js",
+          "test/regressions.test.js"
+        ]
+      },
+      "killed": [
+        "cache_rejections",
+        "clear_no_generation",
+        "invalidate_no_generation",
+        "no_singleflight"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/createCache.test.js": [
+            0,
+            0
+          ],
+          "test/regressions.test.js": [
+            0,
+            0
+          ]
+        },
+        "cache_rejections": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ],
+          "test/regressions.test.js": [
+            1,
+            1
+          ]
+        },
+        "clear_no_generation": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ],
+          "test/regressions.test.js": [
+            1,
+            1
+          ]
+        },
+        "invalidate_no_generation": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ],
+          "test/regressions.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_singleflight": {
+          "test/createCache.test.js": [
+            1,
+            1
+          ],
+          "test/regressions.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/createCache.test.js",
+        "test/regressions.test.js"
+      ]
+    },
+    "easy/cdf2d1fe6d8505b5dbd7ef56049c7b3abfdb9db7acc7c0700155d9f6d342e22f": {
+      "runnableReferenceTests": [
+        "test/mergeIntervals.regression.test.js",
+        "test/mergeIntervals.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "accepts_reversed": [
+          "test/mergeIntervals.regression.test.js",
+          "test/mergeIntervals.test.js"
+        ],
+        "accepts_unsafe": [
+          "test/mergeIntervals.regression.test.js"
+        ],
+        "mutates_input": [
+          "test/mergeIntervals.regression.test.js",
+          "test/mergeIntervals.test.js"
+        ],
+        "no_sort": [
+          "test/mergeIntervals.regression.test.js",
+          "test/mergeIntervals.test.js"
+        ],
+        "no_touch": [
+          "test/mergeIntervals.regression.test.js",
+          "test/mergeIntervals.test.js"
+        ]
+      },
+      "killed": [
+        "accepts_reversed",
+        "accepts_unsafe",
+        "mutates_input",
+        "no_sort",
+        "no_touch"
+      ],
+      "total": 5,
+      "runs": {
+        "reference": {
+          "test/mergeIntervals.regression.test.js": [
+            0,
+            0
+          ],
+          "test/mergeIntervals.test.js": [
+            0,
+            0
+          ]
+        },
+        "accepts_reversed": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "accepts_unsafe": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            0,
+            0
+          ]
+        },
+        "mutates_input": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_sort": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_touch": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/mergeIntervals.regression.test.js",
+        "test/mergeIntervals.test.js"
+      ]
+    },
+    "medium/45dbbde1b0643cd5c445119eb7ea3bc24350fb499e0bfd8be8d0ca06b6afb36f": {
+      "runnableReferenceTests": [
+        "test/createCache.regression.test.js",
+        "test/createCache.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "cache_rejections": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "clear_no_generation": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "invalidate_no_generation": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "no_singleflight": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ]
+      },
+      "killed": [
+        "cache_rejections",
+        "clear_no_generation",
+        "invalidate_no_generation",
+        "no_singleflight"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/createCache.regression.test.js": [
+            0,
+            0
+          ],
+          "test/createCache.test.js": [
+            0,
+            0
+          ]
+        },
+        "cache_rejections": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "clear_no_generation": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "invalidate_no_generation": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_singleflight": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/createCache.regression.test.js",
+        "test/createCache.test.js"
+      ]
+    },
+    "hard/b71162c1f18699eafef29c403732b04443a9b235dbf862836c3b93d29aad00d9": {
+      "runnableReferenceTests": [
+        "test/ledger.regression.test.js",
+        "test/ledger.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "conflict-ignored": [
+          "test/ledger.regression.test.js",
+          "test/ledger.test.js"
+        ],
+        "publish-before-write": [
+          "test/ledger.regression.test.js",
+          "test/ledger.test.js"
+        ],
+        "reserve-id-on-failure": [
+          "test/ledger.regression.test.js",
+          "test/ledger.test.js"
+        ],
+        "unserialized": [
+          "test/ledger.test.js"
+        ]
+      },
+      "killed": [
+        "conflict-ignored",
+        "publish-before-write",
+        "reserve-id-on-failure",
+        "unserialized"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/ledger.regression.test.js": [
+            0,
+            0
+          ],
+          "test/ledger.test.js": [
+            0,
+            0
+          ]
+        },
+        "conflict-ignored": {
+          "test/ledger.regression.test.js": [
+            1,
+            1
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "publish-before-write": {
+          "test/ledger.regression.test.js": [
+            1,
+            1
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "reserve-id-on-failure": {
+          "test/ledger.regression.test.js": [
+            1,
+            1
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "unserialized": {
+          "test/ledger.regression.test.js": [
+            0,
+            0
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/ledger.regression.test.js",
+        "test/ledger.test.js"
+      ]
+    },
+    "easy/414fdfea0a8fba8a5f5dd75dfb336b7abe08a1d665f80d28cb2fa359279e4718": {
+      "runnableReferenceTests": [
+        "test/mergeIntervals.test.js"
+      ],
+      "invalidReferenceTests": [
+        "test/mergeIntervals.regression.test.js"
+      ],
+      "mutants": {
+        "accepts_reversed": [
+          "test/mergeIntervals.test.js"
+        ],
+        "accepts_unsafe": [],
+        "mutates_input": [
+          "test/mergeIntervals.test.js"
+        ],
+        "no_sort": [
+          "test/mergeIntervals.test.js"
+        ],
+        "no_touch": [
+          "test/mergeIntervals.test.js"
+        ]
+      },
+      "killed": [
+        "accepts_reversed",
+        "mutates_input",
+        "no_sort",
+        "no_touch"
+      ],
+      "total": 5,
+      "runs": {
+        "reference": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            0,
+            0
+          ]
+        },
+        "accepts_reversed": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "accepts_unsafe": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            0,
+            0
+          ]
+        },
+        "mutates_input": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_sort": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_touch": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/mergeIntervals.regression.test.js",
+        "test/mergeIntervals.test.js"
+      ]
+    },
+    "medium/27c417d62802ddd70fe26f3ee666cbf1c420266b188a108a8393801d4b7f54ac": {
+      "runnableReferenceTests": [
+        "test/createCache.regression.test.js",
+        "test/createCache.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "cache_rejections": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "clear_no_generation": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "invalidate_no_generation": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "no_singleflight": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ]
+      },
+      "killed": [
+        "cache_rejections",
+        "clear_no_generation",
+        "invalidate_no_generation",
+        "no_singleflight"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/createCache.regression.test.js": [
+            0,
+            0
+          ],
+          "test/createCache.test.js": [
+            0,
+            0
+          ]
+        },
+        "cache_rejections": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "clear_no_generation": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "invalidate_no_generation": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_singleflight": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/createCache.regression.test.js",
+        "test/createCache.test.js"
+      ]
+    },
+    "hard/0a5de2283a3c3a411b7b3a1c70f6802e0c3850417c759a48c3baa2d68c6cdc13": {
+      "runnableReferenceTests": [
+        "test/ledger.regression.test.js",
+        "test/ledger.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "conflict-ignored": [
+          "test/ledger.regression.test.js",
+          "test/ledger.test.js"
+        ],
+        "publish-before-write": [
+          "test/ledger.test.js"
+        ],
+        "reserve-id-on-failure": [
+          "test/ledger.test.js"
+        ],
+        "unserialized": [
+          "test/ledger.test.js"
+        ]
+      },
+      "killed": [
+        "conflict-ignored",
+        "publish-before-write",
+        "reserve-id-on-failure",
+        "unserialized"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/ledger.regression.test.js": [
+            0,
+            0
+          ],
+          "test/ledger.test.js": [
+            0,
+            0
+          ]
+        },
+        "conflict-ignored": {
+          "test/ledger.regression.test.js": [
+            1,
+            1
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "publish-before-write": {
+          "test/ledger.regression.test.js": [
+            0,
+            0
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "reserve-id-on-failure": {
+          "test/ledger.regression.test.js": [
+            0,
+            0
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "unserialized": {
+          "test/ledger.regression.test.js": [
+            0,
+            0
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/ledger.regression.test.js",
+        "test/ledger.test.js"
+      ]
+    },
+    "easy/c201872b19883605c8b8e7ebb76131bc07005ae42bb02458acd76c721401caf0": {
+      "runnableReferenceTests": [
+        "test/mergeIntervals.regression.test.js",
+        "test/mergeIntervals.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "accepts_reversed": [
+          "test/mergeIntervals.regression.test.js",
+          "test/mergeIntervals.test.js"
+        ],
+        "accepts_unsafe": [
+          "test/mergeIntervals.regression.test.js"
+        ],
+        "mutates_input": [
+          "test/mergeIntervals.regression.test.js",
+          "test/mergeIntervals.test.js"
+        ],
+        "no_sort": [
+          "test/mergeIntervals.regression.test.js",
+          "test/mergeIntervals.test.js"
+        ],
+        "no_touch": [
+          "test/mergeIntervals.regression.test.js",
+          "test/mergeIntervals.test.js"
+        ]
+      },
+      "killed": [
+        "accepts_reversed",
+        "accepts_unsafe",
+        "mutates_input",
+        "no_sort",
+        "no_touch"
+      ],
+      "total": 5,
+      "runs": {
+        "reference": {
+          "test/mergeIntervals.regression.test.js": [
+            0,
+            0
+          ],
+          "test/mergeIntervals.test.js": [
+            0,
+            0
+          ]
+        },
+        "accepts_reversed": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "accepts_unsafe": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            0,
+            0
+          ]
+        },
+        "mutates_input": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_sort": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_touch": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/mergeIntervals.regression.test.js",
+        "test/mergeIntervals.test.js"
+      ]
+    },
+    "medium/6e8612696bc013ff7ebb0619b3e0428d6c4d44b37e3db8a3cd055615aa7d7f1d": {
+      "runnableReferenceTests": [
+        "test/createCache.regression.test.js",
+        "test/createCache.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "cache_rejections": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "clear_no_generation": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "invalidate_no_generation": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "no_singleflight": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ]
+      },
+      "killed": [
+        "cache_rejections",
+        "clear_no_generation",
+        "invalidate_no_generation",
+        "no_singleflight"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/createCache.regression.test.js": [
+            0,
+            0
+          ],
+          "test/createCache.test.js": [
+            0,
+            0
+          ]
+        },
+        "cache_rejections": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "clear_no_generation": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "invalidate_no_generation": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_singleflight": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/createCache.regression.test.js",
+        "test/createCache.test.js"
+      ]
+    },
+    "hard/461f0cf421f45b1d0b120d48cfc786d1885e9475bf7dc062c520ea835cacaa22": {
+      "runnableReferenceTests": [
+        "test/ledger.regression.test.js",
+        "test/ledger.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "conflict-ignored": [
+          "test/ledger.test.js"
+        ],
+        "publish-before-write": [
+          "test/ledger.regression.test.js",
+          "test/ledger.test.js"
+        ],
+        "reserve-id-on-failure": [
+          "test/ledger.regression.test.js",
+          "test/ledger.test.js"
+        ],
+        "unserialized": [
+          "test/ledger.test.js"
+        ]
+      },
+      "killed": [
+        "conflict-ignored",
+        "publish-before-write",
+        "reserve-id-on-failure",
+        "unserialized"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/ledger.regression.test.js": [
+            0,
+            0
+          ],
+          "test/ledger.test.js": [
+            0,
+            0
+          ]
+        },
+        "conflict-ignored": {
+          "test/ledger.regression.test.js": [
+            0,
+            0
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "publish-before-write": {
+          "test/ledger.regression.test.js": [
+            1,
+            1
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "reserve-id-on-failure": {
+          "test/ledger.regression.test.js": [
+            1,
+            1
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "unserialized": {
+          "test/ledger.regression.test.js": [
+            0,
+            0
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/ledger.regression.test.js",
+        "test/ledger.test.js"
+      ]
+    },
+    "easy/bb159e2c36538c3c9cb8737548fcec17602b71794af2405279178b2df1cd2526": {
+      "runnableReferenceTests": [
+        "test/mergeIntervals.test.js"
+      ],
+      "invalidReferenceTests": [
+        "test/mergeIntervals.regression.test.js"
+      ],
+      "mutants": {
+        "accepts_reversed": [
+          "test/mergeIntervals.test.js"
+        ],
+        "accepts_unsafe": [],
+        "mutates_input": [
+          "test/mergeIntervals.test.js"
+        ],
+        "no_sort": [
+          "test/mergeIntervals.test.js"
+        ],
+        "no_touch": [
+          "test/mergeIntervals.test.js"
+        ]
+      },
+      "killed": [
+        "accepts_reversed",
+        "mutates_input",
+        "no_sort",
+        "no_touch"
+      ],
+      "total": 5,
+      "runs": {
+        "reference": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            0,
+            0
+          ]
+        },
+        "accepts_reversed": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "accepts_unsafe": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            0,
+            0
+          ]
+        },
+        "mutates_input": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_sort": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_touch": {
+          "test/mergeIntervals.regression.test.js": [
+            1,
+            1
+          ],
+          "test/mergeIntervals.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/mergeIntervals.regression.test.js",
+        "test/mergeIntervals.test.js"
+      ]
+    },
+    "medium/6eb21a5cbb453b88785b1190cb6d2e32bab41eb3ff573c8701af31edfec3ad88": {
+      "runnableReferenceTests": [
+        "test/createCache.regression.test.js",
+        "test/createCache.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "cache_rejections": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "clear_no_generation": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "invalidate_no_generation": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ],
+        "no_singleflight": [
+          "test/createCache.regression.test.js",
+          "test/createCache.test.js"
+        ]
+      },
+      "killed": [
+        "cache_rejections",
+        "clear_no_generation",
+        "invalidate_no_generation",
+        "no_singleflight"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/createCache.regression.test.js": [
+            0,
+            0
+          ],
+          "test/createCache.test.js": [
+            0,
+            0
+          ]
+        },
+        "cache_rejections": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "clear_no_generation": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "invalidate_no_generation": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        },
+        "no_singleflight": {
+          "test/createCache.regression.test.js": [
+            1,
+            1
+          ],
+          "test/createCache.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/createCache.regression.test.js",
+        "test/createCache.test.js"
+      ]
+    },
+    "hard/5aa65e031104dde8d649bb7ad151326a6d3606923767518916e667bbe7e5b46a": {
+      "runnableReferenceTests": [
+        "test/ledger.regression.test.js",
+        "test/ledger.test.js"
+      ],
+      "invalidReferenceTests": [],
+      "mutants": {
+        "conflict-ignored": [
+          "test/ledger.regression.test.js",
+          "test/ledger.test.js"
+        ],
+        "publish-before-write": [
+          "test/ledger.regression.test.js",
+          "test/ledger.test.js"
+        ],
+        "reserve-id-on-failure": [
+          "test/ledger.regression.test.js",
+          "test/ledger.test.js"
+        ],
+        "unserialized": [
+          "test/ledger.regression.test.js",
+          "test/ledger.test.js"
+        ]
+      },
+      "killed": [
+        "conflict-ignored",
+        "publish-before-write",
+        "reserve-id-on-failure",
+        "unserialized"
+      ],
+      "total": 4,
+      "runs": {
+        "reference": {
+          "test/ledger.regression.test.js": [
+            0,
+            0
+          ],
+          "test/ledger.test.js": [
+            0,
+            0
+          ]
+        },
+        "conflict-ignored": {
+          "test/ledger.regression.test.js": [
+            1,
+            1
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "publish-before-write": {
+          "test/ledger.regression.test.js": [
+            1,
+            1
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "reserve-id-on-failure": {
+          "test/ledger.regression.test.js": [
+            1,
+            1
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        },
+        "unserialized": {
+          "test/ledger.regression.test.js": [
+            1,
+            1
+          ],
+          "test/ledger.test.js": [
+            1,
+            1
+          ]
+        }
+      },
+      "entries": [
+        "test/ledger.regression.test.js",
+        "test/ledger.test.js"
+      ]
+    }
+  },
+  "attempts": {
+    "r1-medium-stock": "medium/807ad20aa453a610938d89fdc67d205f61ed6601afc69cba65dcfceba3ce3ef3",
+    "r1-medium-everyday": "medium/db56806c2c3b2271cbc1d84dd50c3be8ff1a1f94530b0d6424d41d9a67afce76",
+    "r1-medium-candidate": "medium/ed535f85d6bffa861e7c562bb788745a4f9b6de7e601a1b14cb529ad2f4f0038",
+    "r1-medium-superpowers-windows": "medium/679419fa1a7c329f4394f9c06d6dcc055a6885efcefa04edbe6683f898e20940",
+    "r1-queued-edits-everyday/intervals": "easy/cdf2d1fe6d8505b5dbd7ef56049c7b3abfdb9db7acc7c0700155d9f6d342e22f",
+    "r1-queued-edits-everyday/cache": "medium/45dbbde1b0643cd5c445119eb7ea3bc24350fb499e0bfd8be8d0ca06b6afb36f",
+    "r1-queued-edits-everyday/ledger": "hard/b71162c1f18699eafef29c403732b04443a9b235dbf862836c3b93d29aad00d9",
+    "r1-queued-edits-candidate/intervals": "easy/414fdfea0a8fba8a5f5dd75dfb336b7abe08a1d665f80d28cb2fa359279e4718",
+    "r1-queued-edits-candidate/cache": "medium/27c417d62802ddd70fe26f3ee666cbf1c420266b188a108a8393801d4b7f54ac",
+    "r1-queued-edits-candidate/ledger": "hard/0a5de2283a3c3a411b7b3a1c70f6802e0c3850417c759a48c3baa2d68c6cdc13",
+    "r1-queued-edits-superpowers-windows/intervals": "easy/c201872b19883605c8b8e7ebb76131bc07005ae42bb02458acd76c721401caf0",
+    "r1-queued-edits-superpowers-windows/cache": "medium/6e8612696bc013ff7ebb0619b3e0428d6c4d44b37e3db8a3cd055615aa7d7f1d",
+    "r1-queued-edits-superpowers-windows/ledger": "hard/461f0cf421f45b1d0b120d48cfc786d1885e9475bf7dc062c520ea835cacaa22",
+    "r1-queued-edits-stock/intervals": "easy/bb159e2c36538c3c9cb8737548fcec17602b71794af2405279178b2df1cd2526",
+    "r1-queued-edits-stock/cache": "medium/6eb21a5cbb453b88785b1190cb6d2e32bab41eb3ff573c8701af31edfec3ad88",
+    "r1-queued-edits-stock/ledger": "hard/5aa65e031104dde8d649bb7ad151326a6d3606923767518916e667bbe7e5b46a"
+  }
+}

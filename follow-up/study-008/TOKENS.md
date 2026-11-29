@@ -4,29 +4,31 @@ The CLI supplies exact input, cache and output totals per session. Each assistan
 
 ## Normal work and queued work
 
-Each row compares the same completed assignments with complete meters on all three setups. The subtotal includes its indented components. The primary numerical queue and the three-job coding queue each have one worker scenario per setup. Independent diagnostic reviews and foreground-message probes appear separately in the study ledger.
+Each row compares matched assignments with complete meters on all three setups. Subtotals include their indented components. The numerical queue and the three-job coding queue each have one worker scenario per setup. The foreground probe sends a second instruction during a shell command. It gives credit when the command finishes, the worker writes an acknowledgement and its session returns to idle.
 
 | Work | Matched cases per setup | Stock tokens / CLI USD | Deployed tokens / CLI USD | Superpowers tokens / CLI USD |
 | --- | ---: | ---: | ---: | ---: |
-| **Normal coding** | 16 | 21,043,740 / $1.856 | 32,793,318 / $2.582 | 23,845,554 / $1.848 |
-| ↳ SlopCodeBench changes | 14 | 19,856,387 / $1.803 | 30,673,381 / $2.506 | 22,311,298 / $1.792 |
+| **Normal coding** | 23 | 33,210,049 / $3.088 | 49,748,029 / $4.266 | 34,803,853 / $2.948 |
+| ↳ SlopCodeBench changes | 21 | 32,022,696 / $3.036 | 47,628,092 / $4.189 | 33,269,597 / $2.892 |
 | ↳ Local coding fixtures | 2 | 1,187,353 / $0.053 | 2,119,937 / $0.077 | 1,534,256 / $0.056 |
 | **Queue work** | 2 | 3,549,609 / $0.113 | 5,349,870 / $0.177 | 4,109,302 / $0.122 |
 | ↳ Three-job coding queue | 1 | 2,204,910 / $0.070 | 2,870,968 / $0.108 | 865,059 / $0.042 |
 | ↳ Owner-steered numerical queue | 1 | 1,344,699 / $0.042 | 2,478,902 / $0.069 | 3,244,243 / $0.080 |
+| **Foreground-message delivery only** | 4 | 262,707 / $0.009 | 292,836 / $0.011 | 289,433 / $0.011 |
 
 | Outcome and raw tokens on those assignments | Stock | Deployed | Superpowers |
 | --- | ---: | ---: | ---: |
 | Normal coding, local fixes accepted / cases · tokens | 2/2 · 1,187,353 | 2/2 · 2,119,937 | 2/2 · 1,534,256 |
-| Official checks passed / collected · tokens | 638/772 · 19,856,387 | 643/772 · 30,673,381 | 668/772 · 22,311,298 |
-| Whole checkpoints passed / graded | 1/14 | 1/14 | 1/14 |
-| Median minutes per official change | 4.3 | 5.2 | 4.2 |
+| Official checks passed / collected · tokens | 1,286/1,588 · 32,022,696 | 1,285/1,588 · 47,628,092 | 1,329/1,588 · 33,269,597 |
+| Whole checkpoints passed / graded | 1/21 | 1/21 | 1/21 |
+| Median minutes per official change | 4.4 | 5.3 | 4.4 |
 | Queued coding jobs accepted / assigned · tokens | 3/3 · 2,204,910 | 3/3 · 2,870,968 | 3/3 · 865,059 |
 | Minutes to finish the three-job queue, including reader | 8.8 | 5.3 | 3.1 |
 | Ordered plan available in checkout | No | Yes | Yes |
 | Numerical workflow passed / failed / unexercised · tokens | 4 / 4 / 4 · 1,344,699 | 8 / 1 / 3 · 2,478,902 | 1 / 5 / 6 · 3,244,243 |
 | Numerical results independently correct / saved · tokens | 6/6 · 1,344,699 | 4/4 · 2,478,902 | 7/7 · 3,244,243 |
 | Numerical results verified and cited / saved · tokens | 0/6 · 1,344,699 | 1/4 · 2,478,902 | 4/7 · 3,244,243 |
+| Foreground message acknowledged and worker returned to idle / cases · tokens | 4/4 · 262,707 | 4/4 · 292,836 | 4/4 · 289,433 |
 
 ## First two changes on each problem
 
@@ -74,23 +76,23 @@ Each cell below gives requests and the cache-read tokens billed on those request
 
 ## All matched changes
 
-All three setup meters and their individual input receipts reconciled for 14 matched checkpoints.
+All three setup meters and their individual input receipts reconciled for 21 matched checkpoints.
 
 | Measure | Stock | Deployed | Superpowers |
 | --- | ---: | ---: | ---: |
-| Model requests | 230 | 330 | 251 |
-| Uncached input | 460 | 660 | 502 |
-| Cache writes | 1,251,548 | 1,448,585 | 1,252,561 |
-| Cache reads | 17,725,016 | 28,283,072 | 20,257,217 |
-| Output | 879,363 | 941,064 | 801,018 |
-| Raw tokens | 19,856,387 | 30,673,381 | 22,311,298 |
-| CLI estimated USD | 1.803 | 2.506 | 1.792 |
-| Median first request, all input | 24,099 | 26,515 | 26,290 |
-| Median last request, all input | 86,024 | 112,710 | 92,704 |
-| Mean cache reads per request | 77,065 | 85,706 | 80,706 |
-| Requests with more than 100,000 total input tokens | 64 | 128 | 79 |
-| Of those, requests within 10,000 tokens of the threshold | 4 | 32 | 11 |
-| Output tokens without exact per-request attribution | 877,598 | 938,425 | 799,031 |
+| Model requests | 350 | 495 | 367 |
+| Uncached input | 700 | 990 | 734 |
+| Cache writes | 1,977,918 | 2,307,917 | 1,968,028 |
+| Cache reads | 28,678,777 | 43,816,013 | 30,066,867 |
+| Output | 1,365,301 | 1,503,172 | 1,233,968 |
+| Raw tokens | 32,022,696 | 47,628,092 | 33,269,597 |
+| CLI estimated USD | 3.036 | 4.189 | 2.892 |
+| Median first request, all input | 23,951 | 26,378 | 26,142 |
+| Median last request, all input | 100,916 | 126,751 | 100,020 |
+| Mean cache reads per request | 81,939 | 88,517 | 81,926 |
+| Requests with more than 100,000 total input tokens | 133 | 206 | 134 |
+| Of those, requests within 10,000 tokens of the threshold | 21 | 43 | 25 |
+| Output tokens without exact per-request attribution | 1,362,480 | 1,499,237 | 1,231,110 |
 
 Anthropic publishes a higher Haiku 5.5 API rate for an individual request over 100,000 input tokens, counting cache reads and writes. The threshold rows count observed requests. The USD row uses the actual CLI estimate on the signed-in subscription. [Anthropic’s long-context pricing](https://platform.claude.com/docs/en/about-claude/pricing#long-context-pricing) · [How cached input is counted](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
 
@@ -98,23 +100,23 @@ For each checkpoint, pair the first stock request with the first comparator requ
 
 | Difference from stock | Cache reads on shared request positions | Cache reads on extra positions, net | Total difference |
 | --- | ---: | ---: | ---: |
-| Deployed | -1,064,752 | 11,622,808 | 10,558,056 |
-| Superpowers | -231,747 | 2,763,948 | 2,532,201 |
+| Deployed | -2,184,568 | 17,321,804 | 15,137,236 |
+| Superpowers | -543,791 | 1,931,881 | 1,388,090 |
 
 Each cell below gives requests and the cache-read tokens billed on those requests. Each request appears once. An edit means the response called Edit or Write. Shell commands can also edit or inspect files. A record or test command needs a recognizable executable invocation. A record command can perform other shell work in the same call. Cached input includes the whole prefix available on that turn.
 
 | Activity observed in the response | Stock requests / cache reads | Deployed requests / cache reads | Superpowers requests / cache reads |
 | --- | ---: | ---: | ---: |
-| Source edit | 41 / 2,763,396 | 51 / 4,455,553 | 45 / 3,561,641 |
-| Test edit | 8 / 706,142 | 31 / 3,035,977 | 13 / 681,058 |
-| Other file edit | 2 / 95,361 | 4 / 334,310 | 1 / 30,600 |
-| Record command | 0 / 0 | 27 / 2,350,256 | 0 / 0 |
-| Test command | 12 / 971,621 | 50 / 4,566,534 | 49 / 4,186,768 |
-| Other shell command | 119 / 8,468,219 | 110 / 8,532,032 | 97 / 8,266,421 |
-| Read or search | 8 / 196,822 | 17 / 726,964 | 9 / 381,162 |
+| Source edit | 75 / 6,106,785 | 77 / 7,133,998 | 69 / 5,479,985 |
+| Test edit | 17 / 1,709,058 | 46 / 4,652,195 | 27 / 2,122,002 |
+| Other file edit | 2 / 95,361 | 5 / 512,721 | 2 / 134,214 |
+| Record command | 0 / 0 | 43 / 4,006,191 | 0 / 0 |
+| Test command | 14 / 1,069,899 | 82 / 7,348,205 | 72 / 6,130,150 |
+| Other shell command | 176 / 13,758,523 | 158 / 12,752,779 | 128 / 11,001,811 |
+| Read or search | 13 / 394,808 | 27 / 1,346,721 | 15 / 654,791 |
 | Skill | 0 / 0 | 0 / 0 | 1 / 25,811 |
-| Mixed actions | 26 / 3,078,292 | 26 / 2,649,530 | 22 / 1,682,217 |
-| No tool call | 14 / 1,445,163 | 14 / 1,631,916 | 14 / 1,441,539 |
+| Mixed actions | 32 / 3,274,996 | 36 / 3,477,015 | 32 / 2,264,245 |
+| No tool call | 21 / 2,269,347 | 21 / 2,586,188 | 21 / 2,253,858 |
 
 ## Who used the tokens on coding and queues?
 

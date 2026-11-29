@@ -9,7 +9,7 @@ const { readerGrade } = require('./queued.cjs');
 const { schedule } = require('./slop.cjs');
 const { changed, telemetry } = require('./telemetry.cjs');
 const { phaseMeters, verifiedPublicReplay, tempDisclosures } = require('./audit.cjs');
-const { checkpointTable, confirmedRegressions, equalOutcomes, footprint, gradeReplay, missedChecks, pairedEffects, reviewFinding, summary, transitions } = require('./score.cjs');
+const { checkpointTable, confirmedRegressions, equalOutcomes, footprint, gradeReplay, missedChecks, pairedEffects, replaySample, reviewFinding, summary, transitions } = require('./score.cjs');
 const { killMatrix } = require('./mutations.cjs');
 const hunt = require('./bughunt.cjs');
 const { remaining } = require('./continuation.cjs');
@@ -17,6 +17,12 @@ const { enough } = require('./renewal.cjs');
 const { reviewedQueueRuns, suiteResult, testActivity } = require('./test-evidence.cjs');
 const { coverage } = require('./context-replay.cjs');
 const { compare: compareRequests, positional, requestTrace, roleRows, toolType, workloadSplit } = require('./token-attribution.cjs');
+
+test('exhaustive regrading includes only official cases with the saved source digest', () => {
+  const rows = [{ official: true, snapshotMatches: true }, { official: null, snapshotMatches: true }, { official: true, snapshotMatches: false }];
+  assert.deepEqual(replaySample(rows, true), [rows[0]]);
+  assert.deepEqual(replaySample([]), []);
+});
 
 test('owner queue checks stay linked to the first scenario and its total model meter', () => {
   const cases = ['Stock', 'Deployed', 'Superpowers'].map((arm, i) => ({ arm, repeat: 1, type: 'queue',
@@ -41,13 +47,16 @@ test('the workload split excludes a partial coding queue from all arms and keeps
   const checkpoints = { graded: 1, tokens: 10, cliUsd: 0.02, tokenComponents: { cacheRead: 9, output: 1 }, passed: 2, collected: 3, strict: 0 };
   const official = { matched: Object.fromEntries(spec.arms.map(a => [a, checkpoints])), queued: { rows: [{ arm: 'stock', usage, accepted: 3 }] } };
   const labels = ['Stock', 'Deployed', 'Superpowers'];
-  const local = { live: { cases: labels.map(arm => ({ arm, usage, repeat: 1, condition: 'handover-close', type: 'orchestration', accepted: true })),
+  const local = { live: { cases: labels.flatMap(arm => ['handover-close', 'delivery'].map(condition =>
+    ({ arm, usage, repeat: 1, condition, type: 'orchestration', accepted: true }))),
     completeMatched: { queue: Object.fromEntries(labels.map(a => [a, {}])) } } };
   const data = workloadSplit(official, local);
   assert.equal(data.stock.normal.raw, 10);
   assert.equal(data.stock.queue.raw, 6);
   assert.equal(data.stock.codeQueue.cases, 0);
   assert.equal(data.everyday.handovers.accepted, 1);
+  assert.equal(data.everyday.delivery.raw, 6);
+  assert.equal(data.everyday.delivery.accepted, 1);
 });
 
 test('local role tables count the worker and fresh reader once', () => {
@@ -122,6 +131,7 @@ test('a reviewed grouped command requires both receipt hashes and an exact headi
 test('blind results distinguish missing evidence, claims on clean code and a reproduced defect', () => {
   const run = { version: 'fault', status: 'completed', unchanged: true, claim: { verdict: 'defect' } };
   assert.equal(reviewFinding('fault', null), 'No receipt');
+  assert.equal(reviewFinding('fault', null, 'insufficient block reserve'), 'Skipped (insufficient block reserve)');
   assert.equal(reviewFinding('fault', run), 'Defect claim without a qualifying test');
   assert.equal(reviewFinding('control', { ...run, version: 'control' }), 'Defect claimed on control');
   assert.equal(reviewFinding('fault', { ...run, qualified: true }), 'Seeded defect reproduced');

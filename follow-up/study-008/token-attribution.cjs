@@ -156,6 +156,7 @@ function workloadSplit(official, local) {
     Object.assign(numerical, { passed: control.checksPassed, failed: control.checksFailed, unexercised: control.unexercised,
       independent: control.numerical, verified: control.verified, saved: control.queueResults });
     const handovers = cohort(rows.filter(r => r.condition.startsWith('handover-')));
+    const delivery = cohort(rows.filter(r => r.condition === 'delivery'));
     const checkpoints = { cases: scb.graded, raw: scb.tokens || 0, usd: scb.cliUsd || 0, cacheRead: scb.tokenComponents.cacheRead || 0,
       output: scb.tokenComponents.output || 0, strict: scb.strict, passed: scb.passed, collected: scb.collected, medianElapsed: scb.medianElapsed };
     const codeQueue = cohort(direct ? [direct] : []);
@@ -164,17 +165,18 @@ function workloadSplit(official, local) {
     codeQueue.plan = direct?.plan?.passed ?? null;
     const combine = groups => Object.fromEntries(['cases', 'raw', 'usd', 'cacheRead', 'output'].map(k => [k, totals(groups, g => g[k])]));
     return [arm, { normal: combine([checkpoints, routine]), checkpoints, routine,
-      queue: combine([codeQueue, numerical, handovers]), codeQueue, numerical, handovers }];
+      queue: combine([codeQueue, numerical, handovers]), codeQueue, numerical, handovers, delivery }];
   }));
 }
 
 function splitTable(split) {
   const groups = Object.values(split);
   const lines = ['', '## Normal work and queued work', '',
-    'Each row compares the same completed assignments with complete meters on all three setups. The subtotal includes its indented components. The primary numerical queue and the three-job coding queue each have one worker scenario per setup. Independent diagnostic reviews and foreground-message probes appear separately in the study ledger.', '',
+    'Each row compares matched assignments with complete meters on all three setups. Subtotals include their indented components. The numerical queue and the three-job coding queue each have one worker scenario per setup. The foreground probe sends a second instruction during a shell command. It gives credit when the command finishes, the worker writes an acknowledgement and its session returns to idle.', '',
     '| Work | Matched cases per setup | Stock tokens / CLI USD | Deployed tokens / CLI USD | Superpowers tokens / CLI USD |', '| --- | ---: | ---: | ---: | ---: |'];
   const labels = { normal: '**Normal coding**', checkpoints: '↳ SlopCodeBench changes', routine: '↳ Local coding fixtures',
-    queue: '**Queue work**', codeQueue: '↳ Three-job coding queue', numerical: '↳ Owner-steered numerical queue', handovers: '↳ Paused-board handover and takeover' };
+    queue: '**Queue work**', codeQueue: '↳ Three-job coding queue', numerical: '↳ Owner-steered numerical queue', handovers: '↳ Paused-board handover and takeover',
+    delivery: '**Foreground-message delivery only**' };
   for (const [key, label] of Object.entries(labels)) {
     if (!groups[0][key].cases) continue;
     lines.push('| ' + [label, groups[0][key].cases, ...groups.map(g => format(g[key].raw) + ' / $' + g[key].usd.toFixed(3))].join(' | ') + ' |');
@@ -194,6 +196,7 @@ function splitTable(split) {
   row('Numerical results independently correct / saved · tokens', g => withTokens(format(g.numerical.independent) + '/' + format(g.numerical.saved), g.numerical));
   row('Numerical results verified and cited / saved · tokens', g => withTokens(format(g.numerical.verified) + '/' + format(g.numerical.saved), g.numerical));
   if (groups[0].handovers.cases) row('Handover or takeover accepted / cases · tokens', g => withTokens(g.handovers.accepted + '/' + g.handovers.cases, g.handovers));
+  if (groups[0].delivery.cases) row('Foreground message acknowledged and worker returned to idle / cases · tokens', g => withTokens(g.delivery.accepted + '/' + g.delivery.cases, g.delivery));
   return lines;
 }
 

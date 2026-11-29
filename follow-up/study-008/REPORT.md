@@ -2,7 +2,7 @@
 
 ## New campaign
 
-The local fixture runner saved 9 model attempts. The original schedule contained 108 local attempts. The owner requested broader SlopCodeBench coverage during the first round, so five official problems took priority after the first three local comparisons. The deployed harness revision is 0c3e9d1.
+The local fixture runner saved 21 model attempts. The original schedule contained 108 local attempts. The owner requested broader SlopCodeBench coverage during the first round, so five official problems took priority after the first three local comparisons. The deployed harness revision is 0c3e9d1.
 
 The official checkpoints, code quality, direct queued edits and context measurements appear in [SlopCodeBench results](SLOPCODE.md) and [findings](FINDINGS.md).
 
@@ -58,11 +58,11 @@ Started 2026-11-29T14:11:51.768Z. The local block ended at 2026-11-29T15:12:40.4
 
 | Measure | Stock | Deployed | Superpowers |
 | --- | ---: | ---: | ---: |
-| Attempts | 0 | 0 | 0 |
-| Complete meters | — | — | — |
-| Raw tokens across all roles | — | — | — |
-| Recorded CLI USD | — | — | — |
-| Requested outcomes passed | — | — | — |
+| Attempts | 4 | 4 | 4 |
+| Complete meters | 4/4 | 4/4 | 4/4 |
+| Raw tokens across all roles | 262,707 | 292,836 | 289,433 |
+| Recorded CLI USD | 0.009 | 0.011 | 0.011 |
+| Requested outcomes passed | 4/4 | 4/4 | 4/4 |
 
 ### Matched token use
 
@@ -72,8 +72,10 @@ Each row includes only three-arm blocks with complete meters. Percentages compar
 | --- | ---: | ---: | ---: | ---: |
 | coding | 2 | 1,187,353 | 2,119,937 (+78.5%) | 1,534,256 (+29.2%) |
 | queue | 1 | 1,344,699 | 2,478,902 (+84.3%) | 3,244,243 (+141.3%) |
+| orchestration | 4 | 262,707 | 292,836 (+11.5%) | 289,433 (+10.2%) |
 | ordinary | 1 | 729,786 | 938,948 (+28.7%) | 1,018,144 (+39.5%) |
 | medium | 1 | 457,567 | 1,180,989 (+158.1%) | 516,112 (+12.8%) |
+| delivery | 4 | 262,707 | 292,836 (+11.5%) | 289,433 (+10.2%) |
 
 ### Who verified the numerical results?
 
@@ -118,6 +120,8 @@ These are increments between cumulative conversation meters. A resumed worker co
 | Owner chat | 531,599 | 350,000 | 1,022,919 |
 | Peer worker | 190,125 | 218,714 | 455,809 |
 | Fresh reader | 158,363 | 131,127 | 176,892 |
+
+Further local work began at 2026-11-29T19:03:36.898Z. Its completed original fixtures are included above. Blind diagnostic cases appear in the findings.
 
 ## Offline verification
 

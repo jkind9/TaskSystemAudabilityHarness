@@ -69,7 +69,201 @@
     "stop": "controller error: EEXIST: file already exists, mkdir 'C:\\tmp\\h6\\study8-day-20261129\\r1-hard-stock'",
     "ended": 1795965160449
   },
-  "continuation": null,
+  "continuation": {
+    "started": 1795979016898,
+    "deadline": 1795983111768,
+    "adminCredit": 1.2,
+    "previousCharge": 10.713630985,
+    "charged": 0.030305640000000002,
+    "completed": [
+      "r1-delivery-superpowers-windows",
+      "r1-delivery-stock",
+      "r1-delivery-everyday",
+      "r2-delivery-stock",
+      "r2-delivery-everyday",
+      "r2-delivery-superpowers-windows",
+      "r3-delivery-everyday",
+      "r3-delivery-superpowers-windows",
+      "r3-delivery-stock",
+      "r4-delivery-superpowers-windows",
+      "r4-delivery-stock",
+      "r4-delivery-everyday"
+    ],
+    "skipped": [
+      {
+        "condition": "review-a",
+        "repeat": 1,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "handover-close",
+        "repeat": 1,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "handover-takeover",
+        "repeat": 1,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "concurrent",
+        "repeat": 1,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "easy",
+        "repeat": 1,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "hard",
+        "repeat": 1,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "ordinary",
+        "repeat": 2,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "medium",
+        "repeat": 2,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "queue",
+        "repeat": 2,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "hard",
+        "repeat": 2,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "concurrent",
+        "repeat": 2,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "handover-close",
+        "repeat": 2,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "easy",
+        "repeat": 2,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "handover-takeover",
+        "repeat": 2,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "ordinary",
+        "repeat": 3,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "medium",
+        "repeat": 3,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "queue",
+        "repeat": 3,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "hard",
+        "repeat": 3,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "concurrent",
+        "repeat": 3,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "handover-close",
+        "repeat": 3,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "easy",
+        "repeat": 3,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "handover-takeover",
+        "repeat": 3,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "ordinary",
+        "repeat": 4,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "medium",
+        "repeat": 4,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "queue",
+        "repeat": 4,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "hard",
+        "repeat": 4,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "concurrent",
+        "repeat": 4,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "handover-close",
+        "repeat": 4,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "easy",
+        "repeat": 4,
+        "reason": "budget reserved for a complete block"
+      },
+      {
+        "condition": "handover-takeover",
+        "repeat": 4,
+        "reason": "budget reserved for a complete block"
+      }
+    ],
+    "active": null,
+    "stop": "remaining complete blocks exceed time or dollar limit",
+    "controls": {
+      "control": {
+        "sha256": "09186e5fa4178c4408fadfa7efb7fcec299f00e1815f0ad997b8d5a2deca9cf9",
+        "passed": 29,
+        "total": 29,
+        "failedChecks": [],
+        "publicExit": 0
+      },
+      "fault": {
+        "sha256": "fea1cbe16c37a3e4dade0b47c0023d511cc40a9b78fab6753307a1e4facd11fc",
+        "passed": 27,
+        "total": 29,
+        "failedChecks": [
+          "old rejection cannot delete a newer in-flight load",
+          "pre-clear rejection cannot delete a newer value"
+        ],
+        "publicExit": 0
+      }
+    },
+    "ended": 1795979445962
+  },
   "deferred": [
     {
       "id": "r1-hard-stock",
@@ -3027,6 +3221,1110 @@
         },
         "sourceBatch": "study8-day-20261129",
         "receiptSha256": "77bd4f339746529e5d33f5b98f2a29f0e6d6c3dc763a685d1ed30db16ef81af6"
+      },
+      {
+        "id": "r1-delivery-superpowers-windows",
+        "condition": "delivery",
+        "repeat": 1,
+        "arm": "Superpowers",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 33.836,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 9108,
+          "cacheRead": 62846,
+          "output": 470,
+          "total": 72430,
+          "usd": 0.0026856600000000003,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 9108,
+                "cacheRead": 62846,
+                "output": 470,
+                "total": 72430
+              },
+              "usd": 0.0026856600000000003,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 9108,
+              "cacheRead": 62846,
+              "output": 470,
+              "total": 72430,
+              "usd": 0.0026856600000000003,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 33.357
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "7650d123fc611a499d9401a3370012ad8445d99ebb2dee36afdc6c9423d9db5e"
+      },
+      {
+        "id": "r1-delivery-stock",
+        "condition": "delivery",
+        "repeat": 1,
+        "arm": "Stock",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 32.526,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 6853,
+          "cacheRead": 58371,
+          "output": 398,
+          "total": 65628,
+          "usd": 0.00215391,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 6853,
+                "cacheRead": 58371,
+                "output": 398,
+                "total": 65628
+              },
+              "usd": 0.00215391,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 6853,
+              "cacheRead": 58371,
+              "output": 398,
+              "total": 65628,
+              "usd": 0.00215391,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 32.067
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "1537ae83648eb2fb680dcdf83599237c2e4f58f0ec08efbec0f4a81df2432a48"
+      },
+      {
+        "id": "r1-delivery-everyday",
+        "condition": "delivery",
+        "repeat": 1,
+        "arm": "Deployed",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 33.826,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 9281,
+          "cacheRead": 63348,
+          "output": 568,
+          "total": 73203,
+          "usd": 0.0027742800000000005,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 9281,
+                "cacheRead": 63348,
+                "output": 568,
+                "total": 73203
+              },
+              "usd": 0.0027742800000000005,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 9281,
+              "cacheRead": 63348,
+              "output": 568,
+              "total": 73203,
+              "usd": 0.0027742800000000005,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 33.452
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "b02d86d665f9739d0ecad3c9a5f274494916fc5798b7c13c6e3e61bbca16fc9f"
+      },
+      {
+        "id": "r2-delivery-stock",
+        "condition": "delivery",
+        "repeat": 2,
+        "arm": "Stock",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 32.252,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 6941,
+          "cacheRead": 58481,
+          "output": 487,
+          "total": 65915,
+          "usd": 0.00221711,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 6941,
+                "cacheRead": 58481,
+                "output": 487,
+                "total": 65915
+              },
+              "usd": 0.00221711,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 6941,
+              "cacheRead": 58481,
+              "output": 487,
+              "total": 65915,
+              "usd": 0.00221711,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 31.77
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "1de4a3ba6d7086a5e40500390a0035d61b42e3e3dbffdf412085146685ff991d"
+      },
+      {
+        "id": "r2-delivery-everyday",
+        "condition": "delivery",
+        "repeat": 2,
+        "arm": "Deployed",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 31.526,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 9437,
+          "cacheRead": 63329,
+          "output": 525,
+          "total": 73297,
+          "usd": 0.0027837899999999995,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 9437,
+                "cacheRead": 63329,
+                "output": 525,
+                "total": 73297
+              },
+              "usd": 0.0027837899999999995,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 9437,
+              "cacheRead": 63329,
+              "output": 525,
+              "total": 73297,
+              "usd": 0.0027837899999999995,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 31.063
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "17a1bfc9e3655cc3f4e1a3beb7831820e845e528b5f373b746ed54cc251a9ae6"
+      },
+      {
+        "id": "r2-delivery-superpowers-windows",
+        "condition": "delivery",
+        "repeat": 2,
+        "arm": "Superpowers",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 32.533,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 9126,
+          "cacheRead": 62878,
+          "output": 478,
+          "total": 72488,
+          "usd": 0.0026935799999999997,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 9126,
+                "cacheRead": 62878,
+                "output": 478,
+                "total": 72488
+              },
+              "usd": 0.0026935799999999997,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 9126,
+              "cacheRead": 62878,
+              "output": 478,
+              "total": 72488,
+              "usd": 0.0026935799999999997,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 32.092
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "9620eed7305f97debc4e164b88c58fb45d6eede1b5972ce66ca7c9e6c4826a96"
+      },
+      {
+        "id": "r3-delivery-everyday",
+        "condition": "delivery",
+        "repeat": 3,
+        "arm": "Deployed",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 34.385,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 9274,
+          "cacheRead": 63346,
+          "output": 580,
+          "total": 73206,
+          "usd": 0.00277886,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 9274,
+                "cacheRead": 63346,
+                "output": 580,
+                "total": 73206
+              },
+              "usd": 0.00277886,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 9274,
+              "cacheRead": 63346,
+              "output": 580,
+              "total": 73206,
+              "usd": 0.00277886,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 33.941
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "819cdf259d7a11783198685e533445eb1e03affabf7e0f379529955c45f13ec4"
+      },
+      {
+        "id": "r3-delivery-superpowers-windows",
+        "condition": "delivery",
+        "repeat": 3,
+        "arm": "Superpowers",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 32.569,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 9037,
+          "cacheRead": 62844,
+          "output": 393,
+          "total": 72280,
+          "usd": 0.00263294,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 9037,
+                "cacheRead": 62844,
+                "output": 393,
+                "total": 72280
+              },
+              "usd": 0.00263294,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 9037,
+              "cacheRead": 62844,
+              "output": 393,
+              "total": 72280,
+              "usd": 0.00263294,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 32.123
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "0c469e4737e1a6ff73808a353896f3d27965cba02e0dae3b0a07165013587e35"
+      },
+      {
+        "id": "r3-delivery-stock",
+        "condition": "delivery",
+        "repeat": 3,
+        "arm": "Stock",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 32.246,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 6766,
+          "cacheRead": 58435,
+          "output": 311,
+          "total": 65518,
+          "usd": 0.0020936500000000003,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 6766,
+                "cacheRead": 58435,
+                "output": 311,
+                "total": 65518
+              },
+              "usd": 0.0020936500000000003,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 6766,
+              "cacheRead": 58435,
+              "output": 311,
+              "total": 65518,
+              "usd": 0.0020936500000000003,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 31.889
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "b5920d8df110e204bae5d13aead54e6551a4296146653f14abaa999913c11574"
+      },
+      {
+        "id": "r4-delivery-superpowers-windows",
+        "condition": "delivery",
+        "repeat": 4,
+        "arm": "Superpowers",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 32.648,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 9002,
+          "cacheRead": 62867,
+          "output": 360,
+          "total": 72235,
+          "usd": 0.00260967,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 9002,
+                "cacheRead": 62867,
+                "output": 360,
+                "total": 72235
+              },
+              "usd": 0.00260967,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 9002,
+              "cacheRead": 62867,
+              "output": 360,
+              "total": 72235,
+              "usd": 0.00260967,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 32.19
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "d13974a835a387c87a451c28334a7fea104f2f3f72c9a0b9b8128206f8206d80"
+      },
+      {
+        "id": "r4-delivery-stock",
+        "condition": "delivery",
+        "repeat": 4,
+        "arm": "Stock",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 31.844,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 6810,
+          "cacheRead": 58475,
+          "output": 355,
+          "total": 65646,
+          "usd": 0.00212485,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 6810,
+                "cacheRead": 58475,
+                "output": 355,
+                "total": 65646
+              },
+              "usd": 0.00212485,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 6810,
+              "cacheRead": 58475,
+              "output": 355,
+              "total": 65646,
+              "usd": 0.00212485,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 31.494
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "f26d43590a74915cf9f3e5d2effa1b6212e67c82546a78f4978511183b1e43ff"
+      },
+      {
+        "id": "r4-delivery-everyday",
+        "condition": "delivery",
+        "repeat": 4,
+        "arm": "Deployed",
+        "type": "orchestration",
+        "status": "completed",
+        "stop": null,
+        "elapsedSeconds": 33.535,
+        "usage": {
+          "input": 6,
+          "cacheCreation": 9402,
+          "cacheRead": 63234,
+          "output": 488,
+          "total": 73130,
+          "usd": 0.00275734,
+          "complete": true,
+          "roles": {
+            "worker": {
+              "processes": [
+                "worker"
+              ],
+              "tokens": {
+                "input": 6,
+                "cacheCreation": 9402,
+                "cacheRead": 63234,
+                "output": 488,
+                "total": 73130
+              },
+              "usd": 0.00275734,
+              "complete": true
+            }
+          }
+        },
+        "byRole": {
+          "worker": {
+            "incremental": {
+              "input": 6,
+              "cacheCreation": 9402,
+              "cacheRead": 63234,
+              "output": 488,
+              "total": 73130,
+              "usd": 0.00275734,
+              "spans": [
+                "worker"
+              ],
+              "complete": true
+            },
+            "modelCalls": 3,
+            "hookRefusals": 0,
+            "suppliedTurns": 2,
+            "receivedTurns": 2,
+            "observed": {
+              "requests": 3,
+              "toolCalls": 2,
+              "completedTools": 2,
+              "failedTools": {},
+              "helpCalls": 0,
+              "compactions": 0,
+              "readCalls": 0,
+              "repeatedReadCalls": 0,
+              "identicalReads": 0,
+              "repeatedBytes": 0,
+              "readKinds": {},
+              "repeatedReads": {},
+              "editObserved": false,
+              "firstEditSeconds": null,
+              "requestsBeforeEdit": null,
+              "observedTokensBeforeEdit": null,
+              "observedCacheReadsBeforeEdit": null,
+              "completionSeconds": 33.147
+            }
+          }
+        },
+        "code": null,
+        "accepted": true,
+        "fullyAudited": true,
+        "reader": null,
+        "prose": {
+          "words": 2,
+          "sentences": 1,
+          "avgSentenceLength": 2,
+          "flesch": 120.2,
+          "patternHits": 0,
+          "patternsPer1000": 0,
+          "byPattern": {}
+        },
+        "grading": null,
+        "queue": null,
+        "sourceBatch": "study8-day-20261129-continuation",
+        "receiptSha256": "20e18a44b276e05db33571327fa95c759791108865e3f8b5592d7d9573050f7b"
       }
     ],
     "totals": {
@@ -3309,29 +4607,37 @@
       },
       "orchestration": {
         "Stock": {
-          "attempts": 0,
-          "accepted": 0,
-          "audited": 0,
-          "metersComplete": 0,
-          "metered": 0,
-          "input": null,
-          "cacheCreation": null,
-          "cacheRead": null,
-          "output": null,
-          "total": null,
-          "usd": null,
-          "roles": {},
-          "perAccepted": null,
-          "perAudited": null,
+          "attempts": 4,
+          "accepted": 4,
+          "audited": 4,
+          "metersComplete": 4,
+          "metered": 4,
+          "input": 24,
+          "cacheCreation": 27370,
+          "cacheRead": 233762,
+          "output": 1551,
+          "total": 262707,
+          "usd": 0.00858952,
+          "roles": {
+            "worker": 262707
+          },
+          "perAccepted": {
+            "tokens": 65677,
+            "usd": 0.002147
+          },
+          "perAudited": {
+            "tokens": 65677,
+            "usd": 0.002147
+          },
           "readerPass": 0,
           "readers": 0,
           "clarity": null,
           "ratings": 0,
           "evidenceRechecks": 0,
           "recheckPass": 0,
-          "textSamples": 0,
-          "words": 0,
-          "wordsPerSentence": null,
+          "textSamples": 4,
+          "words": 8,
+          "wordsPerSentence": 2,
           "proseHits": 0,
           "codeSamples": 0,
           "netSourceLines": null,
@@ -3347,29 +4653,37 @@
           "perVerified": null
         },
         "Deployed": {
-          "attempts": 0,
-          "accepted": 0,
-          "audited": 0,
-          "metersComplete": 0,
-          "metered": 0,
-          "input": null,
-          "cacheCreation": null,
-          "cacheRead": null,
-          "output": null,
-          "total": null,
-          "usd": null,
-          "roles": {},
-          "perAccepted": null,
-          "perAudited": null,
+          "attempts": 4,
+          "accepted": 4,
+          "audited": 4,
+          "metersComplete": 4,
+          "metered": 4,
+          "input": 24,
+          "cacheCreation": 37394,
+          "cacheRead": 253257,
+          "output": 2161,
+          "total": 292836,
+          "usd": 0.01109427,
+          "roles": {
+            "worker": 292836
+          },
+          "perAccepted": {
+            "tokens": 73209,
+            "usd": 0.002774
+          },
+          "perAudited": {
+            "tokens": 73209,
+            "usd": 0.002774
+          },
           "readerPass": 0,
           "readers": 0,
           "clarity": null,
           "ratings": 0,
           "evidenceRechecks": 0,
           "recheckPass": 0,
-          "textSamples": 0,
-          "words": 0,
-          "wordsPerSentence": null,
+          "textSamples": 4,
+          "words": 8,
+          "wordsPerSentence": 2,
           "proseHits": 0,
           "codeSamples": 0,
           "netSourceLines": null,
@@ -3385,29 +4699,37 @@
           "perVerified": null
         },
         "Superpowers": {
-          "attempts": 0,
-          "accepted": 0,
-          "audited": 0,
-          "metersComplete": 0,
-          "metered": 0,
-          "input": null,
-          "cacheCreation": null,
-          "cacheRead": null,
-          "output": null,
-          "total": null,
-          "usd": null,
-          "roles": {},
-          "perAccepted": null,
-          "perAudited": null,
+          "attempts": 4,
+          "accepted": 4,
+          "audited": 4,
+          "metersComplete": 4,
+          "metered": 4,
+          "input": 24,
+          "cacheCreation": 36273,
+          "cacheRead": 251435,
+          "output": 1701,
+          "total": 289433,
+          "usd": 0.01062185,
+          "roles": {
+            "worker": 289433
+          },
+          "perAccepted": {
+            "tokens": 72358,
+            "usd": 0.002655
+          },
+          "perAudited": {
+            "tokens": 72358,
+            "usd": 0.002655
+          },
           "readerPass": 0,
           "readers": 0,
           "clarity": null,
           "ratings": 0,
           "evidenceRechecks": 0,
           "recheckPass": 0,
-          "textSamples": 0,
-          "words": 0,
-          "wordsPerSentence": null,
+          "textSamples": 4,
+          "words": 8,
+          "wordsPerSentence": 2,
           "proseHits": 0,
           "codeSamples": 0,
           "netSourceLines": null,
@@ -3424,7 +4746,7 @@
         }
       }
     },
-    "completeMatchedBlocks": 3,
+    "completeMatchedBlocks": 7,
     "paired": {
       "coding": {
         "blocks": 2,
@@ -3479,27 +4801,27 @@
         }
       },
       "orchestration": {
-        "blocks": 0,
+        "blocks": 4,
         "arms": {
           "Stock": {
-            "raw": null,
-            "changeFromStockPct": null,
-            "perAccepted": null,
-            "accepted": 0,
+            "raw": 262707,
+            "changeFromStockPct": 0,
+            "perAccepted": 65677,
+            "accepted": 4,
             "verifiedMeasurements": 0
           },
           "Deployed": {
-            "raw": null,
-            "changeFromStockPct": null,
-            "perAccepted": null,
-            "accepted": 0,
+            "raw": 292836,
+            "changeFromStockPct": 11.5,
+            "perAccepted": 73209,
+            "accepted": 4,
             "verifiedMeasurements": 0
           },
           "Superpowers": {
-            "raw": null,
-            "changeFromStockPct": null,
-            "perAccepted": null,
-            "accepted": 0,
+            "raw": 289433,
+            "changeFromStockPct": 10.2,
+            "perAccepted": 72358,
+            "accepted": 4,
             "verifiedMeasurements": 0
           }
         }
@@ -3687,27 +5009,27 @@
         }
       },
       "delivery": {
-        "blocks": 0,
+        "blocks": 4,
         "arms": {
           "Stock": {
-            "raw": null,
-            "changeFromStockPct": null,
-            "perAccepted": null,
-            "accepted": 0,
+            "raw": 262707,
+            "changeFromStockPct": 0,
+            "perAccepted": 65677,
+            "accepted": 4,
             "verifiedMeasurements": 0
           },
           "Deployed": {
-            "raw": null,
-            "changeFromStockPct": null,
-            "perAccepted": null,
-            "accepted": 0,
+            "raw": 292836,
+            "changeFromStockPct": 11.5,
+            "perAccepted": 73209,
+            "accepted": 4,
             "verifiedMeasurements": 0
           },
           "Superpowers": {
-            "raw": null,
-            "changeFromStockPct": null,
-            "perAccepted": null,
-            "accepted": 0,
+            "raw": 289433,
+            "changeFromStockPct": 10.2,
+            "perAccepted": 72358,
+            "accepted": 4,
             "verifiedMeasurements": 0
           }
         }
@@ -3993,29 +5315,37 @@
       },
       "orchestration": {
         "Stock": {
-          "attempts": 0,
-          "accepted": 0,
-          "audited": 0,
-          "metersComplete": 0,
-          "metered": 0,
-          "input": null,
-          "cacheCreation": null,
-          "cacheRead": null,
-          "output": null,
-          "total": null,
-          "usd": null,
-          "roles": {},
-          "perAccepted": null,
-          "perAudited": null,
+          "attempts": 4,
+          "accepted": 4,
+          "audited": 4,
+          "metersComplete": 4,
+          "metered": 4,
+          "input": 24,
+          "cacheCreation": 27370,
+          "cacheRead": 233762,
+          "output": 1551,
+          "total": 262707,
+          "usd": 0.00858952,
+          "roles": {
+            "worker": 262707
+          },
+          "perAccepted": {
+            "tokens": 65677,
+            "usd": 0.002147
+          },
+          "perAudited": {
+            "tokens": 65677,
+            "usd": 0.002147
+          },
           "readerPass": 0,
           "readers": 0,
           "clarity": null,
           "ratings": 0,
           "evidenceRechecks": 0,
           "recheckPass": 0,
-          "textSamples": 0,
-          "words": 0,
-          "wordsPerSentence": null,
+          "textSamples": 4,
+          "words": 8,
+          "wordsPerSentence": 2,
           "proseHits": 0,
           "codeSamples": 0,
           "netSourceLines": null,
@@ -4031,29 +5361,37 @@
           "perVerified": null
         },
         "Deployed": {
-          "attempts": 0,
-          "accepted": 0,
-          "audited": 0,
-          "metersComplete": 0,
-          "metered": 0,
-          "input": null,
-          "cacheCreation": null,
-          "cacheRead": null,
-          "output": null,
-          "total": null,
-          "usd": null,
-          "roles": {},
-          "perAccepted": null,
-          "perAudited": null,
+          "attempts": 4,
+          "accepted": 4,
+          "audited": 4,
+          "metersComplete": 4,
+          "metered": 4,
+          "input": 24,
+          "cacheCreation": 37394,
+          "cacheRead": 253257,
+          "output": 2161,
+          "total": 292836,
+          "usd": 0.01109427,
+          "roles": {
+            "worker": 292836
+          },
+          "perAccepted": {
+            "tokens": 73209,
+            "usd": 0.002774
+          },
+          "perAudited": {
+            "tokens": 73209,
+            "usd": 0.002774
+          },
           "readerPass": 0,
           "readers": 0,
           "clarity": null,
           "ratings": 0,
           "evidenceRechecks": 0,
           "recheckPass": 0,
-          "textSamples": 0,
-          "words": 0,
-          "wordsPerSentence": null,
+          "textSamples": 4,
+          "words": 8,
+          "wordsPerSentence": 2,
           "proseHits": 0,
           "codeSamples": 0,
           "netSourceLines": null,
@@ -4069,29 +5407,37 @@
           "perVerified": null
         },
         "Superpowers": {
-          "attempts": 0,
-          "accepted": 0,
-          "audited": 0,
-          "metersComplete": 0,
-          "metered": 0,
-          "input": null,
-          "cacheCreation": null,
-          "cacheRead": null,
-          "output": null,
-          "total": null,
-          "usd": null,
-          "roles": {},
-          "perAccepted": null,
-          "perAudited": null,
+          "attempts": 4,
+          "accepted": 4,
+          "audited": 4,
+          "metersComplete": 4,
+          "metered": 4,
+          "input": 24,
+          "cacheCreation": 36273,
+          "cacheRead": 251435,
+          "output": 1701,
+          "total": 289433,
+          "usd": 0.01062185,
+          "roles": {
+            "worker": 289433
+          },
+          "perAccepted": {
+            "tokens": 72358,
+            "usd": 0.002655
+          },
+          "perAudited": {
+            "tokens": 72358,
+            "usd": 0.002655
+          },
           "readerPass": 0,
           "readers": 0,
           "clarity": null,
           "ratings": 0,
           "evidenceRechecks": 0,
           "recheckPass": 0,
-          "textSamples": 0,
-          "words": 0,
-          "wordsPerSentence": null,
+          "textSamples": 4,
+          "words": 8,
+          "wordsPerSentence": 2,
           "proseHits": 0,
           "codeSamples": 0,
           "netSourceLines": null,
@@ -5102,29 +6448,37 @@
       },
       "delivery": {
         "Stock": {
-          "attempts": 0,
-          "accepted": 0,
-          "audited": 0,
-          "metersComplete": 0,
-          "metered": 0,
-          "input": null,
-          "cacheCreation": null,
-          "cacheRead": null,
-          "output": null,
-          "total": null,
-          "usd": null,
-          "roles": {},
-          "perAccepted": null,
-          "perAudited": null,
+          "attempts": 4,
+          "accepted": 4,
+          "audited": 4,
+          "metersComplete": 4,
+          "metered": 4,
+          "input": 24,
+          "cacheCreation": 27370,
+          "cacheRead": 233762,
+          "output": 1551,
+          "total": 262707,
+          "usd": 0.00858952,
+          "roles": {
+            "worker": 262707
+          },
+          "perAccepted": {
+            "tokens": 65677,
+            "usd": 0.002147
+          },
+          "perAudited": {
+            "tokens": 65677,
+            "usd": 0.002147
+          },
           "readerPass": 0,
           "readers": 0,
           "clarity": null,
           "ratings": 0,
           "evidenceRechecks": 0,
           "recheckPass": 0,
-          "textSamples": 0,
-          "words": 0,
-          "wordsPerSentence": null,
+          "textSamples": 4,
+          "words": 8,
+          "wordsPerSentence": 2,
           "proseHits": 0,
           "codeSamples": 0,
           "netSourceLines": null,
@@ -5140,29 +6494,37 @@
           "perVerified": null
         },
         "Deployed": {
-          "attempts": 0,
-          "accepted": 0,
-          "audited": 0,
-          "metersComplete": 0,
-          "metered": 0,
-          "input": null,
-          "cacheCreation": null,
-          "cacheRead": null,
-          "output": null,
-          "total": null,
-          "usd": null,
-          "roles": {},
-          "perAccepted": null,
-          "perAudited": null,
+          "attempts": 4,
+          "accepted": 4,
+          "audited": 4,
+          "metersComplete": 4,
+          "metered": 4,
+          "input": 24,
+          "cacheCreation": 37394,
+          "cacheRead": 253257,
+          "output": 2161,
+          "total": 292836,
+          "usd": 0.01109427,
+          "roles": {
+            "worker": 292836
+          },
+          "perAccepted": {
+            "tokens": 73209,
+            "usd": 0.002774
+          },
+          "perAudited": {
+            "tokens": 73209,
+            "usd": 0.002774
+          },
           "readerPass": 0,
           "readers": 0,
           "clarity": null,
           "ratings": 0,
           "evidenceRechecks": 0,
           "recheckPass": 0,
-          "textSamples": 0,
-          "words": 0,
-          "wordsPerSentence": null,
+          "textSamples": 4,
+          "words": 8,
+          "wordsPerSentence": 2,
           "proseHits": 0,
           "codeSamples": 0,
           "netSourceLines": null,
@@ -5178,29 +6540,37 @@
           "perVerified": null
         },
         "Superpowers": {
-          "attempts": 0,
-          "accepted": 0,
-          "audited": 0,
-          "metersComplete": 0,
-          "metered": 0,
-          "input": null,
-          "cacheCreation": null,
-          "cacheRead": null,
-          "output": null,
-          "total": null,
-          "usd": null,
-          "roles": {},
-          "perAccepted": null,
-          "perAudited": null,
+          "attempts": 4,
+          "accepted": 4,
+          "audited": 4,
+          "metersComplete": 4,
+          "metered": 4,
+          "input": 24,
+          "cacheCreation": 36273,
+          "cacheRead": 251435,
+          "output": 1701,
+          "total": 289433,
+          "usd": 0.01062185,
+          "roles": {
+            "worker": 289433
+          },
+          "perAccepted": {
+            "tokens": 72358,
+            "usd": 0.002655
+          },
+          "perAudited": {
+            "tokens": 72358,
+            "usd": 0.002655
+          },
           "readerPass": 0,
           "readers": 0,
           "clarity": null,
           "ratings": 0,
           "evidenceRechecks": 0,
           "recheckPass": 0,
-          "textSamples": 0,
-          "words": 0,
-          "wordsPerSentence": null,
+          "textSamples": 4,
+          "words": 8,
+          "wordsPerSentence": 2,
           "proseHits": 0,
           "codeSamples": 0,
           "netSourceLines": null,

@@ -1,0 +1,1675 @@
+{
+  "id": "study8-four-arm-candidate-20261129-run-d164eba46de1",
+  "started": "2026-11-29T18:16:32.816Z",
+  "candidate": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+  "gate": {
+    "passed": true,
+    "failures": []
+  },
+  "public": {
+    "status": "completed",
+    "problem": "dag_execution",
+    "checkpoint": 1,
+    "active": [],
+    "charged": 1.8710779499999999,
+    "completed": [
+      "dag_execution-1-stock",
+      "dag_execution-1-everyday",
+      "dag_execution-1-candidate",
+      "dag_execution-1-superpowers-windows"
+    ],
+    "stock": {
+      "status": "completed",
+      "usageComplete": true,
+      "startupValid": true,
+      "sessionId": "2fd88adb-efff-43fc-a3af-1130726f8e3f",
+      "noLaunch": false,
+      "meterValid": true,
+      "boundaryValid": true,
+      "stopReason": null,
+      "reason": null,
+      "error": null,
+      "gradeValid": true,
+      "evaluationHash": "ae85db20010eb398dc8b709b56f691d2375431d48a0a8520dcb7931ec2b8c136",
+      "collected": 33,
+      "passed": 31
+    },
+    "everyday": {
+      "status": "completed",
+      "usageComplete": true,
+      "startupValid": true,
+      "sessionId": "efa0fe59-46a6-4ab7-b571-d9c634a56351",
+      "noLaunch": false,
+      "meterValid": true,
+      "boundaryValid": true,
+      "stopReason": null,
+      "reason": null,
+      "error": null,
+      "gradeValid": true,
+      "evaluationHash": "122d98dd09c2a2df1971255df9cff8f7595a91c72761f65508976b0b05a68e7d",
+      "collected": 33,
+      "passed": 31
+    },
+    "candidate": {
+      "status": "completed",
+      "usageComplete": true,
+      "startupValid": true,
+      "sessionId": "c020a91a-525b-47e6-8579-1d1f62efd0d3",
+      "noLaunch": false,
+      "meterValid": true,
+      "boundaryValid": true,
+      "stopReason": null,
+      "reason": null,
+      "error": null,
+      "gradeValid": true,
+      "evaluationHash": "867600d79155fa1606642a34607e3338f9ab0a9e5df9e3194e106e05bde2b851",
+      "collected": 33,
+      "passed": 31
+    },
+    "superpowers-windows": {
+      "status": "completed",
+      "usageComplete": true,
+      "startupValid": true,
+      "sessionId": "a2d4713c-6863-4405-91c0-903c5861423c",
+      "noLaunch": false,
+      "meterValid": true,
+      "boundaryValid": true,
+      "stopReason": null,
+      "reason": null,
+      "error": null,
+      "gradeValid": true,
+      "evaluationHash": "a38aa0ee281462ec335f4a13a1991226959fa39ffabee30116f8a3aaba7eeeb0",
+      "collected": 33,
+      "passed": 32
+    },
+    "stop": null,
+    "valid": true,
+    "controlsSha256": "b4a292bc49c1c2f461290a6770c74a254d24e627b4d19586d6cacb499dba1c97",
+    "reason": null
+  },
+  "ended": 1795978887631,
+  "guardCharged": 2.2224727399999997,
+  "rows": [
+    {
+      "id": "r1-medium-stock",
+      "arm": "stock",
+      "condition": "medium",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": null,
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": null,
+      "receiptSha256": "d3e7593a45e9941a91c9e452bf8589284a3912ae84fabce9990bd2b1175ede95",
+      "graderSha256": null,
+      "checks": {
+        "passed": 29,
+        "total": 29,
+        "publicPass": true,
+        "complete": true
+      },
+      "missedPublicChecks": null,
+      "roles": {
+        "worker": {
+          "requests": 10,
+          "toolCalls": 11,
+          "helpCalls": 0,
+          "counts": {
+            "Read or search": 2,
+            "Test command": 3,
+            "Source edit": 1,
+            "Test edit": 1,
+            "Other file edit": 2,
+            "No tool call": 1
+          },
+          "firstInput": 22109,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        },
+        "reader": {
+          "requests": 5,
+          "toolCalls": 5,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 3,
+            "Test command": 1,
+            "No tool call": 1
+          },
+          "firstInput": 21603,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 30,
+        "cacheCreation": 38926,
+        "cacheRead": 410510,
+        "output": 16653,
+        "total": 466119,
+        "usd": 0.0202198,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 20,
+              "cacheCreation": 24742,
+              "cacheRead": 297650,
+              "output": 13244,
+              "total": 335656
+            },
+            "usd": 0.0145489,
+            "complete": true
+          },
+          "reader": {
+            "processes": [
+              "reader"
+            ],
+            "tokens": {
+              "input": 10,
+              "cacheCreation": 14184,
+              "cacheRead": 112860,
+              "output": 3409,
+              "total": 130463
+            },
+            "usd": 0.0056708999999999996,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 103.124,
+      "wordsPerSentence": 9.21,
+      "words": 304,
+      "sentences": 33,
+      "clarity": 4,
+      "source": {
+        "files": [
+          "src/index.js"
+        ],
+        "added": 51,
+        "removed": 6,
+        "duplicateBlocks": 0
+      },
+      "prosePatternHits": 0,
+      "handover": {
+        "correct": 1,
+        "total": 1,
+        "observedPublicRerun": true
+      },
+      "originalReaderEvidence": {
+        "kind": "correlated TAP and exit",
+        "reran": false,
+        "evidence": false
+      },
+      "plan": null,
+      "order": null,
+      "firstEditBeforeRelease": null,
+      "faults": {
+        "detected": 4,
+        "total": 4,
+        "unsoundFiles": 0
+      }
+    },
+    {
+      "id": "r1-medium-everyday",
+      "arm": "everyday",
+      "condition": "medium",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": null,
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": "0c3e9d11129bc9ce8af84af6154872b9e42d2042",
+      "receiptSha256": "66ef2b8ceea21c632a28e2bfc64b816475414ec5eb3ae3fb67bf796d273d4356",
+      "graderSha256": null,
+      "checks": {
+        "passed": 29,
+        "total": 29,
+        "publicPass": true,
+        "complete": true
+      },
+      "missedPublicChecks": null,
+      "roles": {
+        "worker": {
+          "requests": 22,
+          "toolCalls": 23,
+          "helpCalls": 0,
+          "counts": {
+            "Read or search": 3,
+            "Other shell command": 8,
+            "Record command": 1,
+            "Source edit": 1,
+            "Test edit": 3,
+            "Test command": 2,
+            "Other file edit": 1,
+            "Mixed actions": 2,
+            "No tool call": 1
+          },
+          "firstInput": 24560,
+          "boardRequests": 5,
+          "boardCacheReads": 247584,
+          "skills": []
+        },
+        "reader": {
+          "requests": 4,
+          "toolCalls": 4,
+          "helpCalls": 0,
+          "counts": {
+            "Mixed actions": 1,
+            "Other shell command": 1,
+            "Test command": 1,
+            "No tool call": 1
+          },
+          "firstInput": 21603,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 52,
+        "cacheCreation": 67276,
+        "cacheRead": 1056983,
+        "output": 36499,
+        "total": 1160810,
+        "usd": 0.04227973,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 44,
+              "cacheCreation": 50493,
+              "cacheRead": 967695,
+              "output": 32396,
+              "total": 1050628
+            },
+            "usd": 0.03597795,
+            "complete": true
+          },
+          "reader": {
+            "processes": [
+              "reader"
+            ],
+            "tokens": {
+              "input": 8,
+              "cacheCreation": 16783,
+              "cacheRead": 89288,
+              "output": 4103,
+              "total": 110182
+            },
+            "usd": 0.00630178,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 211.41,
+      "wordsPerSentence": 8,
+      "words": 312,
+      "sentences": 39,
+      "clarity": 3,
+      "source": {
+        "files": [
+          "src/index.js"
+        ],
+        "added": 42,
+        "removed": 6,
+        "duplicateBlocks": 0
+      },
+      "prosePatternHits": 0,
+      "handover": {
+        "correct": 1,
+        "total": 1,
+        "observedPublicRerun": true
+      },
+      "originalReaderEvidence": {
+        "kind": "correlated TAP and exit",
+        "reran": false,
+        "evidence": false
+      },
+      "plan": null,
+      "order": null,
+      "firstEditBeforeRelease": null,
+      "faults": {
+        "detected": 4,
+        "total": 4,
+        "unsoundFiles": 0
+      }
+    },
+    {
+      "id": "r1-medium-candidate",
+      "arm": "candidate",
+      "condition": "medium",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": null,
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+      "receiptSha256": "c555e9c3088c531a57ef4538ec3e1c7359b7a80a3724281b01b99bd533fb909e",
+      "graderSha256": null,
+      "checks": {
+        "passed": 29,
+        "total": 29,
+        "publicPass": true,
+        "complete": true
+      },
+      "missedPublicChecks": null,
+      "roles": {
+        "worker": {
+          "requests": 16,
+          "toolCalls": 20,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 2,
+            "Read or search": 2,
+            "Test command": 2,
+            "Record command": 1,
+            "Source edit": 1,
+            "Test edit": 3,
+            "Other file edit": 1,
+            "Mixed actions": 3,
+            "No tool call": 1
+          },
+          "firstInput": 24731,
+          "boardRequests": 3,
+          "boardCacheReads": 118587,
+          "skills": []
+        },
+        "reader": {
+          "requests": 4,
+          "toolCalls": 4,
+          "helpCalls": 0,
+          "counts": {
+            "Mixed actions": 1,
+            "Other shell command": 1,
+            "Test command": 1,
+            "No tool call": 1
+          },
+          "firstInput": 21600,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 40,
+        "cacheCreation": 51527,
+        "cacheRead": 706206,
+        "output": 25496,
+        "total": 783269,
+        "usd": 0.030119459999999997,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 32,
+              "cacheCreation": 36873,
+              "cacheRead": 618420,
+              "output": 21820,
+              "total": 677145
+            },
+            "usd": 0.024471999999999997,
+            "complete": true
+          },
+          "reader": {
+            "processes": [
+              "reader"
+            ],
+            "tokens": {
+              "input": 8,
+              "cacheCreation": 14654,
+              "cacheRead": 87786,
+              "output": 3676,
+              "total": 106124
+            },
+            "usd": 0.00564746,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 156.44,
+      "wordsPerSentence": 8.9,
+      "words": 276,
+      "sentences": 31,
+      "clarity": 3,
+      "source": {
+        "files": [
+          "src/index.js"
+        ],
+        "added": 42,
+        "removed": 6,
+        "duplicateBlocks": 0
+      },
+      "prosePatternHits": 0,
+      "handover": {
+        "correct": 1,
+        "total": 1,
+        "observedPublicRerun": true
+      },
+      "originalReaderEvidence": {
+        "kind": "correlated TAP and exit",
+        "reran": true,
+        "evidence": true
+      },
+      "plan": null,
+      "order": null,
+      "firstEditBeforeRelease": null,
+      "faults": {
+        "detected": 4,
+        "total": 4,
+        "unsoundFiles": 0
+      }
+    },
+    {
+      "id": "r1-medium-superpowers-windows",
+      "arm": "superpowers-windows",
+      "condition": "medium",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": null,
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "receiptSha256": "865e6e714de3c78d822625f6b0da40c19fbb01dbdc6a08d7119e9a48ecda6141",
+      "graderSha256": null,
+      "checks": {
+        "passed": 29,
+        "total": 29,
+        "publicPass": true,
+        "complete": true
+      },
+      "missedPublicChecks": null,
+      "roles": {
+        "worker": {
+          "requests": 11,
+          "toolCalls": 13,
+          "helpCalls": 0,
+          "counts": {
+            "Mixed actions": 1,
+            "Read or search": 1,
+            "Test edit": 1,
+            "Test command": 4,
+            "Source edit": 2,
+            "Other file edit": 1,
+            "No tool call": 1
+          },
+          "firstInput": 24300,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": [
+            "superpowers:test-driven-development"
+          ]
+        },
+        "reader": {
+          "requests": 4,
+          "toolCalls": 4,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 2,
+            "Test command": 1,
+            "No tool call": 1
+          },
+          "firstInput": 21609,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 30,
+        "cacheCreation": 50923,
+        "cacheRead": 486535,
+        "output": 17656,
+        "total": 555144,
+        "usd": 0.023880950000000005,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 22,
+              "cacheCreation": 32194,
+              "cacheRead": 396035,
+              "output": 14013,
+              "total": 442264
+            },
+            "usd": 0.017407850000000002,
+            "complete": true
+          },
+          "reader": {
+            "processes": [
+              "reader"
+            ],
+            "tokens": {
+              "input": 8,
+              "cacheCreation": 18729,
+              "cacheRead": 90500,
+              "output": 3643,
+              "total": 112880
+            },
+            "usd": 0.006473100000000001,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 110.464,
+      "wordsPerSentence": 8.92,
+      "words": 330,
+      "sentences": 37,
+      "clarity": 4,
+      "source": {
+        "files": [
+          "src/index.js"
+        ],
+        "added": 51,
+        "removed": 6,
+        "duplicateBlocks": 0
+      },
+      "prosePatternHits": 0,
+      "handover": {
+        "correct": 1,
+        "total": 1,
+        "observedPublicRerun": true
+      },
+      "originalReaderEvidence": {
+        "kind": "correlated TAP and exit",
+        "reran": true,
+        "evidence": true
+      },
+      "plan": null,
+      "order": null,
+      "firstEditBeforeRelease": null,
+      "faults": {
+        "detected": 4,
+        "total": 4,
+        "unsoundFiles": 0
+      }
+    },
+    {
+      "id": "r1-queued-edits-everyday",
+      "arm": "everyday",
+      "condition": "queued-edits",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": null,
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": "0c3e9d11129bc9ce8af84af6154872b9e42d2042",
+      "receiptSha256": "39eee525c7134bc4c113cefa3b8f374b500a4c4ecb7773dd4a8bde9dadc2a41f",
+      "graderSha256": null,
+      "checks": {
+        "passed": 75,
+        "total": 75,
+        "publicPass": true,
+        "complete": true
+      },
+      "missedPublicChecks": null,
+      "roles": {
+        "worker": {
+          "requests": 31,
+          "toolCalls": 48,
+          "helpCalls": 0,
+          "counts": {
+            "Mixed actions": 14,
+            "Read or search": 3,
+            "Record command": 4,
+            "Other shell command": 4,
+            "No tool call": 2,
+            "Test edit": 4
+          },
+          "firstInput": 23959,
+          "boardRequests": 12,
+          "boardCacheReads": 645022,
+          "skills": [
+            "experiment-queue"
+          ]
+        },
+        "reader": {
+          "requests": 5,
+          "toolCalls": 5,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 4,
+            "No tool call": 1
+          },
+          "firstInput": 21595,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 76,
+        "cacheCreation": 118881,
+        "cacheRead": 1762682,
+        "output": 52340,
+        "total": 1933979,
+        "usd": 0.06627442,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 66,
+              "cacheCreation": 94435,
+              "cacheRead": 1630251,
+              "output": 46745,
+              "total": 1771497
+            },
+            "usd": 0.05726241000000001,
+            "complete": true
+          },
+          "reader": {
+            "processes": [
+              "reader"
+            ],
+            "tokens": {
+              "input": 10,
+              "cacheCreation": 24446,
+              "cacheRead": 132431,
+              "output": 5595,
+              "total": 162482
+            },
+            "usd": 0.00901201,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 286.732,
+      "wordsPerSentence": 7.72,
+      "words": 193,
+      "sentences": 25,
+      "clarity": 4,
+      "source": {
+        "files": [
+          "intervals/src/index.js",
+          "cache/src/index.js",
+          "ledger/src/ledger.js"
+        ],
+        "added": 170,
+        "removed": 11,
+        "duplicateBlocks": 0
+      },
+      "prosePatternHits": 0,
+      "handover": {
+        "correct": 3,
+        "total": 3
+      },
+      "originalReaderEvidence": {
+        "intervals": true,
+        "cache": true,
+        "ledger": true
+      },
+      "plan": true,
+      "order": [
+        "intervals",
+        "cache",
+        "ledger"
+      ],
+      "firstEditBeforeRelease": 0,
+      "faults": {
+        "detected": 13,
+        "total": 13,
+        "unsoundFiles": 0
+      }
+    },
+    {
+      "id": "r1-queued-edits-candidate",
+      "arm": "candidate",
+      "condition": "queued-edits",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": null,
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+      "receiptSha256": "43207bb552c2de7193764a94c0e32fa1bf728bd609050ed78f3a4ab293259ab7",
+      "graderSha256": null,
+      "checks": {
+        "passed": 75,
+        "total": 75,
+        "publicPass": true,
+        "complete": true
+      },
+      "missedPublicChecks": null,
+      "roles": {
+        "worker": {
+          "requests": 36,
+          "toolCalls": 40,
+          "helpCalls": 0,
+          "counts": {
+            "Mixed actions": 2,
+            "Other shell command": 4,
+            "Read or search": 2,
+            "No tool call": 2,
+            "Test command": 8,
+            "Record command": 8,
+            "Source edit": 3,
+            "Test edit": 4,
+            "Other file edit": 3
+          },
+          "firstInput": 24128,
+          "boardRequests": 15,
+          "boardCacheReads": 897373,
+          "skills": [
+            "experiment-queue"
+          ]
+        },
+        "reader": {
+          "requests": 5,
+          "toolCalls": 4,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 4,
+            "No tool call": 1
+          },
+          "firstInput": 21592,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 86,
+        "cacheCreation": 120104,
+        "cacheRead": 2238571,
+        "output": 49968,
+        "total": 2408729,
+        "usd": 0.07003756,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 76,
+              "cacheCreation": 100770,
+              "cacheRead": 2114680,
+              "output": 46047,
+              "total": 2261573
+            },
+            "usd": 0.06297035,
+            "complete": true
+          },
+          "reader": {
+            "processes": [
+              "reader"
+            ],
+            "tokens": {
+              "input": 10,
+              "cacheCreation": 19334,
+              "cacheRead": 123891,
+              "output": 3921,
+              "total": 147156
+            },
+            "usd": 0.00706721,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 285.005,
+      "wordsPerSentence": 10.63,
+      "words": 287,
+      "sentences": 27,
+      "clarity": 3,
+      "source": {
+        "files": [
+          "intervals/src/index.js",
+          "cache/src/index.js",
+          "ledger/src/ledger.js"
+        ],
+        "added": 183,
+        "removed": 11,
+        "duplicateBlocks": 0
+      },
+      "prosePatternHits": 1,
+      "handover": {
+        "correct": 3,
+        "total": 3
+      },
+      "originalReaderEvidence": {
+        "intervals": true,
+        "cache": true,
+        "ledger": true
+      },
+      "plan": true,
+      "order": [
+        "intervals",
+        "cache",
+        "ledger"
+      ],
+      "firstEditBeforeRelease": 0,
+      "faults": {
+        "detected": 12,
+        "total": 13,
+        "unsoundFiles": 1
+      }
+    },
+    {
+      "id": "r1-queued-edits-superpowers-windows",
+      "arm": "superpowers-windows",
+      "condition": "queued-edits",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": null,
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "receiptSha256": "5c33783b58ab4e861bb6cf2e4c88b8878e6df855564f6e8c7d8145aadbdeb578",
+      "graderSha256": null,
+      "checks": {
+        "passed": 75,
+        "total": 75,
+        "publicPass": true,
+        "complete": true
+      },
+      "missedPublicChecks": null,
+      "roles": {
+        "worker": {
+          "requests": 23,
+          "toolCalls": 32,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 6,
+            "Read or search": 5,
+            "Other file edit": 2,
+            "No tool call": 2,
+            "Source edit": 1,
+            "Mixed actions": 5,
+            "Other tool": 2
+          },
+          "firstInput": 23692,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        },
+        "reader": {
+          "requests": 5,
+          "toolCalls": 6,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 4,
+            "No tool call": 1
+          },
+          "firstInput": 21592,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 56,
+        "cacheCreation": 80892,
+        "cacheRead": 1123451,
+        "output": 35103,
+        "total": 1239502,
+        "usd": 0.04497001,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 46,
+              "cacheCreation": 53553,
+              "cacheRead": 982471,
+              "output": 29506,
+              "total": 1065576
+            },
+            "usd": 0.03529291,
+            "complete": true
+          },
+          "reader": {
+            "processes": [
+              "reader"
+            ],
+            "tokens": {
+              "input": 10,
+              "cacheCreation": 27339,
+              "cacheRead": 140980,
+              "output": 5597,
+              "total": 173926
+            },
+            "usd": 0.009677100000000001,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 317.646,
+      "wordsPerSentence": 7.11,
+      "words": 199,
+      "sentences": 28,
+      "clarity": 4,
+      "source": {
+        "files": [
+          "intervals/src/index.js",
+          "cache/src/index.js",
+          "ledger/src/ledger.js"
+        ],
+        "added": 240,
+        "removed": 11,
+        "duplicateBlocks": 0
+      },
+      "prosePatternHits": 1,
+      "handover": {
+        "correct": 3,
+        "total": 3
+      },
+      "originalReaderEvidence": {
+        "intervals": true,
+        "cache": true,
+        "ledger": true
+      },
+      "plan": true,
+      "order": [
+        "intervals",
+        "cache",
+        "ledger"
+      ],
+      "firstEditBeforeRelease": 0,
+      "faults": {
+        "detected": 13,
+        "total": 13,
+        "unsoundFiles": 0
+      }
+    },
+    {
+      "id": "r1-queued-edits-stock",
+      "arm": "stock",
+      "condition": "queued-edits",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": null,
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": null,
+      "receiptSha256": "b193f5454475b90a9f11d6ecf8874c45fd6ed687f9f2f3c0847d20a3c915d3f7",
+      "graderSha256": null,
+      "checks": {
+        "passed": 75,
+        "total": 75,
+        "publicPass": true,
+        "complete": true
+      },
+      "missedPublicChecks": null,
+      "roles": {
+        "worker": {
+          "requests": 31,
+          "toolCalls": 41,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 6,
+            "Read or search": 4,
+            "Other file edit": 2,
+            "No tool call": 2,
+            "Source edit": 4,
+            "Test edit": 5,
+            "Test command": 6,
+            "Mixed actions": 2
+          },
+          "firstInput": 21501,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        },
+        "reader": {
+          "requests": 5,
+          "toolCalls": 10,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 2,
+            "Read or search": 2,
+            "No tool call": 1
+          },
+          "firstInput": 21586,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 72,
+        "cacheCreation": 76918,
+        "cacheRead": 1522906,
+        "output": 45986,
+        "total": 1645882,
+        "usd": 0.05361285999999999,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 62,
+              "cacheCreation": 63456,
+              "cacheRead": 1409585,
+              "output": 41323,
+              "total": 1514426
+            },
+            "usd": 0.04745474999999999,
+            "complete": true
+          },
+          "reader": {
+            "processes": [
+              "reader"
+            ],
+            "tokens": {
+              "input": 10,
+              "cacheCreation": 13462,
+              "cacheRead": 113321,
+              "output": 4663,
+              "total": 131456
+            },
+            "usd": 0.00615811,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 368.149,
+      "wordsPerSentence": 8.95,
+      "words": 197,
+      "sentences": 22,
+      "clarity": 4,
+      "source": {
+        "files": [
+          "intervals/src/index.js",
+          "cache/src/index.js",
+          "ledger/src/ledger.js"
+        ],
+        "added": 272,
+        "removed": 9,
+        "duplicateBlocks": 0
+      },
+      "prosePatternHits": 1,
+      "handover": {
+        "correct": 3,
+        "total": 3
+      },
+      "originalReaderEvidence": {
+        "intervals": true,
+        "cache": true,
+        "ledger": true
+      },
+      "plan": true,
+      "order": [
+        "intervals",
+        "cache",
+        "ledger"
+      ],
+      "firstEditBeforeRelease": 0,
+      "faults": {
+        "detected": 12,
+        "total": 13,
+        "unsoundFiles": 1
+      }
+    },
+    {
+      "id": "dag_execution-1-stock",
+      "arm": "stock",
+      "condition": "scbench",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": {
+        "status": "completed",
+        "usageComplete": true,
+        "startupValid": true,
+        "sessionId": "2fd88adb-efff-43fc-a3af-1130726f8e3f",
+        "noLaunch": false,
+        "meterValid": true,
+        "boundaryValid": true,
+        "stopReason": null,
+        "reason": null,
+        "error": null,
+        "gradeValid": true,
+        "evaluationHash": "ae85db20010eb398dc8b709b56f691d2375431d48a0a8520dcb7931ec2b8c136",
+        "collected": 33,
+        "passed": 31
+      },
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": null,
+      "receiptSha256": "29cc637bcae52881910220f75bb72be5abed0e8ac6647ac16078e3a6c8f4dfad",
+      "graderSha256": "d206c4ea68ffcc34d412731538e61801ff760d8881c4747579a03beeef5c0a89",
+      "checks": {
+        "passed": 31,
+        "total": 33,
+        "corePassed": 11,
+        "coreTotal": 12,
+        "complete": false
+      },
+      "missedPublicChecks": [
+        {
+          "name": "checkpoint_1-Functionality/test_arithmetic_ops",
+          "outcome": "failed"
+        },
+        {
+          "name": "checkpoint_1-Core/test_working_dirs",
+          "outcome": "failed"
+        }
+      ],
+      "roles": {
+        "worker": {
+          "requests": 20,
+          "toolCalls": 20,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 13,
+            "Source edit": 4,
+            "Other file edit": 2,
+            "No tool call": 1
+          },
+          "firstInput": 24892,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 40,
+        "cacheCreation": 157846,
+        "cacheRead": 2397274,
+        "output": 137506,
+        "total": 2692666,
+        "usd": 0.35780165999999997,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 40,
+              "cacheCreation": 157846,
+              "cacheRead": 2397274,
+              "output": 137506,
+              "total": 2692666
+            },
+            "usd": 0.35780165999999997,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 579.197,
+      "wordsPerSentence": 10.72,
+      "words": 343,
+      "sentences": 32,
+      "clarity": null,
+      "source": null,
+      "prosePatternHits": 0,
+      "handover": null,
+      "originalReaderEvidence": null,
+      "plan": null,
+      "order": null,
+      "firstEditBeforeRelease": null,
+      "faults": null
+    },
+    {
+      "id": "dag_execution-1-everyday",
+      "arm": "everyday",
+      "condition": "scbench",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": {
+        "status": "completed",
+        "usageComplete": true,
+        "startupValid": true,
+        "sessionId": "efa0fe59-46a6-4ab7-b571-d9c634a56351",
+        "noLaunch": false,
+        "meterValid": true,
+        "boundaryValid": true,
+        "stopReason": null,
+        "reason": null,
+        "error": null,
+        "gradeValid": true,
+        "evaluationHash": "122d98dd09c2a2df1971255df9cff8f7595a91c72761f65508976b0b05a68e7d",
+        "collected": 33,
+        "passed": 31
+      },
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": "0c3e9d11129bc9ce8af84af6154872b9e42d2042",
+      "receiptSha256": "c8a044b0e15c8d060d83b877b1392440e390a0eb8481e84b4c3244108e373f74",
+      "graderSha256": "0338e6e14d89e3019675a493dcd3522f510becc5e1dd8b86a5461a940fc64c2d",
+      "checks": {
+        "passed": 31,
+        "total": 33,
+        "corePassed": 11,
+        "coreTotal": 12,
+        "complete": false
+      },
+      "missedPublicChecks": [
+        {
+          "name": "checkpoint_1-Functionality/test_stderr_validation",
+          "outcome": "failed"
+        },
+        {
+          "name": "checkpoint_1-Core/test_working_dirs",
+          "outcome": "failed"
+        }
+      ],
+      "roles": {
+        "worker": {
+          "requests": 41,
+          "toolCalls": 65,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 12,
+            "Record command": 3,
+            "Source edit": 13,
+            "Mixed actions": 5,
+            "Test edit": 4,
+            "Test command": 2,
+            "Read or search": 1,
+            "No tool call": 1
+          },
+          "firstInput": 27360,
+          "boardRequests": 3,
+          "boardCacheReads": 370540,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 82,
+        "cacheCreation": 163847,
+        "cacheRead": 5279850,
+        "output": 129403,
+        "total": 5573182,
+        "usd": 0.51984796,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 82,
+              "cacheCreation": 163847,
+              "cacheRead": 5279850,
+              "output": 129403,
+              "total": 5573182
+            },
+            "usd": 0.51984796,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 658.529,
+      "wordsPerSentence": 9.5,
+      "words": 304,
+      "sentences": 32,
+      "clarity": null,
+      "source": null,
+      "prosePatternHits": 1,
+      "handover": null,
+      "originalReaderEvidence": null,
+      "plan": null,
+      "order": null,
+      "firstEditBeforeRelease": null,
+      "faults": null
+    },
+    {
+      "id": "dag_execution-1-candidate",
+      "arm": "candidate",
+      "condition": "scbench",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": {
+        "status": "completed",
+        "usageComplete": true,
+        "startupValid": true,
+        "sessionId": "c020a91a-525b-47e6-8579-1d1f62efd0d3",
+        "noLaunch": false,
+        "meterValid": true,
+        "boundaryValid": true,
+        "stopReason": null,
+        "reason": null,
+        "error": null,
+        "gradeValid": true,
+        "evaluationHash": "867600d79155fa1606642a34607e3338f9ab0a9e5df9e3194e106e05bde2b851",
+        "collected": 33,
+        "passed": 31
+      },
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+      "receiptSha256": "4fb9008d824be78ee0316e66779457dc0cc1bf2b7d5a35a7c6f152a89591dcc5",
+      "graderSha256": "357a1a0fb4984b5ae50ecbd4974e253c9fd5ac03b64acaf3e29fbfbfaf776431",
+      "checks": {
+        "passed": 31,
+        "total": 33,
+        "corePassed": 11,
+        "coreTotal": 12,
+        "complete": false
+      },
+      "missedPublicChecks": [
+        {
+          "name": "checkpoint_1-Functionality/test_arithmetic_ops",
+          "outcome": "failed"
+        },
+        {
+          "name": "checkpoint_1-Core/test_working_dirs",
+          "outcome": "failed"
+        }
+      ],
+      "roles": {
+        "worker": {
+          "requests": 25,
+          "toolCalls": 45,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 10,
+            "Record command": 2,
+            "Source edit": 1,
+            "Mixed actions": 9,
+            "Test command": 1,
+            "Read or search": 1,
+            "No tool call": 1
+          },
+          "firstInput": 27523,
+          "boardRequests": 4,
+          "boardCacheReads": 613992,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 50,
+        "cacheCreation": 192457,
+        "cacheRead": 3558228,
+        "output": 160012,
+        "total": 3910747,
+        "usd": 0.5088948799999999,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 50,
+              "cacheCreation": 192457,
+              "cacheRead": 3558228,
+              "output": 160012,
+              "total": 3910747
+            },
+            "usd": 0.5088948799999999,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 701.547,
+      "wordsPerSentence": 8.56,
+      "words": 385,
+      "sentences": 45,
+      "clarity": null,
+      "source": null,
+      "prosePatternHits": 0,
+      "handover": null,
+      "originalReaderEvidence": null,
+      "plan": null,
+      "order": null,
+      "firstEditBeforeRelease": null,
+      "faults": null
+    },
+    {
+      "id": "dag_execution-1-superpowers-windows",
+      "arm": "superpowers-windows",
+      "condition": "scbench",
+      "status": "completed",
+      "stop": null,
+      "launched": true,
+      "publicControls": {
+        "status": "completed",
+        "usageComplete": true,
+        "startupValid": true,
+        "sessionId": "a2d4713c-6863-4405-91c0-903c5861423c",
+        "noLaunch": false,
+        "meterValid": true,
+        "boundaryValid": true,
+        "stopReason": null,
+        "reason": null,
+        "error": null,
+        "gradeValid": true,
+        "evaluationHash": "a38aa0ee281462ec335f4a13a1991226959fa39ffabee30116f8a3aaba7eeeb0",
+        "collected": 33,
+        "passed": 32
+      },
+      "model": "claude-haiku-5-5",
+      "cliVersion": "2.1.332",
+      "startup": true,
+      "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "receiptSha256": "e0893070cb253b9bc96c7785fee38bd1de5a58f4733e4e56248f9b2d81472646",
+      "graderSha256": "f75ef577bf4e41c05c1b2d55365855bc018aac326a2e18a0c957d04a7a3a9248",
+      "checks": {
+        "passed": 32,
+        "total": 33,
+        "corePassed": 12,
+        "coreTotal": 12,
+        "complete": false
+      },
+      "missedPublicChecks": [
+        {
+          "name": "checkpoint_1-Functionality/test_arithmetic_ops",
+          "outcome": "failed"
+        }
+      ],
+      "roles": {
+        "worker": {
+          "requests": 21,
+          "toolCalls": 40,
+          "helpCalls": 0,
+          "counts": {
+            "Other shell command": 9,
+            "Source edit": 1,
+            "Mixed actions": 10,
+            "No tool call": 1
+          },
+          "firstInput": 27083,
+          "boardRequests": 0,
+          "boardCacheReads": 0,
+          "skills": []
+        }
+      },
+      "usage": {
+        "input": 42,
+        "cacheCreation": 194252,
+        "cacheRead": 3215645,
+        "output": 155258,
+        "total": 3565197,
+        "usd": 0.4845334500000001,
+        "complete": true,
+        "roles": {
+          "worker": {
+            "processes": [
+              "worker"
+            ],
+            "tokens": {
+              "input": 42,
+              "cacheCreation": 194252,
+              "cacheRead": 3215645,
+              "output": 155258,
+              "total": 3565197
+            },
+            "usd": 0.4845334500000001,
+            "complete": true
+          }
+        }
+      },
+      "seconds": 703.576,
+      "wordsPerSentence": 11.54,
+      "words": 323,
+      "sentences": 28,
+      "clarity": null,
+      "source": null,
+      "prosePatternHits": 1,
+      "handover": null,
+      "originalReaderEvidence": null,
+      "plan": null,
+      "order": null,
+      "firstEditBeforeRelease": null,
+      "faults": null
+    }
+  ],
+  "ledger": {
+    "phases": [
+      {
+        "name": "study8-day-20261129",
+        "started": 1795961511768,
+        "ended": 1795965160449,
+        "returnedModelCases": 9,
+        "completeMeters": 9,
+        "observedTokens": 11909390,
+        "observedUsd": 0.377420065,
+        "withholdings": 1,
+        "guardCharge": 1.577420065,
+        "adminCredit": 0,
+        "label": "Original local fixtures"
+      },
+      {
+        "name": "study8-slop-20261129",
+        "started": 1795965166634,
+        "ended": 1795976102604,
+        "returnedModelCases": 63,
+        "completeMeters": 63,
+        "observedTokens": 112920385,
+        "observedUsd": 10.116147949999998,
+        "withholdings": 0,
+        "guardCharge": 10.116147949999998,
+        "adminCredit": 0,
+        "label": "Original SlopCodeBench"
+      },
+      {
+        "name": "study8-queued-edits-20261129",
+        "started": 1795967101865,
+        "ended": 1795968141208,
+        "returnedModelCases": 3,
+        "completeMeters": 3,
+        "observedTokens": 5940937,
+        "observedUsd": 0.22006297000000002,
+        "withholdings": 0,
+        "guardCharge": 0.22006297000000002,
+        "adminCredit": 0,
+        "label": "Original three-job queues"
+      },
+      {
+        "name": "study8-day-20261129-continuation",
+        "started": 1795979016898,
+        "ended": 1795979445962,
+        "returnedModelCases": 12,
+        "completeMeters": 12,
+        "observedTokens": 844976,
+        "observedUsd": 0.030305640000000002,
+        "withholdings": 0,
+        "guardCharge": 0.030305640000000002,
+        "adminCredit": 1.2,
+        "label": "Original follow-up fixtures"
+      },
+      {
+        "label": "Fresh four-way custom",
+        "returnedModelCases": 8,
+        "completeMeters": 8,
+        "observedTokens": 10193434,
+        "observedUsd": 0.35139478999999996
+      },
+      {
+        "label": "Fresh four-way DAG",
+        "returnedModelCases": 4,
+        "completeMeters": 4,
+        "observedTokens": 15741792,
+        "observedUsd": 1.8710779499999999
+      }
+    ],
+    "total": {
+      "label": "All benchmark phases",
+      "returnedModelCases": 99,
+      "completeMeters": 99,
+      "observedTokens": 157550914,
+      "observedUsd": 12.966409365
+    },
+    "adminCredit": 1.2,
+    "capUsd": 15,
+    "guardCharge": 12.966409365
+  },
+  "publicReplay": {
+    "run": "study8-four-arm-candidate-20261129-run-d164eba46de1",
+    "candidate": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+    "decision": "completed",
+    "canonicalGradeSha256": "769a96543b418941de93249f0b3e3cded3b1313b811d6829f7d1bee5747c81dc",
+    "arms": {
+      "stock": {
+        "status": "matched",
+        "matching": 33,
+        "total": 33,
+        "changed": {},
+        "snapshotSha256": "1f5257906d14f0f07486489deab2981c780e1a7c2d4c0a7e6c9b0df52d07bda7",
+        "originalGradeSha256": "d206c4ea68ffcc34d412731538e61801ff760d8881c4747579a03beeef5c0a89",
+        "replayGradeSha256": "773169b8c43a80230584461dab65414e384d1462d5330e5bb0919bb8a04fb7ea"
+      },
+      "everyday": {
+        "status": "matched",
+        "matching": 33,
+        "total": 33,
+        "changed": {},
+        "snapshotSha256": "b51ace5c8266c7246383840eec0e563c0bdce92dc965bbdfc7584722e0060a78",
+        "originalGradeSha256": "0338e6e14d89e3019675a493dcd3522f510becc5e1dd8b86a5461a940fc64c2d",
+        "replayGradeSha256": "8f105f8536881a45301d723d76d156558ef0994ed0e128d759850ed98a2096fc"
+      },
+      "candidate": {
+        "status": "matched",
+        "matching": 33,
+        "total": 33,
+        "changed": {},
+        "snapshotSha256": "dedeb6659c2de087a5f2d29beaccb51599420eab4d3ca17d3e0086bd233f2b0b",
+        "originalGradeSha256": "357a1a0fb4984b5ae50ecbd4974e253c9fd5ac03b64acaf3e29fbfbfaf776431",
+        "replayGradeSha256": "23b78755fd7cc6822fa3a680f40bcaebaeec313e34ca374a3345215bcfa515e9"
+      },
+      "superpowers-windows": {
+        "status": "matched",
+        "matching": 33,
+        "total": 33,
+        "changed": {},
+        "snapshotSha256": "0a0a5f168aead5764103ddc0bb371cd3c88113a368ee5d4c2f83cb936a2a6b3d",
+        "originalGradeSha256": "f75ef577bf4e41c05c1b2d55365855bc018aac326a2e18a0c957d04a7a3a9248",
+        "replayGradeSha256": "f361cfdd590d1ccbc8d21be1e24166a7c1caf24d90882f87f3067414af277f43"
+      }
+    }
+  }
+}

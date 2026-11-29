@@ -240,28 +240,28 @@
     }
   },
   "all": {
-    "matched": 14,
-    "available": 14,
+    "matched": 21,
+    "available": 21,
     "byArm": {
       "stock": {
         "components": {
-          "input": 460,
-          "cacheCreation": 1251548,
-          "cacheRead": 17725016,
-          "output": 879363
+          "input": 700,
+          "cacheCreation": 1977918,
+          "cacheRead": 28678777,
+          "output": 1365301
         },
-        "usd": 1.8031458200000001,
-        "requests": 230,
+        "usd": 3.03551179,
+        "requests": 350,
         "byAction": {
           "Source edit": {
-            "requests": 41,
-            "input": 3281331,
-            "cacheRead": 2763396
+            "requests": 75,
+            "input": 6911200,
+            "cacheRead": 6106785
           },
           "Test edit": {
-            "requests": 8,
-            "input": 735164,
-            "cacheRead": 706142
+            "requests": 17,
+            "input": 1754849,
+            "cacheRead": 1709058
           },
           "Other file edit": {
             "requests": 2,
@@ -274,19 +274,19 @@
             "cacheRead": 0
           },
           "Test command": {
-            "requests": 12,
-            "input": 1086377,
-            "cacheRead": 971621
+            "requests": 14,
+            "input": 1209132,
+            "cacheRead": 1069899
           },
           "Other shell command": {
-            "requests": 119,
-            "input": 8888231,
-            "cacheRead": 8468219
+            "requests": 176,
+            "input": 14520416,
+            "cacheRead": 13758523
           },
           "Read or search": {
-            "requests": 8,
-            "input": 223375,
-            "cacheRead": 196822
+            "requests": 13,
+            "input": 438027,
+            "cacheRead": 394808
           },
           "Skill": {
             "requests": 0,
@@ -294,9 +294,9 @@
             "cacheRead": 0
           },
           "Mixed actions": {
-            "requests": 26,
-            "input": 3160826,
-            "cacheRead": 3078292
+            "requests": 32,
+            "input": 3389134,
+            "cacheRead": 3274996
           },
           "Other tool": {
             "requests": 0,
@@ -304,17 +304,17 @@
             "cacheRead": 0
           },
           "No tool call": {
-            "requests": 14,
-            "input": 1464642,
-            "cacheRead": 1445163
+            "requests": 21,
+            "input": 2297559,
+            "cacheRead": 2269347
           }
         },
-        "firstInput": 24098.5,
-        "lastInput": 86024,
-        "meanCacheRead": 77065.28695652174,
-        "over100k": 64,
-        "between100kAnd110k": 4,
-        "outputWithoutRequestAttribution": 877598,
+        "firstInput": 23951,
+        "lastInput": 100916,
+        "meanCacheRead": 81939.36285714286,
+        "over100k": 133,
+        "between100kAnd110k": 21,
+        "outputWithoutRequestAttribution": 1362480,
         "positional": {
           "shared": 0,
           "tail": 0,
@@ -323,48 +323,48 @@
       },
       "everyday": {
         "components": {
-          "input": 660,
-          "cacheCreation": 1448585,
-          "cacheRead": 28283072,
-          "output": 941064
+          "input": 990,
+          "cacheCreation": 2307917,
+          "cacheRead": 43816013,
+          "output": 1503172
         },
-        "usd": 2.50551016,
-        "requests": 330,
+        "usd": 4.188929330000001,
+        "requests": 495,
         "byAction": {
           "Source edit": {
-            "requests": 51,
-            "input": 4762807,
-            "cacheRead": 4455553
+            "requests": 77,
+            "input": 7591792,
+            "cacheRead": 7133998
           },
           "Test edit": {
-            "requests": 31,
-            "input": 3154254,
-            "cacheRead": 3035977
+            "requests": 46,
+            "input": 4869295,
+            "cacheRead": 4652195
           },
           "Other file edit": {
-            "requests": 4,
-            "input": 342919,
-            "cacheRead": 334310
+            "requests": 5,
+            "input": 522246,
+            "cacheRead": 512721
           },
           "Record command": {
-            "requests": 27,
-            "input": 2516683,
-            "cacheRead": 2350256
+            "requests": 43,
+            "input": 4302594,
+            "cacheRead": 4006191
           },
           "Test command": {
-            "requests": 50,
-            "input": 4791222,
-            "cacheRead": 4566534
+            "requests": 82,
+            "input": 7713280,
+            "cacheRead": 7348205
           },
           "Other shell command": {
-            "requests": 110,
-            "input": 8924631,
-            "cacheRead": 8532032
+            "requests": 158,
+            "input": 13390300,
+            "cacheRead": 12752779
           },
           "Read or search": {
-            "requests": 17,
-            "input": 801075,
-            "cacheRead": 726964
+            "requests": 27,
+            "input": 1446802,
+            "cacheRead": 1346721
           },
           "Skill": {
             "requests": 0,
@@ -372,9 +372,9 @@
             "cacheRead": 0
           },
           "Mixed actions": {
-            "requests": 26,
-            "input": 2776921,
-            "cacheRead": 2649530
+            "requests": 36,
+            "input": 3660864,
+            "cacheRead": 3477015
           },
           "Other tool": {
             "requests": 0,
@@ -382,47 +382,47 @@
             "cacheRead": 0
           },
           "No tool call": {
-            "requests": 14,
-            "input": 1661805,
-            "cacheRead": 1631916
+            "requests": 21,
+            "input": 2627747,
+            "cacheRead": 2586188
           }
         },
-        "firstInput": 26515,
-        "lastInput": 112709.5,
-        "meanCacheRead": 85706.2787878788,
-        "over100k": 128,
-        "between100kAnd110k": 32,
-        "outputWithoutRequestAttribution": 938425,
+        "firstInput": 26378,
+        "lastInput": 126751,
+        "meanCacheRead": 88517.19797979797,
+        "over100k": 206,
+        "between100kAnd110k": 43,
+        "outputWithoutRequestAttribution": 1499237,
         "positional": {
-          "shared": -1064752,
-          "tail": 11622808,
-          "total": 10558056
+          "shared": -2184568,
+          "tail": 17321804,
+          "total": 15137236
         }
       },
       "superpowers-windows": {
         "components": {
-          "input": 502,
-          "cacheCreation": 1252561,
-          "cacheRead": 20257217,
-          "output": 801018
+          "input": 734,
+          "cacheCreation": 1968028,
+          "cacheRead": 30066867,
+          "output": 1233968
         },
-        "usd": 1.7918816499999999,
-        "requests": 251,
+        "usd": 2.8917068299999995,
+        "requests": 367,
         "byAction": {
           "Source edit": {
-            "requests": 45,
-            "input": 3851234,
-            "cacheRead": 3561641
+            "requests": 69,
+            "input": 6057105,
+            "cacheRead": 5479985
           },
           "Test edit": {
-            "requests": 13,
-            "input": 799259,
-            "cacheRead": 681058
+            "requests": 27,
+            "input": 2286756,
+            "cacheRead": 2122002
           },
           "Other file edit": {
-            "requests": 1,
-            "input": 67377,
-            "cacheRead": 30600
+            "requests": 2,
+            "input": 172919,
+            "cacheRead": 134214
           },
           "Record command": {
             "requests": 0,
@@ -430,19 +430,19 @@
             "cacheRead": 0
           },
           "Test command": {
-            "requests": 49,
-            "input": 4371450,
-            "cacheRead": 4186768
+            "requests": 72,
+            "input": 6472700,
+            "cacheRead": 6130150
           },
           "Other shell command": {
-            "requests": 97,
-            "input": 8583291,
-            "cacheRead": 8266421
+            "requests": 128,
+            "input": 11447857,
+            "cacheRead": 11001811
           },
           "Read or search": {
-            "requests": 9,
-            "input": 446851,
-            "cacheRead": 381162
+            "requests": 15,
+            "input": 742506,
+            "cacheRead": 654791
           },
           "Skill": {
             "requests": 1,
@@ -450,9 +450,9 @@
             "cacheRead": 25811
           },
           "Mixed actions": {
-            "requests": 22,
-            "input": 1898995,
-            "cacheRead": 1682217
+            "requests": 32,
+            "input": 2541949,
+            "cacheRead": 2264245
           },
           "Other tool": {
             "requests": 0,
@@ -460,21 +460,21 @@
             "cacheRead": 0
           },
           "No tool call": {
-            "requests": 14,
-            "input": 1465655,
-            "cacheRead": 1441539
+            "requests": 21,
+            "input": 2287669,
+            "cacheRead": 2253858
           }
         },
-        "firstInput": 26289.5,
-        "lastInput": 92703.5,
-        "meanCacheRead": 80706.04382470119,
-        "over100k": 79,
-        "between100kAnd110k": 11,
-        "outputWithoutRequestAttribution": 799031,
+        "firstInput": 26142,
+        "lastInput": 100020,
+        "meanCacheRead": 81926.068119891,
+        "over100k": 134,
+        "between100kAnd110k": 25,
+        "outputWithoutRequestAttribution": 1231110,
         "positional": {
-          "shared": -231747,
-          "tail": 2763948,
-          "total": 2532201
+          "shared": -543791,
+          "tail": 1931881,
+          "total": 1388090
         }
       }
     }
@@ -482,22 +482,22 @@
   "split": {
     "stock": {
       "normal": {
-        "cases": 16,
-        "raw": 21043740,
-        "usd": 1.8557838500000001,
-        "cacheRead": 18759389,
-        "output": 918384
+        "cases": 23,
+        "raw": 33210049,
+        "usd": 3.08814982,
+        "cacheRead": 29713150,
+        "output": 1404322
       },
       "checkpoints": {
-        "cases": 14,
-        "raw": 19856387,
-        "usd": 1.8031458200000001,
-        "cacheRead": 17725016,
-        "output": 879363,
+        "cases": 21,
+        "raw": 32022696,
+        "usd": 3.03551179,
+        "cacheRead": 28678777,
+        "output": 1365301,
         "strict": 1,
-        "passed": 638,
-        "collected": 772,
-        "medianElapsed": 258.572
+        "passed": 1286,
+        "collected": 1588,
+        "medianElapsed": 262.697
       },
       "routine": {
         "cases": 2,
@@ -545,26 +545,34 @@
         "accepted": 0,
         "cacheRead": 0,
         "output": 0
+      },
+      "delivery": {
+        "cases": 4,
+        "raw": 262707,
+        "usd": 0.00858952,
+        "accepted": 4,
+        "cacheRead": 233762,
+        "output": 1551
       }
     },
     "everyday": {
       "normal": {
-        "cases": 16,
-        "raw": 32793318,
-        "usd": 2.58212779,
-        "cacheRead": 30204935,
-        "output": 1000384
+        "cases": 23,
+        "raw": 49748029,
+        "usd": 4.265546960000001,
+        "cacheRead": 45737876,
+        "output": 1562492
       },
       "checkpoints": {
-        "cases": 14,
-        "raw": 30673381,
-        "usd": 2.50551016,
-        "cacheRead": 28283072,
-        "output": 941064,
+        "cases": 21,
+        "raw": 47628092,
+        "usd": 4.188929330000001,
+        "cacheRead": 43816013,
+        "output": 1503172,
         "strict": 1,
-        "passed": 643,
-        "collected": 772,
-        "medianElapsed": 310.845
+        "passed": 1285,
+        "collected": 1588,
+        "medianElapsed": 317.916
       },
       "routine": {
         "cases": 2,
@@ -612,26 +620,34 @@
         "accepted": 0,
         "cacheRead": 0,
         "output": 0
+      },
+      "delivery": {
+        "cases": 4,
+        "raw": 292836,
+        "usd": 0.01109427,
+        "accepted": 4,
+        "cacheRead": 253257,
+        "output": 2161
       }
     },
     "superpowers-windows": {
       "normal": {
-        "cases": 16,
-        "raw": 23845554,
-        "usd": 1.84824558,
-        "cacheRead": 21641720,
-        "output": 842943
+        "cases": 23,
+        "raw": 34803853,
+        "usd": 2.9480707599999993,
+        "cacheRead": 31451370,
+        "output": 1275893
       },
       "checkpoints": {
-        "cases": 14,
-        "raw": 22311298,
-        "usd": 1.7918816499999999,
-        "cacheRead": 20257217,
-        "output": 801018,
+        "cases": 21,
+        "raw": 33269597,
+        "usd": 2.8917068299999995,
+        "cacheRead": 30066867,
+        "output": 1233968,
         "strict": 1,
-        "passed": 668,
-        "collected": 772,
-        "medianElapsed": 251.1515
+        "passed": 1329,
+        "collected": 1588,
+        "medianElapsed": 265.282
       },
       "routine": {
         "cases": 2,
@@ -679,6 +695,14 @@
         "accepted": 0,
         "cacheRead": 0,
         "output": 0
+      },
+      "delivery": {
+        "cases": 4,
+        "raw": 289433,
+        "usd": 0.01062185,
+        "accepted": 4,
+        "cacheRead": 251435,
+        "output": 1701
       }
     }
   },
@@ -9895,6 +9919,4520 @@
           "input": 2,
           "cacheCreation": 1715,
           "cacheRead": 99199,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "layered_config_synthesizer-3-superpowers-windows",
+      "problem": "layered_config_synthesizer",
+      "checkpoint": 3,
+      "arm": "superpowers-windows",
+      "meter": {
+        "input": 20,
+        "cacheCreation": 92875,
+        "cacheRead": 718184,
+        "output": 65222,
+        "usd": 0.089434
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 65168
+      },
+      "independentRequestCount": 10,
+      "eventSha256": "5a009d1d006020220e508f9018f7d4ef5a1fba2642a16ad0042ef03bd6384f2a",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 10921,
+          "cacheRead": 15219,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 10591,
+          "cacheRead": 26140,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 5948,
+          "cacheRead": 36731,
+          "output": 4,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 40304,
+          "cacheRead": 42679,
+          "output": 2,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 14915,
+          "cacheRead": 82983,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 1159,
+          "cacheRead": 97898,
+          "output": 4,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 5182,
+          "cacheRead": 99057,
+          "output": 3,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 1454,
+          "cacheRead": 104239,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 1852,
+          "cacheRead": 105693,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 549,
+          "cacheRead": 107545,
+          "output": 6,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "layered_config_synthesizer-3-stock",
+      "problem": "layered_config_synthesizer",
+      "checkpoint": 3,
+      "arm": "stock",
+      "meter": {
+        "input": 22,
+        "cacheCreation": 98192,
+        "cacheRead": 820350,
+        "output": 70282,
+        "usd": 0.1125885
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 70215
+      },
+      "independentRequestCount": 11,
+      "eventSha256": "33cf47e74f8e0d158b9cba1a87c9c681fca78bd29cd7402631c02acdcc2d5f8a",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 8730,
+          "cacheRead": 15219,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1401,
+          "cacheRead": 23949,
+          "output": 16,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 10279,
+          "cacheRead": 25350,
+          "output": 3,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 55132,
+          "cacheRead": 35629,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 3126,
+          "cacheRead": 90761,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 5820,
+          "cacheRead": 93887,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 3745,
+          "cacheRead": 99707,
+          "output": 4,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 4792,
+          "cacheRead": 103452,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 2975,
+          "cacheRead": 108244,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 1714,
+          "cacheRead": 111219,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 478,
+          "cacheRead": 112933,
+          "output": 3,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "layered_config_synthesizer-3-everyday",
+      "problem": "layered_config_synthesizer",
+      "checkpoint": 3,
+      "arm": "everyday",
+      "meter": {
+        "input": 24,
+        "cacheCreation": 138117,
+        "cacheRead": 1155858,
+        "output": 101573,
+        "usd": 0.24893804
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 101457
+      },
+      "independentRequestCount": 12,
+      "eventSha256": "b3fb89ea60340c8ac0845401d662d36ffff487d1fbd9c4923ac113f4eded8bbf",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 11148,
+          "cacheRead": 15228,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 5017,
+          "cacheRead": 26376,
+          "output": 16,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 17304,
+          "cacheRead": 31393,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 43098,
+          "cacheRead": 48697,
+          "output": 3,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 514,
+          "cacheRead": 91795,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 21407,
+          "cacheRead": 92309,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 26747,
+          "cacheRead": 113716,
+          "output": 5,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 4505,
+          "cacheRead": 140463,
+          "output": 24,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 3122,
+          "cacheRead": 144968,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 3101,
+          "cacheRead": 148090,
+          "output": 24,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 441,
+          "cacheRead": 151191,
+          "output": 8,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 1713,
+          "cacheRead": 151632,
+          "output": 5,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "etl_pipeline-4-stock",
+      "problem": "etl_pipeline",
+      "checkpoint": 4,
+      "arm": "stock",
+      "meter": {
+        "input": 20,
+        "cacheCreation": 87143,
+        "cacheRead": 620966,
+        "output": 55846,
+        "usd": 0.07192846
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 55772
+      },
+      "independentRequestCount": 10,
+      "eventSha256": "fb3e3481300cba03096376dd8ec1c961735554c8a9072e33931d42a073bf120d",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 7404,
+          "cacheRead": 15219,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1515,
+          "cacheRead": 22623,
+          "output": 16,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 11942,
+          "cacheRead": 24138,
+          "output": 5,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 10160,
+          "cacheRead": 36080,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 36383,
+          "cacheRead": 46240,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 12370,
+          "cacheRead": 82623,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 1613,
+          "cacheRead": 94993,
+          "output": 3,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 4094,
+          "cacheRead": 96606,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 1044,
+          "cacheRead": 100700,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 618,
+          "cacheRead": 101744,
+          "output": 9,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "etl_pipeline-4-everyday",
+      "problem": "etl_pipeline",
+      "checkpoint": 4,
+      "arm": "everyday",
+      "meter": {
+        "input": 34,
+        "cacheCreation": 82453,
+        "cacheRead": 1125588,
+        "output": 47141,
+        "usd": 0.05132038
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 46987
+      },
+      "independentRequestCount": 17,
+      "eventSha256": "d30cc486b6c2efc4924c4e40d5ffadf6837ac04c942ad5a3ae12649ca1be02f8",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 9811,
+          "cacheRead": 15228,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1541,
+          "cacheRead": 25039,
+          "output": 16,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 9420,
+          "cacheRead": 26580,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 6620,
+          "cacheRead": 36000,
+          "output": 8,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 19896,
+          "cacheRead": 42620,
+          "output": 3,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 2146,
+          "cacheRead": 62516,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 2369,
+          "cacheRead": 64662,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 2208,
+          "cacheRead": 67031,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 7502,
+          "cacheRead": 69239,
+          "output": 4,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 10321,
+          "cacheRead": 76741,
+          "output": 24,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 1034,
+          "cacheRead": 87062,
+          "output": 2,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 1139,
+          "cacheRead": 88096,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 1438,
+          "cacheRead": 89235,
+          "output": 8,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 3117,
+          "cacheRead": 90673,
+          "output": 8,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 610,
+          "cacheRead": 93790,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 2276,
+          "cacheRead": 94400,
+          "output": 24,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 1005,
+          "cacheRead": 96676,
+          "output": 4,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "etl_pipeline-4-superpowers-windows",
+      "problem": "etl_pipeline",
+      "checkpoint": 4,
+      "arm": "superpowers-windows",
+      "meter": {
+        "input": 32,
+        "cacheCreation": 79093,
+        "cacheRead": 1083490,
+        "output": 39422,
+        "usd": 0.046367700000000005
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 39297
+      },
+      "independentRequestCount": 16,
+      "eventSha256": "ace3ab262b65722de9976623374a21bc784156722311f38879047d622b7b8d74",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 9595,
+          "cacheRead": 15219,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1620,
+          "cacheRead": 24814,
+          "output": 16,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 11907,
+          "cacheRead": 26434,
+          "output": 2,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 14570,
+          "cacheRead": 38341,
+          "output": 5,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 20804,
+          "cacheRead": 52911,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 1345,
+          "cacheRead": 73715,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 1253,
+          "cacheRead": 75060,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 1904,
+          "cacheRead": 76313,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 2949,
+          "cacheRead": 78217,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 3184,
+          "cacheRead": 81166,
+          "output": 8,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 1622,
+          "cacheRead": 84350,
+          "output": 2,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 5204,
+          "cacheRead": 85972,
+          "output": 7,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 1452,
+          "cacheRead": 91176,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 763,
+          "cacheRead": 92628,
+          "output": 20,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 392,
+          "cacheRead": 93391,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 529,
+          "cacheRead": 93783,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "database_migration-4-everyday",
+      "problem": "database_migration",
+      "checkpoint": 4,
+      "arm": "everyday",
+      "meter": {
+        "input": 90,
+        "cacheCreation": 165217,
+        "cacheRead": 4884973,
+        "output": 107895,
+        "usd": 0.46873246999999996
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 107536
+      },
+      "independentRequestCount": 45,
+      "eventSha256": "3c0621a9eb60a83eba70dc19ce3b735e73414365a0d2e84cb8335b59d2cc44d1",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 13011,
+          "cacheRead": 15228,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 13496,
+          "cacheRead": 28239,
+          "output": 20,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 15239,
+          "cacheRead": 41735,
+          "output": 2,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 4477,
+          "cacheRead": 56974,
+          "output": 6,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 1792,
+          "cacheRead": 61451,
+          "output": 5,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 548,
+          "cacheRead": 63243,
+          "output": 6,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 661,
+          "cacheRead": 63791,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 895,
+          "cacheRead": 64452,
+          "output": 3,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 558,
+          "cacheRead": 65347,
+          "output": 10,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 752,
+          "cacheRead": 65905,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 721,
+          "cacheRead": 66657,
+          "output": 6,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 1026,
+          "cacheRead": 67378,
+          "output": 3,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 1676,
+          "cacheRead": 68404,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 876,
+          "cacheRead": 70080,
+          "output": 3,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 3503,
+          "cacheRead": 70956,
+          "output": 17,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 410,
+          "cacheRead": 74459,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 1671,
+          "cacheRead": 74869,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 18,
+          "input": 2,
+          "cacheCreation": 757,
+          "cacheRead": 76540,
+          "output": 4,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 19,
+          "input": 2,
+          "cacheCreation": 1659,
+          "cacheRead": 77297,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 20,
+          "input": 2,
+          "cacheCreation": 1415,
+          "cacheRead": 78956,
+          "output": 7,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 21,
+          "input": 2,
+          "cacheCreation": 844,
+          "cacheRead": 80371,
+          "output": 8,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 22,
+          "input": 2,
+          "cacheCreation": 37618,
+          "cacheRead": 81215,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 23,
+          "input": 2,
+          "cacheCreation": 1358,
+          "cacheRead": 118833,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 24,
+          "input": 2,
+          "cacheCreation": 1333,
+          "cacheRead": 120191,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 25,
+          "input": 2,
+          "cacheCreation": 1436,
+          "cacheRead": 121524,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 26,
+          "input": 2,
+          "cacheCreation": 1328,
+          "cacheRead": 122960,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 27,
+          "input": 2,
+          "cacheCreation": 1964,
+          "cacheRead": 124288,
+          "output": 5,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 28,
+          "input": 2,
+          "cacheCreation": 5127,
+          "cacheRead": 126252,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 29,
+          "input": 2,
+          "cacheCreation": 5647,
+          "cacheRead": 131379,
+          "output": 17,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 30,
+          "input": 2,
+          "cacheCreation": 2471,
+          "cacheRead": 137026,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 31,
+          "input": 2,
+          "cacheCreation": 554,
+          "cacheRead": 139497,
+          "output": 6,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 32,
+          "input": 2,
+          "cacheCreation": 418,
+          "cacheRead": 140051,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 33,
+          "input": 2,
+          "cacheCreation": 16779,
+          "cacheRead": 140469,
+          "output": 4,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 34,
+          "input": 2,
+          "cacheCreation": 6731,
+          "cacheRead": 157248,
+          "output": 20,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 35,
+          "input": 2,
+          "cacheCreation": 297,
+          "cacheRead": 163979,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 36,
+          "input": 2,
+          "cacheCreation": 2100,
+          "cacheRead": 164276,
+          "output": 8,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 37,
+          "input": 2,
+          "cacheCreation": 1620,
+          "cacheRead": 166376,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 38,
+          "input": 2,
+          "cacheCreation": 1295,
+          "cacheRead": 167996,
+          "output": 8,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 39,
+          "input": 2,
+          "cacheCreation": 4651,
+          "cacheRead": 169291,
+          "output": 5,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 40,
+          "input": 2,
+          "cacheCreation": 653,
+          "cacheRead": 173942,
+          "output": 20,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 41,
+          "input": 2,
+          "cacheCreation": 1335,
+          "cacheRead": 174595,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 42,
+          "input": 2,
+          "cacheCreation": 1657,
+          "cacheRead": 175930,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 43,
+          "input": 2,
+          "cacheCreation": 824,
+          "cacheRead": 177587,
+          "output": 6,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 44,
+          "input": 2,
+          "cacheCreation": 914,
+          "cacheRead": 178411,
+          "output": 16,
+          "action": "Other file edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 45,
+          "input": 2,
+          "cacheCreation": 1120,
+          "cacheRead": 179325,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "database_migration-4-superpowers-windows",
+      "problem": "database_migration",
+      "checkpoint": 4,
+      "arm": "superpowers-windows",
+      "meter": {
+        "input": 40,
+        "cacheCreation": 125002,
+        "cacheRead": 1851887,
+        "output": 87537,
+        "usd": 0.23706236999999997
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 87380
+      },
+      "independentRequestCount": 20,
+      "eventSha256": "d7f06dc2f19aa06e7b6fbf53ee70f3c6df426fb25b56f67ea237bac4523b3cdd",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 12803,
+          "cacheRead": 15219,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1851,
+          "cacheRead": 28022,
+          "output": 5,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 17993,
+          "cacheRead": 29873,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 33262,
+          "cacheRead": 47866,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 1251,
+          "cacheRead": 81128,
+          "output": 6,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 1068,
+          "cacheRead": 82379,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 615,
+          "cacheRead": 83447,
+          "output": 3,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 982,
+          "cacheRead": 84062,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 1368,
+          "cacheRead": 85044,
+          "output": 16,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 1275,
+          "cacheRead": 86412,
+          "output": 5,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 22952,
+          "cacheRead": 87687,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 3901,
+          "cacheRead": 110639,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 4145,
+          "cacheRead": 114540,
+          "output": 8,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 3209,
+          "cacheRead": 118685,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 5452,
+          "cacheRead": 121894,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 6385,
+          "cacheRead": 127346,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 3193,
+          "cacheRead": 133731,
+          "output": 20,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 18,
+          "input": 2,
+          "cacheCreation": 960,
+          "cacheRead": 136924,
+          "output": 8,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 19,
+          "input": 2,
+          "cacheCreation": 1221,
+          "cacheRead": 137884,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 20,
+          "input": 2,
+          "cacheCreation": 1116,
+          "cacheRead": 139105,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "database_migration-4-stock",
+      "problem": "database_migration",
+      "checkpoint": 4,
+      "arm": "stock",
+      "meter": {
+        "input": 48,
+        "cacheCreation": 130277,
+        "cacheRead": 2603841,
+        "output": 92834,
+        "usd": 0.30883837000000003
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 92572
+      },
+      "independentRequestCount": 24,
+      "eventSha256": "0d01453aa1c304ee16de808f20dc5de2c67f4a4caa82b0289b2cf60a538929a7",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 10612,
+          "cacheRead": 15219,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1511,
+          "cacheRead": 25831,
+          "output": 16,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 20265,
+          "cacheRead": 27342,
+          "output": 2,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 50326,
+          "cacheRead": 47607,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 1844,
+          "cacheRead": 97933,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 1866,
+          "cacheRead": 99777,
+          "output": 4,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 2747,
+          "cacheRead": 101643,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 1312,
+          "cacheRead": 104390,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 5373,
+          "cacheRead": 105702,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 1371,
+          "cacheRead": 111075,
+          "output": 20,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 9199,
+          "cacheRead": 112446,
+          "output": 20,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 797,
+          "cacheRead": 121645,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 907,
+          "cacheRead": 122442,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 1068,
+          "cacheRead": 123349,
+          "output": 4,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 9149,
+          "cacheRead": 124417,
+          "output": 6,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 3548,
+          "cacheRead": 133566,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 923,
+          "cacheRead": 137114,
+          "output": 2,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 18,
+          "input": 2,
+          "cacheCreation": 1739,
+          "cacheRead": 138037,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 19,
+          "input": 2,
+          "cacheCreation": 511,
+          "cacheRead": 139776,
+          "output": 4,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 20,
+          "input": 2,
+          "cacheCreation": 2052,
+          "cacheRead": 140287,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 21,
+          "input": 2,
+          "cacheCreation": 859,
+          "cacheRead": 142339,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 22,
+          "input": 2,
+          "cacheCreation": 976,
+          "cacheRead": 143198,
+          "output": 20,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 23,
+          "input": 2,
+          "cacheCreation": 358,
+          "cacheRead": 144174,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 24,
+          "input": 2,
+          "cacheCreation": 964,
+          "cacheRead": 144532,
+          "output": 3,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "file_backup-4-superpowers-windows",
+      "problem": "file_backup",
+      "checkpoint": 4,
+      "arm": "superpowers-windows",
+      "meter": {
+        "input": 46,
+        "cacheCreation": 120132,
+        "cacheRead": 2382749,
+        "output": 76180,
+        "usd": 0.2917039699999999
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 76022
+      },
+      "independentRequestCount": 23,
+      "eventSha256": "b077a616b73cd7fa12a7b18b7f8afcabebbf4de5f257145e003a019487c34121",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 11502,
+          "cacheRead": 15219,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1101,
+          "cacheRead": 26721,
+          "output": 16,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 18864,
+          "cacheRead": 27822,
+          "output": 3,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 54534,
+          "cacheRead": 46686,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 2018,
+          "cacheRead": 101220,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 3624,
+          "cacheRead": 103238,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 5397,
+          "cacheRead": 106862,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 1463,
+          "cacheRead": 112259,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 1309,
+          "cacheRead": 113722,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 2131,
+          "cacheRead": 115031,
+          "output": 4,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 1446,
+          "cacheRead": 117162,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 710,
+          "cacheRead": 118608,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 618,
+          "cacheRead": 119318,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 2152,
+          "cacheRead": 119936,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 753,
+          "cacheRead": 122088,
+          "output": 6,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 1761,
+          "cacheRead": 122841,
+          "output": 2,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 804,
+          "cacheRead": 124602,
+          "output": 3,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 18,
+          "input": 2,
+          "cacheCreation": 500,
+          "cacheRead": 125406,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 19,
+          "input": 2,
+          "cacheCreation": 1294,
+          "cacheRead": 125906,
+          "output": 1,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 20,
+          "input": 2,
+          "cacheCreation": 502,
+          "cacheRead": 127200,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 21,
+          "input": 2,
+          "cacheCreation": 1894,
+          "cacheRead": 127702,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 22,
+          "input": 2,
+          "cacheCreation": 4008,
+          "cacheRead": 129596,
+          "output": 2,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 23,
+          "input": 2,
+          "cacheCreation": 1747,
+          "cacheRead": 133604,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "file_backup-4-stock",
+      "problem": "file_backup",
+      "checkpoint": 4,
+      "arm": "stock",
+      "meter": {
+        "input": 56,
+        "cacheCreation": 111215,
+        "cacheRead": 2473054,
+        "output": 81979,
+        "usd": 0.2137828
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 81718
+      },
+      "independentRequestCount": 28,
+      "eventSha256": "2e24a1739e8071ea580474eab31aa0ed1ac72c9e887de120ffada114450228d9",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 9311,
+          "cacheRead": 15219,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1450,
+          "cacheRead": 24530,
+          "output": 16,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 11981,
+          "cacheRead": 25980,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 38010,
+          "cacheRead": 37961,
+          "output": 6,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 713,
+          "cacheRead": 75971,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 1246,
+          "cacheRead": 76684,
+          "output": 2,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 1409,
+          "cacheRead": 77930,
+          "output": 10,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 4742,
+          "cacheRead": 79339,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 746,
+          "cacheRead": 84081,
+          "output": 2,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 508,
+          "cacheRead": 84827,
+          "output": 6,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 1297,
+          "cacheRead": 85335,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 679,
+          "cacheRead": 86632,
+          "output": 4,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 1166,
+          "cacheRead": 87311,
+          "output": 4,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 1226,
+          "cacheRead": 88477,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 757,
+          "cacheRead": 89703,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 8909,
+          "cacheRead": 90460,
+          "output": 3,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 2667,
+          "cacheRead": 99369,
+          "output": 5,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 18,
+          "input": 2,
+          "cacheCreation": 884,
+          "cacheRead": 102036,
+          "output": 21,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 19,
+          "input": 2,
+          "cacheCreation": 324,
+          "cacheRead": 102920,
+          "output": 16,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 20,
+          "input": 2,
+          "cacheCreation": 338,
+          "cacheRead": 103244,
+          "output": 4,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 21,
+          "input": 2,
+          "cacheCreation": 13042,
+          "cacheRead": 103582,
+          "output": 4,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 22,
+          "input": 2,
+          "cacheCreation": 494,
+          "cacheRead": 116624,
+          "output": 16,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 23,
+          "input": 2,
+          "cacheCreation": 5137,
+          "cacheRead": 117118,
+          "output": 20,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 24,
+          "input": 2,
+          "cacheCreation": 429,
+          "cacheRead": 122255,
+          "output": 6,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 25,
+          "input": 2,
+          "cacheCreation": 578,
+          "cacheRead": 122684,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 26,
+          "input": 2,
+          "cacheCreation": 302,
+          "cacheRead": 123262,
+          "output": 7,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 27,
+          "input": 2,
+          "cacheCreation": 2392,
+          "cacheRead": 123564,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 28,
+          "input": 2,
+          "cacheCreation": 478,
+          "cacheRead": 125956,
+          "output": 3,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "file_backup-4-everyday",
+      "problem": "file_backup",
+      "checkpoint": 4,
+      "arm": "everyday",
+      "meter": {
+        "input": 48,
+        "cacheCreation": 146869,
+        "cacheRead": 2641022,
+        "output": 93245,
+        "usd": 0.34169504
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 93091
+      },
+      "independentRequestCount": 24,
+      "eventSha256": "5bee86c5c2445ef47824189a3f21c637f302882bd70ccd10a16dbdc8b20c5c2e",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 11710,
+          "cacheRead": 15228,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1928,
+          "cacheRead": 26938,
+          "output": 16,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 21991,
+          "cacheRead": 28866,
+          "output": 7,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 48917,
+          "cacheRead": 50857,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 2125,
+          "cacheRead": 99774,
+          "output": 2,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 901,
+          "cacheRead": 101899,
+          "output": 4,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 1320,
+          "cacheRead": 102800,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 1573,
+          "cacheRead": 104120,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 1992,
+          "cacheRead": 105693,
+          "output": 2,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 1561,
+          "cacheRead": 107685,
+          "output": 4,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 5457,
+          "cacheRead": 109246,
+          "output": 5,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 5481,
+          "cacheRead": 114703,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 1523,
+          "cacheRead": 120184,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 1505,
+          "cacheRead": 121707,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 1968,
+          "cacheRead": 123212,
+          "output": 5,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 3546,
+          "cacheRead": 125180,
+          "output": 9,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 738,
+          "cacheRead": 128726,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 18,
+          "input": 2,
+          "cacheCreation": 16568,
+          "cacheRead": 129464,
+          "output": 3,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 19,
+          "input": 2,
+          "cacheCreation": 1432,
+          "cacheRead": 146032,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 20,
+          "input": 2,
+          "cacheCreation": 7983,
+          "cacheRead": 147464,
+          "output": 4,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 21,
+          "input": 2,
+          "cacheCreation": 1044,
+          "cacheRead": 155447,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 22,
+          "input": 2,
+          "cacheCreation": 2523,
+          "cacheRead": 156491,
+          "output": 8,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 23,
+          "input": 2,
+          "cacheCreation": 1278,
+          "cacheRead": 159014,
+          "output": 2,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 24,
+          "input": 2,
+          "cacheCreation": 1805,
+          "cacheRead": 160292,
+          "output": 3,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "layered_config_synthesizer-4-stock",
+      "problem": "layered_config_synthesizer",
+      "checkpoint": 4,
+      "arm": "stock",
+      "meter": {
+        "input": 24,
+        "cacheCreation": 100243,
+        "cacheRead": 939478,
+        "output": 72429,
+        "usd": 0.11978004
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 72344
+      },
+      "independentRequestCount": 12,
+      "eventSha256": "64d8222c65a5c916224cd95461e9abf4e6c8d858896441d1c03e73e72fb2b10c",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 8210,
+          "cacheRead": 15219,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1219,
+          "cacheRead": 23429,
+          "output": 16,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 14445,
+          "cacheRead": 24648,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 44653,
+          "cacheRead": 39093,
+          "output": 5,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 15083,
+          "cacheRead": 83746,
+          "output": 8,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 740,
+          "cacheRead": 98829,
+          "output": 4,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 5088,
+          "cacheRead": 99569,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 3606,
+          "cacheRead": 104657,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 4087,
+          "cacheRead": 108263,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 2213,
+          "cacheRead": 112350,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 549,
+          "cacheRead": 114563,
+          "output": 4,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 350,
+          "cacheRead": 115112,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "layered_config_synthesizer-4-everyday",
+      "problem": "layered_config_synthesizer",
+      "checkpoint": 4,
+      "arm": "everyday",
+      "meter": {
+        "input": 48,
+        "cacheCreation": 121479,
+        "cacheRead": 2393352,
+        "output": 81187,
+        "usd": 0.26389522
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 80989
+      },
+      "independentRequestCount": 24,
+      "eventSha256": "40e4e13ceab061ba2624b15763b6e190da5cc09fc5caecab11a5dd8c4228cd1f",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 10631,
+          "cacheRead": 15228,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1730,
+          "cacheRead": 25859,
+          "output": 16,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 20489,
+          "cacheRead": 27589,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 1153,
+          "cacheRead": 48078,
+          "output": 8,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 34748,
+          "cacheRead": 49231,
+          "output": 8,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 689,
+          "cacheRead": 83979,
+          "output": 7,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 13475,
+          "cacheRead": 84668,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 3741,
+          "cacheRead": 98143,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 1034,
+          "cacheRead": 101884,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 12641,
+          "cacheRead": 102918,
+          "output": 6,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 604,
+          "cacheRead": 115559,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 406,
+          "cacheRead": 116163,
+          "output": 5,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 2435,
+          "cacheRead": 116569,
+          "output": 6,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 3208,
+          "cacheRead": 119004,
+          "output": 3,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 2921,
+          "cacheRead": 122212,
+          "output": 24,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 798,
+          "cacheRead": 125133,
+          "output": 2,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 987,
+          "cacheRead": 125931,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 18,
+          "input": 2,
+          "cacheCreation": 767,
+          "cacheRead": 126918,
+          "output": 8,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 19,
+          "input": 2,
+          "cacheCreation": 1656,
+          "cacheRead": 127685,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 20,
+          "input": 2,
+          "cacheCreation": 1852,
+          "cacheRead": 129341,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 21,
+          "input": 2,
+          "cacheCreation": 1067,
+          "cacheRead": 131193,
+          "output": 5,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 22,
+          "input": 2,
+          "cacheCreation": 553,
+          "cacheRead": 132260,
+          "output": 8,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 23,
+          "input": 2,
+          "cacheCreation": 2181,
+          "cacheRead": 132813,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 24,
+          "input": 2,
+          "cacheCreation": 1713,
+          "cacheRead": 134994,
+          "output": 2,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "layered_config_synthesizer-4-superpowers-windows",
+      "problem": "layered_config_synthesizer",
+      "checkpoint": 4,
+      "arm": "superpowers-windows",
+      "meter": {
+        "input": 30,
+        "cacheCreation": 114248,
+        "cacheRead": 1240157,
+        "output": 74568,
+        "usd": 0.18164153
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 74451
+      },
+      "independentRequestCount": 15,
+      "eventSha256": "826f89a023052671fb79a73276e75599dba70e98af3302e2718c81d33256286a",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 10401,
+          "cacheRead": 15219,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 541,
+          "cacheRead": 25620,
+          "output": 16,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 21299,
+          "cacheRead": 26161,
+          "output": 2,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 6175,
+          "cacheRead": 47460,
+          "output": 3,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 24989,
+          "cacheRead": 53635,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 17540,
+          "cacheRead": 78624,
+          "output": 5,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 3413,
+          "cacheRead": 96164,
+          "output": 3,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 4037,
+          "cacheRead": 99577,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 1926,
+          "cacheRead": 103614,
+          "output": 6,
+          "action": "Other file edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 974,
+          "cacheRead": 105540,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 1902,
+          "cacheRead": 106514,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 14720,
+          "cacheRead": 108416,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 1573,
+          "cacheRead": 123136,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 1059,
+          "cacheRead": 124709,
+          "output": 20,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 3699,
+          "cacheRead": 125768,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "etl_pipeline-5-everyday",
+      "problem": "etl_pipeline",
+      "checkpoint": 5,
+      "arm": "everyday",
+      "meter": {
+        "input": 32,
+        "cacheCreation": 74054,
+        "cacheRead": 994426,
+        "output": 43883,
+        "usd": 0.04669976
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 43743
+      },
+      "independentRequestCount": 16,
+      "eventSha256": "4175d0da43b2d4fe9d8089a810e64786f90082a946a98f46aa4c9d8cbf47f35c",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 10230,
+          "cacheRead": 15228,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1361,
+          "cacheRead": 25458,
+          "output": 16,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 12670,
+          "cacheRead": 26819,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 11524,
+          "cacheRead": 39489,
+          "output": 8,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 509,
+          "cacheRead": 51013,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 16679,
+          "cacheRead": 51522,
+          "output": 3,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 2052,
+          "cacheRead": 68201,
+          "output": 6,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 647,
+          "cacheRead": 70253,
+          "output": 9,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 2576,
+          "cacheRead": 70900,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 4880,
+          "cacheRead": 73476,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 3834,
+          "cacheRead": 78356,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 1202,
+          "cacheRead": 82190,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 1091,
+          "cacheRead": 83392,
+          "output": 2,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 878,
+          "cacheRead": 84483,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 2924,
+          "cacheRead": 85361,
+          "output": 20,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 997,
+          "cacheRead": 88285,
+          "output": 7,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "etl_pipeline-5-superpowers-windows",
+      "problem": "etl_pipeline",
+      "checkpoint": 5,
+      "arm": "superpowers-windows",
+      "meter": {
+        "input": 16,
+        "cacheCreation": 69410,
+        "cacheRead": 443730,
+        "output": 25745,
+        "usd": 0.031193399999999993
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 25660
+      },
+      "independentRequestCount": 8,
+      "eventSha256": "61620383a7e451186c4843765761c9133435d5d0cb3d7fc1d0b7838cadab01da",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 10014,
+          "cacheRead": 15219,
+          "output": 2,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1329,
+          "cacheRead": 25233,
+          "output": 16,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 33058,
+          "cacheRead": 26562,
+          "output": 5,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 15416,
+          "cacheRead": 59620,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 3579,
+          "cacheRead": 75036,
+          "output": 4,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 596,
+          "cacheRead": 78615,
+          "output": 20,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 5023,
+          "cacheRead": 79211,
+          "output": 24,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 395,
+          "cacheRead": 84234,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "etl_pipeline-5-stock",
+      "problem": "etl_pipeline",
+      "checkpoint": 5,
+      "arm": "stock",
+      "meter": {
+        "input": 16,
+        "cacheCreation": 64135,
+        "cacheRead": 396444,
+        "output": 24079,
+        "usd": 0.028832540000000004
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 24022
+      },
+      "independentRequestCount": 8,
+      "eventSha256": "40deba1fc369d769b2ea6cb0c8a32b8b08f7e7df7e948a6082eba6788feb6e36",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 7823,
+          "cacheRead": 15219,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1082,
+          "cacheRead": 23042,
+          "output": 16,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 27997,
+          "cacheRead": 24124,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 14850,
+          "cacheRead": 52121,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 1916,
+          "cacheRead": 66971,
+          "output": 4,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 2049,
+          "cacheRead": 68887,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 4208,
+          "cacheRead": 70936,
+          "output": 2,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 4210,
+          "cacheRead": 75144,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "database_migration-5-superpowers-windows",
+      "problem": "database_migration",
+      "checkpoint": 5,
+      "arm": "superpowers-windows",
+      "meter": {
+        "input": 48,
+        "cacheCreation": 114707,
+        "cacheRead": 2089453,
+        "output": 64276,
+        "usd": 0.22242221
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 64101
+      },
+      "independentRequestCount": 24,
+      "eventSha256": "83933cec6654707ab8737c35f651a30c5b85539b0d046eaad70c2db7e93654ae",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 13119,
+          "cacheRead": 15219,
+          "output": 5,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1301,
+          "cacheRead": 28338,
+          "output": 16,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 2652,
+          "cacheRead": 29639,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 725,
+          "cacheRead": 32291,
+          "output": 8,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 24837,
+          "cacheRead": 33016,
+          "output": 8,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 20168,
+          "cacheRead": 57853,
+          "output": 5,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 755,
+          "cacheRead": 78021,
+          "output": 7,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 811,
+          "cacheRead": 78776,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 467,
+          "cacheRead": 79587,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 848,
+          "cacheRead": 80054,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 2513,
+          "cacheRead": 80902,
+          "output": 4,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 19494,
+          "cacheRead": 83415,
+          "output": 2,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 2608,
+          "cacheRead": 102909,
+          "output": 4,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 4108,
+          "cacheRead": 105517,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 1858,
+          "cacheRead": 109625,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 6170,
+          "cacheRead": 111483,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 867,
+          "cacheRead": 117653,
+          "output": 20,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 18,
+          "input": 2,
+          "cacheCreation": 1178,
+          "cacheRead": 118520,
+          "output": 7,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 19,
+          "input": 2,
+          "cacheCreation": 3094,
+          "cacheRead": 119698,
+          "output": 4,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 20,
+          "input": 2,
+          "cacheCreation": 715,
+          "cacheRead": 122792,
+          "output": 6,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 21,
+          "input": 2,
+          "cacheCreation": 2467,
+          "cacheRead": 123507,
+          "output": 6,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 22,
+          "input": 2,
+          "cacheCreation": 410,
+          "cacheRead": 125974,
+          "output": 2,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 23,
+          "input": 2,
+          "cacheCreation": 1896,
+          "cacheRead": 126384,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 24,
+          "input": 2,
+          "cacheCreation": 1646,
+          "cacheRead": 128280,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "database_migration-5-stock",
+      "problem": "database_migration",
+      "checkpoint": 5,
+      "arm": "stock",
+      "meter": {
+        "input": 54,
+        "cacheCreation": 135165,
+        "cacheRead": 3099628,
+        "output": 88489,
+        "usd": 0.37661526
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 88239
+      },
+      "independentRequestCount": 27,
+      "eventSha256": "9aea2132890388194d9cbcc50b7628da404ed0bde240d431f13c3663e067c936",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 10928,
+          "cacheRead": 15219,
+          "output": 5,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 1233,
+          "cacheRead": 26147,
+          "output": 16,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 27082,
+          "cacheRead": 27380,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 50128,
+          "cacheRead": 54462,
+          "output": 3,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 1014,
+          "cacheRead": 104590,
+          "output": 5,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 1985,
+          "cacheRead": 105604,
+          "output": 4,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 5369,
+          "cacheRead": 107589,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 1046,
+          "cacheRead": 112958,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 6171,
+          "cacheRead": 114004,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 405,
+          "cacheRead": 120175,
+          "output": 16,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 5738,
+          "cacheRead": 120580,
+          "output": 17,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 692,
+          "cacheRead": 126318,
+          "output": 2,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 675,
+          "cacheRead": 127010,
+          "output": 7,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 867,
+          "cacheRead": 127685,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 932,
+          "cacheRead": 128552,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 1795,
+          "cacheRead": 129484,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 1042,
+          "cacheRead": 131279,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 18,
+          "input": 2,
+          "cacheCreation": 1604,
+          "cacheRead": 132321,
+          "output": 2,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 19,
+          "input": 2,
+          "cacheCreation": 5650,
+          "cacheRead": 133925,
+          "output": 2,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 20,
+          "input": 2,
+          "cacheCreation": 1442,
+          "cacheRead": 139575,
+          "output": 4,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 21,
+          "input": 2,
+          "cacheCreation": 1586,
+          "cacheRead": 141017,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 22,
+          "input": 2,
+          "cacheCreation": 937,
+          "cacheRead": 142603,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 23,
+          "input": 2,
+          "cacheCreation": 1988,
+          "cacheRead": 143540,
+          "output": 7,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 24,
+          "input": 2,
+          "cacheCreation": 731,
+          "cacheRead": 145528,
+          "output": 24,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 25,
+          "input": 2,
+          "cacheCreation": 802,
+          "cacheRead": 146259,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 26,
+          "input": 2,
+          "cacheCreation": 1702,
+          "cacheRead": 147061,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 27,
+          "input": 2,
+          "cacheCreation": 1621,
+          "cacheRead": 148763,
+          "output": 8,
+          "action": "No tool call",
+          "hasRecord": false,
+          "hasTest": false
+        }
+      ]
+    },
+    {
+      "id": "database_migration-5-everyday",
+      "problem": "database_migration",
+      "checkpoint": 5,
+      "arm": "everyday",
+      "meter": {
+        "input": 54,
+        "cacheCreation": 131143,
+        "cacheRead": 2337722,
+        "output": 87184,
+        "usd": 0.26213826
+      },
+      "inputReconciles": true,
+      "streamDifference": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 87009
+      },
+      "independentRequestCount": 27,
+      "eventSha256": "9b35e939ace68c58b43d26b57d7067438588822123c214fe7669314a51608d6a",
+      "requests": [
+        {
+          "request": 1,
+          "input": 2,
+          "cacheCreation": 13327,
+          "cacheRead": 15228,
+          "output": 7,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 2,
+          "input": 2,
+          "cacheCreation": 6327,
+          "cacheRead": 28555,
+          "output": 10,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 3,
+          "input": 2,
+          "cacheCreation": 14605,
+          "cacheRead": 34882,
+          "output": 3,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 4,
+          "input": 2,
+          "cacheCreation": 20331,
+          "cacheRead": 49487,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 5,
+          "input": 2,
+          "cacheCreation": 1031,
+          "cacheRead": 69818,
+          "output": 8,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 6,
+          "input": 2,
+          "cacheCreation": 1284,
+          "cacheRead": 70849,
+          "output": 3,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 7,
+          "input": 2,
+          "cacheCreation": 937,
+          "cacheRead": 72133,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 8,
+          "input": 2,
+          "cacheCreation": 1151,
+          "cacheRead": 73070,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 9,
+          "input": 2,
+          "cacheCreation": 1453,
+          "cacheRead": 74221,
+          "output": 4,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 10,
+          "input": 2,
+          "cacheCreation": 1588,
+          "cacheRead": 75674,
+          "output": 4,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 11,
+          "input": 2,
+          "cacheCreation": 1209,
+          "cacheRead": 77262,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 12,
+          "input": 2,
+          "cacheCreation": 1995,
+          "cacheRead": 78471,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 13,
+          "input": 2,
+          "cacheCreation": 3039,
+          "cacheRead": 80466,
+          "output": 4,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 14,
+          "input": 2,
+          "cacheCreation": 1090,
+          "cacheRead": 83505,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 15,
+          "input": 2,
+          "cacheCreation": 1361,
+          "cacheRead": 84595,
+          "output": 3,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 16,
+          "input": 2,
+          "cacheCreation": 528,
+          "cacheRead": 85956,
+          "output": 8,
+          "action": "Test command",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 17,
+          "input": 2,
+          "cacheCreation": 804,
+          "cacheRead": 86484,
+          "output": 8,
+          "action": "Read or search",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 18,
+          "input": 2,
+          "cacheCreation": 18058,
+          "cacheRead": 87288,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 19,
+          "input": 2,
+          "cacheCreation": 1045,
+          "cacheRead": 105346,
+          "output": 6,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 20,
+          "input": 2,
+          "cacheCreation": 1533,
+          "cacheRead": 106391,
+          "output": 8,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 21,
+          "input": 2,
+          "cacheCreation": 6960,
+          "cacheRead": 107924,
+          "output": 5,
+          "action": "Source edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 22,
+          "input": 2,
+          "cacheCreation": 8717,
+          "cacheRead": 114884,
+          "output": 8,
+          "action": "Test edit",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 23,
+          "input": 2,
+          "cacheCreation": 11432,
+          "cacheRead": 123601,
+          "output": 8,
+          "action": "Mixed actions",
+          "hasRecord": false,
+          "hasTest": true
+        },
+        {
+          "request": 24,
+          "input": 2,
+          "cacheCreation": 805,
+          "cacheRead": 135033,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 25,
+          "input": 2,
+          "cacheCreation": 1855,
+          "cacheRead": 135838,
+          "output": 8,
+          "action": "Record command",
+          "hasRecord": true,
+          "hasTest": false
+        },
+        {
+          "request": 26,
+          "input": 2,
+          "cacheCreation": 5375,
+          "cacheRead": 137693,
+          "output": 8,
+          "action": "Other shell command",
+          "hasRecord": false,
+          "hasTest": false
+        },
+        {
+          "request": 27,
+          "input": 2,
+          "cacheCreation": 3303,
+          "cacheRead": 143068,
           "output": 8,
           "action": "No tool call",
           "hasRecord": false,

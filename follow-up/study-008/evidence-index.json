@@ -1,7 +1,44 @@
 {
   "relativeToWorktree": "private/study8-evidence.zip",
-  "entriesBeforeManifest": 1781,
-  "sizeBytes": 1776435,
-  "sha256": "e6166fe1a78a031d2b0fea5510ef0d94121247f05a1da8b6f782cdf9646eddf2",
-  "contents": "Submitted source and tests, native case receipts, official grade and replay summaries, input manifest and grader controls."
+  "entriesBeforeManifest": 4616,
+  "sizeBytes": 23827320,
+  "sha256": "e74653d93281b646e4bdd8e6e5fa4506aae79803a0eca5c5972c4c75f5cbe105",
+  "phases": {
+    "study8-day-20261129": {
+      "present": true,
+      "ended": true,
+      "gradesFinished": false,
+      "completed": 10
+    },
+    "study8-slop-20261129": {
+      "present": true,
+      "ended": true,
+      "gradesFinished": true,
+      "completed": 63
+    },
+    "study8-queued-edits-20261129": {
+      "present": true,
+      "ended": true,
+      "gradesFinished": false,
+      "completed": 3
+    },
+    "study8-day-20261129-continuation": {
+      "present": true,
+      "ended": true,
+      "gradesFinished": false,
+      "completed": 12
+    },
+    "four-way": {
+      "present": true,
+      "ended": true,
+      "candidateRevision": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+      "candidateTreeSha256": "966b6131f02027f74e89a2f722267145878d1e85d73e777c68a2d9712b9cfbdc",
+      "preflightPresent": true,
+      "customReceipts": 8,
+      "publicStatus": "completed",
+      "publicValid": true
+    }
+  },
+  "hashing": "manifest.json stores SHA-256 and byte count for every archived member. The candidate tree hash and commit come from four-readiness.json; public controls and canonical reference-grade hashes are pinned in four-protocol.json.",
+  "contents": "Filtered submissions, original and four-way receipts, public grades and snapshots, role event traces, candidate preflight summary and hashes, official grade summaries, input manifest and grader controls. No participant home, credentials or profile tree is archived."
 }

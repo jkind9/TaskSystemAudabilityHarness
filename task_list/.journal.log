@@ -159,3 +159,59 @@
 2026-11-27 23:47:09 finish 70 done/70_place_the_approved_octopus_cover_in_the_root_readm.md
 2026-11-28 00:22:59 begin 71 open/71_use_the_wide_eyed_octopus_for_the_readme_cover.md session 01a21f16-3126-7950-ab7a-236e6e49088c
 2026-11-28 00:25:41 finish 71 done/71_use_the_wide_eyed_octopus_for_the_readme_cover.md
+2026-11-29 13:57:24 begin 72 open/72_compare_stock_claude_the_deployed_harness_and_supe.md session 01a22794-d70b-7aa1-aa1e-cde56bd0b831
+2026-11-29 14:05:46 files add 72 follow-up/study-008/REPORT.md
+2026-11-29 14:20:27 files add 72 follow-up/study-008/queued.cjs,follow-up/study-008/queued.json
+2026-11-29 14:29:55 files add 72 follow-up/study-008/slop.json,follow-up/study-008/slop.cjs,follow-up/study-008/scbench_grade.py,follow-up/study-008/telemetry.cjs,follow-up/study-008/test_scbench.py,follow-up/study-008/SLOPCODE.md
+2026-11-29 14:35:39 files add 72 follow-up/study-008/scbench-environment.yaml
+2026-11-29 14:38:53 files add 72 follow-up/study-008/scbench-tools.cjs,follow-up/study-008/score.cjs,follow-up/study-008/scb-results.json
+2026-11-29 14:45:14 files add 72 follow-up/study-008/context-replay.cjs,follow-up/study-008/context-results.json,follow-up/study-008/FINDINGS.md
+2026-11-29 14:52:16 files add 72 follow-up/study-008/continuation.cjs
+2026-11-29 14:56:11 files add 72 follow-up/study-008/mutations.cjs,follow-up/study-008/mutations.json
+2026-11-29 14:57:54 files add 72 follow-up/study-008/bughunt.cjs,follow-up/study-008/review.json
+2026-11-29 15:01:46 files add 72 follow-up/study-008/audit.cjs
+2026-11-29 15:07:53 files add 72 follow-up/study-008/renewal.cjs
+2026-11-29 15:14:09 files add 72 follow-up/study-008/regression_replay.py
+2026-11-29 15:24:26 files add 72 follow-up/study-008/evidence.py,follow-up/study-008/evidence-index.json
+2026-11-29 15:35:01 files add 72 follow-up/study-008/test-evidence.cjs
+2026-11-29 16:03:37 files add 72 follow-up/study-008/queued-reader-audit.json
+2026-11-29 16:34:31 files add 72 follow-up/study-008/token-attribution.cjs,follow-up/study-008/token-results.json,follow-up/study-008/TOKENS.md
+2026-11-29 16:36:38 begin 73 open/73_test_delivering_the_newest_owner_steer_before_the_.md session 7addf138-5cbc-4f22-a442-2ef3fa590428
+2026-11-29 16:37:22 files add 72 follow-up/study-008/RESEARCH.md
+2026-11-29 16:37:31 begin 74 open/74_test_saving_each_numerical_result_with_its_project.md session 939a148c-3337-488f-810c-751cc3212f56
+2026-11-29 16:38:19 begin 75 open/75_test_contract_derived_negative_and_regression_test.md session 06419c61-c7ae-4633-b76d-f5af47b9db8b
+2026-11-29 16:39:07 begin 76 open/76_test_a_leaner_routine_coding_startup.md session 5ba21048-8211-43e3-8036-0ebfa32018cb
+2026-11-29 16:39:33 files add 73 follow-up/claude-newest-steer/hook.cjs
+2026-11-29 16:39:33 files add 73 follow-up/claude-newest-steer/probe.cjs
+2026-11-29 16:39:33 files add 73 follow-up/claude-newest-steer/probe-results.json
+2026-11-29 16:39:35 begin 77 open/77_measure_which_turns_cost_tokens_and_test_shorter_p.md session a5285b45-0ae2-4290-beeb-a8cdcb7cf604
+2026-11-29 16:41:03 files add 74 follow-up/claude-result-citation/corpus.cjs,follow-up/claude-result-citation/corpus.json
+2026-11-29 16:44:40 files add 74 follow-up/claude-result-citation/shapes.cjs,follow-up/claude-result-citation/shapes.json
+2026-11-29 16:46:44 files add 77 follow-up/turn-economics/summarise.cjs,follow-up/turn-economics/summarise.test.cjs
+2026-11-29 16:48:25 files add 72 experiments/study8-test-granularity/**,experiments/study8-reader-evidence/**,experiments/study8-migration-maintenance/**
+2026-11-29 16:53:33 files add 76 follow-up/lean-startup/live.cjs,follow-up/lean-startup/lean-CLAUDE.md
+2026-11-29 16:53:45 files add 74 follow-up/claude-result-citation/integrate.cjs,follow-up/claude-result-citation/integrate.json
+2026-11-29 16:55:01 files add 77 follow-up/turn-economics/batch-replay.cjs,follow-up/turn-economics/batch-replay.json
+2026-11-29 16:56:21 files add 74 follow-up/claude-result-citation/result-capture.js,follow-up/claude-result-citation/hook.cjs,follow-up/claude-result-citation/hook.json
+2026-11-29 16:57:54 files add 72 experiments/study8-tool-errors/**,experiments/study8-writing-claims/**
+2026-11-29 17:00:16 finish 73 done/73_test_delivering_the_newest_owner_steer_before_the_.md
+2026-11-29 17:04:02 files add 72 follow-up/study-008/pilot_anchor.py,follow-up/study-008/pilot-dag.json
+2026-11-29 17:05:09 files add 77 follow-up/turn-economics/pilot.json,follow-up/turn-economics/treatments/short/AGENTS.md,follow-up/turn-economics/treatments/fewer/AGENTS.md
+2026-11-29 17:05:31 finish 74 done/74_test_saving_each_numerical_result_with_its_project.md
+2026-11-29 17:06:41 files add 72 experiments/study8-dag-exit-code/**
+2026-11-29 17:07:13 finish 77 done/77_measure_which_turns_cost_tokens_and_test_shorter_p.md
+2026-11-29 17:23:19 finish 72 done/72_compare_stock_claude_the_deployed_harness_and_supe.md
+2026-11-29 17:24:35 begin 78 open/78_compare_a_research_based_harness_candidate_on_cust.md session 01a22794-d70b-7aa1-aa1e-cde56bd0b831
+2026-11-29 17:26:39 files add 78 experiments/study8-reader-evidence/verify.cjs,experiments/study8-reader-evidence/verify.test.cjs,experiments/study8-tool-errors/README.md
+2026-11-29 17:40:32 finish-refused 76 1 new duplicate block(s), e.g. follow-up/lean-startup/profile.cjs:65-70 matches follow-up/study-007/profiles.cjs:56-61
+2026-11-29 17:41:40 finish 76 done/76_test_a_leaner_routine_coding_startup.md
+2026-11-29 18:04:26 files add 78 harness/core/AGENTS.md,harness/core/policy.json,harness/scripts/hooks/result-capture.js,harness/task-system/board-context.js,harness/task-system/lean.js,harness/task-system/queue.js,harness/task-system/result-capture.js,harness/task-system/result-shapes.js,harness/task-system/tests/test_board_context.js,harness/task-system/tests/test_lean_flow.js,harness/task-system/tests/test_queue_gate_recovery.js,harness/task-system/tests/test_result_capture.js,harness/tools/validate.cjs
+2026-11-29 18:09:41 files add 78 follow-up/study-008/evidence.py,follow-up/study-008/test_evidence.py
+2026-11-29 18:11:43 files add 78 README.md
+2026-11-29 18:14:58 files add 78 follow-up/claude-newest-steer/variants.cjs,follow-up/claude-newest-steer/hook.cjs,follow-up/claude-newest-steer/replay.cjs,follow-up/claude-newest-steer/probe.cjs,follow-up/turn-economics/batch-replay.cjs,follow-up/claude-result-citation/hook.cjs
+2026-11-29 18:17:39 files add 78 follow-up/study-008/test_scbench.py
+2026-11-29 18:27:58 finish-refused 75 1029 new duplicate block(s), e.g. experiments/contract-tests/faults/etl_pipeline/E1_rename_missing_ok/etl_pipeline.py:1-8 matches experiments/contract-tests/faults/etl_pipeline/E1_rename_missing_ok_cp2/etl_pipeline.py:1-8; experiments/contract-tests/faults/etl_pipeline/E1_rename_missing_ok/etl_pipeline.py:10-18 matches experiments/contract-tests/faults/etl_pipeline/E1_rename_missing_ok_cp2/etl_pipeline.py:10-18; experiments/contract-tests/faults/etl_pipeline/E1_rename_missing_ok/etl_pipeline_core/__init__.py:1-8 matches experiments/contract-tests/faults/etl_pipeline/E1_rename_missing_ok_cp2/etl_pipeline_core/__init__.py:1-8 | experiments/contract-tests/pinned/etl_pipeline/solutions/checkpoint_4/tests/test_execution.py is 845 lines (limit 800) | experiments/contract-tests/pinned/etl_pipeline/solutions/checkpoint_5/tests/test_execution.py is 1146 lines (limit 800) | experiments/contract-tests/pinned/etl_pipeline/tests/test_checkpoint_1.py is 950 lines (limit 800) | experiments/contract-tests/pinned/etl_pipeline/tests/test_checkpoint_3.py is 2166 lines (limit 800) | experiments/contract-tests/pinned/etl_pipeline/tests/test_checkpoint_5.py is 1030 lines (limit 800) | experiments/contract-tests/pinned/file_backup/solutions/checkpoint_4/tests/test_backup_scheduler.py is 850 lines (limit 800) | experiments/contract-tests/pinned/layered_config_synthesizer/solutions/checkpoint_3/synth_configs.py is 1058 lines (limit 800) | experiments/contract-tests/pinned/layered_config_synthesizer/solutions/checkpoint_4/synth_configs.py is 1433 lines (limit 800) | experiments/contract-tests/pinned/layered_config_synthesizer/tests/case_utils.py is 980 lines (limit 800)
+2026-11-29 18:28:31 finish-refused 75 77 new duplicate block(s), e.g. experiments/contract-tests/trial/etl_pipeline/baseline-1/suite.py:7-15 matches experiments/contract-tests/trial/etl_pipeline/baseline-2/suite.py:3-10; experiments/contract-tests/trial/etl_pipeline/baseline-1/suite.py:27-32 matches experiments/contract-tests/trial/etl_pipeline/baseline-2/suite.py:14-19; experiments/contract-tests/trial/etl_pipeline/baseline-1/suite.py:115-120 matches experiments/contract-tests/trial/etl_pipeline/baseline-3/suite.py:68-73
+2026-11-29 18:28:48 finish 75 done/75_test_contract_derived_negative_and_regression_test.md
+2026-11-29 19:20:54 finish-unchecked 78
+2026-11-29 19:21:04 finish 78 done/78_compare_a_research_based_harness_candidate_on_cust.md

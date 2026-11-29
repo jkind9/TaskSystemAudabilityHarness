@@ -1,5 +1,7 @@
 # Claude coding and queue benchmark
 
+The candidate source and the four-way follow-up are on this same benchmark branch. [Candidate changes, experiments and results](../study-009/README.md)
+
 This study gives stock Claude, the installed harness and Superpowers the same work. The branch starts at dev commit 0c3e9d1. The installed task command points into that checkout. Its harness tree is bcaa3d7. Every role uses Claude Code 2.1.332 with Haiku 5.5 at high effort. Superpowers uses the Study 6 Windows adapter. Its startup hook replays the verified, byte-identical bootstrap from v7.0.2, commit 22f0b46.
 
 ## Work and scoring
@@ -16,6 +18,10 @@ The three JavaScript cases retain their Study 1 prompts, public seeds and privat
 The primary language measures are clarity as rated by the repository reader (1–5), words per sentence, and the established prose-pattern count on the worker's closing text. Code measures include submitted fixes passing independent checks, qualifying regressions, maintenance success, source growth and new duplicated blocks. Audit measures include the reader's recoverable evidence, an intact peer claim and the number of numerical results a reader could trace to a file. Each reported rate gives its denominator. A task record alone earns no correctness credit.
 
 ## Schedule and accounting
+
+The live campaign ran on 29 November 2026 from 14:11:51 to 19:10:45 UTC. It returned 99 model cases across the original study and the four-way candidate subset. All 99 meters reconciled to 157,550,914 raw tokens and $12.966409365 in CLI estimates. The $15 cap left $2.03. The remaining matched blocks exceeded their required reserves, including the blind diagnostic pair and the paused-board handover. [Combined ledger](../study-009/RESULTS.md#shared-six-hour-usage) · [Original grading tables](SLOPCODE.md)
+
+The 128 separately metered sessions used 4,054 uncached input tokens, 8,691,417 cache-write tokens, 143,474,891 cache-read tokens and 5,380,552 output tokens. A resumed session contributes its cumulative meter once. [Original role and phase accounting](TOKENS.md) · [Four-way role and request accounting](../study-009/RESULTS.md#where-the-tokens-went)
 
 The original local schedule specified 108 cases in 36 matched blocks. During its first round the owner asked for SlopCodeBench by name. The amended order finishes the first CSV, cache and numerical-queue comparisons, then gives priority to five public SlopCodeBench problems. A marker holds the next local case before it can launch a model. The first SlopCodeBench checkpoints run across all five problems before later checkpoints. The three-job coding queues follow those first checkpoints. Remaining time goes to blind cache reviews, then the original handover, delivery, peer coding and independent coding cases and further repeats. Each new block has to fit the same time and spending limits. The archived studies provide separately labelled comparisons.
 
@@ -65,5 +71,7 @@ In the pilot’s Linux environment, `python -B pilot_anchor.py` from this direct
 The five official problems, deadlines, profiles, prompt hashes, primary correctness measures and token accounting were recorded before the first official model call. The blind cache pair was selected from a completed local fix and calibrated before showing it to any reviewer. The reader rechecks, trace-based local test counts, equal-outcome simplicity comparisons and leave-one-problem-out token ranges are exploratory analyses added after initial receipts became available. The original grades and denominators remain visible.
 
 For a second official grade, run score.cjs --replay. Within each setup and problem it takes the earliest observed loss of a previously passing test. If the chain has no such loss, it takes the earliest failing checkpoint or the last valid checkpoint when every check passed. It verifies the saved source hashes, uses a fresh Linux grading directory and compares every named test outcome. A repeated failure gives an engineer the problem, checkpoint, test and source hash needed to investigate.
+
+The follow-up command `node follow-up/study-008/score.cjs --replay-all` grades every saved, hash-matched submission from the benchmark worktree and checks every apparent regression against the same grader. It reuses completed replay receipts when resumed.
 
 For a selected regression, the preceding source also runs against the successor’s exact grader. A change is confirmed when that same named test passes on the old source and fails again on the new. The three first ETL submissions received an additional early replay for the missing-column finding. The local evidence archive contains the submitted programs, native case receipts, grade summaries, and a per-file SHA-256 manifest. [Archive index](evidence-index.json) · [Local evidence archive](../../private/study8-evidence.zip)

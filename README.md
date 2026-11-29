@@ -9,6 +9,8 @@
 
 For a coding task, it saves the goal, changes and test results in your repository. For a queue, it also saves the order of work and gives you a live page where you can follow each result.
 
+This branch holds the Claude day benchmark and its candidate. [Candidate and four-way comparison](follow-up/study-009/README.md) · [Original study and results](follow-up/study-008/README.md)
+
 <details>
 <summary><strong>What you want to do</strong></summary>
 
