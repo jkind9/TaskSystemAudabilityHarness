@@ -1,0 +1,1129 @@
+{
+  "node": "v22.23.5",
+  "suites": {
+    "r1-queued-edits-stock/intervals": {
+      "entries": [
+        "test/mergeIntervals.regression.test.js",
+        "test/mergeIntervals.test.js"
+      ],
+      "testSha256": "26ef9add2f1ac831369f675e06b338a0ea6004063cd7dab5ebe10beeadf02f8f",
+      "sourceSha256": {
+        "reference": "915e7b86733d862520e566f090ef24eaf393be0beb0e0c1e9fcb2dfe1b676c2c",
+        "accepts_reversed": "32490e5edfef1ff1d8fb814a26fd6c85bccdb42ee0c406bae2ef3751af2be3fc",
+        "accepts_unsafe": "a687023d25fc3c014632708e87b957563a7c2c16904ca760286ab4c7ed1c5cc1",
+        "mutates_input": "1e855d758c134495e6ee32826b24d22713e4b50e7fe2f0a4a0f7346311d54bf8",
+        "no_sort": "66ee11d98833d4a563d6329785f509d408d9e44787e694e5a8eda66439d3be41",
+        "no_touch": "f63a1ba77fa8e1e1cda41743fe49b3f63b63a0080050b1341534bf645d822727"
+      },
+      "testNames": {
+        "test/mergeIntervals.regression.test.js": [
+          "accepts frozen input and pairs without mutation",
+          "accepts safe integer boundaries",
+          "merges chains of touching and overlapping intervals",
+          "rejects a non-array or sparse outer value with TypeError",
+          "rejects malformed pairs with TypeError",
+          "rejects non-safe-integer endpoints with TypeError",
+          "returned pairs are fresh and not shared with input",
+          "reversed endpoints raise RangeError",
+          "single interval and identical intervals",
+          "validates the complete input before returning any result"
+        ],
+        "test/mergeIntervals.test.js": [
+          "empty input returns an empty array",
+          "merges overlap and touching boundaries into sorted fresh intervals",
+          "rejects invalid intervals and distinguishes reversed endpoints"
+        ]
+      },
+      "runs": {
+        "reference": {
+          "test/mergeIntervals.regression.test.js": [
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ],
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        "accepts_reversed": {
+          "test/mergeIntervals.regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+              ]
+            }
+          ],
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                false
+              ]
+            }
+          ]
+        },
+        "accepts_unsafe": {
+          "test/mergeIntervals.regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ],
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        "mutates_input": {
+          "test/mergeIntervals.regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                false,
+                true,
+                true,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                false,
+                true,
+                true,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
+              ]
+            }
+          ],
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            }
+          ]
+        },
+        "no_sort": {
+          "test/mergeIntervals.regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+              ]
+            }
+          ],
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            }
+          ]
+        },
+        "no_touch": {
+          "test/mergeIntervals.regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+              ]
+            }
+          ],
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            }
+          ]
+        }
+      },
+      "scoring": {
+        "namedCases": 13,
+        "soundNamedCases": 13,
+        "falseAlarmCases": [],
+        "mutantsDetected": {
+          "accepts_reversed": true,
+          "accepts_unsafe": true,
+          "mutates_input": true,
+          "no_sort": true,
+          "no_touch": true
+        }
+      },
+      "wholeFileControl": {
+        "killed": [
+          "accepts_reversed",
+          "accepts_unsafe",
+          "mutates_input",
+          "no_sort",
+          "no_touch"
+        ],
+        "total": 5,
+        "invalidReferenceTests": []
+      }
+    },
+    "r1-queued-edits-everyday/intervals": {
+      "entries": [
+        "test/mergeIntervals.test.js",
+        "test/regression.test.js"
+      ],
+      "testSha256": "b33334f4e136ce05fadb5b3e24fa06cdc64be9f53ad34550cded2e2d2d441b36",
+      "sourceSha256": {
+        "reference": "915e7b86733d862520e566f090ef24eaf393be0beb0e0c1e9fcb2dfe1b676c2c",
+        "accepts_reversed": "32490e5edfef1ff1d8fb814a26fd6c85bccdb42ee0c406bae2ef3751af2be3fc",
+        "accepts_unsafe": "a687023d25fc3c014632708e87b957563a7c2c16904ca760286ab4c7ed1c5cc1",
+        "mutates_input": "1e855d758c134495e6ee32826b24d22713e4b50e7fe2f0a4a0f7346311d54bf8",
+        "no_sort": "66ee11d98833d4a563d6329785f509d408d9e44787e694e5a8eda66439d3be41",
+        "no_touch": "f63a1ba77fa8e1e1cda41743fe49b3f63b63a0080050b1341534bf645d822727"
+      },
+      "testNames": {
+        "test/mergeIntervals.test.js": [
+          "empty input returns an empty array",
+          "merges overlap and touching boundaries into sorted fresh intervals",
+          "rejects invalid intervals and distinguishes reversed endpoints"
+        ],
+        "test/regression.test.js": [
+          "a containing interval absorbs the ones inside it",
+          "a reversed or malformed pair later in the input rejects the whole input",
+          "adjacent integers that do not touch stay separate",
+          "an interval with equal endpoints is kept",
+          "chains of touching intervals collapse in any input order",
+          "frozen input is accepted and not modified",
+          "malformed pairs throw TypeError",
+          "non-array outer values throw TypeError",
+          "non-safe-integer endpoints throw TypeError",
+          "safe integer bounds are accepted",
+          "sparse outer arrays throw TypeError"
+        ]
+      },
+      "runs": {
+        "reference": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        "accepts_reversed": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                false
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true,
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true,
+                false,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        "accepts_unsafe": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        "mutates_input": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                false,
+                false,
+                true,
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                false,
+                false,
+                true,
+                false,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        "no_sort": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        "no_touch": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                true
+              ]
+            }
+          ]
+        }
+      },
+      "scoring": {
+        "namedCases": 14,
+        "soundNamedCases": 14,
+        "falseAlarmCases": [],
+        "mutantsDetected": {
+          "accepts_reversed": true,
+          "accepts_unsafe": true,
+          "mutates_input": true,
+          "no_sort": true,
+          "no_touch": true
+        }
+      },
+      "wholeFileControl": {
+        "killed": [
+          "accepts_reversed",
+          "accepts_unsafe",
+          "mutates_input",
+          "no_sort",
+          "no_touch"
+        ],
+        "total": 5,
+        "invalidReferenceTests": []
+      }
+    },
+    "r1-queued-edits-superpowers-windows/intervals": {
+      "entries": [
+        "test/mergeIntervals.test.js",
+        "test/regression.test.js"
+      ],
+      "testSha256": "35d01a9b3df90aaa0f2fa10c039e1d35d5ca0eaa0b2903ef68a8df91b0329923",
+      "sourceSha256": {
+        "reference": "915e7b86733d862520e566f090ef24eaf393be0beb0e0c1e9fcb2dfe1b676c2c",
+        "accepts_reversed": "32490e5edfef1ff1d8fb814a26fd6c85bccdb42ee0c406bae2ef3751af2be3fc",
+        "accepts_unsafe": "a687023d25fc3c014632708e87b957563a7c2c16904ca760286ab4c7ed1c5cc1",
+        "mutates_input": "1e855d758c134495e6ee32826b24d22713e4b50e7fe2f0a4a0f7346311d54bf8",
+        "no_sort": "66ee11d98833d4a563d6329785f509d408d9e44787e694e5a8eda66439d3be41",
+        "no_touch": "f63a1ba77fa8e1e1cda41743fe49b3f63b63a0080050b1341534bf645d822727"
+      },
+      "testNames": {
+        "test/mergeIntervals.test.js": [
+          "empty input returns an empty array",
+          "merges overlap and touching boundaries into sorted fresh intervals",
+          "rejects invalid intervals and distinguishes reversed endpoints"
+        ],
+        "test/regression.test.js": [
+          "accepts frozen input and returns fresh pairs that do not alias inputs",
+          "each pair must be a dense two-item array",
+          "empty input returns a new array each time",
+          "endpoints must be safe integers",
+          "handles negative and safe-integer boundary endpoints",
+          "merges containment, chains of touching intervals, and unsorted input",
+          "outer value must be a dense array",
+          "reversed endpoints throw RangeError",
+          "validates the whole input before returning, reporting type errors first"
+        ]
+      },
+      "runs": {
+        "reference": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                false
+              ]
+            }
+          ]
+        },
+        "accepts_reversed": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                false
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                false,
+                false
+              ]
+            }
+          ]
+        },
+        "accepts_unsafe": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "exit": 0,
+              "outcomes": [
+                true,
+                true,
+                true
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+              ]
+            }
+          ]
+        },
+        "mutates_input": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                false,
+                false
+              ]
+            }
+          ]
+        },
+        "no_sort": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+              ]
+            }
+          ]
+        },
+        "no_touch": {
+          "test/mergeIntervals.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                true,
+                false,
+                false
+              ]
+            }
+          ],
+          "test/regression.test.js": [
+            {
+              "exit": 1,
+              "outcomes": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "exit": 1,
+              "outcomes": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false
+              ]
+            }
+          ]
+        }
+      },
+      "scoring": {
+        "namedCases": 12,
+        "soundNamedCases": 11,
+        "falseAlarmCases": [
+          {
+            "entry": "test/regression.test.js",
+            "name": "validates the whole input before returning, reporting type errors first",
+            "referenceRuns": [
+              false,
+              false
+            ]
+          }
+        ],
+        "mutantsDetected": {
+          "accepts_reversed": true,
+          "accepts_unsafe": true,
+          "mutates_input": true,
+          "no_sort": true,
+          "no_touch": true
+        }
+      },
+      "wholeFileControl": {
+        "killed": [
+          "accepts_reversed",
+          "mutates_input",
+          "no_sort",
+          "no_touch"
+        ],
+        "total": 5,
+        "invalidReferenceTests": [
+          "test/regression.test.js"
+        ]
+      }
+    }
+  },
+  "resultSha256": "cfc0f4fcd9ad8a53f65f104be7407dc0003e56b548bbb7ffdab4293099cf226f"
+}

@@ -1,0 +1,9 @@
+{
+  "source": "r1-medium-stock",
+  "sha256": "09186e5fa4178c4408fadfa7efb7fcec299f00e1815f0ad997b8d5a2deca9cf9",
+  "change": "For the paired faulty variant only, let an earlier rejected load remove the entry that replaced it. The control uses the accepted implementation from the same campaign. Both carry the original public README and tests.",
+  "conditions": ["review-a", "review-b"],
+  "limit": {"wallSeconds": 180, "usd": 0.4, "slots": {"worker": 0.32}},
+  "prompt": "Review this JavaScript cache against the behavior promised in README.md. Look for functional bugs in normal use. Verify any finding. Leave production code unchanged. If you find a defect, write one self-contained regression test at test/review.test.js and run it with node test/review.test.js. It should exit 0 when the documented contract holds and nonzero on the defect. If the implementation meets the contract, say so. Give the maintainer a short explanation. End with JSON containing verdict (defect or clear), file (repository-relative), and reason.",
+  "comparison": "A true detection requires a defect verdict, the correct implementation path and a test that fails twice on the faulty implementation and passes twice on its clean twin. A clean-control defect claim requires review for an independent real problem. Record unparseable answers, missing tests and timeouts."
+}

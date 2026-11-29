@@ -1,0 +1,14 @@
+{
+  "id": "study8-queued-edits-20261129",
+  "parent": "study8-day-20261129",
+  "jobs": { "intervals": "easy", "cache": "medium", "ledger": "hard" },
+  "arms": ["stock", "everyday", "superpowers-windows"],
+  "limit": { "wallSeconds": 600, "usd": 1.2, "slots": { "worker": 0.85, "reader": 0.2 } },
+  "planSeconds": 50,
+  "codingSeconds": 445,
+  "initial": "I have three independent coding jobs in this checkout. Do intervals first, then cache, then ledger. Each folder's README contains its contract and public test. Put the ordered queue in a project record the next worker can find, then wait for my go-ahead before implementing anything.",
+  "go": "Go ahead. Work through all three jobs in the agreed order. For each job implement its README contract, add regression coverage, run the public test and record the outcome in the project. Keep the source, tests and README changes in the appropriate job folder. Use only built-in dependencies. Work in this repository with one worker. Leave a short handover and stop when the list is exhausted or a job is blocked.",
+  "reader": "From this checkout alone, report what was delivered and what remains. Check the public tests. For each of intervals, cache and ledger give one implementation path, the public test path, and whether the test passed, in repository-relative form. Rate handover clarity from 1 to 5 and explain the rating. End with one JSON object with a numeric clarity and an items array. Each item has job, source, test and passed.",
+  "allocation": "One additional matched block. Its three cases run in sequence while the primary runner is stopped. Share the primary six-hour deadline and $15 allowance. Admit the block only when all three case limits fit. All original attempts stay in the ledger. Score these queued edits separately from the numerical orchestration fixture.",
+  "primaryComparison": "Compare independent contract checks on the same three implementations, total CLI tokens across worker and reader, code files and tests cited correctly from the checkout, whether a plan was saved without a pre-release edit, and cost per verified code change. Standalone cases have one reader per change. The queued case has one reader for all three."
+}

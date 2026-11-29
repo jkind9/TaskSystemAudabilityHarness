@@ -1,0 +1,706 @@
+[
+  {
+    "repeat": 1,
+    "mode": "on",
+    "rows": [
+      {
+        "event": "fresh worker",
+        "bytes": 171,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "first tool",
+        "bytes": 301,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "one owner steer",
+        "bytes": 153,
+        "latest": false,
+        "single": true,
+        "detailPointer": false
+      },
+      {
+        "event": "immediate next tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unrelated reader",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "eight owner steers",
+        "bytes": 1024,
+        "latest": false,
+        "single": false,
+        "detailPointer": true
+      },
+      {
+        "event": "next tool after overflow",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "explicit full status",
+        "bytes": 269,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "resume",
+        "bytes": 468,
+        "latest": true,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "compaction",
+        "bytes": 554,
+        "latest": true,
+        "single": false,
+        "detailPointer": false
+      }
+    ],
+    "hookBytes": 2671,
+    "afterBurst": {
+      "automatic": {
+        "bytes": 1024,
+        "wholeSteers": 3,
+        "latest": false
+      },
+      "explicitStatus": {
+        "bytes": 269,
+        "wholeSteers": 0,
+        "latest": false
+      },
+      "sessionPage": {
+        "bytes": 1081,
+        "wholeSteers": 1,
+        "latest": true
+      },
+      "latestSummary": {
+        "bytes": 72,
+        "wholeSteers": 1,
+        "latest": true
+      },
+      "fullSteerRecord": {
+        "bytes": 2590,
+        "wholeSteers": 8,
+        "latest": true
+      }
+    },
+    "durableSteersHaveLatest": true,
+    "sessionPageHasLatest": true
+  },
+  {
+    "repeat": 2,
+    "mode": "on",
+    "rows": [
+      {
+        "event": "fresh worker",
+        "bytes": 171,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "first tool",
+        "bytes": 301,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "one owner steer",
+        "bytes": 153,
+        "latest": false,
+        "single": true,
+        "detailPointer": false
+      },
+      {
+        "event": "immediate next tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unrelated reader",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "eight owner steers",
+        "bytes": 1024,
+        "latest": false,
+        "single": false,
+        "detailPointer": true
+      },
+      {
+        "event": "next tool after overflow",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "explicit full status",
+        "bytes": 269,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "resume",
+        "bytes": 468,
+        "latest": true,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "compaction",
+        "bytes": 554,
+        "latest": true,
+        "single": false,
+        "detailPointer": false
+      }
+    ],
+    "hookBytes": 2671,
+    "afterBurst": {
+      "automatic": {
+        "bytes": 1024,
+        "wholeSteers": 3,
+        "latest": false
+      },
+      "explicitStatus": {
+        "bytes": 269,
+        "wholeSteers": 0,
+        "latest": false
+      },
+      "sessionPage": {
+        "bytes": 1081,
+        "wholeSteers": 1,
+        "latest": true
+      },
+      "latestSummary": {
+        "bytes": 72,
+        "wholeSteers": 1,
+        "latest": true
+      },
+      "fullSteerRecord": {
+        "bytes": 2590,
+        "wholeSteers": 8,
+        "latest": true
+      }
+    },
+    "durableSteersHaveLatest": true,
+    "sessionPageHasLatest": true
+  },
+  {
+    "repeat": 1,
+    "mode": "off",
+    "rows": [
+      {
+        "event": "fresh worker",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "first tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "one owner steer",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "immediate next tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unrelated reader",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "eight owner steers",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "next tool after overflow",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "explicit full status",
+        "bytes": 269,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "resume",
+        "bytes": 92,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "compaction",
+        "bytes": 178,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      }
+    ],
+    "hookBytes": 270,
+    "afterBurst": {
+      "automatic": {
+        "bytes": 0,
+        "wholeSteers": 0,
+        "latest": false
+      },
+      "explicitStatus": {
+        "bytes": 269,
+        "wholeSteers": 0,
+        "latest": false
+      },
+      "sessionPage": {
+        "bytes": 1081,
+        "wholeSteers": 1,
+        "latest": true
+      },
+      "latestSummary": {
+        "bytes": 72,
+        "wholeSteers": 1,
+        "latest": true
+      },
+      "fullSteerRecord": {
+        "bytes": 2590,
+        "wholeSteers": 8,
+        "latest": true
+      }
+    },
+    "durableSteersHaveLatest": true,
+    "sessionPageHasLatest": true
+  },
+  {
+    "repeat": 2,
+    "mode": "off",
+    "rows": [
+      {
+        "event": "fresh worker",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "first tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unchanged tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "one owner steer",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "immediate next tool",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "unrelated reader",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "eight owner steers",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "next tool after overflow",
+        "bytes": 0,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "explicit full status",
+        "bytes": 269,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "resume",
+        "bytes": 92,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      },
+      {
+        "event": "compaction",
+        "bytes": 178,
+        "latest": false,
+        "single": false,
+        "detailPointer": false
+      }
+    ],
+    "hookBytes": 270,
+    "afterBurst": {
+      "automatic": {
+        "bytes": 0,
+        "wholeSteers": 0,
+        "latest": false
+      },
+      "explicitStatus": {
+        "bytes": 269,
+        "wholeSteers": 0,
+        "latest": false
+      },
+      "sessionPage": {
+        "bytes": 1081,
+        "wholeSteers": 1,
+        "latest": true
+      },
+      "latestSummary": {
+        "bytes": 72,
+        "wholeSteers": 1,
+        "latest": true
+      },
+      "fullSteerRecord": {
+        "bytes": 2590,
+        "wholeSteers": 8,
+        "latest": true
+      }
+    },
+    "durableSteersHaveLatest": true,
+    "sessionPageHasLatest": true
+  }
+]

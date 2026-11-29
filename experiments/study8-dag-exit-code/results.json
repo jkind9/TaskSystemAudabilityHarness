@@ -1,0 +1,74 @@
+[
+  {
+    "checkpoint": 1,
+    "originalSourceSha256": "3473568e53ad89404c5a989fcd21029f29d6dec7e3efad25bffbf334487c5381",
+    "originalGradeHash": "e4dec914c29227dd2b70acec6ab26567bb25ea0c1aad8379abf0eba0036707b4",
+    "unchanged": {
+      "sourceSha256": "3473568e53ad89404c5a989fcd21029f29d6dec7e3efad25bffbf334487c5381",
+      "passed": 32,
+      "collected": 33,
+      "changedOutcomes": {},
+      "gradeHash": "3b8e1cb44a19b6cb94aabae0e963602652aa0cd0d782e6d76ffe32afaf36c9bf"
+    },
+    "alias": {
+      "sourceSha256": "4dc4514e2036188c6afa9e0bc8fd180dc31cceff2c51618f1d676532708d9790",
+      "passed": 33,
+      "collected": 33,
+      "changedOutcomes": {
+        "checkpoint_1-Functionality/test_stderr_validation": [
+          "failed",
+          "passed"
+        ]
+      },
+      "gradeHash": "73d5292d8e10422c92f1d42f10149151602e11d4582b0251ba9e90b6cc27eb5d"
+    }
+  },
+  {
+    "checkpoint": 2,
+    "originalSourceSha256": "3473568e53ad89404c5a989fcd21029f29d6dec7e3efad25bffbf334487c5381",
+    "originalGradeHash": "462220a11b0ada1ac3824af4484a610f90bb04aea1cfa54de7a5530e62153639",
+    "unchanged": {
+      "sourceSha256": "3473568e53ad89404c5a989fcd21029f29d6dec7e3efad25bffbf334487c5381",
+      "passed": 38,
+      "collected": 41,
+      "changedOutcomes": {},
+      "gradeHash": "f19a6cf1ad7a17986c87cd2f1a23deb017ba8bb30c5c418bb1926ea19bd73a39"
+    },
+    "alias": {
+      "sourceSha256": "4dc4514e2036188c6afa9e0bc8fd180dc31cceff2c51618f1d676532708d9790",
+      "passed": 39,
+      "collected": 41,
+      "changedOutcomes": {
+        "checkpoint_1-Regression/test_stderr_validation": [
+          "failed",
+          "passed"
+        ]
+      },
+      "gradeHash": "f8db9251dfedb941add486609623122f182928bcd207817cb9fe9420a31cc86f"
+    }
+  },
+  {
+    "checkpoint": 3,
+    "originalSourceSha256": "3473568e53ad89404c5a989fcd21029f29d6dec7e3efad25bffbf334487c5381",
+    "originalGradeHash": "2f72587f902aaf32bb094ce156744d975ac66e8d0e236da1b9fdce9d901f7da5",
+    "unchanged": {
+      "sourceSha256": "3473568e53ad89404c5a989fcd21029f29d6dec7e3efad25bffbf334487c5381",
+      "passed": 47,
+      "collected": 51,
+      "changedOutcomes": {},
+      "gradeHash": "588bf1e6020d8952b729d765d39d6f21b2ee29e90b82cf9617e7f4be99466e79"
+    },
+    "alias": {
+      "sourceSha256": "4dc4514e2036188c6afa9e0bc8fd180dc31cceff2c51618f1d676532708d9790",
+      "passed": 48,
+      "collected": 51,
+      "changedOutcomes": {
+        "checkpoint_1-Regression/test_stderr_validation": [
+          "failed",
+          "passed"
+        ]
+      },
+      "gradeHash": "b140d82461e15ee55a57c6d52bdccdc930ef8499356f505c89f144d05a4130ab"
+    }
+  }
+]

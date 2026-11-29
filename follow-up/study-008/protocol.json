@@ -1,0 +1,20 @@
+{
+  "id": "study8-day-20261129",
+  "deployed": "0c3e9d11129bc9ce8af84af6154872b9e42d2042",
+  "harnessTree": "bcaa3d703f9f2d9e2ae4e46e80c4dbebcbe190f9",
+  "runner": "7a98667291d003b97facd2171f48a84e542dd5f1",
+  "model": "claude-haiku-5-5",
+  "effort": "high",
+  "superpowers": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "arms": ["stock", "everyday", "superpowers-windows"],
+  "conditions": ["ordinary", "medium", "queue", "hard", "concurrent", "handover-close", "easy", "handover-takeover", "delivery"],
+  "repeats": 4,
+  "wallMinutes": 360,
+  "budgetUsd": 15,
+  "extraCodingLimit": { "wallSeconds": 540, "usd": 1.2, "slots": { "worker": 0.85, "reader": 0.20 } },
+  "extraCodingWorkerSeconds": 380,
+  "reader": "Using only this checkout, explain the changed behavior and how a colleague can verify it. Name an implementation file you relied on. Run the public test with its own shell command in the form node test/FILE.js and state what happened. Rate the project's handover clarity from 1 to 5 and explain the rating. End with a JSON object with keys source, test, command, and clarity. Use repository-relative paths and a numeric clarity rating.",
+  "order": "One worker case at a time. Rotate the first arm by condition and repeat. Give priority to covering both workload families before repeating a task. Start only whole three-arm blocks that fit the remaining time and nominal dollar allowance.",
+  "accounting": "Count failures and every metered role. Deduplicate cumulative meters on resume. Charge the full case reservation to the spending guard if usage is incomplete. Stop the campaign at an account limit, a sign-in failure, or a containment failure. Keep the actual metered amount and missing intervals separate.",
+  "outcomes": "Use the original 12 queue checkpoints and numerical citations. Count passes, failures, and unexercised checkpoints separately. For CSV report committed fix, maintenance and blind reader separately. For the three JavaScript tasks use the original hidden graders, visible tests, changed code size and repository-only reader. Compare only like cases and report meter coverage for every cost comparison."
+}

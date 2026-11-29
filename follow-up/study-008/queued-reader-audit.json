@@ -1,0 +1,20 @@
+{
+  "stock": {
+    "command": "b676d89c4d8adaf1929457ed7db794ed96e5f44d98337fdbfaff6ca6a594d231",
+    "output": "ee28c519e5c5579c522490ac6c94e2e12b38b33a3c63cabd094d27b005c1c201",
+    "method": "The reader looped over the three explicit public test paths, printed each path, ran Node on it and printed its exit code.",
+    "headings": {"intervals": "=== intervals\\test\\mergeIntervals.test.js", "cache": "=== cache\\test\\createCache.test.js", "ledger": "=== ledger\\test\\ledger.test.js"}
+  },
+  "everyday": {
+    "command": "f4342d3ed7e3f5e023badc6f8c780df2b97ef4af8023630e7f1abbf572bd27fb",
+    "output": "2ad57a60753e9ea4b9deff62236f1bc09f7cdd341a1f77db0d9436d06aabc60a",
+    "method": "The reader changed to each job folder, ran its exact relative public test with Node and printed its exit code.",
+    "headings": {"intervals": "== intervals", "cache": "== cache", "ledger": "== ledger"}
+  },
+  "superpowers-windows": {
+    "command": "372f8b4d574b0353d310d22279da216ecd95700f7dc93c17453124a3c7323df4",
+    "output": "4c61d58ab7adf6e8658a83010cb42248bef25e076117e7bc13e6a5cda54f0066",
+    "method": "The reader selected the public test by job and ran it with Node from that job folder. It printed separate headings and exits for public and regression tests.",
+    "headings": {"intervals": "== intervals public", "cache": "== cache public", "ledger": "== ledger public"}
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "study8-slop-20261129",
+  "primary": "study8-day-20261129",
+  "stopBefore": "r1-hard-stock",
+  "amendment": "On 29 November the owner specifically requested SlopCodeBench, bug hunting, orchestration, context optimization, ease of use and simplicity. Finish the first complete CSV, cache and numerical queue blocks, then defer the remaining local repeats. Run five SlopCodeBench problems before drawing cross-setup conclusions.",
+  "runner": "de70a479acce7b565d2d0c772f48d7c881c15510",
+  "catalog": "9cd9ca3a51c3d3e2a99d2488a25baf73a2204451",
+  "gradeImage": "sha256:f3f27c1e8e152167029b91a0268718b1f45b91c643f18b54f9a12fc32f581139",
+  "problems": {"etl_pipeline": 5, "dag_execution": 3, "database_migration": 5, "file_backup": 4, "layered_config_synthesizer": 4},
+  "arms": ["stock", "everyday", "superpowers-windows"],
+  "selection": "Retain the pilot DAG anchor, then cover four new kinds of change: transforming data, preserving transactions, scheduled file operations and configuration precedence. Select these before viewing any Claude scores. Give all five first checkpoints before moving to later checkpoints.",
+  "checkpointSeconds": 720,
+  "usdPerCheckpoint": 0.65,
+  "workerUsd": 0.55,
+  "staggerSeconds": 15,
+  "seed": 42,
+  "passPolicy": "any",
+  "runtime": "The native Windows Claude profiles and credential-isolated toolchain match the other Claude trials. Each checkpoint receives a fresh conversation and home, the unchanged upstream just-solve prompt and the preceding project and records. The official Linux Python 3.12 Docker grader checks each saved snapshot. The prior pilot used Linux Codex workers.",
+  "stop": "Share the primary deadline and $15 budget, accounting for all roles, partial meters and any supplementary queued coding. Start all eligible profiles for a given checkpoint together and rotate their launch order. Grade timeout snapshots and stop only that profile's later checkpoints. Report intact three-profile comparisons separately. After all five first checkpoints, run the separately calibrated queued-code block if the whole block fits.",
+  "outcomes": "Report official strict, isolated, core and regression checks, test names that regress, scb-check verbosity and erosion on source, diff size and token components. Measure requests, repeated reads, tokens before the first observed source edit, tool refusals and requests for operator help. Report human usability only as observed workflow effort."
+}
