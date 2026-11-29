@@ -1,0 +1,21 @@
+Unspecified:
+
+- Behaviour on invalid JSON on STDIN: exit code and output are not given, so no test covers it.
+- Whether `pipeline` is required, and what happens when `pipeline` or `pipeline.steps` is missing or not an array.
+- The type of `dataset` itself (a non-array value is not tested; only the rule for elements is).
+- Which error code applies to a missing `op`, a non-object step, a missing or mistyped required field, or a non-object dataset element. The `_inferred` tests assume SCHEMA_VALIDATION_FAILED, which the spec does not state.
+- The `path` value for errors other than the one given as an example (`pipeline.steps[2].columns`), such as dataset errors or non-object steps. Those paths are not asserted.
+- Whether a rename step with both `from`/`to` and `mapping` is valid, or which form wins.
+- Whether the empty-after-trim rule applies to items inside `columns` or to mapping keys and values. Only the listed fields are tested.
+- Whether an empty or whitespace-only `op` gives UNKNOWN_OP or a schema error. Not tested.
+- The error code for an empty or whitespace-only expression. I assumed BAD_EXPR, which is inferred.
+- When MISSING_COLUMN is raised. The spec never says columns are checked against the dataset. The tests assume a check when the dataset has rows, and that an empty dataset (as in example 1) skips it. Whether the check applies to a column missing from only some rows is unknown.
+- Whether identifiers in `where`/`expr` count as column references for the MISSING_COLUMN check.
+- Expression grammar details: operator precedence and associativity, whether a single `=` is rejected, literal syntax (strings, numbers, booleans), unary minus, and whether `==`/`!=` work on strings.
+- Whether a single `=` or other unlisted operators are rejected. The spec says "obvious syntax errors" without listing them.
+- Whether `limit.n` accepts numeric forms such as `2.0`, booleans, or numeric strings.
+- Which error is reported first when a request has several problems. Each error test has only one problem.
+- Whether steps in `normalized.steps` keep input order. Example 1 implies it, but the rule is not stated.
+- Whether a dataset element may be an empty object, and how the dataset is used beyond column checks.
+- Rule 8 (metacharacter near-misses): the spec defines no regex-like patterns. Operator near-misses such as `=` are unspecified, so only `^^` is tested as an error.
+- Rule 7 (layered or merged inputs): the spec has no layering or merging, so it is not applicable.

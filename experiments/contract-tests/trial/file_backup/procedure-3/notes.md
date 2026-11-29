@@ -1,0 +1,21 @@
+Unspecified:
+
+- **Exit codes and error handling.** The spec names no error codes or exit codes and says nothing about invalid schedules, bad `--now` or `--duration` values, unknown `kind` or `timezone` values, or missing `at`/`days`. No tests cover these, and no test asserts a return code.
+- **`jobs_total` semantics.** It is not stated whether disabled or not-due jobs count toward it. I only assert it for an example where every job is enabled and due.
+- **`now_local` value.** The spec does not say whether it is `--now` rendered in the schedule timezone or the trigger time. I assert only the format and, when `--now` equals the trigger, the instant. I do not assert the rendered clock value or offset when they differ.
+- **Multiple occurrences in one window.** It is unclear whether `JOB_ELIGIBLE` is emitted once per job or once per trigger when the window holds more than one occurrence (e.g. a daily job with `--duration` of 24 or more). I avoid those inputs.
+- **Offset rendering for UTC.** The spec allows `Z` or `±HH:MM`; the tests accept either.
+- **`days` and `at` details.** Whether `days` is required for `weekly` or ignored for `daily`/`once` is unstated. Whether `at` accepts forms other than `HH:MM` (e.g. `3:30`, or seconds for `daily`) is also unstated; I only use `HH:MM`.
+- **`once` with seconds.** Flooring is stated, but whether a `once` `at` with seconds is accepted is not; I use one such input only in the flooring test (R19).
+- **Glob details beyond the stated rules.** Not specified: negated classes (`[!...]`), ranges (`[a-c]`), escapes, hidden/dot-file matching by `*`, patterns with a leading `/` or `./`, `**` used mid-segment (e.g. `a**b`), and whether `?` matches exactly one character. The `*`-does-not-cross-`/` behaviour is inferred from Example 1, not stated outright.
+- **Ordering not pinned.** I check only per-job ordering of `JOB_STARTED`, file events and `JOB_COMPLETED`. I do not assert the relative order of `JOB_ELIGIBLE` events, whether `JOB_ELIGIBLE` precedes `JOB_STARTED`, or whether events from different jobs interleave.
+- **Sort semantics.** I assume plain code-point string comparison for job ids and relative paths (so `.` sorts before `/`). The spec says "ascending alphabetical" and "lexicographic" without defining it further.
+- **Missing or empty source.** Behaviour when the source directory does not exist, is empty, or is not under `mount://` is unspecified.
+- **Symlinks and special entries.** Whether symlinks, empty directories, or unreadable files appear as events is not stated.
+- **Mount path forms.** Only relative and absolute filesystem paths are tested for `--mount`. Behaviour with a `--now` that has no timezone, and with a fractional `--duration` (e.g. `0.5`), is not tested.
+- **`exclude` and `enabled` optionality.** Whether `exclude` may be omitted, and whether `enabled` set explicitly to `true` behaves differently from the default, are not pinned. The tests always include `exclude` and `destination`, and omit `enabled` only where testing its default.
+- **`version` and `destination`.** Only `version: 1` is used. Its validation and the behaviour of `destination` and `tags` (no observable output is specified) are untested.
+- **Duplicate job ids and empty job lists.** Not specified.
+- **Layered or merged inputs.** The spec defines none, so there are no merge or precedence tests beyond the explicit "first matching pattern" rule (R26).
+- **DST edge cases.** Only one non-UTC timezone (`America/New_York`, in summer) is used, and no DST transition is tested.
+- **Windows path handling.** The spec says POSIX-style `/` paths. I create files with `/` separators and assert `/` in output, but the spec does not say how a native Windows path separator would be rendered.

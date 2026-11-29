@@ -1,0 +1,17 @@
+Unspecified:
+- Exit codes, stderr output, and behaviour on invalid input (malformed YAML, missing schedule or mount, unknown `kind`, bad time or timestamp, unknown weekday, unknown timezone). The spec names no error or exit codes, so none are asserted.
+- Whether `--schedule`, `--now`, and `--mount` are required, and whether `--duration` has any other constraints. Fractional, negative, and very large durations are not tested.
+- How relative `--schedule` and `--mount` paths resolve. The tests pass relative paths with `cwd=tmp_path`.
+- Whether `exclude` may be omitted (the tests always pass it), and whether `exclude_count` is 0 in that case.
+- Whether `at` must be zero-padded or otherwise validated, and whether a `once` timestamp with a timezone suffix is rejected.
+- Whether `days` may be empty, and whether `days` names beyond Mon to Sun are rejected.
+- The value of `now_local`: which instant it shows and which offset is used for non-UTC zones. Only its format is asserted (R26), because in the examples `--now` and the trigger time are equal and the spec does not say which drives the output.
+- Whether a `--now` with a non-UTC offset is converted into the schedule timezone. R10 assumes it is.
+- What `jobs_total` counts when jobs are disabled or not due. It is asserted only for an empty job list (0) and for Example 1, where both jobs are due.
+- Whether a daily or weekly job with several triggers inside the window emits one `JOB_ELIGIBLE` or one per trigger. The tests avoid that case.
+- Whether all `JOB_ELIGIBLE` events come before the first `JOB_STARTED`. The examples interleave them, so only per-job contiguity is asserted.
+- Glob details the spec does not state: `[!...]` or `[^...]` negation, `[a-c]` ranges, hidden (leading-dot) files, whether a pattern can match a directory name alone (e.g. `tmp` without `/**`), symlinks, and empty directories (assumed to produce no events).
+- Sort order for mixed-case ids or paths. The tests use lowercase only.
+- Whether a missing `source` directory is an error, and how an empty source directory is reported beyond `JOB_STARTED` and `JOB_COMPLETED` with zero counts.
+- Whether `timezone` values other than IANA names are rejected, and whether DST changes affect daily or weekly triggers. Neither is tested.
+- Whether `tags` or `destination` values are validated. The tests use only valid-looking values.

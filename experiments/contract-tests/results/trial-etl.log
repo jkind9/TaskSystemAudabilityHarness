@@ -1,0 +1,7 @@
+etl_pipeline inferred-1: 108.0s out=28734 suite=yes
+etl_pipeline baseline-2: 50.0s out=13688 suite=yes
+etl_pipeline procedure-2: 106.3s out=28714 suite=yes
+etl_pipeline inferred-2: 111.2s out=28922 suite=yes
+etl_pipeline baseline-3: 70.6s out=19013 suite=yes
+etl_pipeline procedure-3: 116.0s out=30509 suite=yes
+etl_pipeline inferred-3: 128.9s out=34268 suite=yes

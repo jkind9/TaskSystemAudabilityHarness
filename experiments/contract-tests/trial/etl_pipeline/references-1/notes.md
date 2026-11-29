@@ -1,0 +1,13 @@
+Unspecified:
+- Exact message wording after the `ETL_ERROR:` prefix; only the prefix is asserted.
+- Error code for empty-after-trim fields (R20) and for out-of-range values such as negative `n` (R9) or non-string columns; those tests assert only status and exit code 1.
+- The error code for missing required fields is inferred as `SCHEMA_VALIDATION_FAILED` (test names end in `_inferred`). The spec does not tie that code to any trigger.
+- The `MISSING_COLUMN` and `BAD_EXPR` triggers are inferred from their names. The spec gives no trigger for either.
+- Column existence checks run only against non-empty datasets. Example 1 uses `dataset: []` with columns that are not in the data, so the spec implies no check for empty data. Column references inside `where`/`expr` expressions are not tested.
+- Whether error JSON goes to STDOUT or STDERR. Tests assume STDOUT, and exit code 1 is asserted.
+- Behaviour on malformed JSON STDIN, a non-object top-level value, or non-array `steps`/`dataset`. Not tested.
+- The `path` for errors outside steps (e.g., `dataset[0]`) and for field-level errors other than `op`. Only `pipeline.steps[1].op` is asserted.
+- Expression grammar details: operator precedence and associativity, unary minus, valid identifiers, division by zero, and whether `^` on its own is valid. Tests cover only the listed operators and the stated syntax errors.
+- Whether `limit` accepts booleans, and how duplicate keys in a `mapping` are handled.
+- Whether a rename `from` that is absent from the data is an error when the dataset is non-empty. Tested as `MISSING_COLUMN` inferred.
+- Whether steps are reordered or deduplicated. Tests assume order is preserved, as the examples show.

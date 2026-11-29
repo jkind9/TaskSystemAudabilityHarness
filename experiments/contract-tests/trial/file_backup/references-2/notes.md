@@ -1,0 +1,24 @@
+Unspecified:
+
+- **Error and exit codes:** The spec names none, so no code-specific tests were written. The `_inferred` tests (missing schedule file, missing source directory, job without `id`, daily job without `at`, unknown `timezone`, unknown `kind`, unparseable `--now`) assert only a non-zero exit code. They do not check stderr or message text.
+- **Success exit code:** Not stated, so positive tests never check `returncode`.
+- **Missing source directory:** Whether it is an error or simply yields zero files.
+- **`days` on daily or once jobs:** Whether it is ignored or rejected.
+- **`once.at` with `Z` or an offset:** Whether it is accepted, rejected, or converted. Only the naive form is tested.
+- **`now_local` value:** Whether it is the `--now` instant or the trigger time. The examples make these equal, so only the format is asserted (R37). The NY `-04:00` offset check is `_inferred` from "now_local is ISO 8601 with timezone".
+- **`jobs_total`:** Whether it counts disabled jobs. All test jobs are enabled.
+- **`--now` with a non-Z offset:** Whether it is accepted and how it is read.
+- **Fractional `--duration`:** Whether values such as `0.5` are accepted. Not tested.
+- **`--mount` omitted:** Whether it is required or has a default.
+- **`version`:** Whether it is validated.
+- **Omitted `exclude` versus `exclude: []`:** The tests assume both mean zero patterns (R22, R25).
+- **Directories, symlinks, dotfiles:** Whether they are listed, followed, or skipped. Test trees contain none of these.
+- **Dotfile matching:** Whether `*` or `**` match names starting with `.`. Not tested.
+- **Negated and range character classes:** `[!...]`, `[^...]`, and `[a-z]` are not stated. Only a plain list (`[MN]`) is tested.
+- **Lexicographic order:** Test names are ASCII with no case mixing, so codepoint order and locale order agree. Mixed-case ordering is unspecified.
+- **Duplicate job ids:** Not stated.
+- **`at` range validation:** Whether values such as `25:00` are rejected. Not tested.
+- **Fractional seconds in `once.at`:** Whether they are accepted. Not tested.
+- **DST gaps and overlaps:** How a local time that does not exist or occurs twice is handled. Not tested.
+- **Example 2 job definitions:** The spec elides them. `test_R20_example2_order_with_all_files_excluded` uses `exclude: ["**/*"]` for each job so the output matches the example's `excluded: 11`.
+- **Rule 7 (layered or merged inputs):** The spec has no layering or merging, so no test was written for it.

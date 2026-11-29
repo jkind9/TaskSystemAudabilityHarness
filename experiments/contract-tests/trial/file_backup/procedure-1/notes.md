@@ -1,0 +1,21 @@
+Unspecified:
+- **Error handling and exit codes.** The spec names no error codes or exit codes, so no error-path tests exist. Tests do not assert return codes at all, and they cover only successful runs. This includes a missing or malformed schedule, bad `--now` or `--duration` values, invalid `at`, `days` or `kind` values, unknown timezones, and missing `--mount` or `source` paths.
+- **Whether `jobs_total` counts disabled jobs.** Tests use only enabled jobs when checking this field.
+- **Multiple triggers in one window.** A daily or weekly job can trigger more than once within `--duration`. The spec does not say whether that gives one `JOB_ELIGIBLE` per trigger or one per job, so tests use `once` jobs for count checks.
+- **Meaning of `now_local`.** The spec does not say whether it is the `--now` instant or the trigger time. Tests check only the ISO 8601 format (R16) and the exact value given by Example 1.
+- **Offset form for UTC.** The spec allows `Z` or `±HH:MM`. Example 1 shows `Z`, and that is the only UTC form asserted.
+- **`timezone` echo.** `SCHEDULE_PARSED.timezone` is asserted only for the default `"UTC"` and in Example 1.
+- **Interleaving across jobs.** Only the per-job block from `JOB_STARTED` to `JOB_COMPLETED` is asserted (R34). Where `JOB_ELIGIBLE` events fall relative to other jobs' blocks is not pinned down.
+- **Timezone designators in `once.at`.** The spec says `at` has no timezone. Whether a value that includes one is accepted or rejected is not tested.
+- **Duration values.** Whether fractional hours (for example `0.5`) or negative values are accepted is not specified. Tests use integers only.
+- **Naive `--now`.** Whether `--now` without an offset is accepted is not tested. Numeric offsets are tested under R31 and are inferred from the "RFC 3339" wording.
+- **Fractional seconds in `--now`.** R4 uses microseconds because the spec says they are ignored. Whether the parser accepts them is inferred.
+- **File-system entries.** Tests create only regular files with no leading dot. Whether directories, symlinks, dotfiles, or empty folders produce events is not specified.
+- **Character classes.** Range (`[0-9]`) and negation (`[!ab]`, `[^ab]`) support is not specified, so only explicit member lists are tested.
+- **`?` and `*` against `/`.** The spec states that `**` may cross `/`. That `*` and `?` do not cross it is inferred from Example 1 for `*`. `?` is tested only in a single-segment case.
+- **Directory-name patterns.** Whether a pattern that names a directory (for example `tmp`) excludes its contents is not specified. Tests use only file-level patterns.
+- **Lexicographic order details.** The spec does not say whether "lexicographic" means code-point order or locale order. R20 avoids mixed case and the `.` versus `/` comparison.
+- **Missing or invalid fields.** Behaviour for a missing `id`, duplicate job ids, `exclude` omitted entirely (and so `exclude_count` for that case), `days` omitted on a weekly job, an unknown `version`, or a `source` that does not exist is not specified.
+- **Empty sources.** Whether a job with zero files still emits `JOB_COMPLETED` with `0` and `0` is not tested.
+- **`destination` validation.** R32 uses only `ignored://` values and asserts that changing the value changes nothing. Whether other values are validated is not specified.
+- **Layered or merged inputs (rule 6).** The spec has no layered or merged configuration, so no test exists for that rule.

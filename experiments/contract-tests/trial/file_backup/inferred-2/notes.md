@@ -1,0 +1,22 @@
+Unspecified:
+
+- **Exit codes and error handling.** No exit status is given for success or failure, so no return code is asserted. No error codes are named, so invalid-input behaviour (bad YAML, bad `--now`, unknown `kind`, bad weekday names, unknown timezone, missing files) is untested.
+- **Required arguments.** It is not stated whether `--schedule`, `--now` or `--mount` are required, or what happens when one is missing.
+- **`now_local` value.** In the examples `--now` and the trigger time are equal, so it is unclear whether `now_local` echoes `--now` or the trigger. Tests check only that it is ISO 8601 with a `Z` or `±HH:MM` zone; its exact value and offset are not asserted.
+- **`jobs_total`.** It is unclear whether it counts disabled jobs. Tests that include a disabled job do not assert it.
+- **`--mount` resolution.** It is not stated whether a relative `--mount` resolves against the working directory or the schedule's folder. Tests use `cwd=tmp_path` with the schedule there, so both readings agree.
+- **Multiple triggers in one window.** It is not stated whether a daily or weekly job whose window holds several triggers emits several `JOB_ELIGIBLE` events. Tests keep each window to one trigger per job.
+- **`**` placement.** Only a leading `**/` (zero-directory case) and a trailing `tmp/**` are tested. Mid-path forms such as `a/**/b` are not.
+- **`?` and `/`.** That `?` never crosses `/` is inferred from the `*` rule and not tested directly.
+- **Character classes.** Only an explicit list (`[LO]`) is tested. Ranges (`[A-C]`), negation (`[!x]`, `[^x]`) and escapes are unspecified.
+- **Hidden files.** Whether `*` or `**` match dotfiles is unspecified and untested.
+- **Ordering edge cases.** Lexicographic ordering with mixed case, digits, punctuation or non-ASCII names is unspecified. Test trees use names where the order is unambiguous.
+- **Folders and links.** The spec says "every file", so folders are asserted to produce no event. Symlinks and special files are not covered.
+- **Missing or empty source.** Behaviour when the source directory is missing or empty is unspecified.
+- **Optional `exclude`.** It is not stated whether `exclude` may be omitted; tests always supply it.
+- **`tags` and `destination`.** They are unused by the spec and not tested.
+- **`duration` values.** Only non-negative integers are used. Fractions and negatives are unspecified.
+- **Seconds in `daily`/`weekly` `at`.** Only seconds in a `once` timestamp (floored) are tested.
+- **`version`.** Behaviour for `version` values other than 1 is unspecified.
+- **Event interleaving.** R32 follows the example layout, where each job's events form a contiguous block. The spec's prose does not state this.
+- **Unused `days`.** Whether `days` is ignored for `daily` or `once` jobs is unspecified and untested.

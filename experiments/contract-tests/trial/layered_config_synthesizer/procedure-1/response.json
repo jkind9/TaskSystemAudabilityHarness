@@ -1,0 +1,178 @@
+{
+ "duration_api_ms": 274850,
+ "stop_reason": "end_turn",
+ "session_id": "5d560f9f-7ff2-4617-86a4-712781d2c4de",
+ "total_cost_usd": 0.03757779,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 4478,
+  "cache_read_input_tokens": 3179,
+  "output_tokens": 72335,
+  "output_tokens_details": {
+   "thinking_tokens": 60433
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 4478,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 72335,
+    "cache_read_input_tokens": 3179,
+    "cache_creation_input_tokens": 4478,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4478
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 4724,
+   "outputTokens": 72356,
+   "cacheReadInputTokens": 3179,
+   "cacheCreationInputTokens": 4478,
+   "webSearchRequests": 0,
+   "costUSD": 0.03757779,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 60433,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 4478,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```python\n\"\"\"Black-box pytest suite for synth_configs.py, written from its specification.\n\nRules (numbered from the specification's sentences):\nR1  Flags may appear in any order.\nR2  Duplicate flags: the last occurrence is authoritative.\nR3  Unknown flags or subcommands: exit 1, code INVALID_INPUT.\nR4  Nothing is written outside --out.\nR5  Success writes final_spec.json and warnings.txt into --out.\nR6  --out contains no files other than those two.\nR7  flags.json may be missing or zero bytes (accepted).\nR8  base.yaml is required; missing or unreadable -> MISSING_FILE.\nR9  overrides/defaults.yaml is required; missing -> MISSING_FILE.\nR10 overrides/run.yaml is optional; when absent it is an absent layer.\nR11 env.list is accepted (KEY=VALUE lines).\nR12 JSON-subset input is accepted; bare true/false/null are boolean/null.\nR13 YAML anchors and aliases are resolved before merging.\nR14 Duplicate keys within one map -> PARSE_ERROR.\nR15 An empty YAML document counts as null.\nR16 Input that cannot be parsed -> PARSE_ERROR.\nR17 Unknown files inside overrides/ are ignored.\nR18 Precedence (lowest to highest): base < defaults < run < flags.\nR19 Objects merge recursively; a nested key set only in a lower layer survives.\nR20 On a type conflict the higher-precedence value wins.\nR21 Arrays replace wholesale and keep the order of the winning layer.\nR22 Scalars are not coerced beyond what the parsed document already marks.\nR23 A missing required top-level section is copied from defaults.yaml.\nR24 Defaults only fill gaps; a user-supplied key is not overridden by defaults.\nR25 A higher layer overwriting a value of a different JSON type records a CONFLICT warning.\nR26 Overwriting with the same JSON type is silent.\nR27 Warning line format: CONFLICT <json-pointer> <loser> -> <winner>; one line per warning.\nR28 With no warnings, warnings.txt is empty (or contains only a newline).\nR29 final_spec.json is a UTF-8 JSON object with keys sorted at every depth.\nR30 Outputs are valid UTF-8 and end with a single newline.\nR31 Exit 0 on success regardless of warnings; no stderr output.\nR32 Exit 1 on a blocking issue, with a single-line JSON error envelope on stderr.\nR33 experiment_name must exist -> MISSING_KEY.\nR34 experiment_name must be a non-empty string with a non-whitespace character.\nR35 training must exist -> MISSING_KEY.\nR36 resources must exist and include accelerators or profile.\nR37 resources.world_size, when present, must be a positive integer -> INVALID_VALUE.\nR38 resources.accelerators, when present, must be an array of objects with type (string)\n    and count (positive integer) -> INVALID_VALUE.\nR39 A merged document that is not an object -> INVALID_STRUCTURE.\nR40 Example 1 merges as its inputs describe (where the example disagrees with a rule, the rule wins).\nR41 Example 2: exit 1, MISSING_KEY, and no files are created in out/.\n\"\"\"\n\nimport json\nimport os\nimport shlex\nimport subprocess\nfrom pathlib import Path\n\nimport pytest\n\nBASE = \"\"\"\\\nexperiment_name: qp-trials\ntraining:\n  optimizer: adam\nresources:\n  accelerators:\n    - type: a100\n      count: 4\n\"\"\"\n\nDEFAULTS = \"\"\"\\\ntraining:\n  batch_size: 32\nresources:\n  profile: standard\n  world_size: 1\n\"\"\"\n\nRUN = \"\"\"\\\ntraining:\n  batch_size: 64\nresources:\n  world_size: 8\n\"\"\"\n\nFLAGS = '{ \"training\": { \"optimizer\": \"adamw\" } }\\n'\n\nENV = \"QP_TRIAL=1\\n\"\n\nRECOGNISED_CODES = {\n    \"MISSING_FILE\",\n    \"PARSE_ERROR\",\n    \"INVALID_STRUCTURE\",\n    \"MISSING_KEY\",\n    \"INVALID_VALUE\",\n    \"INVALID_INPUT\",\n}\n\n\n# ---------------------------------------------------------------- helpers\n\ndef make_tree(root, *, base=BASE, defaults=DEFAULTS, run=RUN, flags=FLAGS, env=ENV):\n    \"\"\"Create the input layout under root. None means the file is absent.\n    Returns the (empty) out directory.\"\"\"\n    root.mkdir(parents=True, exist_ok=True)\n    overrides = root / \"overrides\"\n    overrides.mkdir(exist_ok=True)\n    if base is not None:\n        (root / \"base.yaml\").write_text(base, encoding=\"utf-8\")\n    if defaults is not None:\n        (overrides / \"defaults.yaml\").write_text(defaults, encoding=\"utf-8\")\n    if run is not None:\n        (overrides / \"run.yaml\").write_text(run, encoding=\"utf-8\")\n    if flags is not None:\n        (root / \"flags.json\").write_text(flags, encoding=\"utf-8\")\n    if env is not None:\n        (root / \"env.list\").write_text(env, encoding=\"utf-8\")\n    out = root / \"out\"\n    out.mkdir(exist_ok=True)\n    return out\n\n\ndef std_pairs(root, out):\n    return [\n        (\"--base\", str(root / \"base.yaml\")),\n        (\"--overrides\", str(root / \"overrides\")),\n        (\"--flags\", str(root / \"flags.json\")),\n        (\"--env\", str(root / \"env.list\")),\n        (\"--out\", str(out)),\n    ]\n\n\ndef flatten(pairs):\n    args = []\n    for flag, value in pairs:\n        args.extend([flag, value])\n    return args\n\n\ndef invoke(root, args):\n    entry = shlex.split(os.environ[\"ENTRY\"]) + args\n    return subprocess.run(\n        entry,\n        capture_output=True,\n        text=True,\n        timeout=30,\n        cwd=root,\n    )\n\n\ndef run_cli(root, **layers):\n    out = make_tree(root, **layers)\n    proc = invoke(root, flatten(std_pairs(root, out)))\n    return out, proc\n\n\ndef run_ok(root, **layers):\n    out, proc = run_cli(root, **layers)\n    assert proc.returncode == 0, f\"expected exit 0, got {proc.returncode}; stderr={proc.stderr!r}\"\n    return out, proc\n\n\ndef load_final(out):\n    return json.loads((out / \"final_spec.json\").read_text(encoding=\"utf-8\"))\n\n\ndef read_warnings(out):\n    return (out / \"warnings.txt\").read_text(encoding=\"utf-8\")\n\n\ndef conflict_lines(out):\n    return [line for line in read_warnings(out).splitlines() if line.strip()]\n\n\ndef error_envelope(proc, code=None):\n    assert proc.returncode == 1, f\"expected exit 1, got {proc.returncode}; stderr={proc.stderr!r}\"\n    text = proc.stderr.strip()\n    assert text, \"expected a JSON error envelope on stderr\"\n    assert \"\\n\" not in text, \"error envelope must be a single line\"\n    envelope = json.loads(text)\n    err = envelope[\"error\"]\n    assert isinstance(err[\"code\"], str)\n    assert isinstance(err[\"message\"], str) and err[\"message\"].strip()\n    if code is None:\n        assert err[\"code\"] in RECOGNISED_CODES, f\"unrecognised code {err['code']!r}\"\n    else:\n        assert err[\"code\"] == code, f\"expected {code}, got {err['code']}: {err['message']}\"\n    return err\n\n\ndef _relative_files(root):\n    return {p.relative_to(root).as_posix() for p in root.rglob(\"*\") if p.is_file()}\n\n\ndef _assert_sorted_keys(node, path=\"$\"):\n    if isinstance(node, dict):\n        keys = list(node)\n        assert keys == sorted(keys), f\"keys not sorted at {path}: {keys}\"\n        for key, value in node.items():\n            _assert_sorted_keys(value, f\"{path}.{key}\")\n    elif isinstance(node, list):\n        for i, value in enumerate(node):\n            _assert_sorted_keys(value, f\"{path}[{i}]\")\n\n\ndef base_with_accelerators(items_yaml):\n    return (\n        \"experiment_name: qp\\n\"\n        \"training:\\n\"\n        \"  optimizer: adam\\n\"\n        \"resources:\\n\"\n        \"  accelerators:\\n\" + items_yaml\n    )\n\n\n# ---------------------------------------------------------------- R1-R6: invocation and outputs\n\ndef test_R1_flags_accepted_in_any_order(tmp_path):\n    out = make_tree(tmp_path)\n    reversed_args = flatten(list(reversed(std_pairs(tmp_path, out))))\n    proc = invoke(tmp_path, reversed_args)\n    assert proc.returncode == 0, proc.stderr\n    final = load_final(out)\n    assert final[\"training\"][\"optimizer\"] == \"adamw\"\n    assert final[\"resources\"][\"world_size\"] == 8\n\n\ndef test_R2_last_duplicate_flags_occurrence_wins(tmp_path):\n    out = make_tree(tmp_path)\n    (tmp_path / \"old_flags.json\").write_text(\n        '{\"training\": {\"optimizer\": \"sgd\"}}', encoding=\"utf-8\"\n    )\n    pairs = std_pairs(tmp_path, out)\n    pairs.insert(0, (\"--flags\", str(tmp_path / \"old_flags.json\")))\n    proc = invoke(tmp_path, flatten(pairs))\n    assert proc.returncode == 0, proc.stderr\n    assert load_final(out)[\"training\"][\"optimizer\"] == \"adamw\"\n\n\ndef test_R2_last_duplicate_base_occurrence_wins(tmp_path):\n    out = make_tree(tmp_path)\n    pairs = std_pairs(tmp_path, out)\n    pairs.insert(0, (\"--base\", str(tmp_path / \"does-not-exist.yaml\")))\n    proc = invoke(tmp_path, flatten(pairs))\n    assert proc.returncode == 0, proc.stderr\n    assert load_final(out)[\"experiment_name\"] == \"qp-trials\"\n\n\ndef test_R3_unknown_flag_is_invalid_input(tmp_path):\n    out = make_tree(tmp_path)\n    args = flatten(std_pairs(tmp_path, out)) + [\"--bogus\"]\n    proc = invoke(tmp_path, args)\n    error_envelope(proc, \"INVALID_INPUT\")\n\n\ndef test_R3_unknown_subcommand_is_invalid_input(tmp_path):\n    out = make_tree(tmp_path)\n    args = [\"frobnicate\"] + flatten(std_pairs(tmp_path, out))\n    proc = invoke(tmp_path, args)\n    error_envelope(proc, \"INVALID_INPUT\")\n\n\ndef test_R4_nothing_written_outside_out(tmp_path):\n    out = make_tree(tmp_path)\n    before = _relative_files(tmp_path)\n    proc = invoke(tmp_path, flatten(std_pairs(tmp_path, out)))\n    assert proc.returncode == 0, proc.stderr\n    created = _relative_files(tmp_path) - before\n    assert \"out/final_spec.json\" in created\n    outside = sorted(p for p in created if not p.startswith(\"out/\"))\n    assert outside == []\n\n\ndef test_R5_writes_final_spec_and_warnings(tmp_path):\n    out, _ = run_ok(tmp_path)\n    assert (out / \"final_spec.json\").is_file()\n    assert (out / \"warnings.txt\").is_file()\n\n\ndef test_R6_out_holds_only_the_two_outputs(tmp_path):\n    out, _ = run_ok(tmp_path)\n    assert sorted(p.name for p in out.iterdir()) == [\"final_spec.json\", \"warnings.txt\"]\n\n\n# ---------------------------------------------------------------- R7-R11: input presence and formats\n\ndef test_R7_missing_flags_json_is_accepted(tmp_path):\n    out, _ = run_ok(tmp_path, flags=None)\n    assert load_final(out)[\"training\"][\"optimizer\"] == \"adam\"\n\n\ndef test_R7_zero_byte_flags_json_is_accepted(tmp_path):\n    out, _ = run_ok(tmp_path, flags=\"\")\n    assert load_final(out)[\"training\"][\"optimizer\"] == \"adam\"\n\n\ndef test_R8_missing_base_is_missing_file(tmp_path):\n    _, proc = run_cli(tmp_path, base=None)\n    err = error_envelope(proc, \"MISSING_FILE\")\n    assert \"base\" in err[\"message\"].lower()\n\n\ndef test_R8_unreadable_base_is_missing_file(tmp_path):\n    out = make_tree(tmp_path, base=None)\n    (tmp_path / \"base.yaml\").mkdir()  # a directory cannot be read as a file\n    proc = invoke(tmp_path, flatten(std_pairs(tmp_path, out)))\n    error_envelope(proc, \"MISSING_FILE\")\n\n\ndef test_R9_missing_defaults_is_missing_file(tmp_path):\n    _, proc = run_cli(tmp_path, defaults=None)\n    err = error_envelope(proc, \"MISSING_FILE\")\n    assert \"defaults\" in err[\"message\"].lower()\n\n\ndef test_R10_missing_run_yaml_is_absent_layer(tmp_path):\n    out, _ = run_ok(tmp_path, run=None)\n    final = load_final(out)\n    assert final[\"training\"][\"batch_size\"] == 32\n    assert final[\"resources\"][\"world_size\"] == 1\n\n\ndef test_R11_env_list_is_accepted(tmp_path):\n    run_ok(tmp_path, env=\"QP_TRIAL=1\\nQP_SEED=7\\n\")\n\n\n# ---------------------------------------------------------------- R12-R17: parsing\n\ndef test_R12_json_subset_base_and_bare_words(tmp_path):\n    base = (\n        '{\"experiment_name\": \"qp\", \"resources\": {\"profile\": \"standard\"},'\n        ' \"training\": {\"enabled\": true, \"paused\": false, \"note\": null}}'\n    )\n    out, _ = run_ok(tmp_path, base=base)\n    training = load_final(out)[\"training\"]\n    assert training[\"enabled\"] is True\n    assert training[\"paused\"] is False\n    assert training[\"note\"] is None\n\n\ndef test_R13_anchor_alias_resolved(tmp_path):\n    base = (\n        \"experiment_name: qp\\n\"\n        \"training:\\n\"\n        \"  optimizer: &opt adam\\n\"\n        \"  alt_optimizer: *opt\\n\"\n        \"resources:\\n\"\n        \"  profile: standard\\n\"\n    )\n    out, _ = run_ok(tmp_path, base=base, flags=None)\n    assert load_final(out)[\"training\"][\"alt_optimizer\"] == \"adam\"\n\n\ndef test_R14_duplicate_key_in_map_is_parse_error(tmp_path):\n    base = (\n        \"experiment_name: a\\n\"\n        \"experiment_name: b\\n\"\n        \"training: {}\\n\"\n        \"resources:\\n\"\n        \"  profile: standard\\n\"\n    )\n    _, proc = run_cli(tmp_path, base=base)\n    error_envelope(proc, \"PARSE_ERROR\")\n\n\ndef test_R15_empty_yaml_document_counts_as_null(tmp_path):\n    # An empty base.yaml is null; the object from defaults.yaml then supplies the sections.\n    out, _ = run_ok(tmp_path, base=\"\", run=\"experiment_name: qp\\n\")\n    final = load_final(out)\n    assert final[\"experiment_name\"] == \"qp\"\n    assert \"training\" in final\n    assert \"resources\" in final\n\n\ndef test_R16_unparseable_base_is_parse_error(tmp_path):\n    _, proc = run_cli(tmp_path, base=\"experiment_name: [unclosed\\n\")\n    error_envelope(proc, \"PARSE_ERROR\")\n\n\ndef test_R16_unparseable_flags_json_is_parse_error(tmp_path):\n    _, proc = run_cli(tmp_path, flags='{\"training\": ')\n    error_envelope(proc, \"PARSE_ERROR\")\n\n\ndef test_R17_unknown_files_in_overrides_are_ignored(tmp_path):\n    out = make_tree(tmp_path)\n    (tmp_path / \"overrides\" / \"notes.txt\").write_text(\"::: [ not yaml\\n\", encoding=\"utf-8\")\n    (tmp_path / \"overrides\" / \"extra.json\").write_text(\"{broken\", encoding=\"utf-8\")\n    proc = invoke(tmp_path, flatten(std_pairs(tmp_path, out)))\n    assert proc.returncode == 0, proc.stderr\n\n\n# ---------------------------------------------------------------- R18-R24: merging\n\nLR_BASE = \"experiment_name: e\\ntraining:\\n  lr: 1\\nresources:\\n  profile: standard\\n\"\nLR_DEFAULTS = \"training:\\n  lr: 2\\n\"\nLR_RUN = \"training:\\n  lr: 3\\n\"\nLR_FLAGS = '{\"training\": {\"lr\": 4}}'\n\n\ndef test_R18_precedence_base_defaults_run_flags(tmp_path):\n    cases = [\n        (LR_FLAGS, LR_RUN, 4),   # flags highest\n        (None, LR_RUN, 3),       # run beats defaults\n        (None, None, 2),         # defaults beats base\n    ]\n    for i, (flags, run, expected) in enumerate(cases):\n        root = tmp_path / f\"case{i}\"\n        out, _ = run_ok(\n            root, base=LR_BASE, defaults=LR_DEFAULTS, run=run, flags=flags\n        )\n        assert load_final(out)[\"training\"][\"lr\"] == expected, f\"case {i}\"\n\n\ndef test_R19_nested_key_from_lower_layer_survives_sibling_change(tmp_path):\n    base = (\n        \"experiment_name: e\\n\"\n        \"training:\\n\"\n        \"  optimizer: adam\\n\"\n        \"  scheduler:\\n\"\n        \"    warmup: 100\\n\"\n        \"resources:\\n\"\n        \"  profile: standard\\n\"\n    )\n    out, _ = run_ok(\n        tmp_path,\n        base=base,\n        run=\"training:\\n  optimizer: sgd\\n\",\n        flags=None,\n    )\n    training = load_final(out)[\"training\"]\n    assert training[\"optimizer\"] == \"sgd\"\n    assert training[\"scheduler\"] == {\"warmup\": 100}\n    assert training[\"batch_size\"] == 32\n\n\ndef test_R20_type_conflict_higher_precedence_wins(tmp_path):\n    # Scalar in the lower layer, object in the higher layer.\n    base = \"experiment_name: e\\ntraining:\\n  note: plain text\\nresources:\\n  profile: standard\\n\"\n    run = \"training:\\n  note:\\n    level: 2\\n\"\n    out, _ = run_ok(tmp_path / \"scalar_low\", base=base, defaults=DEFAULTS, run=run, flags=None)\n    assert load_final(out)[\"training\"][\"note\"] == {\"level\": 2}\n\n    # Object in the lower layer, scalar in the higher layer.\n    base2 = \"experiment_name: e\\ntraining:\\n  note:\\n    level: 2\\nresources:\\n  profile: standard\\n\"\n    out2, _ = run_ok(\n        tmp_path / \"object_low\",\n        base=base2,\n        defaults=DEFAULTS,\n        run=None,\n        flags='{\"training\": {\"note\": \"plain\"}}',\n    )\n    assert load_final(out2)[\"training\"][\"note\"] == \"plain\"\n\n\ndef test_R21_arrays_replace_wholesale_and_keep_order(tmp_path):\n    base = (\n        \"experiment_name: qp\\n\"\n        \"training:\\n\"\n        \"  optimizer: adam\\n\"\n        \"resources:\\n\"\n        \"  accelerators:\\n\"\n        \"    - type: a100\\n\"\n        \"      count: 4\\n\"\n        \"    - type: v100\\n\"\n        \"      count: 2\\n\"\n    )\n    run = (\n        \"resources:\\n\"\n        \"  accelerators:\\n\"\n        \"    - type: h100\\n\"\n        \"      count: 2\\n\"\n        \"    - type: a100\\n\"\n        \"      count: 1\\n\"\n    )\n    out, _ = run_ok(tmp_path, base=base, run=run, flags=None)\n    assert load_final(out)[\"resources\"][\"accelerators\"] == [\n        {\"type\": \"h100\", \"count\": 2},\n        {\"type\": \"a100\", \"count\": 1},\n    ]\n\n\ndef test_R22_scalars_are_not_coerced(tmp_path):\n    run = 'training:\\n  seed: \"42\"\\n  batch_size: 64\\n  enabled: true\\n  label: \"true\"\\n'\n    out, _ = run_ok(tmp_path, run=run, flags=None)\n    training = load_final(out)[\"training\"]\n    assert training[\"seed\"] == \"42\" and isinstance(training[\"seed\"], str)\n    assert training[\"batch_size\"] == 64 and type(training[\"batch_size\"]) is int\n    assert training[\"enabled\"] is True\n    assert training[\"label\"] == \"true\" and isinstance(training[\"label\"], str)\n\n\ndef test_R23_missing_training_section_copied_from_defaults(tmp_path):\n    base = \"experiment_name: e\\nresources:\\n  profile: standard\\n\"\n    out, _ = run_ok(tmp_path, base=base, run=None, flags=None)\n    assert load_final(out)[\"training\"][\"batch_size\"] == 32\n\n\ndef test_R24_defaults_do_not_override_user_supplied_key(tmp_path):\n    out, _ = run_ok(tmp_path, flags='{\"resources\": {\"profile\": \"custom\"}}')\n    assert load_final(out)[\"resources\"][\"profile\"] == \"custom\"\n\n\n# ---------------------------------------------------------------- R25-R28: warnings\n\ndef test_R25_type_change_records_conflict(tmp_path):\n    base = \"experiment_name: e\\ntraining:\\n  note: plain\\nresources:\\n  profile: standard\\n\"\n    run = \"training:\\n  note:\\n    level: 2\\n\"\n    out, _ = run_ok(tmp_path, base=base, defaults=DEFAULTS, run=run, flags=None)\n    assert \"CONFLICT /training/note base.yaml -> run.yaml\" in conflict_lines(out)\n\n\ndef test_R26_same_type_overwrite_is_silent(tmp_path):\n    # Example 1 inputs: optimizer string is overwritten by a string, which is not a conflict.\n    out, _ = run_ok(tmp_path)\n    assert conflict_lines(out) == []\n\n\ndef test_R27_warning_line_format_one_line_per_warning(tmp_path):\n    base = (\n        \"experiment_name: e\\n\"\n        \"training:\\n\"\n        \"  note: plain\\n\"\n        \"  mode: 5\\n\"\n        \"resources:\\n\"\n        \"  profile: standard\\n\"\n    )\n    run = \"training:\\n  note:\\n    level: 2\\n\"\n    flags = '{\"training\": {\"mode\": \"five\"}}'\n    out, _ = run_ok(tmp_path, base=base, defaults=DEFAULTS, run=run, flags=flags)\n    assert sorted(conflict_lines(out)) == sorted([\n        \"CONFLICT /training/note base.yaml -> run.yaml\",\n        \"CONFLICT /training/mode base.yaml -> flags.json\",\n    ])\n\n\ndef test_R28_no_warnings_gives_empty_warnings_file(tmp_path):\n    out, _ = run_ok(tmp_path, base=BASE, defaults=DEFAULTS, run=None, flags=None)\n    assert read_warnings(out) in (\"\", \"\\n\")\n\n\n# ---------------------------------------------------------------- R29-R32: canonical output and exit codes\n\ndef test_R29_keys_sorted_at_every_depth(tmp_path):\n    base = (\n        \"experiment_name: e\\n\"\n        \"training:\\n\"\n        \"  zeta: 1\\n\"\n        \"  alpha:\\n\"\n        \"    gamma: 2\\n\"\n        \"    beta: 3\\n\"\n        \"resources:\\n\"\n        \"  profile: standard\\n\"\n        \"  accelerators:\\n\"\n        \"    - count: 1\\n\"\n        \"      type: a100\\n\"\n    )\n    out, _ = run_ok(tmp_path, base=base, defaults=DEFAULTS, run=None, flags=None)\n    final = json.loads((out / \"final_spec.json\").read_text(encoding=\"utf-8\"))\n    assert isinstance(final, dict)\n    _assert_sorted_keys(final)\n\n\ndef test_R30_outputs_utf8_with_single_trailing_newline(tmp_path):\n    base = \"experiment_name: qp-\u00e9\\ntraining:\\n  note: plain\\nresources:\\n  profile: standard\\n\"\n    run = \"training:\\n  note:\\n    level: 2\\n\"\n    out, _ = run_ok(tmp_path, base=base, run=run)\n    final_raw = (out / \"final_spec.json\").read_bytes()\n    warn_raw = (out / \"warnings.txt\").read_bytes()\n    for raw in (final_raw, warn_raw):\n        text = raw.decode(\"utf-8\")  # must be valid UTF-8\n        assert text.endswith(\"\\n\")\n        assert not text.endswith(\"\\n\\n\")\n    assert json.loads(final_raw.decode(\"utf-8\"))[\"experiment_name\"] == \"qp-\u00e9\"\n\n\ndef test_R31_exit_zero_with_warnings_and_empty_stderr(tmp_path):\n    base = \"experiment_name: e\\ntraining:\\n  note: plain\\nresources:\\n  profile: standard\\n\"\n    run = \"training:\\n  note:\\n    level: 2\\n\"\n    out, proc = run_ok(tmp_path, base=base, run=run)\n    assert conflict_lines(out), \"fixture should produce a warning\"\n    assert proc.stderr == \"\"\n\n\ndef test_R32_error_is_single_line_json_envelope(tmp_path):\n    out = make_tree(tmp_path, base=None)\n    proc = invoke(tmp_path, flatten(std_pairs(tmp_path, out)))\n    error_envelope(proc, \"MISSING_FILE\")\n\n\n# ---------------------------------------------------------------- R33-R41: validation\n\ndef test_R33_missing_experiment_name_is_missing_key(tmp_path):\n    # Example 2 inputs.\n    base = \"training:\\n  optimizer: adam\\n\"\n    defaults = \"resources:\\n  profile: standard\\n\"\n    _, proc = run_cli(tmp_path, base=base, defaults=defaults, run=None, flags=None)\n    err = error_envelope(proc, \"MISSING_KEY\")\n    assert \"experiment_name\" in err[\"message\"]\n\n\n@pytest.mark.parametrize(\"name\", ['\"   \"', '\"\"'], ids=[\"whitespace\", \"empty\"])\ndef test_R34_blank_experiment_name_is_invalid_value(tmp_path, name):\n    base = f\"experiment_name: {name}\\ntraining:\\n  optimizer: adam\\nresources:\\n  profile: standard\\n\"\n    _, proc = run_cli(tmp_path, base=base)\n    error_envelope(proc, \"INVALID_VALUE\")\n\n\ndef test_R35_missing_training_is_missing_key(tmp_path):\n    base = \"experiment_name: e\\nresources:\\n  profile: standard\\n\"\n    defaults = \"resources:\\n  profile: standard\\n\"\n    _, proc = run_cli(tmp_path, base=base, defaults=defaults, run=None, flags=None)\n    error_envelope(proc, \"MISSING_KEY\")\n\n\ndef test_R36_resources_need_profile_or_accelerators(tmp_path):\n    base = \"experiment_name: e\\ntraining:\\n  optimizer: adam\\nresources:\\n  world_size: 4\\n\"\n    defaults = \"training:\\n  batch_size: 32\\n\"\n    _, proc = run_cli(tmp_path, base=base, defaults=defaults, run=None, flags=None)\n    error_envelope(proc)  # the spec does not name the code; must be a recognised one\n\n\ndef test_R36_accelerators_alone_is_enough(tmp_path):\n    defaults = \"training:\\n  batch_size: 32\\nresources:\\n  world_size: 1\\n\"\n    run_ok(tmp_path, defaults=defaults, run=None, flags=None)\n\n\ndef test_R37_world_size_zero_is_invalid_value(tmp_path):\n    _, proc = run_cli(tmp_path, run=\"resources:\\n  world_size: 0\\n\")\n    error_envelope(proc, \"INVALID_VALUE\")\n\n\n@pytest.mark.parametrize(\n    \"value\",\n    [\"-1\", '\"8\"', \"1.5\", \"true\"],\n    ids=[\"negative\", \"string\", \"float\", \"bool\"],\n)\ndef test_R37_world_size_bad_types_are_invalid_value(tmp_path, value):\n    _, proc = run_cli(tmp_path, run=f\"resources:\\n  world_size: {value}\\n\")\n    error_envelope(proc, \"INVALID_VALUE\")\n\n\ndef test_R37_world_size_one_is_valid(tmp_path):\n    out, _ = run_ok(tmp_path, run=\"resources:\\n  world_size: 1\\n\")\n    assert load_final(out)[\"resources\"][\"world_size\"] == 1\n\n\nBAD_ACCELERATOR_ENTRIES = [\n    pytest.param(\"    - type: a100\\n      count: 0\\n\", id=\"count-zero\"),\n    pytest.param('    - type: a100\\n      count: \"4\"\\n', id=\"count-string\"),\n    pytest.param(\"    - count: 4\\n\", id=\"missing-type\"),\n    pytest.param(\"    - type: 7\\n      count: 4\\n\", id=\"type-not-string\"),\n    pytest.param(\"    - a100\\n\", id=\"entry-not-object\"),\n]\n\n\n@pytest.mark.parametrize(\"items\", BAD_ACCELERATOR_ENTRIES)\ndef test_R38_invalid_accelerator_entry_is_invalid_value(tmp_path, items):\n    _, proc = run_cli(tmp_path, base=base_with_accelerators(items))\n    error_envelope(proc, \"INVALID_VALUE\")\n\n\ndef test_R38_accelerators_must_be_array(tmp_path):\n    base = \"experiment_name: qp\\ntraining:\\n  optimizer: adam\\nresources:\\n  accelerators: a100\\n\"\n    _, proc = run_cli(tmp_path, base=base)\n    error_envelope(proc, \"INVALID_VALUE\")\n\n\ndef test_R38_valid_accelerator_entry_accepted(tmp_path):\n    base = base_with_accelerators(\"    - type: a100\\n      count: 1\\n\")\n    run_ok(tmp_path, base=base)\n\n\ndef test_R39_merged_document_not_object_is_invalid_structure(tmp_path):\n    _, proc = run_cli(tmp_path, run=\"[1, 2]\\n\", flags=None)\n    error_envelope(proc, \"INVALID_STRUCTURE\")\n\n\ndef test_R40_example1_merged_values(tmp_path):\n    out, _ = run_ok(tmp_path)\n    final = load_final(out)\n    assert final[\"experiment_name\"] == \"qp-trials\"\n    assert final[\"training\"][\"batch_size\"] == 64\n    assert final[\"training\"][\"optimizer\"] == \"adamw\"\n    assert final[\"resources\"][\"world_size\"] == 8\n    assert final[\"resources\"][\"accelerators\"] == [{\"type\": \"a100\", \"count\": 4}]\n    assert final[\"resources\"][\"profile\"] == \"standard\"\n\n\ndef test_R41_missing_key_writes_no_output_files(tmp_path):\n    # Example 2 inputs.\n    base = \"training:\\n  optimizer: adam\\n\"\n    defaults = \"resources:\\n  profile: standard\\n\"\n    out, proc = run_cli(tmp_path, base=base, defaults=defaults, run=None, flags=None)\n    error_envelope(proc, \"MISSING_KEY\")\n    assert list(out.iterdir()) == []\n```\n\nUnspecified:\n\n- **Error code for a blank or empty `experiment_name`:** the spec does not name one. The test asserts `INVALID_VALUE`, inferred from the table's \"other scalar constraint violations\".\n- **Error code when `resources` has neither `accelerators` nor `profile`:** not named. The test only requires exit 1 and a recognised code.\n- **Duplicate `--out`:** the spec says the last duplicate wins, but its error table lists duplicate `--out` as `INVALID_INPUT`. Not tested.\n- **Missing `env.list`:** it is not a `MISSING_FILE` trigger, and \"inputs may be missing\" is not clear enough to decide. Not tested.\n- **Empty `warnings.txt`:** the spec says both \"zero bytes\" and \"a trailing newline and no text\". The test accepts either.\n- **Defaults versus base precedence:** the load order makes `defaults.yaml` override `base.yaml`, but \"defaults should not override user-provided keys\". Only the flags-supplied case is tested, because both readings agree on it.\n- **Empty `run.yaml` or other null layers:** a null top-level layer would replace the whole document under the type-conflict rule, which may not be intended. Only an empty `base.yaml` is tested.\n- **Example 1 disagrees with the rules:** its output omits `resources.profile`, which the merge rules keep. Its warnings file lists a same-type overwrite and names `run.yaml` for a value that `flags.json` set. The tests follow the rules instead.\n- **Warning source labels:** Example 1 uses `overrides/run.yaml`, but the format names the sources `run.yaml`, `defaults.yaml`, `base.yaml`, and `flags.json`. The tests use the short names.\n- **Loser attribution with several overwrites:** not specified. The conflict tests only use keys overwritten once.\n- **Error message content:** only non-empty text is required. The \"mention which file or field\" check is a lenient substring match on `base`, `defaults`, or `experiment_name`.\n- **`out/` contents after errors other than `MISSING_KEY`:** the spec only says Example 2 writes no files, so only that case is asserted.\n- **Unreadable base:** a directory was used as the unreadable input. Other forms are not tested.\n- **Non-object `flags.json`:** whether this is `PARSE_ERROR` or `INVALID_STRUCTURE` is not stated. Not tested.\n- **Unknown top-level keys:** whether they are preserved in the output is not stated. Not tested.\n- **`profile` type:** the table says string, but no error code is given. Not tested.\n- **Missing or pre-populated `--out`:** not specified. The harness always creates an empty directory.\n- **JSON-pointer escaping:** behaviour for keys containing `/` or `~` is not stated. Not tested.\n- **Patterns:** the spec has no pattern or match rules, so metacharacter tests (step 7) do not apply.\n- **Equal-valued inputs:** no example has two inputs that are equal, so step 5 does not apply.",
+ "ttft_ms": 239737,
+ "type": "result",
+ "duration_ms": 273693,
+ "uuid": "683bdb61-85fc-485c-90c3-d9ff14389e28",
+ "ttft_stream_ms": 725,
+ "time_to_request_ms": 102,
+ "time_to_request_phases_ms": {
+  "other": 2,
+  "system_prompt": 15,
+  "resume_other": 0,
+  "process_user_input": 3,
+  "input_attachments": 6,
+  "input_hooks": 2,
+  "conversation_append": 0,
+  "tool_pool_refresh": 1,
+  "init_message": 6,
+  "init_frame_send": 2,
+  "engine_pickup": 0,
+  "loop_entry": 2,
+  "message_prep": 1,
+  "model_config_wait": 1,
+  "autocompact": 0,
+  "request_announcements": 3,
+  "query_setup": 0,
+  "model_gates": 17,
+  "tool_schema_build": 31,
+  "message_normalization": 1,
+  "client_creation": 6,
+  "request_build": 3
+ },
+ "turn_start_resume_kind": "none",
+ "process_turn_index": 0,
+ "time_to_request_loop_lag_ms": 18,
+ "time_to_request_cpu_ms": 438,
+ "time_to_request_major_faults": 9043,
+ "input_attachments_detail": {
+  "slowest_producer": "skill_listing",
+  "slowest_producer_ms": 2,
+  "cpu_ms": 15,
+  "major_faults": 461,
+  "setup_ms": 0,
+  "prompt_producers_ms": 0,
+  "ambient_start_ms": 2,
+  "ambient_wait_ms": 2,
+  "render_ms": 0,
+  "producers": 44,
+  "token_counts": 0
+ },
+ "tool_schema_build_detail": {
+  "betas_ms": 0,
+  "waits_ms": 27,
+  "placement_ms": 0,
+  "render_ms": 4,
+  "after_ms": 0,
+  "other_ms": 0,
+  "tools": 0,
+  "new_schemas": 0
+ },
+ "message_normalization_detail": {
+  "before_ms": 0,
+  "normalize_ms": 0,
+  "images_ms": 1,
+  "post_process_ms": 0,
+  "after_ms": 0,
+  "other_ms": 0,
+  "messages": 8,
+  "wire_messages": 2
+ },
+ "request_build_detail": {
+  "records_ms": 0,
+  "system_ms": 0,
+  "headers_ms": 1,
+  "cache_break_record_ms": 0,
+  "plans_ms": 1,
+  "retry_setup_ms": 0,
+  "sent_build_ms": 0,
+  "record_attempt_ms": 0,
+  "other_ms": 1,
+  "sent_build_safety_context_ms": 0,
+  "sent_build_cache_breakpoints_ms": 0,
+  "sent_build_surrogate_scan_ms": 0
+ },
+ "first_content_frame_ms": 725,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-23T12:41:59.449Z",
+ "elapsedSeconds": 274.2
+}

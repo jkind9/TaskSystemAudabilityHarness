@@ -1,0 +1,17 @@
+Unspecified:
+- Duplicate `--out`: the duplicate-flag rule (last occurrence wins) conflicts with the error table, which lists duplicate `--out` as `INVALID_INPUT`. Not tested.
+- A missing `env.list`: the spec does not say whether this is an error. Not tested.
+- A whole empty document: an empty `base.yaml` or `run.yaml` (null root) could be ignored, could be an `INVALID_STRUCTURE` failure, or could be an error. Only an empty nested value is tested (R16).
+- Defaults vs. user keys: layer order makes `defaults.yaml` beat `base.yaml`, but the injection rule says defaults must not override user keys. Only layer order and fill-when-missing are tested.
+- Exit code for wrong shapes: for a non-string `experiment_name`, a non-object `training`, or a non-array `accelerators`, only exit 1 is asserted. The error code is not named.
+- Inferred trigger codes: `MISSING_KEY` for neither `accelerators` nor `profile` (R27), `INVALID_VALUE` for a whitespace-only `experiment_name` (R26), and `INVALID_INPUT` for an unknown positional token (R3).
+- Number edge cases: floats such as `2.0`, booleans, and non-string `type` values for `world_size` and `count` are not tested.
+- JSON-pointer escaping of `~` and `/` in keys is not tested.
+- Loser source when several layers set a value: only single-source conflicts are tested.
+- Warning line order is not asserted.
+- Zero-byte vs. single-newline `warnings.txt` when there are no warnings: the spec allows both, so only "no text lines" is asserted.
+- Trailing newline on a non-empty `warnings.txt`: only `final_spec.json` is checked for it.
+- Permission-denied (unreadable) paths for `MISSING_FILE`: platform-dependent, not tested.
+- A non-object `flags.json` root: could be `PARSE_ERROR` or `INVALID_STRUCTURE`. Not tested.
+- Malformed `env.list` lines: only a valid file is tested.
+- Spec conflicts, resolved in favour of the rules: Example 1 omits `profile` and emits a same-type warning, which the deep-merge and same-type-silence rules contradict (R32, R39). The warning-line format also differs from the example's wording. The rule text was tested.

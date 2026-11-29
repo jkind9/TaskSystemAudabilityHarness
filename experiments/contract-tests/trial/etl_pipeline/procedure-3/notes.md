@@ -1,0 +1,16 @@
+Unspecified:
+- **Error code per failure.** The spec lists four codes but does not map failures to them. Only the examples fix UNKNOWN_OP (unknown op) and the missing-dataset → SCHEMA_VALIDATION_FAILED mapping is my inference. Missing or mistyped fields, bad step shapes, empty-after-trim fields and bad `n` only have status and exit code asserted.
+- **MISSING_COLUMN trigger.** The spec never says when this code fires. `test_ERR_MISSING_COLUMN_select_absent_column` is a guess: a select of an absent column against a one-row dataset. Example 1 with `dataset: []` succeeds, which suggests the check may depend on dataset rows, but that is not stated.
+- **BAD_EXPR mapping.** I assume expression syntax errors use BAD_EXPR. The spec does not say so.
+- **Near-miss expressions.** Only `^^` is named. The other rejected expressions in R11 (`+*`, `>>`, `>>=`, `not` at the end, unbalanced parentheses, and so on) are my choices, following the spec's "consecutive operators" wording.
+- **Expression grammar.** Identifiers, literals, precedence, associativity, and whether `**`, `//`, `!`, `<>` or `===` are valid are all unspecified. Operand identifiers in the accept list (`qty`, `price`) come from the spec's example.
+- **Invalid JSON on STDIN.** Exit code, output envelope and error code are not specified, so this is untested.
+- **Pipeline shape.** Whether `pipeline` is required, and what happens when `steps` is missing or not an array, is not stated.
+- **Rename with both forms.** Whether `from`/`to` plus `mapping` together is rejected, and which one wins if accepted, is unspecified.
+- **Limit `n` types.** Whether `2.0`, a numeric string such as `"3"`, or a boolean counts as an integer is unspecified. Only `0`, `-1` and `2.5` are tested.
+- **Step ordering.** Whether output steps keep input order is not stated, so it is not asserted.
+- **Path for non-step errors.** The path of errors such as a missing dataset is not stated. Only step-level paths are checked, and only where the example or R20 gives one.
+- **Empty `op`.** Whether an empty or whitespace-only `op` is INVALID or UNKNOWN_OP is unspecified and untested.
+- **Empty column names and mapping keys.** Whether these count as "empty after trim" is unspecified and untested.
+- **Message wording.** Only the `ETL_ERROR:` prefix is checked, as the spec permits.
+- **Layered inputs.** The spec has no layered or merged inputs, so rule 6 does not apply.

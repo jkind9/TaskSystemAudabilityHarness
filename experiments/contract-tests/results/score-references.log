@@ -1,0 +1,6 @@
+trial/etl_pipeline/references-1/suite.py: 74 tests, 74 pass on ref1, errors on []
+trial/etl_pipeline/references-2/suite.py: 58 tests, 54 pass on ref1, errors on []
+trial/file_backup/references-1/suite.py: 45 tests, 44 pass on ref1, errors on []
+trial/file_backup/references-2/suite.py: 55 tests, 30 pass on ref1, errors on []
+trial/layered_config_synthesizer/references-1/suite.py: 58 tests, 55 pass on ref1, errors on []
+trial/layered_config_synthesizer/references-2/suite.py: 44 tests, 41 pass on ref1, errors on []

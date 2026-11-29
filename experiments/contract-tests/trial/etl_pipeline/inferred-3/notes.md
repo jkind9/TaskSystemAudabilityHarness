@@ -1,0 +1,18 @@
+Unspecified:
+- Invalid JSON on STDIN: whether it is an error, its exit code, and its error shape.
+- Where error JSON is written. I parse STDOUT for error responses, since the deliverable says JSON goes to STDOUT. I do not check STDERR.
+- Whether `pipeline` is required, and what happens when `steps` is missing, not an array, or contains non-object entries.
+- Error codes for everything except the four named codes. For those cases I assert only `status` and exit code 1.
+- The `path` for errors other than UNKNOWN_OP. I check only the `pipeline.steps[<i>]...` format.
+- MISSING_COLUMN trigger (inferred): I assume `select` is checked against columns in a non-empty dataset. The spec does not say this. It also does not say whether filter/map identifiers, rename `from`, or a missing/empty `columns` array trigger it.
+- SCHEMA_VALIDATION_FAILED trigger (inferred): I assume a missing `dataset` key. The spec does not name the trigger.
+- Expression grammar: operand types, identifier rules, string literal syntax, unary minus, precedence and associativity, whether a non-boolean `where` or non-numeric arithmetic is an error, and whether `^` is an operator. I used only simple expressions.
+- Whether expression identifiers are checked against dataset columns.
+- Whether BAD_EXPR's `path` points at the `where`/`expr` field.
+- Rename with both `from`/`to` and `mapping`, an empty `mapping`, and duplicate target names.
+- Whether `limit` accepts integer-valued floats such as `2.0`.
+- Whether `dataset` must be an array rather than an object, and whether dataset rows are checked beyond being objects.
+- Whether an empty `columns` array is valid.
+- Whether whitespace-only mapping keys or values are invalid under R21. The spec's "fields" wording is ambiguous here.
+- Whether the output contains anything beyond `status` and `normalized`. I check only the steps.
+- Rules 6 and 7 (layered inputs and patterns) do not apply: the spec has no merged layers and no regex patterns.

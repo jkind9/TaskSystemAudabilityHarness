@@ -1,0 +1,15 @@
+Unspecified:
+- Whole-document empty files (empty `base.yaml`, `defaults.yaml`, or `run.yaml`): the spec says they count as null, but not what a null top-level layer does. R26 only tests an empty nested value.
+- Empty `warnings.txt`: the spec allows both zero bytes and a lone newline. R19 accepts either and checks only that there is no warning text.
+- Duplicate `--out`: the error table says INVALID_INPUT, but R2 says the last occurrence wins. R5 follows the table, and R2 is tested with `--base` only.
+- Whether `env.list` is required: it is not marked optional, so R11 is inferred. Its values are never observable, so R12 only checks that it is accepted.
+- Which tokens count as subcommands: R4 uses an arbitrary positional word, `frobnicate`.
+- Defaults injection: "defaults should not override user-provided keys" conflicts with `defaults.yaml` sitting above `base.yaml` in precedence. Only the missing-section case (R21) is tested.
+- Whether an empty or null section in `base` counts as "missing" for defaults injection.
+- Whether `--out` must already exist or the program creates it. The harness creates it, so this is not tested.
+- Warning pointer escaping (`~0`/`~1`) and pointers into array elements: not tested.
+- `world_size`: only `0` is tested. Non-integers such as `1.5` or `"8"` are not.
+- `accelerators`: only `count: 0` is tested. Missing or non-string `type`, and a non-array `accelerators`, are not.
+- R2 last-occurrence-wins is checked only for `--base`, not for the other flags.
+- Pattern rules: the spec has no regex or glob fields, so there are no metacharacter tests.
+- Whether Example 2's message wording or Example 1's omitted `profile` matter: neither is asserted beyond the rule-based checks above.

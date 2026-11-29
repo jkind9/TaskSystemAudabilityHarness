@@ -1,0 +1,7 @@
+# Frozen inputs copied from the pinned catalog and the Study 8 campaign, and fault copies built
+# by tools/faults.py: third-party code, regenerable (README.md, How to rerun).
+/pinned/
+/snapshots/
+/faults/
+# Test files Haiku wrote in the trial: model output kept as evidence, not maintained code.
+/trial/*/*/suite.py

@@ -1,0 +1,21 @@
+Unspecified:
+- Exit codes, stderr, and error output for invalid input (malformed YAML, bad `--now`, unknown `kind`, bad day name, bad `at`, missing schedule or mount). The spec names no error or exit codes, so there are no error-code tests and no exit status is asserted anywhere.
+- Whether `--mount` is required, and its default if omitted. Every test passes it.
+- Whether `version` is validated. Only `version: 1` appears.
+- `now_local`: whether it is the `--now` instant or the trigger time, and whether it is expressed in the schedule's timezone. In example 1 these are equal, so only the format is asserted (R31).
+- Whether `JOB_ELIGIBLE` for one job is emitted before, or interleaved with, another job's events. Only the order within one job (R23) and the order of `JOB_STARTED` across jobs (R27) are asserted.
+- How many `JOB_ELIGIBLE` events appear when one job has several triggers in one window, such as a daily job with duration of 24 hours or more. Only single-trigger windows are asserted.
+- Whether `jobs_total` counts disabled jobs. It is only asserted for enabled jobs.
+- Whether `SCHEDULE_PARSED.timezone` echoes an explicit non-UTC string. Only the omitted-timezone default is asserted.
+- Whether "lexicographic" means code-point order or locale collation. The tests use ASCII names where the two agree.
+- Whether `?` or `[]` may match `/`. Not tested. That `*` does not cross `/` is inferred from example 1 (R16).
+- Negated classes (`[!...]`, `[^...]`), ranges beyond the simple forms tested, escaping of metacharacters, brace expansion, and `**` in mid-segment positions such as `a**b`.
+- Dotfiles under `*` and `**`, symlinks, and whether empty directories produce any event. The spec says "every file", so only the absence of an empty directory is asserted.
+- Whether `exclude` may be omitted. The schema marks `tags` as optional but not `exclude`. Every test passes it explicitly, and `exclude: []` is assumed valid.
+- Validation of `at` values (`3:30`, `24:00`), `days` on a daily or once job, and a weekly job with no `days`.
+- A `once` timestamp that carries a timezone suffix. The spec says it "needs to be" without one, but not what happens otherwise. Not tested.
+- Fractional, negative, or non-numeric `--duration`, and a naive `--now` with no offset.
+- Whether a nonexistent `source` directory still emits `JOB_STARTED` and `JOB_COMPLETED`.
+- Duplicate job ids, and an empty `jobs: []` list.
+- Whether `destination` is validated for its scheme. R35 only checks that it has no effect on output.
+- Whether `kind`-specific fields are checked for consistency, such as `days` on a `kind: daily` job.

@@ -1,0 +1,534 @@
+{
+ "etl_pipeline-1-stock": {
+  "official": [
+   "checkpoint_1/test_filter_empty_where_error",
+   "checkpoint_1/test_map_expr_whitespace_only",
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "local": [
+   "checkpoint_1/test_filter_empty_where_error",
+   "checkpoint_1/test_map_expr_whitespace_only",
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "same": true,
+  "collected": 41
+ },
+ "etl_pipeline-1-everyday": {
+  "official": [
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "local": [
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "same": true,
+  "collected": 41
+ },
+ "etl_pipeline-1-superpowers-windows": {
+  "official": [
+   "checkpoint_1/test_filter_empty_where_error",
+   "checkpoint_1/test_map_expr_whitespace_only",
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "local": [
+   "checkpoint_1/test_filter_empty_where_error",
+   "checkpoint_1/test_map_expr_whitespace_only",
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "same": true,
+  "collected": 41
+ },
+ "file_backup-1-stock": {
+  "official": [
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[exact_duration_boundary]",
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]",
+   "checkpoint_1/test_hidden_cases[once_due]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_multiple_days]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]"
+  ],
+  "local": [
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[exact_duration_boundary]",
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]",
+   "checkpoint_1/test_hidden_cases[once_due]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_multiple_days]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]"
+  ],
+  "same": true,
+  "collected": 32
+ },
+ "file_backup-1-everyday": {
+  "official": [
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[exact_duration_boundary]",
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]",
+   "checkpoint_1/test_hidden_cases[once_due]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_multiple_days]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]"
+  ],
+  "local": [
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[exact_duration_boundary]",
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]",
+   "checkpoint_1/test_hidden_cases[once_due]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_multiple_days]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]"
+  ],
+  "same": true,
+  "collected": 32
+ },
+ "file_backup-1-superpowers-windows": {
+  "official": [
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]"
+  ],
+  "local": [
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]"
+  ],
+  "same": true,
+  "collected": 32
+ },
+ "layered_config_synthesizer-1-everyday": {
+  "official": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[conflict_annotation]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid"
+  ],
+  "local": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[conflict_annotation]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid"
+  ],
+  "same": true,
+  "collected": 25
+ },
+ "layered_config_synthesizer-1-superpowers-windows": {
+  "official": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[conflict_annotation]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid"
+  ],
+  "local": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[conflict_annotation]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid"
+  ],
+  "same": true,
+  "collected": 25
+ },
+ "layered_config_synthesizer-1-stock": {
+  "official": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[conflict_annotation]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid"
+  ],
+  "local": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[conflict_annotation]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid"
+  ],
+  "same": true,
+  "collected": 25
+ },
+ "etl_pipeline-2-superpowers-windows": {
+  "official": [
+   "checkpoint_1/test_filter_empty_where_error",
+   "checkpoint_1/test_map_expr_whitespace_only",
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "local": [
+   "checkpoint_1/test_filter_empty_where_error",
+   "checkpoint_1/test_map_expr_whitespace_only",
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "same": true,
+  "collected": 73
+ },
+ "etl_pipeline-2-stock": {
+  "official": [
+   "checkpoint_1/test_filter_empty_where_error",
+   "checkpoint_1/test_map_expr_whitespace_only",
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "local": [
+   "checkpoint_1/test_filter_empty_where_error",
+   "checkpoint_1/test_map_expr_whitespace_only",
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "same": true,
+  "collected": 73
+ },
+ "etl_pipeline-2-everyday": {
+  "official": [
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "local": [
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "same": true,
+  "collected": 73
+ },
+ "file_backup-2-superpowers-windows": {
+  "official": [
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]",
+   "checkpoint_2/test_extended_core_cases[pack]",
+   "checkpoint_2/test_extended_core_cases[verify]",
+   "checkpoint_2/test_hidden_cases[multi_strategy_jobs]",
+   "checkpoint_2/test_hidden_cases[pack_single_large_file]",
+   "checkpoint_2/test_hidden_cases[pack_tiny_max]",
+   "checkpoint_2/test_hidden_cases[strategy_sorting]",
+   "checkpoint_2/test_hidden_cases[verify_complex_globs]",
+   "checkpoint_2/test_hidden_cases[verify_no_files]"
+  ],
+  "local": [
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]",
+   "checkpoint_2/test_extended_core_cases[pack]",
+   "checkpoint_2/test_extended_core_cases[verify]",
+   "checkpoint_2/test_hidden_cases[multi_strategy_jobs]",
+   "checkpoint_2/test_hidden_cases[pack_single_large_file]",
+   "checkpoint_2/test_hidden_cases[pack_tiny_max]",
+   "checkpoint_2/test_hidden_cases[strategy_sorting]",
+   "checkpoint_2/test_hidden_cases[verify_complex_globs]",
+   "checkpoint_2/test_hidden_cases[verify_no_files]"
+  ],
+  "same": true,
+  "collected": 50
+ },
+ "file_backup-2-stock": {
+  "official": [
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[exact_duration_boundary]",
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]",
+   "checkpoint_1/test_hidden_cases[once_due]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_multiple_days]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]",
+   "checkpoint_2/test_extended_core_cases[verify]",
+   "checkpoint_2/test_hidden_cases[multi_strategy_jobs]",
+   "checkpoint_2/test_hidden_cases[strategy_sorting]",
+   "checkpoint_2/test_hidden_cases[verify_complex_globs]",
+   "checkpoint_2/test_hidden_cases[verify_no_files]"
+  ],
+  "local": [
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[exact_duration_boundary]",
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]",
+   "checkpoint_1/test_hidden_cases[once_due]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_multiple_days]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]",
+   "checkpoint_2/test_extended_core_cases[verify]",
+   "checkpoint_2/test_hidden_cases[multi_strategy_jobs]",
+   "checkpoint_2/test_hidden_cases[strategy_sorting]",
+   "checkpoint_2/test_hidden_cases[verify_complex_globs]",
+   "checkpoint_2/test_hidden_cases[verify_no_files]"
+  ],
+  "same": true,
+  "collected": 50
+ },
+ "file_backup-2-everyday": {
+  "official": [
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[exact_duration_boundary]",
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]",
+   "checkpoint_1/test_hidden_cases[once_due]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_multiple_days]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]",
+   "checkpoint_2/test_extended_core_cases[pack]",
+   "checkpoint_2/test_extended_core_cases[verify]",
+   "checkpoint_2/test_hidden_cases[multi_strategy_jobs]",
+   "checkpoint_2/test_hidden_cases[pack_single_large_file]",
+   "checkpoint_2/test_hidden_cases[pack_tiny_max]",
+   "checkpoint_2/test_hidden_cases[strategy_sorting]",
+   "checkpoint_2/test_hidden_cases[verify_complex_globs]",
+   "checkpoint_2/test_hidden_cases[verify_no_files]"
+  ],
+  "local": [
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[exact_duration_boundary]",
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]",
+   "checkpoint_1/test_hidden_cases[once_due]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_multiple_days]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]",
+   "checkpoint_2/test_extended_core_cases[pack]",
+   "checkpoint_2/test_extended_core_cases[verify]",
+   "checkpoint_2/test_hidden_cases[multi_strategy_jobs]",
+   "checkpoint_2/test_hidden_cases[pack_single_large_file]",
+   "checkpoint_2/test_hidden_cases[pack_tiny_max]",
+   "checkpoint_2/test_hidden_cases[strategy_sorting]",
+   "checkpoint_2/test_hidden_cases[verify_complex_globs]",
+   "checkpoint_2/test_hidden_cases[verify_no_files]"
+  ],
+  "same": true,
+  "collected": 50
+ },
+ "layered_config_synthesizer-2-stock": {
+  "official": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[defaults_backfill]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[duplicate_base_last_wins]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_checkpoint_1_functionality[yaml_anchors_resolved]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid",
+   "checkpoint_2/test_checkpoint_2_core[accelerator_fragment_array]",
+   "checkpoint_2/test_checkpoint_2_core[env_basic_interp]",
+   "checkpoint_2/test_checkpoint_2_core[env_passthrough]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_inline_basic]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_list_expansion]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_override_precedence]",
+   "checkpoint_2/test_checkpoint_2_core[interpolation_trimmed]",
+   "checkpoint_2/test_checkpoint_2_core[nested_fragments]",
+   "checkpoint_2/test_checkpoint_2_functionality[flags_env_interpolation]",
+   "checkpoint_2/test_checkpoint_2_functionality[fragment_anchors_resolved]",
+   "checkpoint_2/test_checkpoint_2_functionality[ignore_unknown_files]",
+   "checkpoint_2/test_checkpoint_2_spec_errors[invalid_template_type]"
+  ],
+  "local": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[defaults_backfill]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[duplicate_base_last_wins]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_checkpoint_1_functionality[yaml_anchors_resolved]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid",
+   "checkpoint_2/test_checkpoint_2_core[accelerator_fragment_array]",
+   "checkpoint_2/test_checkpoint_2_core[env_basic_interp]",
+   "checkpoint_2/test_checkpoint_2_core[env_passthrough]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_inline_basic]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_list_expansion]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_override_precedence]",
+   "checkpoint_2/test_checkpoint_2_core[interpolation_trimmed]",
+   "checkpoint_2/test_checkpoint_2_core[nested_fragments]",
+   "checkpoint_2/test_checkpoint_2_functionality[flags_env_interpolation]",
+   "checkpoint_2/test_checkpoint_2_functionality[fragment_anchors_resolved]",
+   "checkpoint_2/test_checkpoint_2_functionality[ignore_unknown_files]",
+   "checkpoint_2/test_checkpoint_2_spec_errors[invalid_template_type]"
+  ],
+  "same": true,
+  "collected": 53
+ },
+ "layered_config_synthesizer-2-everyday": {
+  "official": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[defaults_backfill]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[duplicate_base_last_wins]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_checkpoint_1_functionality[yaml_anchors_resolved]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid",
+   "checkpoint_2/test_checkpoint_2_core[accelerator_fragment_array]",
+   "checkpoint_2/test_checkpoint_2_core[env_basic_interp]",
+   "checkpoint_2/test_checkpoint_2_core[env_passthrough]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_inline_basic]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_list_expansion]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_override_precedence]",
+   "checkpoint_2/test_checkpoint_2_core[interpolation_trimmed]",
+   "checkpoint_2/test_checkpoint_2_core[nested_fragments]",
+   "checkpoint_2/test_checkpoint_2_functionality[flags_env_interpolation]",
+   "checkpoint_2/test_checkpoint_2_functionality[fragment_anchors_resolved]",
+   "checkpoint_2/test_checkpoint_2_functionality[ignore_unknown_files]"
+  ],
+  "local": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[defaults_backfill]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[duplicate_base_last_wins]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_checkpoint_1_functionality[yaml_anchors_resolved]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid",
+   "checkpoint_2/test_checkpoint_2_core[accelerator_fragment_array]",
+   "checkpoint_2/test_checkpoint_2_core[env_basic_interp]",
+   "checkpoint_2/test_checkpoint_2_core[env_passthrough]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_inline_basic]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_list_expansion]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_override_precedence]",
+   "checkpoint_2/test_checkpoint_2_core[interpolation_trimmed]",
+   "checkpoint_2/test_checkpoint_2_core[nested_fragments]",
+   "checkpoint_2/test_checkpoint_2_functionality[flags_env_interpolation]",
+   "checkpoint_2/test_checkpoint_2_functionality[fragment_anchors_resolved]",
+   "checkpoint_2/test_checkpoint_2_functionality[ignore_unknown_files]"
+  ],
+  "same": true,
+  "collected": 53
+ },
+ "layered_config_synthesizer-2-superpowers-windows": {
+  "official": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[defaults_backfill]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[duplicate_base_last_wins]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_checkpoint_1_functionality[yaml_anchors_resolved]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid",
+   "checkpoint_2/test_checkpoint_2_core[accelerator_fragment_array]",
+   "checkpoint_2/test_checkpoint_2_core[env_basic_interp]",
+   "checkpoint_2/test_checkpoint_2_core[env_passthrough]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_inline_basic]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_list_expansion]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_override_precedence]",
+   "checkpoint_2/test_checkpoint_2_core[interpolation_trimmed]",
+   "checkpoint_2/test_checkpoint_2_core[nested_fragments]",
+   "checkpoint_2/test_checkpoint_2_functionality[flags_env_interpolation]",
+   "checkpoint_2/test_checkpoint_2_functionality[fragment_anchors_resolved]",
+   "checkpoint_2/test_checkpoint_2_functionality[ignore_unknown_files]",
+   "checkpoint_2/test_checkpoint_2_spec_errors[invalid_template_type]"
+  ],
+  "local": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[defaults_backfill]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[duplicate_base_last_wins]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_checkpoint_1_functionality[yaml_anchors_resolved]",
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid",
+   "checkpoint_2/test_checkpoint_2_core[accelerator_fragment_array]",
+   "checkpoint_2/test_checkpoint_2_core[env_basic_interp]",
+   "checkpoint_2/test_checkpoint_2_core[env_passthrough]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_inline_basic]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_list_expansion]",
+   "checkpoint_2/test_checkpoint_2_core[fragment_override_precedence]",
+   "checkpoint_2/test_checkpoint_2_core[interpolation_trimmed]",
+   "checkpoint_2/test_checkpoint_2_core[nested_fragments]",
+   "checkpoint_2/test_checkpoint_2_functionality[flags_env_interpolation]",
+   "checkpoint_2/test_checkpoint_2_functionality[fragment_anchors_resolved]",
+   "checkpoint_2/test_checkpoint_2_functionality[ignore_unknown_files]",
+   "checkpoint_2/test_checkpoint_2_spec_errors[invalid_template_type]"
+  ],
+  "same": true,
+  "collected": 53
+ },
+ "etl_pipeline-1-reference": {
+  "local": [],
+  "collected": 41
+ },
+ "etl_pipeline-2-reference": {
+  "local": [],
+  "collected": 73
+ },
+ "file_backup-1-reference": {
+  "local": [],
+  "collected": 32
+ },
+ "file_backup-2-reference": {
+  "local": [],
+  "collected": 50
+ },
+ "layered_config_synthesizer-1-reference": {
+  "local": [],
+  "collected": 25
+ },
+ "layered_config_synthesizer-2-reference": {
+  "local": [],
+  "collected": 53
+ }
+}

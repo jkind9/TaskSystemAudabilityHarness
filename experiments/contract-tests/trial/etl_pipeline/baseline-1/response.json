@@ -1,0 +1,178 @@
+{
+ "duration_api_ms": 81101,
+ "stop_reason": "end_turn",
+ "session_id": "bd640f51-4cf7-4963-ab18-9ca574b9997e",
+ "total_cost_usd": 0.011781290000000002,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2678,
+  "cache_read_input_tokens": 3179,
+  "output_tokens": 21822,
+  "output_tokens_details": {
+   "thinking_tokens": 14643
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2678,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 21822,
+    "cache_read_input_tokens": 3179,
+    "cache_creation_input_tokens": 2678,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 2678
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2924,
+   "outputTokens": 21843,
+   "cacheReadInputTokens": 3179,
+   "cacheCreationInputTokens": 2678,
+   "webSearchRequests": 0,
+   "costUSD": 0.011781290000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 14643,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 2678,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```python\n\"\"\"Black-box tests for the ETL pipeline CLI, written from the specification.\n\nRun with the program command in the ENTRY environment variable, for example:\n    ENTRY=\"python etl_pipeline.py\" pytest test_etl_pipeline.py\n\"\"\"\nimport json\nimport os\nimport re\nimport shlex\nimport subprocess\n\nimport pytest\n\n\nERROR_CODES = {\"SCHEMA_VALIDATION_FAILED\", \"UNKNOWN_OP\", \"MISSING_COLUMN\", \"BAD_EXPR\"}\nUPPER_SNAKE = re.compile(r\"^[A-Z][A-Z0-9_]*$\")\n\n# The spec does not map every failure to one specific code, so some tests accept a\n# small set of codes. Each set is limited to codes the spec defines.\nSCHEMA_OR_MISSING = {\"SCHEMA_VALIDATION_FAILED\", \"MISSING_COLUMN\"}\nSCHEMA_MISSING_OR_EXPR = {\"SCHEMA_VALIDATION_FAILED\", \"MISSING_COLUMN\", \"BAD_EXPR\"}\nMISSING_OP_CODES = {\"SCHEMA_VALIDATION_FAILED\", \"UNKNOWN_OP\"}\n\n\n# ---------------------------------------------------------------- helpers\n\ndef run_cli(tmp_path, stdin_text, args=()):\n    cmd = shlex.split(os.environ[\"ENTRY\"]) + list(args)\n    return subprocess.run(\n        cmd,\n        input=stdin_text,\n        capture_output=True,\n        text=True,\n        timeout=30,\n        cwd=tmp_path,\n    )\n\n\ndef send(tmp_path, payload):\n    text = payload if isinstance(payload, str) else json.dumps(payload)\n    return run_cli(tmp_path, text)\n\n\ndef request(steps, dataset=None, **extra):\n    body = {\n        \"pipeline\": {\"steps\": steps},\n        \"dataset\": [] if dataset is None else dataset,\n    }\n    body.update(extra)\n    return body\n\n\ndef parse_stdout(proc):\n    try:\n        return json.loads(proc.stdout)\n    except json.JSONDecodeError as exc:\n        pytest.fail(\n            f\"stdout is not a single JSON document ({exc}); \"\n            f\"stdout={proc.stdout!r} stderr={proc.stderr!r}\"\n        )\n\n\ndef expect_ok(proc):\n    assert proc.returncode == 0, (\n        f\"expected exit code 0, got {proc.returncode}; stderr={proc.stderr!r}\"\n    )\n    out = parse_stdout(proc)\n    assert out.get(\"status\") == \"ok\", out\n    assert isinstance(out.get(\"normalized\"), dict), out\n    assert isinstance(out[\"normalized\"].get(\"steps\"), list), out\n    return out\n\n\ndef expect_error(proc, code=None, codes=None, path=None, path_prefix=None):\n    assert proc.returncode == 1, (\n        f\"expected exit code 1, got {proc.returncode}; \"\n        f\"stdout={proc.stdout!r} stderr={proc.stderr!r}\"\n    )\n    out = parse_stdout(proc)\n    assert out.get(\"status\") == \"error\", out\n\n    ec = out.get(\"error_code\")\n    assert isinstance(ec, str) and UPPER_SNAKE.match(ec), out\n    assert ec in ERROR_CODES, out\n\n    msg = out.get(\"message\")\n    assert isinstance(msg, str) and msg.startswith(\"ETL_ERROR:\"), out\n\n    assert isinstance(out.get(\"path\"), str), out\n\n    if code is not None:\n        assert ec == code, out\n    if codes is not None:\n        assert ec in codes, out\n    if path is not None:\n        assert out[\"path\"] == path, out\n    if path_prefix is not None:\n        assert out[\"path\"].startswith(path_prefix), out\n    return out\n\n\n# ------------------------------------------------- examples from the spec\n\ndef test_spec_example_normalize_casing_and_rename_from_to(tmp_path):\n    req = {\n        \"pipeline\": {\n            \"steps\": [\n                {\"op\": \"Select\", \"columns\": [\"id\", \"price\", \"category\"]},\n                {\"op\": \"rename\", \"from\": \"price\", \"to\": \"usd_price\"},\n            ]\n        },\n        \"dataset\": [],\n    }\n    out = expect_ok(send(tmp_path, req))\n    assert out == {\n        \"status\": \"ok\",\n        \"normalized\": {\n            \"steps\": [\n                {\"op\": \"select\", \"columns\": [\"id\", \"price\", \"category\"]},\n                {\"op\": \"rename\", \"mapping\": {\"price\": \"usd_price\"}},\n            ]\n        },\n    }\n\n\ndef test_spec_example_unknown_op_error(tmp_path):\n    req = {\"pipeline\": {\"steps\": [{\"op\": \"TRANSPOSE\"}]}, \"dataset\": []}\n    expect_error(\n        send(tmp_path, req),\n        code=\"UNKNOWN_OP\",\n        path=\"pipeline.steps[0].op\",\n    )\n\n\ndef test_spec_example_empty_pipeline_is_valid(tmp_path):\n    req = {\"pipeline\": {\"steps\": []}, \"dataset\": []}\n    out = expect_ok(send(tmp_path, req))\n    assert out == {\"status\": \"ok\", \"normalized\": {\"steps\": []}}\n\n\n# -------------------------------------------------------- request format\n\ndef test_unknown_top_level_keys_are_ignored(tmp_path):\n    req = request([{\"op\": \"limit\", \"n\": 2}], meta=\"anything\", version=7)\n    out = expect_ok(send(tmp_path, req))\n    assert out[\"normalized\"][\"steps\"] == [{\"op\": \"limit\", \"n\": 2}]\n\n\ndef test_dataset_of_objects_is_accepted(tmp_path):\n    req = request([{\"op\": \"limit\", \"n\": 1}], dataset=[{\"id\": 1}, {\"id\": 2, \"x\": \"y\"}])\n    expect_ok(send(tmp_path, req))\n\n\ndef test_missing_pipeline_is_schema_error(tmp_path):\n    req = {\"dataset\": []}\n    expect_error(send(tmp_path, req), code=\"SCHEMA_VALIDATION_FAILED\")\n\n\ndef test_missing_steps_is_schema_error(tmp_path):\n    req = {\"pipeline\": {}, \"dataset\": []}\n    expect_error(send(tmp_path, req), code=\"SCHEMA_VALIDATION_FAILED\")\n\n\ndef test_steps_not_an_array_is_schema_error(tmp_path):\n    req = {\"pipeline\": {\"steps\": {\"op\": \"limit\", \"n\": 1}}, \"dataset\": []}\n    expect_error(send(tmp_path, req), code=\"SCHEMA_VALIDATION_FAILED\")\n\n\ndef test_step_that_is_not_an_object_is_schema_error(tmp_path):\n    req = request([\"select\"])\n    expect_error(\n        send(tmp_path, req),\n        code=\"SCHEMA_VALIDATION_FAILED\",\n        path_prefix=\"pipeline.steps[0]\",\n    )\n\n\ndef test_missing_dataset_is_schema_error(tmp_path):\n    req = {\"pipeline\": {\"steps\": []}}\n    expect_error(send(tmp_path, req), code=\"SCHEMA_VALIDATION_FAILED\")\n\n\ndef test_dataset_not_an_array_is_schema_error(tmp_path):\n    req = {\"pipeline\": {\"steps\": []}, \"dataset\": {\"id\": 1}}\n    expect_error(send(tmp_path, req), code=\"SCHEMA_VALIDATION_FAILED\")\n\n\n@pytest.mark.parametrize(\"dataset\", [[1, 2], [\"a\"], [[1]], [None]], ids=str)\ndef test_dataset_elements_must_be_objects(tmp_path, dataset):\n    req = request([], dataset=dataset)\n    expect_error(send(tmp_path, req), code=\"SCHEMA_VALIDATION_FAILED\")\n\n\n@pytest.mark.parametrize(\n    \"stdin_text\",\n    [\"not json at all\", \"{\\\"pipeline\\\": \", \"\"],\n    ids=[\"garbage\", \"truncated\", \"empty\"],\n)\ndef test_malformed_stdin_exits_nonzero(tmp_path, stdin_text):\n    proc = run_cli(tmp_path, stdin_text)\n    assert proc.returncode == 1, (\n        f\"expected exit code 1, got {proc.returncode}; stdout={proc.stdout!r}\"\n    )\n    if proc.stdout.strip():\n        try:\n            out = json.loads(proc.stdout)\n        except json.JSONDecodeError:\n            return\n        assert out.get(\"status\") == \"error\", out\n\n\ndef test_top_level_array_exits_nonzero(tmp_path):\n    proc = run_cli(tmp_path, \"[]\")\n    assert proc.returncode == 1, (\n        f\"expected exit code 1, got {proc.returncode}; stdout={proc.stdout!r}\"\n    )\n\n\n# ------------------------------------------------ normalization: values\n\nNORMALIZE_CASES = [\n    # operation name trimmed and lowercased\n    (\n        {\"op\": \" Select \", \"columns\": [\"id\"]},\n        {\"op\": \"select\", \"columns\": [\"id\"]},\n    ),\n    (\n        {\"op\": \"FILTER\", \"where\": \"  qty >= 2  \"},\n        {\"op\": \"filter\", \"where\": \"qty >= 2\"},\n    ),\n    # expression and \"as\" fields trimmed\n    (\n        {\"op\": \"Map\", \"as\": \" total \", \"expr\": \" qty * price \"},\n        {\"op\": \"map\", \"as\": \"total\", \"expr\": \"qty * price\"},\n    ),\n    (\n        {\"op\": \"LIMIT\", \"n\": 0},\n        {\"op\": \"limit\", \"n\": 0},\n    ),\n    # from/to trimmed before conversion to mapping\n    (\n        {\"op\": \" Rename \", \"from\": \"  price \", \"to\": \" usd_price  \"},\n        {\"op\": \"rename\", \"mapping\": {\"price\": \"usd_price\"}},\n    ),\n    # mapping keys/values preserved exactly\n    (\n        {\"op\": \"rename\", \"mapping\": {\"first name\": \"given name\"}},\n        {\"op\": \"rename\", \"mapping\": {\"first name\": \"given name\"}},\n    ),\n    # column names preserved exactly, including significant spaces\n    (\n        {\"op\": \"select\", \"columns\": [\"first name\", \" padded \"]},\n        {\"op\": \"select\", \"columns\": [\"first name\", \" padded \"]},\n    ),\n    # unknown step keys dropped\n    (\n        {\"op\": \"limit\", \"n\": 5, \"comment\": \"dropped\"},\n        {\"op\": \"limit\", \"n\": 5},\n    ),\n    # expressions are trimmed only, internal spacing kept\n    (\n        {\"op\": \"filter\", \"where\": \"qty*price>=10\"},\n        {\"op\": \"filter\", \"where\": \"qty*price>=10\"},\n    ),\n]\n\n\n@pytest.mark.parametrize(\n    \"input_step, expected_step\",\n    NORMALIZE_CASES,\n    ids=[f\"case{i}\" for i in range(len(NORMALIZE_CASES))],\n)\ndef test_step_normalization(tmp_path, input_step, expected_step):\n    out = expect_ok(send(tmp_path, request([input_step])))\n    assert out[\"normalized\"][\"steps\"] == [expected_step]\n\n\n@pytest.mark.parametrize(\"op_name\", [\"  Select  \", \"SELECT\", \"sElEcT\"])\ndef test_operation_name_case_and_whitespace_insensitive(tmp_path, op_name):\n    out = expect_ok(send(tmp_path, request([{\"op\": op_name, \"columns\": [\"a\"]}])))\n    assert out[\"normalized\"][\"steps\"] == [{\"op\": \"select\", \"columns\": [\"a\"]}]\n\n\ndef test_steps_keep_their_order(tmp_path):\n    steps = [\n        {\"op\": \"limit\", \"n\": 10},\n        {\"op\": \"select\", \"columns\": [\"b\", \"a\"]},\n        {\"op\": \"limit\", \"n\": 3},\n    ]\n    out = expect_ok(send(tmp_path, request(steps)))\n    assert out[\"normalized\"][\"steps\"] == [\n        {\"op\": \"limit\", \"n\": 10},\n        {\"op\": \"select\", \"columns\": [\"b\", \"a\"]},\n        {\"op\": \"limit\", \"n\": 3},\n    ]\n\n\ndef test_rename_from_to_output_uses_mapping_not_from_to(tmp_path):\n    out = expect_ok(send(tmp_path, request([{\"op\": \"rename\", \"from\": \"a\", \"to\": \"b\"}])))\n    step = out[\"normalized\"][\"steps\"][0]\n    assert step == {\"op\": \"rename\", \"mapping\": {\"a\": \"b\"}}\n    assert \"from\" not in step and \"to\" not in step\n\n\n# -------------------------------------------------- normalization: keys\n\n@pytest.mark.parametrize(\n    \"input_step, expected_keys\",\n    [\n        ({\"where\": \"a > 1\", \"op\": \"filter\"}, [\"op\", \"where\"]),\n        ({\"n\": 3, \"op\": \"limit\"}, [\"op\", \"n\"]),\n        ({\"columns\": [\"a\"], \"op\": \"select\"}, [\"op\", \"columns\"]),\n        ({\"to\": \"b\", \"from\": \"a\", \"op\": \"rename\"}, [\"op\", \"mapping\"]),\n        ({\"expr\": \"a + 1\", \"as\": \"b\", \"op\": \"map\"}, [\"op\", \"as\", \"expr\"]),\n    ],\n    ids=[\"filter\", \"limit\", \"select\", \"rename\", \"map\"],\n)\ndef test_key_order_is_op_first_then_alphabetical(tmp_path, input_step, expected_keys):\n    out = expect_ok(send(tmp_path, request([input_step])))\n    assert list(out[\"normalized\"][\"steps\"][0].keys()) == expected_keys\n\n\n# -------------------------------------------------- valid expressions\n\nVALID_WHERE = [\n    \"qty > 2\",\n    \"qty >= 2 and price < 10\",\n    \"not (qty == 3 or qty != 4)\",\n    \"(a + b) * c / 2 - 1 <= 10\",\n    \"x > 1 or y <= 2\",\n    \"qty*price>=10\",\n]\n\n\n@pytest.mark.parametrize(\"expr\", VALID_WHERE, ids=VALID_WHERE)\ndef test_valid_filter_expression_accepted(tmp_path, expr):\n    out = expect_ok(send(tmp_path, request([{\"op\": \"filter\", \"where\": expr}])))\n    assert out[\"normalized\"][\"steps\"][0][\"where\"] == expr\n\n\nVALID_MAP_EXPR = [\"qty * price\", \"(a + b) / 2\", \"a - b + c * d\"]\n\n\n@pytest.mark.parametrize(\"expr\", VALID_MAP_EXPR, ids=VALID_MAP_EXPR)\ndef test_valid_map_expression_accepted(tmp_path, expr):\n    step = {\"op\": \"map\", \"as\": \"out\", \"expr\": expr}\n    out = expect_ok(send(tmp_path, request([step])))\n    assert out[\"normalized\"][\"steps\"][0][\"expr\"] == expr\n\n\n# ------------------------------------------------- invalid expressions\n\nBAD_WHERE = [\n    \"qty ^^ 2\",\n    \"qty > > 2\",\n    \"qty +* 2\",\n    \"qty >\",\n    \"(qty > 2\",\n    \"qty > 2)\",\n    \"and qty > 2\",\n    \"qty > 2 or\",\n]\n\n\n@pytest.mark.parametrize(\"expr\", BAD_WHERE, ids=BAD_WHERE)\ndef test_bad_filter_expression_rejected(tmp_path, expr):\n    req = request([{\"op\": \"filter\", \"where\": expr}])\n    expect_error(\n        send(tmp_path, req),\n        code=\"BAD_EXPR\",\n        path=\"pipeline.steps[0].where\",\n    )\n\n\nBAD_MAP_EXPR = [\"price *\", \"(a + b\", \"a ^^ b\", \"* price\"]\n\n\n@pytest.mark.parametrize(\"expr\", BAD_MAP_EXPR, ids=BAD_MAP_EXPR)\ndef test_bad_map_expression_rejected(tmp_path, expr):\n    req = request([{\"op\": \"map\", \"as\": \"out\", \"expr\": expr}])\n    expect_error(\n        send(tmp_path, req),\n        code=\"BAD_EXPR\",\n        path=\"pipeline.steps[0].expr\",\n    )\n\n\ndef test_bad_expression_in_later_step_reports_that_step(tmp_path):\n    steps = [\n        {\"op\": \"limit\", \"n\": 5},\n        {\"op\": \"filter\", \"where\": \"a ^^ b\"},\n    ]\n    expect_error(\n        send(tmp_path, request(steps)),\n        code=\"BAD_EXPR\",\n        path=\"pipeline.steps[1].where\",\n    )\n\n\n# ---------------------------------------------------- operation errors\n\ndef test_unknown_op_in_second_step_reports_its_index(tmp_path):\n    steps = [{\"op\": \"limit\", \"n\": 1}, {\"op\": \"TRANSPOSE\"}]\n    expect_error(\n        send(tmp_path, request(steps)),\n        code=\"UNKNOWN_OP\",\n        path=\"pipeline.steps[1].op\",\n    )\n\n\ndef test_unknown_op_message_has_etl_prefix(tmp_path):\n    out = expect_error(\n        send(tmp_path, request([{\"op\": \"pivot\"}])),\n        code=\"UNKNOWN_OP\",\n        path=\"pipeline.steps[0].op\",\n    )\n    assert out[\"message\"].startswith(\"ETL_ERROR:\")\n\n\ndef test_missing_op_field_is_rejected(tmp_path):\n    req = request([{\"columns\": [\"a\"]}])\n    expect_error(send(tmp_path, req), codes=MISSING_OP_CODES, path_prefix=\"pipeline.steps[0]\")\n\n\n@pytest.mark.parametrize(\"op_value\", [\"   \", \"\"], ids=[\"spaces\", \"empty\"])\ndef test_op_empty_after_trim_is_rejected(tmp_path, op_value):\n    req = request([{\"op\": op_value}])\n    expect_error(send(tmp_path, req), codes=MISSING_OP_CODES, path_prefix=\"pipeline.steps[0]\")\n\n\n# ---------------------------------------------- required / typed fields\n\n@pytest.mark.parametrize(\n    \"step\",\n    [\n        {\"op\": \"select\"},\n        {\"op\": \"select\", \"columns\": \"id\"},\n        {\"op\": \"select\", \"columns\": [1, 2]},\n        {\"op\": \"filter\"},\n        {\"op\": \"filter\", \"where\": 5},\n        {\"op\": \"map\", \"expr\": \"a + 1\"},\n        {\"op\": \"map\", \"as\": \"b\"},\n        {\"op\": \"map\", \"as\": 3, \"expr\": \"a + 1\"},\n        {\"op\": \"rename\"},\n        {\"op\": \"rename\", \"from\": \"a\"},\n        {\"op\": \"rename\", \"to\": \"b\"},\n        {\"op\": \"rename\", \"mapping\": {\"a\": 1}},\n        {\"op\": \"limit\"},\n        {\"op\": \"limit\", \"n\": -1},\n        {\"op\": \"limit\", \"n\": \"3\"},\n        {\"op\": \"limit\", \"n\": 2.5},\n    ],\n    ids=[\n        \"select-no-columns\",\n        \"select-columns-not-array\",\n        \"select-columns-non-strings\",\n        \"filter-no-where\",\n        \"filter-where-not-string\",\n        \"map-no-as\",\n        \"map-no-expr\",\n        \"map-as-not-string\",\n        \"rename-no-fields\",\n        \"rename-from-only\",\n        \"rename-to-only\",\n        \"rename-mapping-non-string-value\",\n        \"limit-no-n\",\n        \"limit-negative\",\n        \"limit-string\",\n        \"limit-fractional\",\n    ],\n)\ndef test_invalid_step_fields_rejected(tmp_path, step):\n    req = request([step])\n    expect_error(send(tmp_path, req), codes=SCHEMA_OR_MISSING, path_prefix=\"pipeline.steps[0]\")\n\n\ndef test_missing_columns_reports_columns_path(tmp_path):\n    req = request([{\"op\": \"select\"}])\n    expect_error(\n        send(tmp_path, req),\n        codes=SCHEMA_OR_MISSING,\n        path_prefix=\"pipeline.steps[0]\",\n    )\n\n\ndef test_limit_zero_is_valid(tmp_path):\n    out = expect_ok(send(tmp_path, request([{\"op\": \"limit\", \"n\": 0}])))\n    assert out[\"normalized\"][\"steps\"] == [{\"op\": \"limit\", \"n\": 0}]\n\n\n# ------------------------------------------- empty-after-trim fields\n\n@pytest.mark.parametrize(\n    \"step\",\n    [\n        {\"op\": \"filter\", \"where\": \"   \"},\n        {\"op\": \"filter\", \"where\": \"\"},\n        {\"op\": \"map\", \"as\": \"   \", \"expr\": \"a + 1\"},\n        {\"op\": \"map\", \"as\": \"out\", \"expr\": \"  \\t \"},\n        {\"op\": \"rename\", \"from\": \"  \", \"to\": \"b\"},\n        {\"op\": \"rename\", \"from\": \"a\", \"to\": \"\"},\n    ],\n    ids=[\n        \"where-spaces\",\n        \"where-empty\",\n        \"as-spaces\",\n        \"expr-whitespace\",\n        \"from-spaces\",\n        \"to-empty\",\n    ],\n)\ndef test_fields_empty_after_trim_are_invalid(tmp_path, step):\n    req = request([step])\n    expect_error(send(tmp_path, req), codes=SCHEMA_MISSING_OR_EXPR, path_prefix=\"pipeline.steps[0]\")\n```",
+ "ttft_ms": 59562,
+ "type": "result",
+ "duration_ms": 80300,
+ "uuid": "9c018b17-0297-4612-8ee6-119a15d406b6",
+ "ttft_stream_ms": 834,
+ "time_to_request_ms": 197,
+ "time_to_request_phases_ms": {
+  "other": 5,
+  "system_prompt": 50,
+  "resume_other": 0,
+  "process_user_input": 7,
+  "input_attachments": 21,
+  "input_hooks": 3,
+  "conversation_append": 1,
+  "tool_pool_refresh": 1,
+  "init_message": 14,
+  "init_frame_send": 6,
+  "engine_pickup": 2,
+  "loop_entry": 4,
+  "message_prep": 2,
+  "model_config_wait": 1,
+  "autocompact": 2,
+  "request_announcements": 4,
+  "query_setup": 1,
+  "model_gates": 0,
+  "tool_schema_build": 49,
+  "message_normalization": 2,
+  "client_creation": 14,
+  "request_build": 8
+ },
+ "turn_start_resume_kind": "none",
+ "process_turn_index": 0,
+ "time_to_request_loop_lag_ms": 79,
+ "time_to_request_cpu_ms": 250,
+ "time_to_request_major_faults": 8890,
+ "input_attachments_detail": {
+  "slowest_producer": "skill_listing",
+  "slowest_producer_ms": 5,
+  "cpu_ms": 32,
+  "major_faults": 822,
+  "setup_ms": 0,
+  "prompt_producers_ms": 1,
+  "ambient_start_ms": 10,
+  "ambient_wait_ms": 5,
+  "render_ms": 3,
+  "producers": 44,
+  "token_counts": 0
+ },
+ "tool_schema_build_detail": {
+  "betas_ms": 0,
+  "waits_ms": 49,
+  "placement_ms": 0,
+  "render_ms": 0,
+  "after_ms": 0,
+  "other_ms": 0,
+  "tools": 0,
+  "new_schemas": 0
+ },
+ "message_normalization_detail": {
+  "before_ms": 0,
+  "normalize_ms": 2,
+  "images_ms": 0,
+  "post_process_ms": 0,
+  "after_ms": 0,
+  "other_ms": 0,
+  "messages": 8,
+  "wire_messages": 2
+ },
+ "request_build_detail": {
+  "records_ms": 0,
+  "system_ms": 1,
+  "headers_ms": 1,
+  "cache_break_record_ms": 1,
+  "plans_ms": 2,
+  "retry_setup_ms": 0,
+  "sent_build_ms": 2,
+  "record_attempt_ms": 1,
+  "other_ms": 0,
+  "sent_build_safety_context_ms": 0,
+  "sent_build_cache_breakpoints_ms": 1,
+  "sent_build_surrogate_scan_ms": 0
+ },
+ "first_content_frame_ms": 835,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-23T12:41:59.449Z",
+ "elapsedSeconds": 81.2
+}

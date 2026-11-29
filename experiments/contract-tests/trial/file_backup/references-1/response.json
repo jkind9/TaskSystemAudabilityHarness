@@ -1,0 +1,178 @@
+{
+ "duration_api_ms": 226591,
+ "stop_reason": "end_turn",
+ "session_id": "6bc7cc81-4dce-44b9-a5fb-0dfc2217bba2",
+ "total_cost_usd": 0.03180159,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5447,
+  "cache_read_input_tokens": 3179,
+  "output_tokens": 60204,
+  "output_tokens_details": {
+   "thinking_tokens": 48196
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5447,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 60204,
+    "cache_read_input_tokens": 3179,
+    "cache_creation_input_tokens": 5447,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5447
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5689,
+   "outputTokens": 60223,
+   "cacheReadInputTokens": 3179,
+   "cacheCreationInputTokens": 5447,
+   "webSearchRequests": 0,
+   "costUSD": 0.03180159,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 48196,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5447,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```python\n\"\"\"Contract tests for backup_scheduler.py, written from the specification alone.\n\nNumbered rules (test names use these numbers):\nR1  --duration defaults to 24 hours.\nR2  The duration bound is inclusive: a trigger at exactly now+duration is due.\nR3  --duration 0 means only the exact minute at --now.\nR4  `timezone` defaults to \"UTC\" when omitted.\nR5  `enabled` defaults to true when missing.\nR6  Disabled jobs (enabled:false) are never due and emit no events.\nR7  --now and trigger times are floored to the minute (seconds ignored).\nR8  Jobs are evaluated in the schedule's timezone; `at` is interpreted there.\nR9  A job is due when its trigger falls within [now, now+duration]; earlier triggers are not due.\nR10 daily triggers at `at` every day.\nR11 weekly triggers at `at` on `days`; day names are 3-letter English, case-insensitive.\nR12 once triggers at the exact `at` timestamp (no offset), interpreted in the schedule timezone.\nR13 `at` is a 24-hour HH:MM clock.\nR14 exclude patterns are evaluated relative to the job's source.\nR15 glob metacharacters: `*`, `?`, `**` (may cross `/`), `[]`.\nR16 pattern matching is case-sensitive.\nR17 a file is excluded if any pattern matches; otherwise it is selected.\nR18 FILE_EXCLUDED.pattern is the first matching pattern in list order.\nR19 due jobs execute sorted by id ascending.\nR20 files are processed in lexicographic order of their full relative path.\nR21 each due job emits JOB_STARTED, then one FILE_* event per file, then JOB_COMPLETED with counts.\nR22 SCHEDULE_PARSED is emitted exactly once, as the first event.\nR23 output is compact JSON Lines: no \": \" or \", \" separators, one object per line, newline-terminated.\nR24 now_local is ISO 8601 with a Z or +/-HH:MM offset.\nR25 every event carries the required fields from the schema table.\nR26 FILE_* paths are relative to the job's source; mount:// is the --mount directory.\nR27 JOB_STARTED.exclude_count is the number of exclusion patterns.\nR28 --now accepts RFC 3339 / ISO 8601 timestamps with a numeric offset.\nR29 --schedule names a YAML file that must exist (inferred).\nR30 a job's source directory must exist (inferred).\nR31 timezone must be an IANA zone name (inferred).\nR32 kind must be one of daily | weekly | once (inferred).\nR33 --now must be a parseable timestamp (inferred).\n\"\"\"\n\nimport json\nimport os\nimport re\nimport shlex\nimport subprocess\n\nimport pytest\nimport yaml\n\nTIMEOUT = 30\nMOUNT = \"files\"\nNOW_LOCAL_RE = re.compile(\n    r\"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$\"\n)\nREQUIRED_FIELDS = {\n    \"SCHEDULE_PARSED\": {\"event\", \"timezone\", \"jobs_total\"},\n    \"JOB_ELIGIBLE\": {\"event\", \"job_id\", \"kind\", \"now_local\"},\n    \"JOB_STARTED\": {\"event\", \"job_id\", \"exclude_count\"},\n    \"FILE_SELECTED\": {\"event\", \"job_id\", \"path\"},\n    \"FILE_EXCLUDED\": {\"event\", \"job_id\", \"path\", \"pattern\"},\n    \"JOB_COMPLETED\": {\"event\", \"job_id\", \"selected\", \"excluded\"},\n}\nEXAMPLE_TREE = [\n    \"A/B/C/D.py\",\n    \"A/B/E.bin\",\n    \"A/F/G.bin\",\n    \"A/F/H.py\",\n    \"A/I.py\",\n    \"A/J.bin\",\n    \"A/K.html\",\n    \"A/L.md\",\n    \"M.py\",\n    \"N.py\",\n    \"O.md\",\n]\n\n\n# ---------------------------------------------------------------- helpers\n\ndef run_cli(tmp_path, schedule_path, now, duration=None):\n    args = [\"--schedule\", str(schedule_path), \"--now\", now, \"--mount\", MOUNT]\n    if duration is not None:\n        args += [\"--duration\", str(duration)]\n    cmd = shlex.split(os.environ[\"ENTRY\"]) + args\n    return subprocess.run(\n        cmd, capture_output=True, text=True, timeout=TIMEOUT, cwd=tmp_path\n    )\n\n\ndef run_events(tmp_path, schedule_path, now, duration=None):\n    result = run_cli(tmp_path, schedule_path, now, duration)\n    assert result.stdout.endswith(\"\\n\"), (\n        f\"stdout must be newline-terminated JSON Lines; stderr={result.stderr!r}\"\n    )\n    return [json.loads(line) for line in result.stdout[:-1].split(\"\\n\")]\n\n\ndef of(events, kind, job_id=None):\n    return [\n        e\n        for e in events\n        if e[\"event\"] == kind and (job_id is None or e.get(\"job_id\") == job_id)\n    ]\n\n\ndef eligible_ids(events):\n    return sorted(e[\"job_id\"] for e in of(events, \"JOB_ELIGIBLE\"))\n\n\ndef started_ids(events):\n    return [e[\"job_id\"] for e in of(events, \"JOB_STARTED\")]\n\n\ndef outcome(events, job_id):\n    selected = {e[\"path\"] for e in of(events, \"FILE_SELECTED\", job_id)}\n    excluded = {e[\"path\"]: e[\"pattern\"] for e in of(events, \"FILE_EXCLUDED\", job_id)}\n    return selected, excluded\n\n\ndef populate(tmp_path, rel_paths=(\"a.txt\",)):\n    for rel in rel_paths:\n        target = tmp_path / MOUNT / rel\n        target.parent.mkdir(parents=True, exist_ok=True)\n        target.write_text(\"x\", encoding=\"utf-8\")\n\n\ndef write_schedule(tmp_path, jobs, timezone=None, name=\"schedule.yaml\"):\n    doc = {\"version\": 1}\n    if timezone is not None:\n        doc[\"timezone\"] = timezone\n    doc[\"jobs\"] = jobs\n    path = tmp_path / name\n    # Quote every string so values such as \"03:30\" and timestamps stay strings.\n    path.write_text(\n        yaml.safe_dump(doc, default_style='\"', sort_keys=False), encoding=\"utf-8\"\n    )\n    return path\n\n\ndef job(job_id, at=\"03:30\", kind=\"daily\", source=\"mount://\", exclude=(), days=None, **extra):\n    when = {\"kind\": kind, \"at\": at}\n    if days is not None:\n        when[\"days\"] = list(days)\n    entry = {\"id\": job_id, \"source\": source, \"exclude\": list(exclude), \"when\": when}\n    entry.update(extra)\n    return entry\n\n\n# ------------------------------------------------------- R1 - R9: scheduling\n\ndef test_R1_duration_defaults_to_24_hours(tmp_path):\n    populate(tmp_path)\n    # Next trigger 2025-09-11T03:30Z is 23h30m after --now: inside the default 24h window.\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])\n    events = run_events(tmp_path, sched, \"2025-09-10T04:00:00Z\")\n    assert eligible_ids(events) == [\"j\"]\n\n\ndef test_R1_explicit_23_hours_excludes_trigger_23h30m_later(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])\n    events = run_events(tmp_path, sched, \"2025-09-10T04:00:00Z\", duration=23)\n    assert eligible_ids(events) == []\n\n\ndef test_R2_trigger_exactly_at_end_of_window_is_due(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])\n    events = run_events(tmp_path, sched, \"2025-09-10T02:30:00Z\", duration=1)\n    assert eligible_ids(events) == [\"j\"]\n\n\ndef test_R2_trigger_one_minute_past_end_is_not_due(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])\n    events = run_events(tmp_path, sched, \"2025-09-10T02:29:00Z\", duration=1)\n    assert eligible_ids(events) == []\n\n\ndef test_R3_zero_duration_triggers_at_exact_minute(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert eligible_ids(events) == [\"j\"]\n\n\n@pytest.mark.parametrize(\"now\", [\"2025-09-10T03:29:00Z\", \"2025-09-10T03:31:00Z\"])\ndef test_R3_zero_duration_other_minutes_not_due(tmp_path, now):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])\n    events = run_events(tmp_path, sched, now, duration=0)\n    assert eligible_ids(events) == []\n\n\ndef test_R4_timezone_defaults_to_utc(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])  # no timezone key\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    parsed = of(events, \"SCHEDULE_PARSED\")\n    assert len(parsed) == 1\n    assert parsed[0][\"timezone\"] == \"UTC\"\n    assert eligible_ids(events) == [\"j\"]\n\n\ndef test_R5_enabled_defaults_to_true(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(\n        tmp_path,\n        [job(\"no-key\", at=\"03:30\"), job(\"explicit\", at=\"03:30\", enabled=True)],\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert eligible_ids(events) == [\"explicit\", \"no-key\"]\n\n\ndef test_R6_disabled_job_is_never_due_and_emits_nothing(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(\n        tmp_path,\n        [job(\"off\", at=\"03:30\", enabled=False), job(\"on\", at=\"03:30\")],\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert eligible_ids(events) == [\"on\"]\n    assert [e for e in events if e.get(\"job_id\") == \"off\"] == []\n\n\ndef test_R7_seconds_are_ignored_on_now(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:59Z\", duration=0)\n    assert eligible_ids(events) == [\"j\"]\n\n\ndef test_R7_now_is_floored_not_rounded(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])\n    # Floored to 03:29, so the 03:30 trigger is outside a zero-length window.\n    events = run_events(tmp_path, sched, \"2025-09-10T03:29:59Z\", duration=0)\n    assert eligible_ids(events) == []\n\n\ndef test_R8_at_is_interpreted_in_schedule_timezone(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(\n        tmp_path, [job(\"j\", at=\"03:30\")], timezone=\"America/New_York\"\n    )\n    # 03:30 EDT on 2025-09-10 is 07:30Z.\n    events = run_events(tmp_path, sched, \"2025-09-10T07:30:00Z\", duration=0)\n    assert eligible_ids(events) == [\"j\"]\n    assert of(events, \"SCHEDULE_PARSED\")[0][\"timezone\"] == \"America/New_York\"\n\n    # 03:30Z is 23:30 the previous day in New York, so nothing is due.\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert eligible_ids(events) == []\n\n\ndef test_R9_trigger_before_now_is_not_due(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])\n    # The 03:30 trigger of this day is before now; the next one is 23h30m away.\n    events = run_events(tmp_path, sched, \"2025-09-10T04:00:00Z\", duration=1)\n    assert eligible_ids(events) == []\n\n\ndef test_R10_daily_triggers_on_every_day(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"03:30\")])\n    events = run_events(tmp_path, sched, \"2025-09-12T03:30:00Z\", duration=0)\n    assert eligible_ids(events) == [\"j\"]\n\n\ndef test_R11_weekly_day_names_are_case_insensitive(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(\n        tmp_path,\n        [\n            job(\"lower\", kind=\"weekly\", days=[\"wed\"]),\n            job(\"upper\", kind=\"weekly\", days=[\"WED\"]),\n        ],\n    )\n    # 2025-09-10 is a Wednesday.\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert eligible_ids(events) == [\"lower\", \"upper\"]\n\n\ndef test_R11_weekly_job_not_due_on_other_day(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(\n        tmp_path, [job(\"j\", kind=\"weekly\", days=[\"Mon\", \"Tue\"])]\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert eligible_ids(events) == []\n\n\ndef test_R12_once_triggers_at_exact_timestamp(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(\n        tmp_path, [job(\"one\", kind=\"once\", at=\"2025-09-10T03:30:00\")]\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert eligible_ids(events) == [\"one\"]\n    assert of(events, \"JOB_ELIGIBLE\")[0][\"kind\"] == \"once\"\n\n\ndef test_R12_once_timestamp_interpreted_in_schedule_timezone(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(\n        tmp_path,\n        [job(\"one\", kind=\"once\", at=\"2025-09-10T03:30:00\")],\n        timezone=\"America/New_York\",\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T07:30:00Z\", duration=0)\n    assert eligible_ids(events) == [\"one\"]\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert eligible_ids(events) == []\n\n\ndef test_R13_at_is_a_24_hour_clock(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"15:00\")])\n    events = run_events(tmp_path, sched, \"2025-09-10T15:00:00Z\", duration=0)\n    assert eligible_ids(events) == [\"j\"]\n    events = run_events(tmp_path, sched, \"2025-09-10T03:00:00Z\", duration=0)\n    assert eligible_ids(events) == []\n\n\n# --------------------------------------------- R14 - R18: exclusion rules\n\ndef test_R14_patterns_are_relative_to_source(tmp_path):\n    populate(tmp_path, [\"A/B/C/D.py\", \"A/B/E.bin\", \"A/I.py\"])\n    sched = write_schedule(\n        tmp_path, [job(\"sub\", source=\"mount://A/B\", exclude=[\"C/*\"])]\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    selected, excluded = outcome(events, \"sub\")\n    assert excluded == {\"C/D.py\": \"C/*\"}\n    assert selected == {\"E.bin\"}\n\n\ndef test_R15_star_matches_within_one_segment(tmp_path):\n    populate(tmp_path, [\"M.py\", \"A/I.py\"])\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[\"*.py\"])])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    selected, excluded = outcome(events, \"j\")\n    assert excluded == {\"M.py\": \"*.py\"}   # match\n    assert selected == {\"A/I.py\"}         # near-miss: '*' does not cross '/'\n\n\ndef test_R15_question_mark_matches_exactly_one_character(tmp_path):\n    populate(tmp_path, [\"M.py\", \"MM.py\"])\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[\"?.py\"])])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    selected, excluded = outcome(events, \"j\")\n    assert excluded == {\"M.py\": \"?.py\"}   # match\n    assert selected == {\"MM.py\"}          # near-miss: two characters\n\n\ndef test_R15_double_star_crosses_directories(tmp_path):\n    populate(tmp_path, [\"A/B/E.bin\", \"A/F/G.bin\", \"A/B/E.bin.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[\"**/*.bin\"])])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    selected, excluded = outcome(events, \"j\")\n    assert excluded == {\n        \"A/B/E.bin\": \"**/*.bin\",\n        \"A/F/G.bin\": \"**/*.bin\",\n    }\n    assert selected == {\"A/B/E.bin.txt\"}\n\n\ndef test_R15_double_star_directory_pattern_does_not_match_prefix_sibling(tmp_path):\n    populate(tmp_path, [\"tmp/deep/x.txt\", \"tmpdir/y.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[\"tmp/**\"])])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    selected, excluded = outcome(events, \"j\")\n    assert excluded == {\"tmp/deep/x.txt\": \"tmp/**\"}\n    assert selected == {\"tmpdir/y.txt\"}\n\n\ndef test_R15_character_class_matches_listed_characters(tmp_path):\n    populate(tmp_path, [\"a.txt\", \"b.txt\", \"c.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[\"[ab].txt\"])])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    selected, excluded = outcome(events, \"j\")\n    assert set(excluded) == {\"a.txt\", \"b.txt\"}\n    assert selected == {\"c.txt\"}\n\n\ndef test_R16_matching_is_case_sensitive(tmp_path):\n    populate(tmp_path, [\"M.py\", \"n.PY\"])\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[\"*.PY\"])])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    selected, excluded = outcome(events, \"j\")\n    assert excluded == {\"n.PY\": \"*.PY\"}\n    assert selected == {\"M.py\"}\n\n\ndef test_R17_any_matching_pattern_excludes_file(tmp_path):\n    populate(tmp_path, [\"x.bin\", \"k.md\", \"z.py\"])\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[\"*.py\", \"*.bin\"])])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    selected, excluded = outcome(events, \"j\")\n    assert set(excluded) == {\"x.bin\", \"z.py\"}\n    assert selected == {\"k.md\"}\n\n\ndef test_R18_excluded_pattern_is_first_match_in_list_order(tmp_path):\n    populate(tmp_path, [\"tmp/x.bin\"])\n    sched = write_schedule(\n        tmp_path,\n        [\n            job(\"forward\", exclude=[\"tmp/**\", \"**/*.bin\"]),\n            job(\"reverse\", exclude=[\"**/*.bin\", \"tmp/**\"]),\n        ],\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    _, forward = outcome(events, \"forward\")\n    _, reverse = outcome(events, \"reverse\")\n    assert forward == {\"tmp/x.bin\": \"tmp/**\"}\n    assert reverse == {\"tmp/x.bin\": \"**/*.bin\"}\n\n\n# ------------------------------------------- R19 - R22: order and structure\n\ndef test_R19_example2_jobs_run_sorted_by_id(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(\n        tmp_path,\n        [\n            job(\"zebra-job\", exclude=[]),\n            job(\"alpha-job\", exclude=[]),\n            job(\"beta-job\", exclude=[]),\n        ],\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert of(events, \"SCHEDULE_PARSED\")[0][\"jobs_total\"] == 3\n    assert started_ids(events) == [\"alpha-job\", \"beta-job\", \"zebra-job\"]\n\n\ndef test_R20_files_in_lexicographic_path_order(tmp_path):\n    populate(tmp_path, [\"b.txt\", \"a/z.txt\", \"a/b.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[])])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    file_paths = [e[\"path\"] for e in events if e[\"event\"].startswith(\"FILE_\")]\n    assert file_paths == sorted([\"b.txt\", \"a/z.txt\", \"a/b.txt\"])\n\n\ndef test_R21_job_event_sequence(tmp_path):\n    populate(tmp_path, EXAMPLE_TREE)\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[\"*.py\"])])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    seq = [\n        e for e in events if e.get(\"job_id\") == \"j\" and e[\"event\"] != \"JOB_ELIGIBLE\"\n    ]\n    names = [e[\"event\"] for e in seq]\n    assert names[0] == \"JOB_STARTED\"\n    assert names[-1] == \"JOB_COMPLETED\"\n    middle = names[1:-1]\n    assert len(middle) == len(EXAMPLE_TREE)\n    assert all(n.startswith(\"FILE_\") for n in middle)\n    done = of(events, \"JOB_COMPLETED\", \"j\")[0]\n    assert done[\"selected\"] + done[\"excluded\"] == len(EXAMPLE_TREE)\n    assert done[\"selected\"] == len(of(events, \"FILE_SELECTED\", \"j\"))\n    assert done[\"excluded\"] == len(of(events, \"FILE_EXCLUDED\", \"j\"))\n\n\ndef test_R22_schedule_parsed_is_first_and_emitted_once(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(\n        tmp_path, [job(\"j\", at=\"03:30\"), job(\"later\", at=\"12:00\")]\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert events[0][\"event\"] == \"SCHEDULE_PARSED\"\n    assert len(of(events, \"SCHEDULE_PARSED\")) == 1\n    assert eligible_ids(events) == [\"j\"]\n    assert [e for e in events if e.get(\"job_id\") == \"later\"] == []\n\n\ndef test_R22_empty_job_list_still_emits_schedule_parsed(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert len(events) == 1\n    assert events[0][\"event\"] == \"SCHEDULE_PARSED\"\n    assert events[0][\"jobs_total\"] == 0\n\n\n# ----------------------------------------------- R23 - R28: output format\n\ndef test_R23_compact_json_lines(tmp_path):\n    populate(tmp_path, EXAMPLE_TREE)\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[\"*.py\"])])\n    result = run_cli(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert result.stdout.endswith(\"\\n\")\n    for line in result.stdout[:-1].split(\"\\n\"):\n        json.loads(line)  # one JSON object per line\n        assert \": \" not in line, line\n        assert \", \" not in line, line\n\n\ndef test_R24_now_local_is_iso8601_with_offset(tmp_path):\n    populate(tmp_path)\n    sched_utc = write_schedule(tmp_path, [job(\"u\")], timezone=\"UTC\", name=\"utc.yaml\")\n    sched_ny = write_schedule(\n        tmp_path, [job(\"n\")], timezone=\"America/New_York\", name=\"ny.yaml\"\n    )\n    cases = [(sched_utc, \"2025-09-10T03:30:00Z\"), (sched_ny, \"2025-09-10T07:30:00Z\")]\n    for sched, now in cases:\n        events = run_events(tmp_path, sched, now, duration=0)\n        eligible = of(events, \"JOB_ELIGIBLE\")\n        assert len(eligible) == 1\n        assert NOW_LOCAL_RE.match(eligible[0][\"now_local\"]), eligible[0][\"now_local\"]\n\n\ndef test_R25_every_event_has_its_required_fields(tmp_path):\n    populate(tmp_path, EXAMPLE_TREE)\n    sched = write_schedule(tmp_path, [job(\"j\", exclude=[\"*.py\"])])\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert set(REQUIRED_FIELDS) <= {e[\"event\"] for e in events}\n    for e in events:\n        missing = REQUIRED_FIELDS[e[\"event\"]] - set(e)\n        assert not missing, f\"{e['event']} is missing {missing}\"\n    assert of(events, \"JOB_ELIGIBLE\")[0][\"kind\"] == \"daily\"\n\n\ndef test_R26_example1_relative_paths_and_first_match(tmp_path):\n    populate(tmp_path, EXAMPLE_TREE)\n    sched = write_schedule(\n        tmp_path,\n        [\n            job(\"job-root\", source=\"mount://\", exclude=[\"A/*\", \"*.py\", \"**/*.bin\"]),\n            job(\"job-subdir\", source=\"mount://A/B\", exclude=[\"*.py\", \"**/*.bin\"]),\n        ],\n        timezone=\"UTC\",\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=1)\n\n    parsed = of(events, \"SCHEDULE_PARSED\")\n    assert parsed[0][\"jobs_total\"] == 2\n    assert parsed[0][\"timezone\"] == \"UTC\"\n    assert eligible_ids(events) == [\"job-root\", \"job-subdir\"]\n\n    # job-root: paths are relative to the mount root.\n    root_selected, root_excluded = outcome(events, \"job-root\")\n    assert root_selected == {\"A/B/C/D.py\", \"A/F/H.py\", \"O.md\"}\n    assert root_excluded == {\n        \"A/B/E.bin\": \"**/*.bin\",\n        \"A/F/G.bin\": \"**/*.bin\",\n        \"A/I.py\": \"A/*\",\n        \"A/J.bin\": \"A/*\",\n        \"A/K.html\": \"A/*\",\n        \"A/L.md\": \"A/*\",\n        \"M.py\": \"*.py\",\n        \"N.py\": \"*.py\",\n    }\n    root_started = of(events, \"JOB_STARTED\", \"job-root\")[0]\n    assert root_started[\"exclude_count\"] == 3\n    root_done = of(events, \"JOB_COMPLETED\", \"job-root\")[0]\n    assert (root_done[\"selected\"], root_done[\"excluded\"]) == (3, 8)\n    root_paths = [\n        e[\"path\"]\n        for e in events\n        if e.get(\"job_id\") == \"job-root\" and e[\"event\"].startswith(\"FILE_\")\n    ]\n    assert root_paths == sorted(EXAMPLE_TREE)\n\n    # job-subdir: paths are relative to A/B.\n    sub_selected, sub_excluded = outcome(events, \"job-subdir\")\n    assert sub_selected == {\"C/D.py\"}\n    assert sub_excluded == {\"E.bin\": \"**/*.bin\"}\n    sub_started = of(events, \"JOB_STARTED\", \"job-subdir\")[0]\n    assert sub_started[\"exclude_count\"] == 2\n    sub_done = of(events, \"JOB_COMPLETED\", \"job-subdir\")[0]\n    assert (sub_done[\"selected\"], sub_done[\"excluded\"]) == (1, 1)\n\n\ndef test_R27_exclude_count_is_number_of_patterns(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(\n        tmp_path, [job(\"j\", exclude=[\"*.py\", \"*.bin\", \"tmp/**\"])]\n    )\n    events = run_events(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert of(events, \"JOB_STARTED\", \"j\")[0][\"exclude_count\"] == 3\n\n\ndef test_R28_now_with_numeric_offset_is_same_instant(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", at=\"07:30\")], timezone=\"UTC\")\n    # 09:30 at +02:00 is 07:30Z.\n    events = run_events(tmp_path, sched, \"2025-09-10T09:30:00+02:00\", duration=0)\n    assert eligible_ids(events) == [\"j\"]\n\n\n# ------------------------------------------- R29 - R33: inferred invalid input\n\ndef test_R29_missing_schedule_file_inferred(tmp_path):\n    populate(tmp_path)\n    result = run_cli(\n        tmp_path, tmp_path / \"does-not-exist.yaml\", \"2025-09-10T03:30:00Z\", duration=0\n    )\n    assert result.returncode != 0\n\n\ndef test_R30_missing_source_directory_inferred(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", source=\"mount://no-such-dir\")])\n    result = run_cli(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert result.returncode != 0\n\n\ndef test_R31_unknown_timezone_inferred(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\")], timezone=\"Not/A_Zone\")\n    result = run_cli(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert result.returncode != 0\n\n\ndef test_R32_unknown_kind_inferred(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\", kind=\"hourly\")])\n    result = run_cli(tmp_path, sched, \"2025-09-10T03:30:00Z\", duration=0)\n    assert result.returncode != 0\n\n\ndef test_R33_malformed_now_inferred(tmp_path):\n    populate(tmp_path)\n    sched = write_schedule(tmp_path, [job(\"j\")])\n    result = run_cli(tmp_path, sched, \"tomorrow-ish\", duration=0)\n    assert result.returncode != 0\n```\n\nUnspecified:\n\n- **Exit codes and error codes:** the spec names none. Success exit status is not asserted, and R29\u2013R33 only assert a nonzero exit, so they are marked `_inferred`.\n- **Error behaviour for invalid input:** whether a missing source directory, unknown timezone, unknown `kind`, or malformed `--now` fails at all (R29\u2013R33).\n- **Value of `now_local`:** in the examples `--now` and the trigger time are equal, so only the format is asserted. The offset value for non-UTC zones is also not asserted.\n- **`jobs_total` with disabled jobs:** only all-enabled and empty schedules are asserted, so it is unclear whether disabled jobs count.\n- **Zero-directory `**`:** whether `**/*.bin` matches a root-level `E.bin`. No test relies on it.\n- **Single `*` and `/`:** the non-crossing of `*` is inferred from \"`**` may cross `/`\". R15 asserts it, but the spec does not state it directly.\n- **Event ordering across jobs:** whether all `JOB_ELIGIBLE` events come before any `JOB_STARTED`, and whether `JOB_ELIGIBLE` precedes its own `JOB_STARTED`.\n- **Empty source:** the `JOB_COMPLETED` counts for a due job whose source has no files.\n- **Omitted fields:** defaults for `exclude`, `source`, and `--mount` when omitted, and any effect of `tags` or `destination`. The helper always sets `exclude`, `source`, and `--mount`.\n- **Tree contents:** whether hidden files, empty directories, and symlinks count as files. The tests use only plain files.\n- **Numeric edge cases:** fractional `--duration` values, and `once` timestamps with seconds or offsets. Only integer hours are used. R28 covers an offset on `--now` only.\n- **Sort comparisons:** whether ids and paths compare by code point or by locale. The tests avoid mixed case and the `.` versus `/` ambiguity.\n- **Output purity:** whether stdout may contain anything besides event lines. The tests assume it may not.\n- **Invalid `at` and `days` values:** a bad `at` for `once`, or an invalid day name in `days`, are not tested.",
+ "ttft_ms": 191745,
+ "type": "result",
+ "duration_ms": 225560,
+ "uuid": "650530ae-5ba5-4094-9d27-3611f4763b0d",
+ "ttft_stream_ms": 922,
+ "time_to_request_ms": 216,
+ "time_to_request_phases_ms": {
+  "other": 4,
+  "system_prompt": 24,
+  "resume_other": 0,
+  "process_user_input": 3,
+  "input_attachments": 11,
+  "input_hooks": 2,
+  "conversation_append": 1,
+  "tool_pool_refresh": 1,
+  "init_message": 11,
+  "init_frame_send": 3,
+  "engine_pickup": 1,
+  "loop_entry": 4,
+  "message_prep": 1,
+  "model_config_wait": 0,
+  "autocompact": 2,
+  "request_announcements": 5,
+  "query_setup": 0,
+  "model_gates": 41,
+  "tool_schema_build": 84,
+  "message_normalization": 1,
+  "client_creation": 13,
+  "request_build": 4
+ },
+ "turn_start_resume_kind": "none",
+ "process_turn_index": 0,
+ "time_to_request_loop_lag_ms": 23,
+ "time_to_request_cpu_ms": 516,
+ "time_to_request_major_faults": 9266,
+ "input_attachments_detail": {
+  "slowest_producer": "skill_listing",
+  "slowest_producer_ms": 4,
+  "cpu_ms": 15,
+  "major_faults": 397,
+  "setup_ms": 0,
+  "prompt_producers_ms": 0,
+  "ambient_start_ms": 4,
+  "ambient_wait_ms": 3,
+  "render_ms": 0,
+  "producers": 44,
+  "token_counts": 0
+ },
+ "tool_schema_build_detail": {
+  "betas_ms": 0,
+  "waits_ms": 77,
+  "placement_ms": 1,
+  "render_ms": 6,
+  "after_ms": 0,
+  "other_ms": 0,
+  "tools": 0,
+  "new_schemas": 0
+ },
+ "message_normalization_detail": {
+  "before_ms": 0,
+  "normalize_ms": 1,
+  "images_ms": 0,
+  "post_process_ms": 0,
+  "after_ms": 0,
+  "other_ms": 0,
+  "messages": 8,
+  "wire_messages": 2
+ },
+ "request_build_detail": {
+  "records_ms": 0,
+  "system_ms": 1,
+  "headers_ms": 0,
+  "cache_break_record_ms": 1,
+  "plans_ms": 1,
+  "retry_setup_ms": 0,
+  "sent_build_ms": 1,
+  "record_attempt_ms": 0,
+  "other_ms": 0,
+  "sent_build_safety_context_ms": 0,
+  "sent_build_cache_breakpoints_ms": 0,
+  "sent_build_surrogate_scan_ms": 1
+ },
+ "first_content_frame_ms": 922,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-23T12:41:59.449Z",
+ "elapsedSeconds": 226.3
+}

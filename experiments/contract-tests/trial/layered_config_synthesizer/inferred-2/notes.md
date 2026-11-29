@@ -1,0 +1,16 @@
+Unspecified:
+- Whether `defaults.yaml` values override `base.yaml` values. R17 makes defaults a merge layer, but R22 ("only fill gaps") and Example 1 (no `resources.profile` in its output) point the other way. I only assert precedence pairs that do not depend on this.
+- Whether a top-level empty document (zero-byte or `null` `base.yaml`/`run.yaml`/`defaults.yaml`) is a null layer, ignored, or an error. R15 covers only empty nested values.
+- Warning line format. The Validation section says `CONFLICT <json-pointer> <description>`; the Outputs section says `CONFLICT <pointer> <loser> -> <winner>`. I used the Outputs format.
+- Example 1 records a `CONFLICT` for an `optimizer` string-to-string overwrite, which R23 says is silent. I tested R23 and did not assert the example's warning.
+- Duplicate `--out`: the INVALID_INPUT row names it, but R2 says the last occurrence wins. I followed the specific row (R41).
+- `warnings.txt` with no warnings: Validation says "trailing newline, no text"; Outputs says "zero bytes acceptable". I accept either.
+- Error codes for non-string `experiment_name`, non-object `training`, and `resources` with neither `accelerators` nor `profile`. I assert only exit 1. The blank-name `INVALID_VALUE` test is tagged `_inferred` because the spec only says "other scalar constraint violations".
+- Whether a non-object `flags.json` should be `INVALID_STRUCTURE` (as tested, using `[]`) or `PARSE_ERROR`.
+- Missing or zero-byte `env.list`, and zero-byte `base.yaml`/`defaults.yaml`. Not tested.
+- Whether a failed run always leaves `out/` empty. Only Example 2 (R40) asserts this.
+- Whether `defaults.yaml` can inject top-level keys other than `resources`, such as `experiment_name`. Not tested.
+- Whether a leading bare word is treated as an unknown subcommand. I assumed so (R4).
+- JSON-pointer escaping for keys containing `/` or `~`; which error wins when several are present; whether integral floats like `8.0` count as positive integers; whether a null-over-object overwrite produces a warning. Not tested.
+- Pattern rules: the spec has no regex or pattern rules beyond the warning-line format, so no metacharacter tests were written.
+- Message wording and stdout content are not asserted.

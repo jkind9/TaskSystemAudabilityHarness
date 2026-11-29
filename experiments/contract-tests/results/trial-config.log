@@ -1,0 +1,9 @@
+layered_config_synthesizer baseline-1: 200.3s out=52182 suite=yes
+layered_config_synthesizer procedure-1: 274.2s out=72335 suite=yes
+layered_config_synthesizer inferred-1: 250.5s out=64713 suite=yes
+layered_config_synthesizer baseline-2: 181.3s out=47712 suite=yes
+layered_config_synthesizer procedure-2: 251.2s out=65856 suite=yes
+layered_config_synthesizer inferred-2: 306.5s out=80275 suite=yes
+layered_config_synthesizer baseline-3: 205.1s out=53892 suite=yes
+layered_config_synthesizer procedure-3: 241.6s out=62845 suite=yes
+layered_config_synthesizer inferred-3: 236.9s out=61358 suite=yes

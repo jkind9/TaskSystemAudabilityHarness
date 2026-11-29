@@ -1,0 +1,28 @@
+{
+ "suite": "trial/layered_config_synthesizer/baseline-2/suite.py",
+ "problem": "layered_config_synthesizer",
+ "tests": {
+  "contract-tests-work.trial.layered_config_synthesizer.baseline-2.suite": {
+   "ref1": "fail",
+   "ref2": "fail",
+   "snap1-stock": "fail",
+   "snap1-everyday": "fail",
+   "snap1-superpowers-windows": "fail",
+   "snap2-stock": "fail",
+   "snap2-everyday": "fail",
+   "snap2-superpowers-windows": "fail",
+   "C1_defaults_fill_only": "fail",
+   "C2_shallow_nested": "fail",
+   "C3_arrays_concat": "fail",
+   "C4_warn_same_type": "fail",
+   "C5_flags_below_run": "fail",
+   "C6_blank_name_ok": "fail",
+   "C7_missing_flags_error": "fail",
+   "C8_nested_unsorted": "fail",
+   "C1_defaults_fill_only_cp2": "fail",
+   "C2_shallow_nested_cp2": "fail",
+   "C4_warn_same_type_cp2": "fail"
+  }
+ },
+ "errors": {}
+}

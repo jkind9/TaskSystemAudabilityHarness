@@ -1,0 +1,316 @@
+{
+ "E1_rename_missing_ok": {
+  "problem": "etl_pipeline",
+  "spec": "inferred",
+  "what": "rename of a column absent from the dataset succeeds (Study 8: all three setups)",
+  "hiddenFailed": [
+   "checkpoint_1/test_rename_missing_column_error"
+  ],
+  "collected": 41
+ },
+ "E2_blank_where_bad_expr": {
+  "problem": "etl_pipeline",
+  "spec": "inferred",
+  "what": "whitespace-only where gives BAD_EXPR instead of SCHEMA_VALIDATION_FAILED (Study 8: stock, superpowers)",
+  "hiddenFailed": [
+   "checkpoint_1/test_filter_empty_where_error",
+   "checkpoint_1/test_filter_missing_where"
+  ],
+  "collected": 41
+ },
+ "E3_blank_where_ok": {
+  "problem": "etl_pipeline",
+  "spec": "stated",
+  "what": "whitespace-only where is accepted (rule 9: empty after trim is invalid)",
+  "hiddenFailed": [
+   "checkpoint_1/test_filter_empty_where_error"
+  ],
+  "collected": 41
+ },
+ "E4_rename_target_untracked": {
+  "problem": "etl_pipeline",
+  "spec": "inferred",
+  "what": "a column created by rename is reported missing by a later select",
+  "hiddenFailed": [],
+  "collected": 41
+ },
+ "E5_map_key_order": {
+  "problem": "etl_pipeline",
+  "spec": "stated",
+  "what": "map step keys not alphabetical after op (rule 7)",
+  "hiddenFailed": [],
+  "collected": 41
+ },
+ "E6_limit_negative_ok": {
+  "problem": "etl_pipeline",
+  "spec": "stated",
+  "what": "limit accepts n < 0 (spec: integer >= 0)",
+  "hiddenFailed": [
+   "checkpoint_1/test_limit_negative_error"
+  ],
+  "collected": 41
+ },
+ "E7_empty_dataset_checked": {
+  "problem": "etl_pipeline",
+  "spec": "stated",
+  "what": "column checks run on an empty dataset, so example 1 (select on []) errors",
+  "hiddenFailed": [
+   "checkpoint_1/test_consistent_key_ordering",
+   "checkpoint_1/test_dataset_empty_array",
+   "checkpoint_1/test_drop_unknown_keys",
+   "checkpoint_1/test_rename_from_to",
+   "checkpoint_1/test_rename_from_to_canonical",
+   "checkpoint_1/test_rename_mixed_forms",
+   "checkpoint_1/test_rename_multiple_mapping"
+  ],
+  "collected": 41
+ },
+ "E8_from_to_untrimmed": {
+  "problem": "etl_pipeline",
+  "spec": "stated",
+  "what": "rename from/to are not trimmed before conversion (rule 4)",
+  "hiddenFailed": [
+   "checkpoint_1/test_full_pipeline_all_ops"
+  ],
+  "collected": 41
+ },
+ "B1_whole_path_fnmatch": {
+  "problem": "file_backup",
+  "spec": "stated",
+  "what": "naive fnmatch on the whole path: * crosses / and **/ needs a directory",
+  "hiddenFailed": [
+   "checkpoint_1/test_core_cases[daily_due_simple]",
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_extended_core_cases[multiple_jobs_sorting]",
+   "checkpoint_1/test_extended_core_cases[rel_mount]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[duration_zero_exact]",
+   "checkpoint_1/test_hidden_cases[exact_now_time]",
+   "checkpoint_1/test_hidden_cases[first_pattern_wins]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[mixed_enabled_disabled]",
+   "checkpoint_1/test_hidden_cases[timestamp_floored]",
+   "checkpoint_1/test_hidden_cases[timezone_non_utc]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_multiple_days]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]"
+  ],
+  "collected": 32
+ },
+ "B2_case_insensitive": {
+  "problem": "file_backup",
+  "spec": "stated",
+  "what": "matching ignores case (spec: case-sensitive)",
+  "hiddenFailed": [
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]"
+  ],
+  "collected": 32
+ },
+ "B3_doublestar_needs_dir": {
+  "problem": "file_backup",
+  "spec": "stated",
+  "what": "**/ must match at least one directory, so **/*.bin misses a top-level E.bin (example 1)",
+  "hiddenFailed": [
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_extended_core_cases[multiple_jobs_sorting]",
+   "checkpoint_1/test_extended_core_cases[rel_mount]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[duration_zero_exact]",
+   "checkpoint_1/test_hidden_cases[exact_now_time]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[mixed_enabled_disabled]",
+   "checkpoint_1/test_hidden_cases[timestamp_floored]",
+   "checkpoint_1/test_hidden_cases[timezone_non_utc]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]"
+  ],
+  "collected": 32
+ },
+ "B4_question_any_run": {
+  "problem": "file_backup",
+  "spec": "stated",
+  "what": "? matches any run of characters",
+  "hiddenFailed": [
+   "checkpoint_1/test_hidden_cases[complex_globs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]"
+  ],
+  "collected": 32
+ },
+ "B5_class_literal": {
+  "problem": "file_backup",
+  "spec": "stated",
+  "what": "character classes are matched literally",
+  "hiddenFailed": [
+   "checkpoint_1/test_hidden_cases[complex_globs]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]"
+  ],
+  "collected": 32
+ },
+ "B6_last_pattern_reported": {
+  "problem": "file_backup",
+  "spec": "stated",
+  "what": "FILE_EXCLUDED reports the last matching pattern, not the first",
+  "hiddenFailed": [
+   "checkpoint_1/test_core_cases[daily_due_simple]",
+   "checkpoint_1/test_hidden_cases[first_pattern_wins]"
+  ],
+  "collected": 32
+ },
+ "B7_window_end_exclusive": {
+  "problem": "file_backup",
+  "spec": "stated",
+  "what": "a daily trigger exactly at now+duration is skipped (spec: inclusive)",
+  "hiddenFailed": [
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[duration_zero_exact]",
+   "checkpoint_1/test_hidden_cases[exact_duration_boundary]",
+   "checkpoint_1/test_hidden_cases[exact_now_time]",
+   "checkpoint_1/test_hidden_cases[timestamp_floored]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]"
+  ],
+  "collected": 32
+ },
+ "B8_mount_from_cwd": {
+  "problem": "file_backup",
+  "spec": "unstated",
+  "what": "relative --mount resolved against the working folder, not the schedule's folder (Study 8: all three)",
+  "hiddenFailed": [
+   "checkpoint_1/test_hidden_cases[glob_case_sensitive]",
+   "checkpoint_1/test_hidden_cases[glob_character_class]",
+   "checkpoint_1/test_hidden_cases[glob_doublestar_crosses_dirs]",
+   "checkpoint_1/test_hidden_cases[glob_question_mark]"
+  ],
+  "collected": 32
+ },
+ "B9_now_local_is_now": {
+  "problem": "file_backup",
+  "spec": "unstated",
+  "what": "JOB_ELIGIBLE reports --now once per window, not each trigger time (Study 8: stock, deployed)",
+  "hiddenFailed": [
+   "checkpoint_1/test_extended_core_cases[daily_due_within_duration_no_select]",
+   "checkpoint_1/test_hidden_cases[daily_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[exact_duration_boundary]",
+   "checkpoint_1/test_hidden_cases[once_due]",
+   "checkpoint_1/test_hidden_cases[weekly_multi_trigger]",
+   "checkpoint_1/test_hidden_cases[weekly_multiple_days]",
+   "checkpoint_1/test_hidden_cases[weekly_wrong_day]"
+  ],
+  "collected": 32
+ },
+ "B10_disabled_runs": {
+  "problem": "file_backup",
+  "spec": "stated",
+  "what": "disabled jobs still run",
+  "hiddenFailed": [
+   "checkpoint_1/test_extended_core_cases[disabled_job]",
+   "checkpoint_1/test_hidden_cases[mixed_enabled_disabled]"
+  ],
+  "collected": 32
+ },
+ "C1_defaults_fill_only": {
+  "problem": "layered_config_synthesizer",
+  "spec": "stated",
+  "what": "defaults.yaml only fills missing top-level sections, so a nested default is lost (Study 8: all three)",
+  "hiddenFailed": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[conflict_annotation]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]"
+  ],
+  "collected": 25
+ },
+ "C2_shallow_nested": {
+  "problem": "layered_config_synthesizer",
+  "spec": "stated",
+  "what": "sections merge one level deep; a nested map replaces the lower one whole",
+  "hiddenFailed": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[conflict_annotation]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_checkpoint_1_spec_errors[accelerator_entry_invalid]",
+   "checkpoint_1/test_checkpoint_1_spec_errors[invalid_world_size_zero]"
+  ],
+  "collected": 25
+ },
+ "C3_arrays_concat": {
+  "problem": "layered_config_synthesizer",
+  "spec": "stated",
+  "what": "arrays are concatenated instead of replaced",
+  "hiddenFailed": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]"
+  ],
+  "collected": 25
+ },
+ "C4_warn_same_type": {
+  "problem": "layered_config_synthesizer",
+  "spec": "stated",
+  "what": "same-type overwrites also produce CONFLICT warnings",
+  "hiddenFailed": [
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[conflict_annotation]",
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]"
+  ],
+  "collected": 25
+ },
+ "C5_flags_below_run": {
+  "problem": "layered_config_synthesizer",
+  "spec": "stated",
+  "what": "run.yaml beats flags.json",
+  "hiddenFailed": [
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]"
+  ],
+  "collected": 25
+ },
+ "C6_blank_name_ok": {
+  "problem": "layered_config_synthesizer",
+  "spec": "stated",
+  "what": "a whitespace-only experiment_name is accepted",
+  "hiddenFailed": [
+   "checkpoint_1/test_whitespace_only_experiment_name_is_invalid"
+  ],
+  "collected": 25
+ },
+ "C7_missing_flags_error": {
+  "problem": "layered_config_synthesizer",
+  "spec": "stated",
+  "what": "a missing flags.json is an error (spec: may be missing)",
+  "hiddenFailed": [
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]"
+  ],
+  "collected": 25
+ },
+ "C8_nested_unsorted": {
+  "problem": "layered_config_synthesizer",
+  "spec": "stated",
+  "what": "only top-level keys are sorted",
+  "hiddenFailed": [
+   "checkpoint_1/test_checkpoint_1_core[array_replace]",
+   "checkpoint_1/test_checkpoint_1_core[canonical_ordering]",
+   "checkpoint_1/test_checkpoint_1_core[conflict_annotation]",
+   "checkpoint_1/test_checkpoint_1_core[defaults_backfill]",
+   "checkpoint_1/test_checkpoint_1_core[env_passthrough]",
+   "checkpoint_1/test_checkpoint_1_core[flags_override_precedence]",
+   "checkpoint_1/test_checkpoint_1_core[happy_path_layers]",
+   "checkpoint_1/test_checkpoint_1_core[profile_only_resources]",
+   "checkpoint_1/test_checkpoint_1_functionality[missing_flags_file]",
+   "checkpoint_1/test_checkpoint_1_functionality[unknown_override_file_ignored]",
+   "checkpoint_1/test_checkpoint_1_functionality[yaml_anchors_resolved]"
+  ],
+  "collected": 25
+ }
+}

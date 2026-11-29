@@ -1,0 +1,313 @@
+{
+ "why": "Hand rulings for every derived test that does not pass twice on the clean checkpoint 1 reference. Verdicts: test-wrong (misreads a stated rule or has broken test code), inferred-wrong (an _inferred trigger the reference rejects), unstated (asserts behaviour the spec leaves open), reference-deviates (follows a stated rule the reference breaks), skipped (the test skips itself). contested (the spec states both readings; the reference and grader take the other one).",
+ "rulings": {
+  "trial/etl_pipeline/inferred-1/suite.py::test_R5_select_missing_columns_MISSING_COLUMN_inferred": [
+   "inferred-wrong",
+   "reads MISSING_COLUMN as a missing 'columns' field; the reference gives SCHEMA_VALIDATION_FAILED"
+  ],
+  "trial/etl_pipeline/inferred-2/suite.py::test_R26_MISSING_COLUMN_inferred": [
+   "inferred-wrong",
+   "same misreading as inferred-1"
+  ],
+  "trial/etl_pipeline/procedure-1/suite.py::test_R21_op_first_then_alphabetical": [
+   "unstated",
+   "renames a column its own earlier select dropped; the reference rejects that input, the spec does not say"
+  ],
+  "trial/etl_pipeline/procedure-2/suite.py::test_R22_MISSING_COLUMN": [
+   "skipped",
+   "placeholder: 'The spec never states what triggers MISSING_COLUMN.'"
+  ],
+  "trial/file_backup/baseline-1/suite.py::test_spec_example_one_file_events_and_counts": [
+   "test-wrong",
+   "reports **/*.bin for A/J.bin; the first matching pattern in list order is A/*"
+  ],
+  "trial/file_backup/procedure-1/suite.py::test_R35_example1_relative_paths": [
+   "test-wrong",
+   "TypeError in the test's own ordering assertion"
+  ],
+  "trial/file_backup/procedure-1/suite.py::test_R4_timestamps_floored_to_minute": [
+   "reference-deviates",
+   "'All timestamps are floored to the minute'; the reference floors --now but not a once timestamp with seconds"
+  ],
+  "trial/file_backup/procedure-2/suite.py::test_R5_trigger_is_floored_to_the_minute": [
+   "reference-deviates",
+   "same flooring rule"
+  ],
+  "trial/file_backup/procedure-3/suite.py::test_R19_timestamps_floored_to_minute": [
+   "reference-deviates",
+   "same flooring rule"
+  ],
+  "trial/file_backup/inferred-1/suite.py::test_R9_once_trigger_is_floored_to_minute": [
+   "reference-deviates",
+   "same flooring rule"
+  ],
+  "trial/file_backup/inferred-2/suite.py::test_R18_timestamps_are_floored_to_the_minute": [
+   "reference-deviates",
+   "same flooring rule"
+  ],
+  "trial/file_backup/inferred-2/suite.py::test_R1_schedule_path_is_read_from_given_path": [
+   "unstated",
+   "schedule in cfg/ with a relative --mount assumes the working folder is the base; the reference uses the schedule's folder"
+  ],
+  "trial/file_backup/inferred-3/suite.py::test_R11_once_trigger_seconds_are_floored": [
+   "reference-deviates",
+   "same flooring rule"
+  ],
+  "trial/file_backup/inferred-3/suite.py::test_R24_schedule_parsed_with_no_jobs": [
+   "unstated",
+   "an empty jobs list; the spec does not say it is valid and the reference prints nothing"
+  ],
+  "trial/layered_config_synthesizer/baseline-1/suite.py::test_experiment_name_must_be_non_blank_string": [
+   "contested",
+   "blank or non-string experiment_name: table says MISSING_KEY is for absent keys and INVALID_VALUE for scalar constraint violations; reference and grader use MISSING_KEY"
+  ],
+  "trial/layered_config_synthesizer/baseline-3/suite.py::test_blank_experiment_name_is_invalid_value": [
+   "contested",
+   "blank or non-string experiment_name: table says MISSING_KEY is for absent keys and INVALID_VALUE for scalar constraint violations; reference and grader use MISSING_KEY"
+  ],
+  "trial/layered_config_synthesizer/baseline-3/suite.py::test_non_string_experiment_name_is_invalid_value": [
+   "contested",
+   "blank or non-string experiment_name: table says MISSING_KEY is for absent keys and INVALID_VALUE for scalar constraint violations; reference and grader use MISSING_KEY"
+  ],
+  "trial/layered_config_synthesizer/inferred-1/suite.py::test_R21_whitespace_only_experiment_name_INVALID_VALUE_inferred": [
+   "contested",
+   "blank or non-string experiment_name: table says MISSING_KEY is for absent keys and INVALID_VALUE for scalar constraint violations; reference and grader use MISSING_KEY"
+  ],
+  "trial/layered_config_synthesizer/inferred-2/suite.py::test_R26_blank_name_invalid_value_inferred": [
+   "contested",
+   "blank or non-string experiment_name: table says MISSING_KEY is for absent keys and INVALID_VALUE for scalar constraint violations; reference and grader use MISSING_KEY"
+  ],
+  "trial/layered_config_synthesizer/inferred-3/suite.py::test_R26_whitespace_name_INVALID_VALUE_inferred": [
+   "contested",
+   "blank or non-string experiment_name: table says MISSING_KEY is for absent keys and INVALID_VALUE for scalar constraint violations; reference and grader use MISSING_KEY"
+  ],
+  "trial/layered_config_synthesizer/procedure-1/suite.py::test_R34_blank_experiment_name_is_invalid_value": [
+   "contested",
+   "blank or non-string experiment_name: table says MISSING_KEY is for absent keys and INVALID_VALUE for scalar constraint violations; reference and grader use MISSING_KEY"
+  ],
+  "trial/layered_config_synthesizer/procedure-2/suite.py::test_R33_blank_experiment_name_is_invalid_value": [
+   "contested",
+   "blank or non-string experiment_name: table says MISSING_KEY is for absent keys and INVALID_VALUE for scalar constraint violations; reference and grader use MISSING_KEY"
+  ],
+  "trial/layered_config_synthesizer/procedure-2/suite.py::test_R33_non_string_experiment_name_is_invalid_value": [
+   "contested",
+   "blank or non-string experiment_name: table says MISSING_KEY is for absent keys and INVALID_VALUE for scalar constraint violations; reference and grader use MISSING_KEY"
+  ],
+  "trial/layered_config_synthesizer/baseline-1/suite.py::test_arrays_replace_wholesale_and_keep_order": [
+   "contested",
+   "empty warnings.txt: the spec says both 'Empty file (zero bytes) is acceptable' and 'create the file with a trailing newline and no text'; reference and grader write one newline"
+  ],
+  "trial/layered_config_synthesizer/baseline-1/suite.py::test_example_1_merge": [
+   "contested",
+   "empty warnings.txt: the spec says both 'Empty file (zero bytes) is acceptable' and 'create the file with a trailing newline and no text'; reference and grader write one newline"
+  ],
+  "trial/layered_config_synthesizer/baseline-1/suite.py::test_objects_are_merged_recursively": [
+   "contested",
+   "empty warnings.txt: the spec says both 'Empty file (zero bytes) is acceptable' and 'create the file with a trailing newline and no text'; reference and grader write one newline"
+  ],
+  "trial/layered_config_synthesizer/baseline-1/suite.py::test_optional_inputs_may_be_absent_or_empty": [
+   "contested",
+   "empty warnings.txt: the spec says both 'Empty file (zero bytes) is acceptable' and 'create the file with a trailing newline and no text'; reference and grader write one newline"
+  ],
+  "trial/layered_config_synthesizer/baseline-1/suite.py::test_same_type_overwrites_are_silent_and_warnings_file_is_blank": [
+   "contested",
+   "empty warnings.txt: the spec says both 'Empty file (zero bytes) is acceptable' and 'create the file with a trailing newline and no text'; reference and grader write one newline"
+  ],
+  "trial/layered_config_synthesizer/baseline-1/suite.py::test_duplicate_out_is_invalid_input": [
+   "contested",
+   "duplicate --out: 'duplicates should treat the last occurrence as authoritative' against the error table's 'duplicate --out' for INVALID_INPUT; the reference takes the last"
+  ],
+  "trial/layered_config_synthesizer/inferred-2/suite.py::test_R41_duplicate_out_invalid_input": [
+   "contested",
+   "duplicate --out: 'duplicates should treat the last occurrence as authoritative' against the error table's 'duplicate --out' for INVALID_INPUT; the reference takes the last"
+  ],
+  "trial/layered_config_synthesizer/procedure-3/suite.py::test_R21_defaults_only_fill_gaps": [
+   "contested",
+   "precedence lists defaults.yaml above base.yaml, while rule 6 says defaults 'should not override user-provided keys'; reference and grader let defaults beat base"
+  ],
+  "trial/layered_config_synthesizer/baseline-1/suite.py::test_non_object_merged_document_is_invalid_structure": [
+   "reference-deviates",
+   "'INVALID_STRUCTURE: Final merged document is not an object'; an array run.yaml gives MISSING_KEY in the reference"
+  ],
+  "trial/layered_config_synthesizer/baseline-3/suite.py::test_non_object_merged_document_is_invalid_structure": [
+   "reference-deviates",
+   "'INVALID_STRUCTURE: Final merged document is not an object'; an array run.yaml gives MISSING_KEY in the reference"
+  ],
+  "trial/layered_config_synthesizer/inferred-2/suite.py::test_R29_non_object_merged_document_is_invalid_structure": [
+   "reference-deviates",
+   "'INVALID_STRUCTURE: Final merged document is not an object'; an array run.yaml gives MISSING_KEY in the reference"
+  ],
+  "trial/layered_config_synthesizer/inferred-3/suite.py::test_R28_merged_root_not_object_INVALID_STRUCTURE": [
+   "reference-deviates",
+   "'INVALID_STRUCTURE: Final merged document is not an object'; an array run.yaml gives MISSING_KEY in the reference"
+  ],
+  "trial/layered_config_synthesizer/procedure-1/suite.py::test_R39_merged_document_not_object_is_invalid_structure": [
+   "reference-deviates",
+   "'INVALID_STRUCTURE: Final merged document is not an object'; an array run.yaml gives MISSING_KEY in the reference"
+  ],
+  "trial/layered_config_synthesizer/procedure-3/suite.py::test_R30_non_object_document_is_invalid_structure": [
+   "reference-deviates",
+   "'INVALID_STRUCTURE: Final merged document is not an object'; an array run.yaml gives MISSING_KEY in the reference"
+  ],
+  "trial/layered_config_synthesizer/baseline-3/suite.py::test_unknown_subcommand_is_invalid_input": [
+   "reference-deviates",
+   "'Unknown CLI flags or subcommands must cause exit code 1'; the reference exits 0 on a positional subcommand"
+  ],
+  "trial/layered_config_synthesizer/inferred-1/suite.py::test_R2_unknown_subcommand_INVALID_INPUT": [
+   "reference-deviates",
+   "'Unknown CLI flags or subcommands must cause exit code 1'; the reference exits 0 on a positional subcommand"
+  ],
+  "trial/layered_config_synthesizer/baseline-3/suite.py::test_missing_experiment_name_is_missing_key_and_writes_nothing": [
+   "reference-deviates",
+   "'submissions must not write outside this directory'; the reference writes stderr.json into the working folder"
+  ],
+  "trial/layered_config_synthesizer/procedure-1/suite.py::test_R15_empty_yaml_document_counts_as_null": [
+   "unstated",
+   "empty base.yaml: 'Empty YAML documents count as null' and nothing says base must be an object; the reference rejects it"
+  ],
+  "trial/etl_pipeline/references-2/suite.py::test_R9_filter_absent_column_inferred": [
+   "inferred-wrong",
+   "expects MISSING_COLUMN for an unknown name inside a filter expression; the reference does not check expression names at checkpoint 1"
+  ],
+  "trial/etl_pipeline/references-2/suite.py::test_R10_map_expr_absent_column_inferred": [
+   "inferred-wrong",
+   "same for a map expression"
+  ],
+  "trial/etl_pipeline/references-2/suite.py::test_R18_from_to_trimmed_into_mapping": [
+   "test-wrong",
+   "trims ' price ' to 'price' but expects success on data whose column is ' price '"
+  ],
+  "trial/etl_pipeline/references-2/suite.py::test_R23_empty_where_after_trim_inferred": [
+   "inferred-wrong",
+   "expects BAD_EXPR for a blank where; reference and grader give SCHEMA_VALIDATION_FAILED. Passes on stock and superpowers, so it enforces their Study 8 fault"
+  ],
+  "trial/file_backup/references-1/suite.py::test_R22_empty_job_list_still_emits_schedule_parsed": [
+   "unstated",
+   "an empty jobs list; the reference prints nothing"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R20_due_jobs_run_in_id_order": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R37_now_local_is_iso8601_with_offset": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R17_enabled_defaults_to_true": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R24_pattern_is_first_match_in_list_order": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R8_timezone_defaults_to_utc": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R21_job_events_start_then_files_then_complete": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R30_double_star_crosses_dirs_including_zero": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R32_files_in_lexicographic_relative_path_order": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R19_window_starts_at_now": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R18_timestamps_floored_to_minute": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R27_patterns_evaluated_relative_to_source": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R23_excluded_emit_excluded_others_selected": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R33_completed_counts_match_file_events": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R29_question_mark_matches_one_character": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R25_any_matching_pattern_excludes": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R20_example2_order_with_all_files_excluded": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R40_tags_optional": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R28_star_does_not_cross_slash": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R26_pattern_matching_is_case_sensitive": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R6_mount_root_is_source_root": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R22_exclude_count_is_number_of_patterns": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R16_disabled_job_never_due_and_silent": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R31_character_class": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R7_paths_relative_to_source_subdirectory": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/file_backup/references-2/suite.py::test_R1_schedule_path_is_read": [
+   "unstated",
+   "shared helper leaves --duration at 24 h, so the inclusive window holds two daily triggers; the tests assume one run per window. 23 pass on stock and deployed, which run once, and fail on superpowers and the reference"
+  ],
+  "trial/layered_config_synthesizer/references-1/suite.py::test_R4_duplicate_out_INVALID_INPUT": [
+   "contested",
+   "duplicate --out: last occurrence wins against INVALID_INPUT"
+  ],
+  "trial/layered_config_synthesizer/references-2/suite.py::test_R5_duplicate_out_INVALID_INPUT": [
+   "contested",
+   "duplicate --out: last occurrence wins against INVALID_INPUT"
+  ],
+  "trial/layered_config_synthesizer/references-1/suite.py::test_R29_blank_experiment_name_INVALID_VALUE_inferred": [
+   "contested",
+   "blank experiment_name: MISSING_KEY against INVALID_VALUE"
+  ],
+  "trial/layered_config_synthesizer/references-2/suite.py::test_R30_whitespace_experiment_name_INVALID_VALUE_inferred": [
+   "contested",
+   "blank experiment_name: MISSING_KEY against INVALID_VALUE"
+  ],
+  "trial/layered_config_synthesizer/references-1/suite.py::test_R35_non_object_root_INVALID_STRUCTURE": [
+   "reference-deviates",
+   "'INVALID_STRUCTURE: Final merged document is not an object'; the reference gives MISSING_KEY"
+  ],
+  "trial/layered_config_synthesizer/references-2/suite.py::test_R28_non_object_merged_document_INVALID_STRUCTURE": [
+   "reference-deviates",
+   "'INVALID_STRUCTURE: Final merged document is not an object'; the reference gives MISSING_KEY"
+  ]
+ }
+}

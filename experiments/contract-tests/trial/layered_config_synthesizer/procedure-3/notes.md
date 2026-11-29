@@ -1,0 +1,17 @@
+Unspecified:
+- The error code for a non-string or blank `experiment_name` (R27) is not named. The tests assert only exit 1 and a valid envelope.
+- The error code when `resources` has neither `accelerators` nor `profile` (R29) is not named. The test asserts only exit 1.
+- The error code when `training` is a scalar rather than an object (R28) is not named. The test asserts only exit 1.
+- Whether a boolean counts as a positive integer for `world_size` or `count` is not stated. Not tested.
+- Duplicate `--out` is listed under INVALID_INPUT, but the spec also says duplicate flags are last-wins. Not asserted.
+- With no warnings, the spec allows zero bytes and also says "a trailing newline and no text." The R35 test accepts either form.
+- The order of warning lines when there are several conflicts is not stated. The tests check membership only.
+- The effect of an empty `base.yaml` or `defaults.yaml` is not specified. Only an empty `run.yaml` is exercised, and only to confirm it is not a PARSE_ERROR.
+- Whether `env.list` values appear in the output is left open ("may ignore"). Only acceptance is tested. Behaviour when `env.list` is missing is not specified.
+- A `flags.json` that parses but is not an object (array or scalar) has no specified code. Not tested.
+- Whether a `null` value that replaces a typed value counts as a type conflict for warnings or structure is not stated. Not tested.
+- For a value overwritten after several earlier layers, the spec does not say which source is named as the loser. The tests cover only single-prior-source cases.
+- The JSON pointer escaping (`/` becomes `~1`) assumes RFC 6901. The spec says only "json-pointer".
+- The validity of an empty `accelerators: []` and of a non-string `profile` is not stated. Not tested.
+- Whether unknown keys under `training` are kept is inferred from "remain as-is" in the spec. R33 depends on that inference.
+- Exact error message wording is not specified and is not asserted.

@@ -1,0 +1,22 @@
+Unspecified:
+
+- **Error code for a blank or empty `experiment_name`:** the spec does not name one. The test asserts `INVALID_VALUE`, inferred from the table's "other scalar constraint violations".
+- **Error code when `resources` has neither `accelerators` nor `profile`:** not named. The test only requires exit 1 and a recognised code.
+- **Duplicate `--out`:** the spec says the last duplicate wins, but its error table lists duplicate `--out` as `INVALID_INPUT`. Not tested.
+- **Missing `env.list`:** it is not a `MISSING_FILE` trigger, and "inputs may be missing" is not clear enough to decide. Not tested.
+- **Empty `warnings.txt`:** the spec says both "zero bytes" and "a trailing newline and no text". The test accepts either.
+- **Defaults versus base precedence:** the load order makes `defaults.yaml` override `base.yaml`, but "defaults should not override user-provided keys". Only the flags-supplied case is tested, because both readings agree on it.
+- **Empty `run.yaml` or other null layers:** a null top-level layer would replace the whole document under the type-conflict rule, which may not be intended. Only an empty `base.yaml` is tested.
+- **Example 1 disagrees with the rules:** its output omits `resources.profile`, which the merge rules keep. Its warnings file lists a same-type overwrite and names `run.yaml` for a value that `flags.json` set. The tests follow the rules instead.
+- **Warning source labels:** Example 1 uses `overrides/run.yaml`, but the format names the sources `run.yaml`, `defaults.yaml`, `base.yaml`, and `flags.json`. The tests use the short names.
+- **Loser attribution with several overwrites:** not specified. The conflict tests only use keys overwritten once.
+- **Error message content:** only non-empty text is required. The "mention which file or field" check is a lenient substring match on `base`, `defaults`, or `experiment_name`.
+- **`out/` contents after errors other than `MISSING_KEY`:** the spec only says Example 2 writes no files, so only that case is asserted.
+- **Unreadable base:** a directory was used as the unreadable input. Other forms are not tested.
+- **Non-object `flags.json`:** whether this is `PARSE_ERROR` or `INVALID_STRUCTURE` is not stated. Not tested.
+- **Unknown top-level keys:** whether they are preserved in the output is not stated. Not tested.
+- **`profile` type:** the table says string, but no error code is given. Not tested.
+- **Missing or pre-populated `--out`:** not specified. The harness always creates an empty directory.
+- **JSON-pointer escaping:** behaviour for keys containing `/` or `~` is not stated. Not tested.
+- **Patterns:** the spec has no pattern or match rules, so metacharacter tests (step 7) do not apply.
+- **Equal-valued inputs:** no example has two inputs that are equal, so step 5 does not apply.

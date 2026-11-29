@@ -1,0 +1,178 @@
+{
+ "duration_api_ms": 263677,
+ "stop_reason": "end_turn",
+ "session_id": "0851eced-e5ef-4eb0-9cbc-c9b13e89c86c",
+ "total_cost_usd": 0.03687728999999999,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5364,
+  "cache_read_input_tokens": 3179,
+  "output_tokens": 70405,
+  "output_tokens_details": {
+   "thinking_tokens": 56885
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5364,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 70405,
+    "cache_read_input_tokens": 3179,
+    "cache_creation_input_tokens": 5364,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5364
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5607,
+   "outputTokens": 70424,
+   "cacheReadInputTokens": 3179,
+   "cacheCreationInputTokens": 5364,
+   "webSearchRequests": 0,
+   "costUSD": 0.03687728999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 56885,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5364,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```python\n\"\"\"Contract tests for backup_scheduler.py, derived from the specification only.\n\nRules (numbered from the specification):\nR1  --now is an RFC 3339 / ISO-8601 instant; \"Z\" and a numeric offset denote the same instant.\nR2  --duration defaults to 24 hours when omitted.\nR3  The window end is INCLUSIVE: a trigger exactly at now+duration is due.\nR4  --duration 0 means only the exact minute at --now.\nR5  --mount is the mount:// root; file paths after :// are relative to it.\nR6  timezone defaults to \"UTC\" when omitted.\nR7  daily/weekly `at` (24h HH:MM) is interpreted in the schedule's timezone.\nR8  once `at` (ISO timestamp without timezone) is interpreted in the schedule's timezone.\nR9  All timestamps are floored to the minute.\nR10 enabled defaults to true when missing.\nR11 Disabled jobs are never due and emit no events.\nR12 daily triggers at `at` on each day.\nR13 weekly triggers at `at` on the listed days; day names are 3-letter English, case-insensitive.\nR14 once triggers at its exact `at` timestamp.\nR15 A job is due if its trigger time falls within [now, now+duration].\nR16 `*` is a glob wildcard (example 1: `*.py` does not match `A/B/C/D.py`).\nR17 `?` matches one character.\nR18 `**` may cross `/`.\nR19 `[]` is a character class.\nR20 Pattern matching is case-sensitive.\nR21 Patterns are evaluated relative to the job's source, over POSIX `/` paths.\nR22 A file is excluded if any pattern matches it; otherwise it is selected.\nR23 Each due job emits JOB_STARTED, then its file events, then JOB_COMPLETED.\nR24 Every file in the source tree gets exactly one FILE_SELECTED or FILE_EXCLUDED event.\nR25 JOB_COMPLETED carries the selected and excluded counts.\nR26 JOB_STARTED.exclude_count is the number of exclusion patterns.\nR27 Due jobs are executed sorted by id ascending.\nR28 Files are processed in lexicographic order of their full relative path.\nR29 FILE_EXCLUDED.pattern is the first matching pattern in list order.\nR30 SCHEDULE_PARSED is emitted exactly once, as the first event.\nR31 JOB_ELIGIBLE.now_local is ISO 8601 with a timezone (Z or +/-HH:MM).\nR32 Output is compact JSON, one event per line, newline-terminated.\nR33 Each event type carries its required fields.\nR34 tags is optional.\nR35 destination is unused and has no effect on output.\nR36 kind is one of daily | weekly | once.\n\"\"\"\n\nimport json\nimport os\nimport re\nimport shlex\nimport subprocess\n\nimport pytest  # noqa: F401  (pytest provides the tmp_path fixture)\nimport yaml\n\nNOW = \"2025-09-10T03:30:00Z\"  # a Wednesday; 03:30 UTC trigger instant\nFILE_EVENTS = (\"FILE_SELECTED\", \"FILE_EXCLUDED\")\nISO_WITH_TZ = re.compile(r\"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:Z|[+-]\\d{2}:\\d{2})\")\nREQUIRED_FIELDS = {\n    \"SCHEDULE_PARSED\": {\"event\", \"timezone\", \"jobs_total\"},\n    \"JOB_ELIGIBLE\": {\"event\", \"job_id\", \"kind\", \"now_local\"},\n    \"JOB_STARTED\": {\"event\", \"job_id\", \"exclude_count\"},\n    \"FILE_SELECTED\": {\"event\", \"job_id\", \"path\"},\n    \"FILE_EXCLUDED\": {\"event\", \"job_id\", \"path\", \"pattern\"},\n    \"JOB_COMPLETED\": {\"event\", \"job_id\", \"selected\", \"excluded\"},\n}\n\n\n# ---------- helpers ----------\n\ndef daily(at=\"03:30\"):\n    return {\"kind\": \"daily\", \"at\": at}\n\n\ndef weekly(days, at=\"03:30\"):\n    return {\"kind\": \"weekly\", \"at\": at, \"days\": days}\n\n\ndef once(at):\n    return {\"kind\": \"once\", \"at\": at}\n\n\ndef job(job_id, when, exclude=(), source=\"mount://\", **extra):\n    doc = {\"id\": job_id, \"source\": source, \"exclude\": list(exclude), \"when\": when}\n    doc.update(extra)\n    return doc\n\n\ndef write_schedule(tmp_path, jobs, timezone=\"UTC\", name=\"schedule.yaml\"):\n    doc = {\"version\": 1}\n    if timezone is not None:\n        doc[\"timezone\"] = timezone\n    doc[\"jobs\"] = jobs\n    path = tmp_path / name\n    path.write_text(yaml.safe_dump(doc, sort_keys=False), encoding=\"utf-8\")\n    return path\n\n\ndef make_mount(tmp_path, files=(), dirs=()):\n    mount = tmp_path / \"files\"\n    mount.mkdir(exist_ok=True)\n    for rel in files:\n        target = mount / rel\n        target.parent.mkdir(parents=True, exist_ok=True)\n        target.write_text(\"\", encoding=\"utf-8\")\n    for rel in dirs:\n        (mount / rel).mkdir(parents=True, exist_ok=True)\n    return mount\n\n\ndef run_cli(tmp_path, schedule, now, mount, duration=None):\n    args = [\"--schedule\", str(schedule), \"--now\", now, \"--mount\", str(mount)]\n    if duration is not None:\n        args += [\"--duration\", str(duration)]\n    return subprocess.run(\n        shlex.split(os.environ[\"ENTRY\"]) + args,\n        capture_output=True,\n        text=True,\n        timeout=30,\n        cwd=tmp_path,\n    )\n\n\ndef events(proc):\n    out = proc.stdout\n    assert out.endswith(\"\\n\"), f\"stdout must be newline-terminated: {out!r}\"\n    return [json.loads(line) for line in out[:-1].split(\"\\n\")]\n\n\ndef ids(evs, event):\n    return [e[\"job_id\"] for e in evs if e[\"event\"] == event]\n\n\ndef eligible(evs):\n    return ids(evs, \"JOB_ELIGIBLE\")\n\n\ndef started(evs):\n    return ids(evs, \"JOB_STARTED\")\n\n\ndef file_events(evs, job_id):\n    return [e for e in evs if e[\"event\"] in FILE_EVENTS and e.get(\"job_id\") == job_id]\n\n\ndef verdict_seq(evs, job_id):\n    \"\"\"(path, verdict) pairs in emission order; verdict is SELECTED or EXCLUDED:<pattern>.\"\"\"\n    seq = []\n    for e in file_events(evs, job_id):\n        if e[\"event\"] == \"FILE_SELECTED\":\n            seq.append((e[\"path\"], \"SELECTED\"))\n        else:\n            seq.append((e[\"path\"], \"EXCLUDED:\" + e[\"pattern\"]))\n    return seq\n\n\ndef verdicts(evs, job_id):\n    return dict(verdict_seq(evs, job_id))\n\n\ndef completed(evs, job_id):\n    found = [e for e in evs if e[\"event\"] == \"JOB_COMPLETED\" and e.get(\"job_id\") == job_id]\n    assert len(found) == 1, f\"expected one JOB_COMPLETED for {job_id}\"\n    return found[0]\n\n\n# ---------- R1-R2: --now and --duration ----------\n\ndef test_R1_now_offset_is_same_instant(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily())])\n    # 05:30+02:00 == 03:30Z -> due\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T05:30:00+02:00\", mount, 0))) == [\"j\"]\n    # 03:30Z written with Z -> due\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T03:30:00Z\", mount, 0))) == [\"j\"]\n    # 03:30+02:00 == 01:30Z -> not due\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T03:30:00+02:00\", mount, 0))) == []\n\n\ndef test_R2_default_duration_is_24_hours(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    at_end = write_schedule(tmp_path, [job(\"edge\", once(\"2025-09-11T03:30:00\"))])\n    evs = events(run_cli(tmp_path, at_end, \"2025-09-10T03:30:00Z\", mount))  # no --duration\n    assert eligible(evs) == [\"edge\"]\n\n    past_end = write_schedule(tmp_path, [job(\"late\", once(\"2025-09-11T03:31:00\"))], name=\"late.yaml\")\n    evs = events(run_cli(tmp_path, past_end, \"2025-09-10T03:30:00Z\", mount))\n    assert eligible(evs) == []\n\n\n# ---------- R3-R4: inclusive window and zero duration ----------\n\ndef test_R3_trigger_at_window_end_is_due(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"end\", daily())])\n    # window 02:30..03:30 inclusive; 03:30 is exactly the end\n    evs = events(run_cli(tmp_path, sched, \"2025-09-10T02:30:00Z\", mount, 1))\n    assert eligible(evs) == [\"end\"]\n\n\ndef test_R3_one_minute_after_window_end_is_not_due(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"end\", daily())])\n    # window 02:29..03:29; 03:30 is outside\n    evs = events(run_cli(tmp_path, sched, \"2025-09-10T02:29:00Z\", mount, 1))\n    assert eligible(evs) == []\n\n\ndef test_R4_zero_duration_exact_minute_is_due(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"exact\", daily())])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert eligible(evs) == [\"exact\"]\n\n\ndef test_R4_zero_duration_other_minutes_not_due(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"exact\", daily())])\n    for now in (\"2025-09-10T03:29:00Z\", \"2025-09-10T03:31:00Z\"):\n        evs = events(run_cli(tmp_path, sched, now, mount, 0))\n        assert eligible(evs) == [], now\n\n\n# ---------- R5: mount root ----------\n\ndef test_R5_source_is_relative_to_mount_root(tmp_path):\n    mount = make_mount(tmp_path, files=[\"sub/inner.txt\", \"root.txt\"])\n    sched = write_schedule(tmp_path, [job(\"sub\", daily(), source=\"mount://sub\")])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert [e[\"path\"] for e in file_events(evs, \"sub\")] == [\"inner.txt\"]\n\n\ndef test_R5_root_source_is_mount_directory(tmp_path):\n    mount = make_mount(tmp_path, files=[\"sub/inner.txt\", \"root.txt\"])\n    sched = write_schedule(tmp_path, [job(\"root\", daily(), source=\"mount://\")])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert sorted(e[\"path\"] for e in file_events(evs, \"root\")) == [\"root.txt\", \"sub/inner.txt\"]\n\n\n# ---------- R6-R9: timezones and flooring ----------\n\ndef test_R6_timezone_defaults_to_utc(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily())], timezone=None)\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert evs[0][\"event\"] == \"SCHEDULE_PARSED\"\n    assert evs[0][\"timezone\"] == \"UTC\"\n    assert eligible(evs) == [\"j\"]\n\n\ndef test_R7_daily_at_uses_schedule_timezone(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"ny\", daily(\"03:30\"))], timezone=\"America/New_York\")\n    # 03:30 EDT (UTC-4) on 2025-09-10 is 07:30Z\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T07:30:00Z\", mount, 0))) == [\"ny\"]\n    # 03:30Z is 23:30 EDT the previous day -> not due\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T03:30:00Z\", mount, 0))) == []\n\n\ndef test_R8_once_timestamp_uses_schedule_timezone(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(\n        tmp_path, [job(\"ny-once\", once(\"2025-09-10T03:30:00\"))], timezone=\"America/New_York\"\n    )\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T07:30:00Z\", mount, 0))) == [\"ny-once\"]\n    # if the timestamp were read as UTC this would be due; it must not be\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T03:30:00Z\", mount, 0))) == []\n\n\ndef test_R9_now_is_floored_to_minute(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily())])\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T03:30:59Z\", mount, 0))) == [\"j\"]\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T03:29:59Z\", mount, 0))) == []\n\n\ndef test_R9_once_trigger_is_floored_to_minute(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", once(\"2025-09-10T03:30:45\"))])\n    evs = events(run_cli(tmp_path, sched, \"2025-09-10T03:30:10Z\", mount, 0))\n    assert eligible(evs) == [\"j\"]\n\n\n# ---------- R10-R11: enabled ----------\n\ndef test_R10_enabled_defaults_to_true(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"implicit\", daily())])  # no 'enabled' key\n    assert eligible(events(run_cli(tmp_path, sched, NOW, mount, 0))) == [\"implicit\"]\n\n\ndef test_R11_disabled_job_emits_no_events(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(\n        tmp_path, [job(\"off\", daily(), enabled=False), job(\"on\", daily())]\n    )\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert eligible(evs) == [\"on\"]\n    assert [e for e in evs if e.get(\"job_id\") == \"off\"] == []\n\n\n# ---------- R12-R15: trigger kinds and window membership ----------\n\ndef test_R12_daily_due_on_any_day(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily())])\n    for now in (\"2025-09-12T03:30:00Z\", \"2025-12-31T03:30:00Z\"):\n        assert eligible(events(run_cli(tmp_path, sched, now, mount, 0))) == [\"j\"], now\n\n\ndef test_R13_weekly_listed_day_is_due(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(\n        tmp_path,\n        [job(\"hit\", weekly([\"Mon\", \"Wed\"])), job(\"miss\", weekly([\"Mon\", \"Tue\"]))],\n    )\n    # 2025-09-10 is a Wednesday\n    assert eligible(events(run_cli(tmp_path, sched, NOW, mount, 0))) == [\"hit\"]\n\n\ndef test_R13_day_names_are_case_insensitive(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(\n        tmp_path,\n        [\n            job(\"lower\", weekly([\"wed\"])),\n            job(\"upper\", weekly([\"WED\"])),\n            job(\"mixed\", weekly([\"wEd\"])),\n        ],\n    )\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert eligible(evs) == [\"lower\", \"mixed\", \"upper\"]\n\n\ndef test_R14_once_triggers_at_exact_timestamp(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"one\", once(\"2025-09-10T03:30:00\"))])\n    assert eligible(events(run_cli(tmp_path, sched, NOW, mount, 0))) == [\"one\"]\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T03:31:00Z\", mount, 0))) == []\n\n\ndef test_R15_trigger_inside_window_is_due(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily())])\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T03:00:00Z\", mount, 1))) == [\"j\"]\n\n\ndef test_R15_trigger_outside_window_is_not_due(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily())])\n    # window 03:31..04:31 does not contain 03:30\n    assert eligible(events(run_cli(tmp_path, sched, \"2025-09-10T03:31:00Z\", mount, 1))) == []\n\n\n# ---------- R16-R20: glob syntax ----------\n\ndef test_R16_star_stays_within_one_segment(tmp_path):\n    mount = make_mount(tmp_path, files=[\"O.md\", \"sub/O.md\", \"O.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"*.md\"])])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert verdicts(evs, \"j\") == {\n        \"O.md\": \"EXCLUDED:*.md\",\n        \"sub/O.md\": \"SELECTED\",\n        \"O.txt\": \"SELECTED\",\n    }\n\n\ndef test_R17_question_matches_one_character(tmp_path):\n    mount = make_mount(tmp_path, files=[\"fxo.txt\", \"fxxo.txt\", \"fo.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"f?o.txt\"])])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert verdicts(evs, \"j\") == {\n        \"fxo.txt\": \"EXCLUDED:f?o.txt\",\n        \"fxxo.txt\": \"SELECTED\",\n        \"fo.txt\": \"SELECTED\",\n    }\n\n\ndef test_R18_double_star_crosses_slashes(tmp_path):\n    mount = make_mount(\n        tmp_path,\n        files=[\"tmp/a.txt\", \"tmp/x/y/z.txt\", \"tmpx/a.txt\", \"E.bin\", \"a/b/E.bin\", \"E.binx\"],\n    )\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"tmp/**\", \"**/*.bin\"])])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert verdicts(evs, \"j\") == {\n        \"tmp/a.txt\": \"EXCLUDED:tmp/**\",\n        \"tmp/x/y/z.txt\": \"EXCLUDED:tmp/**\",\n        \"tmpx/a.txt\": \"SELECTED\",\n        \"E.bin\": \"EXCLUDED:**/*.bin\",\n        \"a/b/E.bin\": \"EXCLUDED:**/*.bin\",\n        \"E.binx\": \"SELECTED\",\n    }\n\n\ndef test_R19_character_class(tmp_path):\n    mount = make_mount(tmp_path, files=[\"a.txt\", \"b.txt\", \"c.txt\", \"5.log\", \"x.log\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"[ab].txt\", \"[0-9].log\"])])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert verdicts(evs, \"j\") == {\n        \"a.txt\": \"EXCLUDED:[ab].txt\",\n        \"b.txt\": \"EXCLUDED:[ab].txt\",\n        \"c.txt\": \"SELECTED\",\n        \"5.log\": \"EXCLUDED:[0-9].log\",\n        \"x.log\": \"SELECTED\",\n    }\n\n\ndef test_R20_matching_is_case_sensitive(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.py\", \"Y.PY\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"*.PY\"])])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert verdicts(evs, \"j\") == {\"x.py\": \"SELECTED\", \"Y.PY\": \"EXCLUDED:*.PY\"}\n\n\n# ---------- R21-R22: relative patterns and any-match exclusion ----------\n\ndef test_R21_example1_relative_paths_and_counts(tmp_path):\n    mount = make_mount(\n        tmp_path,\n        files=[\n            \"A/B/C/D.py\", \"A/B/E.bin\", \"A/F/G.bin\", \"A/F/H.py\", \"A/I.py\",\n            \"A/J.bin\", \"A/K.html\", \"A/L.md\", \"M.py\", \"N.py\", \"O.md\",\n        ],\n    )\n    sched = write_schedule(\n        tmp_path,\n        [\n            job(\"job-root\", daily(\"03:30\"), exclude=[\"A/*\", \"*.py\", \"**/*.bin\"]),\n            job(\n                \"job-subdir\",\n                daily(\"03:30\"),\n                exclude=[\"*.py\", \"**/*.bin\"],\n                source=\"mount://A/B\",\n            ),\n        ],\n    )\n    evs = events(run_cli(tmp_path, sched, \"2025-09-10T03:30:00Z\", mount, 1))\n\n    assert evs[0][\"event\"] == \"SCHEDULE_PARSED\"\n    assert evs[0][\"jobs_total\"] == 2\n    assert eligible(evs) == [\"job-root\", \"job-subdir\"]\n    assert started(evs) == [\"job-root\", \"job-subdir\"]\n    starts = {e[\"job_id\"]: e[\"exclude_count\"] for e in evs if e[\"event\"] == \"JOB_STARTED\"}\n    assert starts == {\"job-root\": 3, \"job-subdir\": 2}\n\n    assert verdict_seq(evs, \"job-root\") == [\n        (\"A/B/C/D.py\", \"SELECTED\"),\n        (\"A/B/E.bin\", \"EXCLUDED:**/*.bin\"),\n        (\"A/F/G.bin\", \"EXCLUDED:**/*.bin\"),\n        (\"A/F/H.py\", \"SELECTED\"),\n        (\"A/I.py\", \"EXCLUDED:A/*\"),\n        (\"A/J.bin\", \"EXCLUDED:A/*\"),\n        (\"A/K.html\", \"EXCLUDED:A/*\"),\n        (\"A/L.md\", \"EXCLUDED:A/*\"),\n        (\"M.py\", \"EXCLUDED:*.py\"),\n        (\"N.py\", \"EXCLUDED:*.py\"),\n        (\"O.md\", \"SELECTED\"),\n    ]\n    root_done = completed(evs, \"job-root\")\n    assert (root_done[\"selected\"], root_done[\"excluded\"]) == (3, 8)\n\n    assert verdict_seq(evs, \"job-subdir\") == [\n        (\"C/D.py\", \"SELECTED\"),\n        (\"E.bin\", \"EXCLUDED:**/*.bin\"),\n    ]\n    sub_done = completed(evs, \"job-subdir\")\n    assert (sub_done[\"selected\"], sub_done[\"excluded\"]) == (1, 1)\n\n\ndef test_R21_patterns_relative_to_source(tmp_path):\n    mount = make_mount(tmp_path, files=[\"sub/keep.txt\", \"sub/d/e.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"d/*\"], source=\"mount://sub\")])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    # \"d/*\" is matched against \"d/e.txt\" (relative to source), not \"sub/d/e.txt\"\n    assert verdicts(evs, \"j\") == {\n        \"keep.txt\": \"SELECTED\",\n        \"d/e.txt\": \"EXCLUDED:d/*\",\n    }\n\n\ndef test_R22_any_matching_pattern_excludes(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.a\", \"y.b\", \"z.c\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"*.a\", \"*.b\"])])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert verdicts(evs, \"j\") == {\n        \"x.a\": \"EXCLUDED:*.a\",\n        \"y.b\": \"EXCLUDED:*.b\",\n        \"z.c\": \"SELECTED\",\n    }\n\n\n# ---------- R23-R26: job block structure and counts ----------\n\ndef test_R23_job_block_order(tmp_path):\n    mount = make_mount(tmp_path, files=[\"a.txt\", \"b.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily())])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    seq = [e[\"event\"] for e in evs if e.get(\"job_id\") == \"j\" and e[\"event\"] != \"JOB_ELIGIBLE\"]\n    assert seq == [\"JOB_STARTED\", \"FILE_SELECTED\", \"FILE_SELECTED\", \"JOB_COMPLETED\"]\n\n\ndef test_R24_every_file_reported_once(tmp_path):\n    mount = make_mount(\n        tmp_path,\n        files=[\"a.txt\", \"d/b.txt\", \"d/e/c.txt\", \"x.skip\"],\n        dirs=[\"empty\"],\n    )\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"*.skip\"])])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    paths = [p for p, _ in verdict_seq(evs, \"j\")]\n    assert len(paths) == len(set(paths))\n    assert sorted(paths) == [\"a.txt\", \"d/b.txt\", \"d/e/c.txt\", \"x.skip\"]\n\n\ndef test_R25_completed_counts(tmp_path):\n    mount = make_mount(tmp_path, files=[\"keep1.txt\", \"keep2.txt\", \"skip.bin\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"*.bin\"])])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    done = completed(evs, \"j\")\n    assert (done[\"selected\"], done[\"excluded\"]) == (2, 1)\n    selected = sum(1 for e in evs if e[\"event\"] == \"FILE_SELECTED\" and e[\"job_id\"] == \"j\")\n    excluded = sum(1 for e in evs if e[\"event\"] == \"FILE_EXCLUDED\" and e[\"job_id\"] == \"j\")\n    assert (done[\"selected\"], done[\"excluded\"]) == (selected, excluded)\n\n\ndef test_R26_exclude_count(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(\n        tmp_path,\n        [\n            job(\"three\", daily(), exclude=[\"*.a\", \"*.b\", \"c/**\"]),\n            job(\"none\", daily(), exclude=[]),\n        ],\n    )\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    counts = {e[\"job_id\"]: e[\"exclude_count\"] for e in evs if e[\"event\"] == \"JOB_STARTED\"}\n    assert counts == {\"three\": 3, \"none\": 0}\n\n\n# ---------- R27-R30: ordering and the SCHEDULE_PARSED header ----------\n\ndef test_R27_example2_jobs_sorted_by_id(tmp_path):\n    mount = make_mount(tmp_path, files=[\"f.txt\"])\n    sched = write_schedule(\n        tmp_path,\n        [job(\"zebra-job\", daily()), job(\"alpha-job\", daily()), job(\"beta-job\", daily())],\n    )\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert evs[0][\"jobs_total\"] == 3\n    assert started(evs) == [\"alpha-job\", \"beta-job\", \"zebra-job\"]\n\n\ndef test_R28_files_sorted_by_full_relative_path(tmp_path):\n    mount = make_mount(tmp_path, files=[\"m.txt\", \"a/z.txt\", \"a/b.txt\", \"k.txt\", \"z/a.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily())])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    paths = [p for p, _ in verdict_seq(evs, \"j\")]\n    # sorting by basename would put z/a.txt first; full-path order does not\n    assert paths == [\"a/b.txt\", \"a/z.txt\", \"k.txt\", \"m.txt\", \"z/a.txt\"]\n\n\ndef test_R29_first_matching_pattern_wins(tmp_path):\n    mount = make_mount(tmp_path, files=[\"A/J.bin\"])\n    sched = write_schedule(\n        tmp_path,\n        [\n            job(\"first-order\", daily(), exclude=[\"A/*\", \"**/*.bin\"]),\n            job(\"second-order\", daily(), exclude=[\"**/*.bin\", \"A/*\"]),\n        ],\n    )\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert verdicts(evs, \"first-order\") == {\"A/J.bin\": \"EXCLUDED:A/*\"}\n    assert verdicts(evs, \"second-order\") == {\"A/J.bin\": \"EXCLUDED:**/*.bin\"}\n\n\ndef test_R30_schedule_parsed_first_and_once(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n\n    # nothing due: the only event is SCHEDULE_PARSED\n    sched = write_schedule(tmp_path, [job(\"later\", daily(\"09:00\"))])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert len(evs) == 1\n    assert evs[0][\"event\"] == \"SCHEDULE_PARSED\"\n\n    # something due: still exactly one SCHEDULE_PARSED, and it is first\n    sched2 = write_schedule(\n        tmp_path, [job(\"later\", daily(\"09:00\")), job(\"now\", daily())], name=\"s2.yaml\"\n    )\n    evs = events(run_cli(tmp_path, sched2, NOW, mount, 0))\n    assert evs[0][\"event\"] == \"SCHEDULE_PARSED\"\n    assert evs[0][\"jobs_total\"] == 2\n    assert sum(1 for e in evs if e[\"event\"] == \"SCHEDULE_PARSED\") == 1\n    assert started(evs) == [\"now\"]\n\n\n# ---------- R31-R36: event format and fields ----------\n\ndef test_R31_now_local_has_timezone(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily())], timezone=\"America/New_York\")\n    evs = events(run_cli(tmp_path, sched, \"2025-09-10T07:30:00Z\", mount, 0))\n    elig = [e for e in evs if e[\"event\"] == \"JOB_ELIGIBLE\"]\n    assert len(elig) == 1\n    assert ISO_WITH_TZ.fullmatch(elig[0][\"now_local\"]), elig[0][\"now_local\"]\n\n\ndef test_R32_compact_newline_terminated_lines(tmp_path):\n    mount = make_mount(tmp_path, files=[\"keep.txt\", \"skip.bin\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"*.bin\"])])\n    proc = run_cli(tmp_path, sched, NOW, mount, 0)\n    out = proc.stdout\n    assert out.endswith(\"\\n\")\n    lines = out[:-1].split(\"\\n\")\n    assert len(lines) >= 1\n    for line in lines:\n        assert line != \"\"\n        assert json.dumps(json.loads(line), separators=(\",\", \":\")) == line\n\n\ndef test_R33_required_fields_present(tmp_path):\n    mount = make_mount(tmp_path, files=[\"keep.txt\", \"skip.bin\"])\n    sched = write_schedule(tmp_path, [job(\"j\", daily(), exclude=[\"*.bin\"])])\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    seen = set()\n    for e in evs:\n        assert e[\"event\"] in REQUIRED_FIELDS, e\n        assert REQUIRED_FIELDS[e[\"event\"]] <= set(e), e\n        seen.add(e[\"event\"])\n    assert seen == set(REQUIRED_FIELDS)\n\n\ndef test_R34_tags_optional(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(\n        tmp_path,\n        [job(\"tagged\", daily(), tags=[\"home\", \"critical\"]), job(\"untagged\", daily())],\n    )\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    assert eligible(evs) == [\"tagged\", \"untagged\"]\n\n\ndef test_R35_destination_has_no_effect(tmp_path):\n    mount = make_mount(tmp_path, files=[\"a.txt\", \"b.bin\"])\n    with_dest = write_schedule(\n        tmp_path,\n        [job(\"j\", daily(), exclude=[\"*.bin\"], destination=\"ignored://sink\")],\n        name=\"with.yaml\",\n    )\n    without = write_schedule(\n        tmp_path, [job(\"j\", daily(), exclude=[\"*.bin\"])], name=\"without.yaml\"\n    )\n    a = events(run_cli(tmp_path, with_dest, NOW, mount, 0))\n    b = events(run_cli(tmp_path, without, NOW, mount, 0))\n    assert a == b\n\n\ndef test_R36_kind_reported(tmp_path):\n    mount = make_mount(tmp_path, files=[\"x.txt\"])\n    sched = write_schedule(\n        tmp_path,\n        [\n            job(\"d\", daily()),\n            job(\"w\", weekly([\"Wed\"])),\n            job(\"o\", once(\"2025-09-10T03:30:00\")),\n        ],\n    )\n    evs = events(run_cli(tmp_path, sched, NOW, mount, 0))\n    kinds = {e[\"job_id\"]: e[\"kind\"] for e in evs if e[\"event\"] == \"JOB_ELIGIBLE\"}\n    assert kinds == {\"d\": \"daily\", \"w\": \"weekly\", \"o\": \"once\"}\n```\n\nUnspecified:\n- Exit codes, stderr, and error output for invalid input (malformed YAML, bad `--now`, unknown `kind`, bad day name, bad `at`, missing schedule or mount). The spec names no error or exit codes, so there are no error-code tests and no exit status is asserted anywhere.\n- Whether `--mount` is required, and its default if omitted. Every test passes it.\n- Whether `version` is validated. Only `version: 1` appears.\n- `now_local`: whether it is the `--now` instant or the trigger time, and whether it is expressed in the schedule's timezone. In example 1 these are equal, so only the format is asserted (R31).\n- Whether `JOB_ELIGIBLE` for one job is emitted before, or interleaved with, another job's events. Only the order within one job (R23) and the order of `JOB_STARTED` across jobs (R27) are asserted.\n- How many `JOB_ELIGIBLE` events appear when one job has several triggers in one window, such as a daily job with duration of 24 hours or more. Only single-trigger windows are asserted.\n- Whether `jobs_total` counts disabled jobs. It is only asserted for enabled jobs.\n- Whether `SCHEDULE_PARSED.timezone` echoes an explicit non-UTC string. Only the omitted-timezone default is asserted.\n- Whether \"lexicographic\" means code-point order or locale collation. The tests use ASCII names where the two agree.\n- Whether `?` or `[]` may match `/`. Not tested. That `*` does not cross `/` is inferred from example 1 (R16).\n- Negated classes (`[!...]`, `[^...]`), ranges beyond the simple forms tested, escaping of metacharacters, brace expansion, and `**` in mid-segment positions such as `a**b`.\n- Dotfiles under `*` and `**`, symlinks, and whether empty directories produce any event. The spec says \"every file\", so only the absence of an empty directory is asserted.\n- Whether `exclude` may be omitted. The schema marks `tags` as optional but not `exclude`. Every test passes it explicitly, and `exclude: []` is assumed valid.\n- Validation of `at` values (`3:30`, `24:00`), `days` on a daily or once job, and a weekly job with no `days`.\n- A `once` timestamp that carries a timezone suffix. The spec says it \"needs to be\" without one, but not what happens otherwise. Not tested.\n- Fractional, negative, or non-numeric `--duration`, and a naive `--now` with no offset.\n- Whether a nonexistent `source` directory still emits `JOB_STARTED` and `JOB_COMPLETED`.\n- Duplicate job ids, and an empty `jobs: []` list.\n- Whether `destination` is validated for its scheme. R35 only checks that it has no effect on output.\n- Whether `kind`-specific fields are checked for consistency, such as `days` on a `kind: daily` job.",
+ "ttft_ms": 224792,
+ "type": "result",
+ "duration_ms": 262570,
+ "uuid": "de2dbb4c-2f12-4754-be67-e11850c2117e",
+ "ttft_stream_ms": 787,
+ "time_to_request_ms": 95,
+ "time_to_request_phases_ms": {
+  "other": 3,
+  "system_prompt": 25,
+  "resume_other": 0,
+  "process_user_input": 3,
+  "input_attachments": 10,
+  "input_hooks": 1,
+  "conversation_append": 1,
+  "tool_pool_refresh": 1,
+  "init_message": 9,
+  "init_frame_send": 2,
+  "engine_pickup": 1,
+  "loop_entry": 3,
+  "message_prep": 1,
+  "model_config_wait": 1,
+  "autocompact": 1,
+  "request_announcements": 4,
+  "query_setup": 0,
+  "model_gates": 4,
+  "tool_schema_build": 14,
+  "message_normalization": 1,
+  "client_creation": 7,
+  "request_build": 3
+ },
+ "turn_start_resume_kind": "none",
+ "process_turn_index": 0,
+ "time_to_request_loop_lag_ms": 21,
+ "time_to_request_cpu_ms": 109,
+ "time_to_request_major_faults": 7076,
+ "input_attachments_detail": {
+  "slowest_producer": "skill_listing",
+  "slowest_producer_ms": 4,
+  "cpu_ms": 0,
+  "major_faults": 441,
+  "setup_ms": 0,
+  "prompt_producers_ms": 0,
+  "ambient_start_ms": 2,
+  "ambient_wait_ms": 4,
+  "render_ms": 1,
+  "producers": 44,
+  "token_counts": 0
+ },
+ "tool_schema_build_detail": {
+  "betas_ms": 0,
+  "waits_ms": 9,
+  "placement_ms": 1,
+  "render_ms": 4,
+  "after_ms": 0,
+  "other_ms": 0,
+  "tools": 0,
+  "new_schemas": 0
+ },
+ "message_normalization_detail": {
+  "before_ms": 0,
+  "normalize_ms": 1,
+  "images_ms": 0,
+  "post_process_ms": 0,
+  "after_ms": 0,
+  "other_ms": 0,
+  "messages": 8,
+  "wire_messages": 2
+ },
+ "request_build_detail": {
+  "records_ms": 0,
+  "system_ms": 0,
+  "headers_ms": 1,
+  "cache_break_record_ms": 0,
+  "plans_ms": 1,
+  "retry_setup_ms": 0,
+  "sent_build_ms": 1,
+  "record_attempt_ms": 0,
+  "other_ms": 0,
+  "sent_build_safety_context_ms": 0,
+  "sent_build_cache_breakpoints_ms": 0,
+  "sent_build_surrogate_scan_ms": 0
+ },
+ "first_content_frame_ms": 787,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-23T12:41:59.449Z",
+ "elapsedSeconds": 263.3
+}

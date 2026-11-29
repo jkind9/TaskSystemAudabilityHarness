@@ -1,0 +1,178 @@
+{
+ "duration_api_ms": 205706,
+ "stop_reason": "end_turn",
+ "session_id": "b2c7207b-e52f-4486-83ba-4b3fe6551c2c",
+ "total_cost_usd": 0.027607859999999998,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 742,
+  "cache_read_input_tokens": 6566,
+  "output_tokens": 53892,
+  "output_tokens_details": {
+   "thinking_tokens": 42780
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 742,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 53892,
+    "cache_read_input_tokens": 6566,
+    "cache_creation_input_tokens": 742,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 742
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 4373,
+   "outputTokens": 53913,
+   "cacheReadInputTokens": 6566,
+   "cacheCreationInputTokens": 742,
+   "webSearchRequests": 0,
+   "costUSD": 0.027607859999999998,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 42780,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 742,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```python\n\"\"\"Black-box tests for synth_configs (Part 1), derived from the specification alone.\n\nEach test writes its inputs under pytest's tmp_path, runs the program as\nshlex.split(os.environ[\"ENTRY\"]) + args with cwd=tmp_path, and checks the exit\ncode, the stderr error envelope, and the files written to --out.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport os\nimport shlex\nimport shutil\nimport subprocess\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nimport pytest\n\nALL_FLAGS = [\"--base\", \"--overrides\", \"--flags\", \"--env\", \"--out\"]\n\nRECOGNIZED_CODES = {\n    \"MISSING_FILE\",\n    \"PARSE_ERROR\",\n    \"INVALID_STRUCTURE\",\n    \"MISSING_KEY\",\n    \"INVALID_VALUE\",\n    \"INVALID_INPUT\",\n}\n\nBASE_YAML = \"\"\"\\\nexperiment_name: qp-trials\ntraining:\n  optimizer: adam\nresources:\n  accelerators:\n    - type: a100\n      count: 4\n\"\"\"\n\nDEFAULTS_YAML = \"\"\"\\\ntraining:\n  batch_size: 32\nresources:\n  profile: standard\n  world_size: 1\n\"\"\"\n\n# Supplies only training, so resource-validation tests cannot be repaired by\n# a higher-precedence layer.\nDEFAULTS_TRAINING_ONLY = \"\"\"\\\ntraining:\n  batch_size: 32\n\"\"\"\n\nPRECEDENCE_BASE = \"\"\"\\\nexperiment_name: qp-trials\ntraining:\n  level: base\n  optimizer: adam\nresources:\n  profile: standard\n\"\"\"\n\nPRECEDENCE_DEFAULTS = \"\"\"\\\ntraining:\n  level: defaults\n  batch_size: 32\nresources:\n  profile: standard\n\"\"\"\n\nPRECEDENCE_RUN = \"\"\"\\\ntraining:\n  level: run\n\"\"\"\n\nDUPLICATE_TOP_KEY = \"\"\"\\\nexperiment_name: first\nexperiment_name: second\ntraining:\n  optimizer: adam\nresources:\n  profile: standard\n\"\"\"\n\n\n# ---------------------------------------------------------------------------\n# Helpers\n# ---------------------------------------------------------------------------\n\ndef write_text(path: Path, text: str) -> None:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    path.write_bytes(text.encode(\"utf-8\"))\n\n\n@dataclass\nclass Project:\n    root: Path\n    base: Path\n    overrides: Path\n    flags: Path\n    env: Path\n    out: Path\n\n    def argv(self, order=None):\n        values = {\n            \"--base\": str(self.base),\n            \"--overrides\": str(self.overrides),\n            \"--flags\": str(self.flags),\n            \"--env\": str(self.env),\n            \"--out\": str(self.out),\n        }\n        tokens = []\n        for flag in order or ALL_FLAGS:\n            tokens += [flag, values[flag]]\n        return tokens\n\n\ndef make_project(root: Path, *, base=BASE_YAML, defaults=DEFAULTS_YAML,\n                 run=None, flags=None, env=\"KEY=VALUE\\n\") -> Project:\n    \"\"\"Create the input layout under root. None means the file is not created.\"\"\"\n    overrides = root / \"overrides\"\n    overrides.mkdir(parents=True, exist_ok=True)\n\n    base_path = root / \"base.yaml\"\n    if base is not None:\n        write_text(base_path, base)\n    if defaults is not None:\n        write_text(overrides / \"defaults.yaml\", defaults)\n    if run is not None:\n        write_text(overrides / \"run.yaml\", run)\n\n    flags_path = root / \"flags.json\"\n    if flags is not None:\n        write_text(flags_path, flags)\n\n    env_path = root / \"env.list\"\n    write_text(env_path, env)\n\n    out = root / \"out\"\n    out.mkdir()  # the harness creates --out empty before invocation\n    return Project(root, base_path, overrides, flags_path, env_path, out)\n\n\ndef run_cli(project: Project, argv=None):\n    entry = shlex.split(os.environ[\"ENTRY\"])\n    args = project.argv() if argv is None else argv\n    return subprocess.run(\n        entry + args,\n        capture_output=True,\n        text=True,\n        timeout=30,\n        cwd=project.root,\n    )\n\n\ndef read_spec(out: Path):\n    return json.loads((out / \"final_spec.json\").read_bytes().decode(\"utf-8\"))\n\n\ndef read_warnings(out: Path) -> str:\n    return (out / \"warnings.txt\").read_bytes().decode(\"utf-8\")\n\n\ndef snapshot(root: Path) -> set:\n    return {p.relative_to(root) for p in root.rglob(\"*\") if p.is_file()}\n\n\ndef parse_envelope(stderr: str) -> dict:\n    lines = stderr.strip().splitlines()\n    assert len(lines) == 1, f\"stderr must be a single-line JSON envelope, got:\\n{stderr}\"\n    envelope = json.loads(lines[0])\n    assert set(envelope) == {\"error\"}, f\"unexpected envelope: {envelope}\"\n    error = envelope[\"error\"]\n    assert set(error) == {\"code\", \"message\"}, f\"unexpected error object: {error}\"\n    assert isinstance(error[\"message\"], str) and error[\"message\"].strip()\n    assert error[\"code\"] in RECOGNIZED_CODES, f\"unrecognized code: {error['code']}\"\n    return error\n\n\ndef assert_ok(result):\n    assert result.returncode == 0, (\n        f\"expected exit 0, got {result.returncode}\\nstderr:\\n{result.stderr}\"\n    )\n\n\ndef assert_error(result, out: Path, code: str) -> dict:\n    assert result.returncode == 1, (\n        f\"expected exit 1, got {result.returncode}\\nstderr:\\n{result.stderr}\"\n    )\n    error = parse_envelope(result.stderr)\n    assert error[\"code\"] == code, f\"expected {code}, got {error['code']}: {error['message']}\"\n    assert not (out / \"final_spec.json\").exists(), \"no final_spec.json on failure\"\n    return error\n\n\ndef assert_keys_sorted(value, where=\"$\"):\n    if isinstance(value, dict):\n        keys = list(value)\n        assert keys == sorted(keys), f\"keys not sorted at {where}: {keys}\"\n        for key, child in value.items():\n            assert_keys_sorted(child, f\"{where}/{key}\")\n    elif isinstance(value, list):\n        for i, child in enumerate(value):\n            assert_keys_sorted(child, f\"{where}[{i}]\")\n\n\n# ---------------------------------------------------------------------------\n# Example 1: successful merge\n# ---------------------------------------------------------------------------\n\ndef test_example_one_successful_merge(tmp_path):\n    p = make_project(\n        tmp_path,\n        base=BASE_YAML,\n        defaults=DEFAULTS_YAML,\n        run=\"training:\\n  batch_size: 64\\nresources:\\n  world_size: 8\\n\",\n        flags='{\"training\": {\"optimizer\": \"adamw\"}}',\n    )\n    result = run_cli(p)\n    assert_ok(result)\n    assert result.stderr.strip() == \"\"\n\n    spec = read_spec(p.out)\n    # Deep merge keeps resources.profile from defaults.yaml even though the\n    # example's printed output omits it.\n    assert spec == {\n        \"experiment_name\": \"qp-trials\",\n        \"resources\": {\n            \"accelerators\": [{\"type\": \"a100\", \"count\": 4}],\n            \"profile\": \"standard\",\n            \"world_size\": 8,\n        },\n        \"training\": {\"batch_size\": 64, \"optimizer\": \"adamw\"},\n    }\n\n\n# ---------------------------------------------------------------------------\n# Invocation\n# ---------------------------------------------------------------------------\n\nORDERS = [\n    pytest.param(list(reversed(ALL_FLAGS)), id=\"reversed\"),\n    pytest.param([\"--out\", \"--env\", \"--flags\", \"--overrides\", \"--base\"], id=\"out-first\"),\n    pytest.param([\"--flags\", \"--base\", \"--out\", \"--overrides\", \"--env\"], id=\"mixed\"),\n]\n\n\n@pytest.mark.parametrize(\"order\", ORDERS)\ndef test_flags_accepted_in_any_order(tmp_path, order):\n    p = make_project(tmp_path, flags='{\"training\": {\"optimizer\": \"adamw\"}}')\n    assert_ok(run_cli(p, p.argv(order)))\n    spec = read_spec(p.out)\n    assert spec[\"experiment_name\"] == \"qp-trials\"\n    assert spec[\"training\"][\"optimizer\"] == \"adamw\"\n\n\ndef test_unknown_flag_is_invalid_input(tmp_path):\n    p = make_project(tmp_path)\n    result = run_cli(p, p.argv() + [\"--bogus\", \"x\"])\n    assert_error(result, p.out, \"INVALID_INPUT\")\n\n\ndef test_unknown_subcommand_is_invalid_input(tmp_path):\n    p = make_project(tmp_path)\n    result = run_cli(p, [\"build\"] + p.argv())\n    assert_error(result, p.out, \"INVALID_INPUT\")\n\n\ndef test_duplicate_flag_last_occurrence_is_authoritative(tmp_path):\n    p = make_project(tmp_path)\n    bogus = tmp_path / \"does-not-exist.yaml\"\n    result = run_cli(p, [\"--base\", str(bogus)] + p.argv())\n    assert_ok(result)\n    assert read_spec(p.out)[\"experiment_name\"] == \"qp-trials\"\n\n\ndef test_duplicate_out_flag_is_handled_either_way(tmp_path):\n    # The spec says duplicates use the last occurrence, but also lists\n    # \"duplicate --out\" as INVALID_INPUT. Accept either documented behavior.\n    p = make_project(tmp_path)\n    other = tmp_path / \"elsewhere\"\n    other.mkdir()\n    result = run_cli(p, p.argv() + [\"--out\", str(other)])\n    if result.returncode == 0:\n        assert (other / \"final_spec.json\").exists()\n        assert not (p.out / \"final_spec.json\").exists()\n    else:\n        assert_error(result, p.out, \"INVALID_INPUT\")\n        assert not (other / \"final_spec.json\").exists()\n\n\n# ---------------------------------------------------------------------------\n# Output files and sandboxing\n# ---------------------------------------------------------------------------\n\ndef test_success_writes_exactly_two_files_into_out(tmp_path):\n    p = make_project(tmp_path)\n    assert_ok(run_cli(p))\n    assert sorted(entry.name for entry in p.out.iterdir()) == [\n        \"final_spec.json\",\n        \"warnings.txt\",\n    ]\n\n\ndef test_nothing_is_written_outside_out(tmp_path):\n    p = make_project(tmp_path)\n    before = snapshot(tmp_path)\n    assert_ok(run_cli(p))\n    created = snapshot(tmp_path) - before\n    assert created, \"expected output files to be created\"\n    assert {rel.parts[0] for rel in created} == {\"out\"}\n\n\ndef test_final_spec_is_utf8_with_single_trailing_newline(tmp_path):\n    p = make_project(tmp_path, base=BASE_YAML.replace(\"qp-trials\", \"qp-\u5b9f\u9a13-\u03b1\"))\n    assert_ok(run_cli(p))\n    text = (p.out / \"final_spec.json\").read_bytes().decode(\"utf-8\")\n    assert text.endswith(\"\\n\")\n    assert not text.endswith(\"\\n\\n\")\n    assert json.loads(text)[\"experiment_name\"] == \"qp-\u5b9f\u9a13-\u03b1\"\n\n\ndef test_keys_sorted_lexicographically_at_every_depth(tmp_path):\n    base = \"\"\"\\\nexperiment_name: qp-trials\nzeta:\n  beta: 1\n  alpha: 2\ntraining:\n  optimizer: adam\n  mid:\n    omega: [ {y: 1, x: 2} ]\n    alpha: 0\nresources:\n  profile: standard\n\"\"\"\n    p = make_project(tmp_path, base=base)\n    assert_ok(run_cli(p))\n    spec = read_spec(p.out)\n    assert spec[\"zeta\"] == {\"alpha\": 2, \"beta\": 1}\n    assert_keys_sorted(spec)\n\n\ndef test_arrays_replace_wholesale_and_keep_order(tmp_path):\n    run = \"\"\"\\\nresources:\n  accelerators:\n    - type: h100\n      count: 2\n    - type: a100\n      count: 4\n\"\"\"\n    p = make_project(tmp_path, run=run)\n    assert_ok(run_cli(p))\n    assert read_spec(p.out)[\"resources\"][\"accelerators\"] == [\n        {\"type\": \"h100\", \"count\": 2},\n        {\"type\": \"a100\", \"count\": 4},\n    ]\n\n\n# ---------------------------------------------------------------------------\n# Merge and precedence\n# ---------------------------------------------------------------------------\n\n@pytest.mark.parametrize(\n    \"with_run, with_flags, expected\",\n    [\n        (True, True, \"flags\"),\n        (True, False, \"run\"),\n        (False, False, \"defaults\"),\n    ],\n)\ndef test_layer_precedence_for_conflicting_scalar(tmp_path, with_run, with_flags, expected):\n    p = make_project(\n        tmp_path,\n        base=PRECEDENCE_BASE,\n        defaults=PRECEDENCE_DEFAULTS,\n        run=PRECEDENCE_RUN if with_run else None,\n        flags='{\"training\": {\"level\": \"flags\"}}' if with_flags else None,\n    )\n    assert_ok(run_cli(p))\n    assert read_spec(p.out)[\"training\"][\"level\"] == expected\n\n\ndef test_deep_merge_recurses_and_keeps_unrelated_keys(tmp_path):\n    base = \"\"\"\\\nexperiment_name: qp-trials\ntraining:\n  optimizer: adam\n  schedule:\n    warmup: 10\n    decay: cosine\nresources:\n  profile: standard\n\"\"\"\n    p = make_project(\n        tmp_path,\n        base=base,\n        defaults=DEFAULTS_TRAINING_ONLY,\n        flags='{\"training\": {\"schedule\": {\"warmup\": 50}}}',\n    )\n    assert_ok(run_cli(p))\n    training = read_spec(p.out)[\"training\"]\n    assert training[\"schedule\"] == {\"warmup\": 50, \"decay\": \"cosine\"}\n    assert training[\"optimizer\"] == \"adam\"\n    assert training[\"batch_size\"] == 32\n    assert read_warnings(p.out) in (\"\", \"\\n\")\n\n\ndef test_missing_required_section_is_filled_from_defaults(tmp_path):\n    base = \"experiment_name: qp-trials\\nresources:\\n  profile: standard\\n\"\n    p = make_project(tmp_path, base=base, defaults=DEFAULTS_TRAINING_ONLY)\n    assert_ok(run_cli(p))\n    assert read_spec(p.out)[\"training\"] == {\"batch_size\": 32}\n\n\ndef test_run_yaml_is_optional(tmp_path):\n    p = make_project(tmp_path, run=None)\n    assert not (p.overrides / \"run.yaml\").exists()\n    assert_ok(run_cli(p))\n\n\ndef test_missing_flags_json_is_allowed(tmp_path):\n    p = make_project(tmp_path, flags=None)\n    assert not p.flags.exists()\n    assert_ok(run_cli(p))\n\n\ndef test_zero_byte_flags_json_is_allowed(tmp_path):\n    p = make_project(tmp_path, flags=\"\")\n    assert p.flags.stat().st_size == 0\n    assert_ok(run_cli(p))\n    assert read_spec(p.out)[\"training\"][\"optimizer\"] == \"adam\"\n\n\ndef test_unrelated_files_in_overrides_are_ignored(tmp_path):\n    p = make_project(tmp_path)\n    write_text(p.overrides / \"notes.txt\", \"::: not yaml [\\n\")\n    write_text(p.overrides / \"extra.yaml\", \"a: [unclosed\\n\")\n    assert_ok(run_cli(p))\n\n\ndef test_yaml_anchors_and_aliases_are_resolved(tmp_path):\n    base = \"\"\"\\\nexperiment_name: qp-trials\nshared: &common\n  retries: 3\n  backoff: exp\ntraining:\n  optimizer: adam\n  retry_policy: *common\nresources:\n  profile: standard\n\"\"\"\n    p = make_project(tmp_path, base=base)\n    assert_ok(run_cli(p))\n    spec = read_spec(p.out)\n    assert spec[\"training\"][\"retry_policy\"] == {\"retries\": 3, \"backoff\": \"exp\"}\n    assert spec[\"shared\"] == {\"retries\": 3, \"backoff\": \"exp\"}\n\n\ndef test_json_syntax_is_accepted_in_base_yaml(tmp_path):\n    base = json.dumps({\n        \"experiment_name\": \"qp-trials\",\n        \"resources\": {\"profile\": \"standard\"},\n        \"training\": {\"optimizer\": \"adam\"},\n    })\n    p = make_project(tmp_path, base=base)\n    assert_ok(run_cli(p))\n    assert read_spec(p.out)[\"training\"][\"optimizer\"] == \"adam\"\n\n\ndef test_bare_words_and_numbers_keep_json_types(tmp_path):\n    base = \"\"\"\\\nexperiment_name: qp-trials\nresources:\n  profile: standard\ntraining:\n  enabled: true\n  disabled: false\n  nothing: null\n  steps: 100\n  lr: 0.5\n  label: \"0.1\"\n  version: \"42\"\n\"\"\"\n    p = make_project(tmp_path, base=base)\n    assert_ok(run_cli(p))\n    training = read_spec(p.out)[\"training\"]\n    assert training[\"enabled\"] is True\n    assert training[\"disabled\"] is False\n    assert training[\"nothing\"] is None\n    assert type(training[\"steps\"]) is int and training[\"steps\"] == 100\n    assert type(training[\"lr\"]) is float and training[\"lr\"] == 0.5\n    assert training[\"label\"] == \"0.1\" and isinstance(training[\"label\"], str)\n    assert training[\"version\"] == \"42\" and isinstance(training[\"version\"], str)\n\n\n# ---------------------------------------------------------------------------\n# Warnings\n# ---------------------------------------------------------------------------\n\n@pytest.mark.parametrize(\n    \"block, flags, pointer, loser, winner, final_value\",\n    [\n        pytest.param(\n            \"training:\\n  schedule:\\n    warmup: 10\\n\",\n            '{\"training\": {\"schedule\": \"linear\"}}',\n            \"/training/schedule\", \"base.yaml\", \"flags.json\", \"linear\",\n            id=\"object-to-scalar\",\n        ),\n        pytest.param(\n            \"training:\\n  tags: [a, b]\\n\",\n            '{\"training\": {\"tags\": \"none\"}}',\n            \"/training/tags\", \"base.yaml\", \"flags.json\", \"none\",\n            id=\"array-to-scalar\",\n        ),\n    ],\n)\ndef test_type_conflict_writes_conflict_line(tmp_path, block, flags, pointer,\n                                            loser, winner, final_value):\n    base = f\"experiment_name: qp-trials\\n{block}resources:\\n  profile: standard\\n\"\n    p = make_project(tmp_path, base=base, defaults=DEFAULTS_TRAINING_ONLY, flags=flags)\n    assert_ok(run_cli(p))\n\n    key = pointer.rsplit(\"/\", 1)[1]\n    assert read_spec(p.out)[\"training\"][key] == final_value\n\n    text = read_warnings(p.out)\n    assert text.endswith(\"\\n\")\n    assert text.splitlines() == [f\"CONFLICT {pointer} {loser} -> {winner}\"]\n\n\ndef test_conflict_source_names_reflect_defaults_and_run(tmp_path):\n    defaults = \"training:\\n  retry:\\n    count: 1\\nresources:\\n  profile: standard\\n\"\n    run = \"training:\\n  retry: 3\\n\"\n    p = make_project(tmp_path, defaults=defaults, run=run)\n    assert_ok(run_cli(p))\n    assert read_spec(p.out)[\"training\"][\"retry\"] == 3\n    assert read_warnings(p.out).splitlines() == [\n        \"CONFLICT /training/retry defaults.yaml -> run.yaml\"\n    ]\n\n\ndef test_each_conflict_gets_its_own_line(tmp_path):\n    base = \"\"\"\\\nexperiment_name: qp-trials\ntraining:\n  schedule:\n    warmup: 10\n  tags: [a, b]\nresources:\n  profile: standard\n\"\"\"\n    p = make_project(\n        tmp_path,\n        base=base,\n        defaults=DEFAULTS_TRAINING_ONLY,\n        flags='{\"training\": {\"schedule\": \"linear\", \"tags\": \"none\"}}',\n    )\n    assert_ok(run_cli(p))\n    assert sorted(read_warnings(p.out).splitlines()) == sorted([\n        \"CONFLICT /training/schedule base.yaml -> flags.json\",\n        \"CONFLICT /training/tags base.yaml -> flags.json\",\n    ])\n\n\ndef test_same_type_overwrites_are_silent(tmp_path):\n    base = \"\"\"\\\nexperiment_name: qp-trials\ntraining:\n  optimizer: adam\n  tags: [a, b]\nresources:\n  profile: standard\n\"\"\"\n    p = make_project(\n        tmp_path,\n        base=base,\n        defaults=DEFAULTS_TRAINING_ONLY,\n        flags='{\"training\": {\"optimizer\": \"adamw\", \"tags\": [\"c\"]}}',\n    )\n    assert_ok(run_cli(p))\n    spec = read_spec(p.out)\n    assert spec[\"training\"][\"optimizer\"] == \"adamw\"\n    assert spec[\"training\"][\"tags\"] == [\"c\"]\n    assert read_warnings(p.out) in (\"\", \"\\n\")\n\n\n# ---------------------------------------------------------------------------\n# Validation\n# ---------------------------------------------------------------------------\n\ndef test_missing_experiment_name_is_missing_key_and_writes_nothing(tmp_path):\n    p = make_project(\n        tmp_path,\n        base=\"training:\\n  optimizer: adam\\n\",\n        defaults=\"resources:\\n  profile: standard\\n\",\n    )\n    before = snapshot(tmp_path)\n    result = run_cli(p)\n    err = assert_error(result, p.out, \"MISSING_KEY\")\n    assert \"experiment_name\" in err[\"message\"]\n    assert list(p.out.iterdir()) == []\n    assert snapshot(tmp_path) == before\n\n\n@pytest.mark.parametrize(\"raw\", ['\"   \"', '\"\"'], ids=[\"spaces\", \"empty\"])\ndef test_blank_experiment_name_is_invalid_value(tmp_path, raw):\n    base = (\n        f\"experiment_name: {raw}\\n\"\n        \"training:\\n  optimizer: adam\\n\"\n        \"resources:\\n  profile: standard\\n\"\n    )\n    p = make_project(tmp_path, base=base, defaults=DEFAULTS_TRAINING_ONLY)\n    err = assert_error(run_cli(p), p.out, \"INVALID_VALUE\")\n    assert \"experiment_name\" in err[\"message\"]\n\n\n@pytest.mark.parametrize(\"raw\", [\"42\", \"true\", \"[qp]\"], ids=[\"number\", \"bool\", \"array\"])\ndef test_non_string_experiment_name_is_invalid_value(tmp_path, raw):\n    base = (\n        f\"experiment_name: {raw}\\n\"\n        \"training:\\n  optimizer: adam\\n\"\n        \"resources:\\n  profile: standard\\n\"\n    )\n    p = make_project(tmp_path, base=base, defaults=DEFAULTS_TRAINING_ONLY)\n    assert_error(run_cli(p), p.out, \"INVALID_VALUE\")\n\n\ndef test_missing_training_is_missing_key(tmp_path):\n    base = \"experiment_name: qp-trials\\nresources:\\n  profile: standard\\n\"\n    defaults = \"resources:\\n  world_size: 1\\n\"\n    p = make_project(tmp_path, base=base, defaults=defaults)\n    err = assert_error(run_cli(p), p.out, \"MISSING_KEY\")\n    assert \"training\" in err[\"message\"]\n\n\ndef test_missing_resources_is_missing_key(tmp_path):\n    base = \"experiment_name: qp-trials\\ntraining:\\n  optimizer: adam\\n\"\n    p = make_project(tmp_path, base=base, defaults=DEFAULTS_TRAINING_ONLY)\n    err = assert_error(run_cli(p), p.out, \"MISSING_KEY\")\n    assert \"resources\" in err[\"message\"]\n\n\ndef test_resources_without_accelerators_or_profile_is_missing_key(tmp_path):\n    base = (\n        \"experiment_name: qp-trials\\n\"\n        \"training:\\n  optimizer: adam\\n\"\n        \"resources:\\n  world_size: 2\\n\"\n    )\n    p = make_project(tmp_path, base=base, defaults=DEFAULTS_TRAINING_ONLY)\n    assert_error(run_cli(p), p.out, \"MISSING_KEY\")\n\n\n@pytest.mark.parametrize(\n    \"raw\",\n    [\"0\", \"-2\", \"'8'\", \"1.5\", \"true\"],\n    ids=[\"zero\", \"negative\", \"string\", \"fraction\", \"bool\"],\n)\ndef test_world_size_must_be_positive_integer(tmp_path, raw):\n    base = (\n        \"experiment_name: qp-trials\\n\"\n        \"training:\\n  optimizer: adam\\n\"\n        \"resources:\\n  profile: standard\\n\"\n        f\"  world_size: {raw}\\n\"\n    )\n    p = make_project(tmp_path, base=base, defaults=DEFAULTS_TRAINING_ONLY)\n    err = assert_error(run_cli(p), p.out, \"INVALID_VALUE\")\n    assert \"world_size\" in err[\"message\"]\n\n\ndef test_accelerators_must_be_an_array(tmp_path):\n    base = (\n        \"experiment_name: qp-trials\\n\"\n        \"training:\\n  optimizer: adam\\n\"\n        \"resources:\\n  profile: standard\\n  accelerators: a100\\n\"\n    )\n    p = make_project(tmp_path, base=base, defaults=DEFAULTS_TRAINING_ONLY)\n    assert_error(run_cli(p), p.out, \"INVALID_VALUE\")\n\n\n@pytest.mark.parametrize(\n    \"entry\",\n    [\n        pytest.param(\"    - type: a100\\n\", id=\"missing-count\"),\n        pytest.param(\"    - count: 4\\n\", id=\"missing-type\"),\n        pytest.param(\"    - type: a100\\n      count: 0\\n\", id=\"zero-count\"),\n        pytest.param(\"    - type: a100\\n      count: -1\\n\", id=\"negative-count\"),\n        pytest.param(\"    - type: a100\\n      count: '4'\\n\", id=\"string-count\"),\n        pytest.param(\"    - type: 5\\n      count: 4\\n\", id=\"non-string-type\"),\n        pytest.param(\"    - a100\\n\", id=\"scalar-entry\"),\n    ],\n)\ndef test_accelerator_entries_are_validated(tmp_path, entry):\n    base = (\n        \"experiment_name: qp-trials\\n\"\n        \"training:\\n  optimizer: adam\\n\"\n        \"resources:\\n  profile: standard\\n  accelerators:\\n\"\n        + entry\n    )\n    p = make_project(tmp_path, base=base, defaults=DEFAULTS_TRAINING_ONLY)\n    assert_error(run_cli(p), p.out, \"INVALID_VALUE\")\n\n\n@pytest.mark.parametrize(\n    \"kwargs\",\n    [\n        pytest.param({\"base\": \"- 1\\n- 2\\n\", \"defaults\": \"- 3\\n\"}, id=\"arrays\"),\n        pytest.param({\"base\": \"hello\\n\", \"defaults\": \"world\\n\"}, id=\"scalars\"),\n        pytest.param({\"base\": BASE_YAML, \"defaults\": DEFAULTS_YAML, \"run\": \"42\\n\"},\n                     id=\"scalar-run-layer\"),\n    ],\n)\ndef test_non_object_merged_document_is_invalid_structure(tmp_path, kwargs):\n    p = make_project(tmp_path, **kwargs)\n    assert_error(run_cli(p), p.out, \"INVALID_STRUCTURE\")\n\n\n# ---------------------------------------------------------------------------\n# Parse errors\n# ---------------------------------------------------------------------------\n\n@pytest.mark.parametrize(\n    \"kwargs, token\",\n    [\n        pytest.param({\"base\": \"experiment_name: [unclosed\\n\"}, \"base\", id=\"base-bad-yaml\"),\n        pytest.param({\"base\": DUPLICATE_TOP_KEY}, \"base\", id=\"base-duplicate-key\"),\n        pytest.param({\"run\": \"training:\\n  x: 1\\n  x: 2\\n\"}, \"run\",\n                     id=\"run-nested-duplicate-key\"),\n        pytest.param({\"flags\": '{\"training\": '}, \"flags\", id=\"flags-bad-json\"),\n        pytest.param({\"flags\": '{\"training\": {\"optimizer\": \"a\"}, '\n                               '\"training\": {\"optimizer\": \"b\"}}'},\n                     \"flags\", id=\"flags-duplicate-key\"),\n    ],\n)\ndef test_unparseable_or_duplicate_keys_report_parse_error(tmp_path, kwargs, token):\n    p = make_project(tmp_path, **kwargs)\n    err = assert_error(run_cli(p), p.out, \"PARSE_ERROR\")\n    assert token in err[\"message\"].lower()\n\n\n# ---------------------------------------------------------------------------\n# Missing files\n# ---------------------------------------------------------------------------\n\n@pytest.mark.parametrize(\n    \"kwargs, token\",\n    [\n        pytest.param({\"base\": None}, \"base\", id=\"base-missing\"),\n        pytest.param({\"defaults\": None}, \"defaults\", id=\"defaults-missing\"),\n    ],\n)\ndef test_missing_required_file_reports_missing_file(tmp_path, kwargs, token):\n    p = make_project(tmp_path, **kwargs)\n    err = assert_error(run_cli(p), p.out, \"MISSING_FILE\")\n    assert token in err[\"message\"].lower()\n\n\ndef test_missing_overrides_directory_reports_missing_file(tmp_path):\n    p = make_project(tmp_path)\n    shutil.rmtree(p.overrides)\n    assert_error(run_cli(p), p.out, \"MISSING_FILE\")\n\n\n@pytest.mark.parametrize(\"which\", [\"base\", \"run\", \"flags\"])\ndef test_zero_byte_inputs_never_crash(tmp_path, which):\n    p = make_project(tmp_path, **{which: \"\"})\n    result = run_cli(p)\n    assert \"Traceback\" not in result.stderr\n    assert result.returncode in (0, 1), f\"unexpected exit {result.returncode}\"\n    if result.returncode == 1:\n        parse_envelope(result.stderr)\n\n\ndef test_empty_run_yaml_is_not_a_parse_error(tmp_path):\n    # An empty YAML document is null; the program must not treat it as a parse failure.\n    p = make_project(tmp_path, run=\"\")\n    result = run_cli(p)\n    if result.returncode == 1:\n        err = parse_envelope(result.stderr)\n        assert err[\"code\"] != \"PARSE_ERROR\"\n    else:\n        assert result.returncode == 0\n\n\n# ---------------------------------------------------------------------------\n# env.list\n# ---------------------------------------------------------------------------\n\n@pytest.mark.parametrize(\"env_text\", [\"\", \"A=1\\nB=two\\n\", \"EMPTY=\\n\"],\n                         ids=[\"zero-bytes\", \"pairs\", \"empty-value\"])\ndef test_env_list_is_accepted(tmp_path, env_text):\n    p = make_project(tmp_path, env=env_text)\n    assert_ok(run_cli(p))\n    assert (p.out / \"final_spec.json\").exists()\n```\n\nI wrote these from the spec only and did not run them, since I can't see or execute the program. Where the spec contradicts itself, I avoided hard-coding one side:\n\n- **Example 1 warnings:** the example shows a warning for `optimizer` (a same-type string overwrite), but the rules say same-type overwrites are silent. The test follows the rule.\n- **Example 1 output:** the printed JSON omits `resources.profile`, but deep merge keeps it from `defaults.yaml`. The test expects `profile` to be present.\n- **Empty `warnings.txt`:** the spec allows either zero bytes or a single newline, so the test accepts both.\n- **Duplicate `--out`:** the spec says \"last occurrence wins\" but also lists duplicate `--out` as `INVALID_INPUT`. The test accepts either.\n- **Defaults vs. base:** rule 1 makes `defaults.yaml` higher precedence than `base.yaml`, but rule 6 says defaults should \"not override user-provided keys.\" The tests follow the layer order.",
+ "ttft_ms": 172986,
+ "type": "result",
+ "duration_ms": 204271,
+ "uuid": "5d42bb1d-6e33-4339-9c04-c547f93181b9",
+ "ttft_stream_ms": 861,
+ "time_to_request_ms": 185,
+ "time_to_request_phases_ms": {
+  "other": 5,
+  "system_prompt": 33,
+  "resume_other": 0,
+  "process_user_input": 4,
+  "input_attachments": 12,
+  "input_hooks": 4,
+  "conversation_append": 0,
+  "tool_pool_refresh": 3,
+  "init_message": 13,
+  "init_frame_send": 3,
+  "engine_pickup": 1,
+  "loop_entry": 3,
+  "message_prep": 1,
+  "model_config_wait": 1,
+  "autocompact": 1,
+  "request_announcements": 5,
+  "query_setup": 0,
+  "model_gates": 22,
+  "tool_schema_build": 55,
+  "message_normalization": 1,
+  "client_creation": 13,
+  "request_build": 5
+ },
+ "turn_start_resume_kind": "none",
+ "process_turn_index": 0,
+ "time_to_request_loop_lag_ms": 45,
+ "time_to_request_cpu_ms": 405,
+ "time_to_request_major_faults": 9418,
+ "input_attachments_detail": {
+  "slowest_producer": "skill_listing",
+  "slowest_producer_ms": 5,
+  "cpu_ms": 31,
+  "major_faults": 433,
+  "setup_ms": 0,
+  "prompt_producers_ms": 0,
+  "ambient_start_ms": 4,
+  "ambient_wait_ms": 4,
+  "render_ms": 1,
+  "producers": 44,
+  "token_counts": 0
+ },
+ "tool_schema_build_detail": {
+  "betas_ms": 0,
+  "waits_ms": 48,
+  "placement_ms": 1,
+  "render_ms": 6,
+  "after_ms": 0,
+  "other_ms": 0,
+  "tools": 0,
+  "new_schemas": 0
+ },
+ "message_normalization_detail": {
+  "before_ms": 0,
+  "normalize_ms": 1,
+  "images_ms": 0,
+  "post_process_ms": 0,
+  "after_ms": 0,
+  "other_ms": 0,
+  "messages": 8,
+  "wire_messages": 2
+ },
+ "request_build_detail": {
+  "records_ms": 0,
+  "system_ms": 1,
+  "headers_ms": 1,
+  "cache_break_record_ms": 0,
+  "plans_ms": 1,
+  "retry_setup_ms": 0,
+  "sent_build_ms": 2,
+  "record_attempt_ms": 0,
+  "other_ms": 0,
+  "sent_build_safety_context_ms": 0,
+  "sent_build_cache_breakpoints_ms": 0,
+  "sent_build_surrogate_scan_ms": 0
+ },
+ "first_content_frame_ms": 861,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-23T12:41:59.449Z",
+ "elapsedSeconds": 205.1
+}

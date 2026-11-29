@@ -1,0 +1,9 @@
+file_backup baseline-1: 123.7s out=33221 suite=yes
+file_backup procedure-1: 243.5s out=64439 suite=yes
+file_backup inferred-1: 263.3s out=70405 suite=yes
+file_backup baseline-2: 169.4s out=46334 suite=yes
+file_backup procedure-2: 241.6s out=65653 suite=yes
+file_backup inferred-2: 235.1s out=61945 suite=yes
+file_backup baseline-3: 221.7s out=60227 suite=yes
+file_backup procedure-3: 211.5s out=56137 suite=yes
+file_backup inferred-3: 249.9s out=66591 suite=yes
