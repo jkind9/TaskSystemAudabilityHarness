@@ -88,7 +88,7 @@ function blocker(item, all) {
   const pending = item.after.filter(id => !met(dep(id), need(id)));
   return pending.length ? "waits on " + pending.map(id => {
     if (need(id) === "done") return id;
-    const why = dep(id)?.status === "done" && !never(dep(id), need(id)) ? proof(dep(id)).why : "";
+    const why = dep(id)?.status === "done" && !never(dep(id), need(id)) ? proof(dep(id), need(id)).why : "";
     return id + " (needs " + (need(id) === "result" ? "a result" : "adopted") + (why ? ": " + why : "") + ")";
   }).join(", ") : "";
 }
@@ -96,7 +96,7 @@ function blocker(item, all) {
 /** Whether a dependency is met. "done" (a plain id) is met by any finished item, failed included, so
  *  an item can run after a failure (Study 3's E7 after E3). "result" needs a verdict other than failed,
  *  "adopted" an adopted verdict, and both the results file committed as finish recorded it (proof). */
-const met = (dep, need = "done") => dep?.status === "done" && !never(dep, need) && (need === "done" || !proof(dep).why);
+const met = (dep, need = "done") => dep?.status === "done" && !never(dep, need) && (need === "done" || !proof(dep, need).why);
 
 /** Why a finished item can never meet a need, or "": the wrong verdict, or a results file that is
  *  missing or changed since finish (waiting will not bring it back). */
@@ -104,7 +104,7 @@ function never(dep, need) {
   if (need === "done") return "";
   if (need === "adopted" && dep.verdict !== "adopted") return dep.id + " finished " + (dep.verdict || "without a verdict");
   if (need === "result" && dep.verdict === "failed") return dep.id + " failed";
-  const p = proof(dep);
+  const p = proof(dep, need);
   return p.pending ? "" : p.why;
 }
 
@@ -116,7 +116,7 @@ const heads = new Map();  // the last commit's files, read once per command
  *  finish recorded it (a file git ignores: unchanged on disk). Otherwise why not, with pending true
  *  when committing the file as it stands would do. The audit removed and replaced results files
  *  after finish, and the dependent still started. */
-function proof(dep) {
+function proof(dep, need) {
   const taskRoot = path.resolve(path.dirname(dep.path), dep.archived ? "../.." : ".."), root = repoTop(taskRoot);
   const r = rows(taskRoot).filter(x => x.item === dep.id).pop()?.result;
   if (!r) return { why: dep.id + " recorded no results file" };
@@ -125,6 +125,7 @@ function proof(dep) {
   if (!heads.has(root)) { try { heads.set(root, require(GITREAD).headFiles(root).files); } catch { heads.set(root, new Map()); } }
   if (heads.get(root).get(r.path) === r.blob) {
     if (r.verified && !require("./verified-check.js").committed(root, r, heads.get(root))) return { why: dep.id + " needs the checked inputs committed with its evidence", pending: true };
+    if (need === "result" && !require("./result-citation.js").citedAtHead(root, taskRoot, dep.id, r.path)) return { why: dep.id + "'s results row is not committed yet", pending: true };
     return { why: "" };
   }
   // The blob git would store: the bytes as they are, or with CRLF turned into LF (core.autocrlf).

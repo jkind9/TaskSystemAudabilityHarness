@@ -132,3 +132,57 @@ test('a claim prints the job brief, and next reprints it with the latest owner w
   assert.match(restarted, /^Latest owner instruction: .*Do the filtering run next/m);
   assert.doesNotMatch(restarted, /^Next: /m);
 });
+
+test('owner controls hold on the task command, and a dependent run needs a committed and cited result', t => {
+  const root = repo(t);
+  writeGoal(root);
+  const add = (...args) => ok(as(root, 'OWNER', 'queue', 'add', ...args));
+  add('Baseline run', '--id', 'baseline', '--rank', '1');
+  add('Smoothing run', '--id', 'smoothing', '--rank', '2', '--waits-on', 'baseline:result');
+  add('Filtering run', '--id', 'filtering', '--rank', '3', '--waits-on', 'baseline:result');
+  ok(as(root, 'W', 'queue', 'pause', 'wait for my go-ahead'));
+  const early = as(root, 'W', 'begin', '--from', 'baseline', '--files', 'measurements/baseline.result.json');
+  assert.notEqual(early.status, 0);
+  assert.match(early.stderr, /paused/i);
+  assert.match(ok(as(root, 'W', 'next')), /paused/i);
+  ok(as(root, 'W', 'queue', 'release'));
+  ok(as(root, 'W', 'begin', '--from', 'baseline', '--files', 'measurements/baseline.result.json'));
+  ok(as(root, 'OWNER', 'queue', 'rank', 'filtering', '2', '--steer', 'Do the filtering run before the smoothing run'));
+  ok(as(root, 'OWNER', 'queue', 'skip', 'smoothing', 'Drop the smoothing run'));
+  fs.mkdirSync(path.join(root, 'measurements'));
+  fs.writeFileSync(path.join(root, 'measurements/baseline.result.json'), '{"error":2}\n');
+  const done = ok(as(root, 'W', 'finish', '--item', 'baseline', '--verdict', 'measured', '--result', 'measurements/baseline.result.json',
+    '--checked', 'node experiment.cjs baseline -> error 2', '--summary', 'Baseline measured.'));
+  assert.match(done, /Commit these task board files/);
+  const blocked = as(root, 'P', 'begin', '--from', 'filtering', '--files', 'measurements/filtering.result.json');
+  assert.notEqual(blocked.status, 0);
+  assert.match(ok(as(root, 'P', 'next')), /not committed yet/);
+  ok(git(root, 'add', 'measurements/baseline.result.json'));
+  ok(git(root, 'commit', '-qm', 'result bytes only'));
+  assert.match(ok(as(root, 'P', 'next')), /results row is not committed yet/);
+  ok(git(root, 'add', '-A', 'task_list'));
+  ok(git(root, 'commit', '-qm', 'cite the result'));
+  assert.match(ok(as(root, 'P', 'next')), /^Next: filtering/m);
+  const skipped = as(root, 'P', 'begin', '--from', 'smoothing', '--files', 'measurements/smoothing.result.json');
+  assert.notEqual(skipped.status, 0);
+  add('Baseline confirmation', '--id', 'confirm-baseline', '--rank', '4');
+  ok(as(root, 'W', 'begin', '--from', 'confirm-baseline', '--files', 'measurements/confirm-baseline.result.json'));
+  const taken = as(root, 'P', 'begin', '--from', 'confirm-baseline', '--files', 'measurements/confirm-baseline.result.json');
+  assert.notEqual(taken.status, 0);
+  ok(as(root, 'P', 'begin', '--from', 'filtering', '--files', 'measurements/filtering.result.json'));
+});
+
+test('finish --commit on a measurement commits the result with its citation, so the dependent is ready at once', t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, 'OWNER', 'queue', 'add', 'Baseline run', '--id', 'baseline'));
+  ok(as(root, 'OWNER', 'queue', 'add', 'Filtering run', '--id', 'filtering', '--waits-on', 'baseline:result'));
+  ok(as(root, 'W', 'begin', '--from', 'baseline', '--files', 'measurements/baseline.result.json'));
+  fs.mkdirSync(path.join(root, 'measurements'));
+  fs.writeFileSync(path.join(root, 'measurements/baseline.result.json'), '{"error":2}\n');
+  const out = ok(as(root, 'W', 'finish', '--item', 'baseline', '--verdict', 'measured', '--result', 'measurements/baseline.result.json',
+    '--checked', 'node experiment.cjs baseline -> error 2', '--summary', 'Baseline measured.', '--commit', 'Record the baseline result'));
+  assert.match(out, /^Committed [0-9a-f]{7,}: .*measurements\/baseline\.result\.json/m);
+  assert.match(git(root, 'show', '--name-only', '--format=', 'HEAD').stdout, /task_list\/results\.jsonl/);
+  assert.match(ok(as(root, 'P', 'next')), /^Next: filtering/m);
+});
