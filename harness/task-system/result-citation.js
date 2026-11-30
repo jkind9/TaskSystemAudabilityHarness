@@ -8,7 +8,7 @@ const { spawnSync } = require("node:child_process");
 
 function citedAtHead(root, taskRoot, itemId, resultPath) {
   const ledger = path.relative(root, path.join(taskRoot, "results.jsonl")).replace(/\\/g, "/");
-  const r = spawnSync("git", ["show", "HEAD:" + ledger], { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true });
+  const r = spawnSync("git", ["show", "HEAD:" + ledger], { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true, maxBuffer: Infinity });
   if (r.status !== 0) return false;
   return r.stdout.split(/\r?\n/).some(line => {
     try { const row = JSON.parse(line); return row.item === itemId && row.result?.path === resultPath; } catch { return false; }

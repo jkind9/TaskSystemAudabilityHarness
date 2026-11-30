@@ -172,6 +172,20 @@ test('a manual split of the original work and receipt cannot become a successful
   refused(claim(root, 'B', 'later'), /waiting for its requested Git commit/);
 });
 
+test('a new measured handoff and its dependent survive an existing ledger over one MiB', t => {
+  const root = jobs(t, [['run'], ['dependent', '--waits-on', 'run:result']]);
+  const ledger = path.join(root, 'task_list/results.jsonl');
+  const prior = Array.from({ length: 80 }, (_, n) => JSON.stringify({ item: 'old-' + n, task: String(100 + n),
+    verdict: 'measured', result: { path: 'old-' + n + '.json', data: 'x'.repeat(15000) } })).join('\n') + '\n';
+  assert.ok(Buffer.byteLength(prior) > 1024 * 1024);
+  fs.writeFileSync(ledger, prior);
+  ok(git(root, 'add', '--', 'task_list/results.jsonl'));
+  ok(git(root, 'commit', '-qm', 'Prior measurements'));
+  ok(claim(root, 'W', 'run'));
+  assert.match(ok(as(root, 'W', 'finish', ...check, ...measured(root, 'run.json'), '--commit', 'Measured run')), /^Committed /m);
+  ok(claim(root, 'B', 'dependent'));
+});
+
 function asyncCli(root, who, args, preload, timing = {}) {
   return new Promise(resolve => {
     const options = { cwd: root, env: { ...env, CODEX_SESSION_ID: who, ...timing }, windowsHide: true, timeout: 30000 };

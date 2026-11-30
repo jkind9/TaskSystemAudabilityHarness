@@ -10,7 +10,7 @@ const { ownerOf, owns } = require("./lean-board.js");
 const { writeAtomic } = require("./session-page.js");
 const { safeRelative, safePath } = require("./result-shapes.js");
 
-const git = (root, args) => spawnSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true });
+const git = (root, args, options = {}) => spawnSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true, ...options });
 const firstLine = r => (r.stderr || r.stdout || r.error?.message || "Git exited " + r.status).trim().split(/\r?\n/)[0];
 const relativeNames = (root, paths) => [...new Set(paths.map(p => path.relative(root, p).replace(/\\/g, "/")))].filter(n => n && !n.startsWith("../") && n !== ".." && !path.isAbsolute(n));
 
@@ -22,7 +22,7 @@ function message(text) {
 
 const nulNames = r => r.stdout.split("\0").filter(Boolean);
 const head = (root, args) => git(root, ["--literal-pathspecs", ...args]);
-const containsRow = (root, revision, saved) => git(root, ["show", revision + ":" + saved.ledger]).stdout?.split(/\r?\n/).includes(saved.row);
+const containsRow = (root, revision, saved) => git(root, ["show", revision + ":" + saved.ledger], { maxBuffer: Infinity }).stdout?.split(/\r?\n/).includes(saved.row);
 
 function receiptCommit(root, saved) {
   const sha = head(root, ["log", "-1", "--format=%H", "-S" + saved.receipt, "--", saved.ledger]).stdout?.trim();
@@ -56,11 +56,14 @@ function commitNamed(root, saved) {
     const add = head(root, ["add", "-A", "--", ...toAdd]);
     if (add.status !== 0) return { error: firstLine(add), files };
   }
-  const old = receiptCommit(root, saved);
-  if (old) return { sha: old, files, unchanged: true };
+  const cited = containsRow(root, "HEAD", saved);
+  if (cited) {
+    const old = receiptCommit(root, saved);
+    if (old) return { sha: old, files, unchanged: true };
+  }
   const changes = new Set(nulNames(head(root, ["diff", "--cached", "--no-renames", "--name-only", "-z", "--", ...files])));
   const missing = saved.required.find(name => !changes.has(name));
-  if (missing || containsRow(root, "HEAD", saved)) return { error: (missing || saved.ledger) + " was committed separately. The original single-commit handoff cannot be confirmed.", files };
+  if (missing || cited) return { error: (missing || saved.ledger) + " was committed separately. The original single-commit handoff cannot be confirmed.", files };
   const commit = head(root, ["commit", "-q", "--only", "-m", message(saved.message), "--", ...files]);
   if (commit.status !== 0) return { error: firstLine(commit), files };
   return { sha: receiptCommit(root, saved), files, error: "Git did not retain the handoff receipt" };
