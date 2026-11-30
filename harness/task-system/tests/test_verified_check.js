@@ -58,6 +58,9 @@ test('one passing execution closes the repaired item and its committed evidence 
   assert.match(ok(as(root, 'READER', 'next')), /needs the checked inputs committed/);
   fs.writeFileSync(file('a.py'), 'x = 2\n');
   ok(git(root, 'commit', '-qam', 'verified revision'));
+  assert.match(ok(as(root, 'READER', 'next')), /results row is not committed yet/);
+  ok(git(root, 'add', 'task_list/results.jsonl'));
+  ok(git(root, 'commit', '-qm', 'cite the adoption'));
   assert.match(ok(as(root, 'READER', 'next')), /^Next: reader/m);
   fs.writeFileSync(file('a.py'), 'x = 4\n');
   ok(git(root, 'commit', '-qam', 'later revision'));
@@ -109,7 +112,7 @@ test('an ignored verified receipt still needs a commit before handoff', t => {
   ok(git(root, 'commit', '-qm', 'source and test'));
   ok(as(root, 'W', ...check));
   assert.match(ok(as(root, 'R', 'next')), /not committed yet/);
-  ok(git(root, 'add', '-f', 'task_list/checks/00.json'));
+  ok(git(root, 'add', '-f', 'task_list/checks/00.json', 'task_list/results.jsonl'));
   ok(git(root, 'commit', '-qm', 'verified receipt'));
   assert.match(ok(as(root, 'R', 'next')), /^Next: reader/m);
 });

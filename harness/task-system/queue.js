@@ -121,14 +121,14 @@ const heads = new Map();  // the last commit's files, read once per command
 function proof(dep, need) {
   const taskRoot = path.resolve(path.dirname(dep.path), dep.archived ? "../.." : ".."), root = repoTop(taskRoot);
   if (dep.task && fs.existsSync(require("./finish-commit.js").pendingFile(taskRoot, dep.task))) return { why: dep.id + " is waiting for its requested Git commit", pending: true };
-  const r = rows(taskRoot).filter(x => x.item === dep.id).pop()?.result;
+  const row = rows(taskRoot).findLast(x => x.item === dep.id && (!dep.task || dep.task === x.task) && !x.captured), r = row?.result;
   if (!r) return { why: dep.id + " recorded no results file" };
   const file = path.join(root, r.path), bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
   if (!r.blob) return { why: !bytes ? r.path + " is missing" : sha256(bytes) === r.sha256 ? "" : r.path + " changed since finish" };
   if (!heads.has(root)) { try { heads.set(root, require(GITREAD).headFiles(root).files); } catch { heads.set(root, new Map()); } }
   if (heads.get(root).get(r.path) === r.blob) {
     if (r.verified && !require("./verified-check.js").committed(root, r, heads.get(root))) return { why: dep.id + " needs the checked inputs committed with its evidence", pending: true };
-    if (need === "result" && !require("./result-citation.js").citedAtHead(root, taskRoot, dep.id, r.path)) return { why: dep.id + "'s results row is not committed yet", pending: true };
+    if (row.verdict !== dep.verdict || !require("./result-citation.js").citedAtHead(root, taskRoot, row)) return { why: dep.id + "'s results row is not committed yet", pending: true };
     return { why: "" };
   }
   // The blob git would store: the bytes as they are, or with CRLF turned into LF (core.autocrlf).

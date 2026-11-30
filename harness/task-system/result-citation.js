@@ -6,12 +6,16 @@
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-function citedAtHead(root, taskRoot, itemId, resultPath) {
+function citedAtHead(root, taskRoot, expected) {
   const ledger = path.relative(root, path.join(taskRoot, "results.jsonl")).replace(/\\/g, "/");
   const r = spawnSync("git", ["show", "HEAD:" + ledger], { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true, maxBuffer: Infinity });
   if (r.status !== 0) return false;
   return r.stdout.split(/\r?\n/).some(line => {
-    try { const row = JSON.parse(line); return row.item === itemId && row.result?.path === resultPath; } catch { return false; }
+    try {
+      const row = JSON.parse(line);
+      return !row.captured && row.item === expected.item && row.task === expected.task && row.verdict === expected.verdict
+        && row.result?.path === expected.result.path && row.result.sha256 === expected.result.sha256 && row.result.blob === expected.result.blob;
+    } catch { return false; }
   });
 }
 

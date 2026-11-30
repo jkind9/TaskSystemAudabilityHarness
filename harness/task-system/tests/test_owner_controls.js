@@ -186,6 +186,26 @@ test('a new measured handoff and its dependent survive an existing ledger over o
   ok(claim(root, 'B', 'dependent'));
 });
 
+test('a tracked adoption needs its own committed verdict, task and result hashes', t => {
+  const root = jobs(t, [['parent'], ['child', '--waits-on', 'parent:adopted']]);
+  ok(claim(root, 'W', 'parent'));
+  measured(root, 'run.json');
+  ok(as(root, 'W', 'finish', ...check, '--verdict', 'adopted', '--result', 'run.json'));
+  ok(git(root, 'add', 'run.json'));
+  ok(git(root, 'commit', '-qm', 'Only the result'));
+  refused(claim(root, 'B', 'child'), /results row is not committed/);
+  const ledger = path.join(root, 'task_list/results.jsonl'), original = fs.readFileSync(ledger, 'utf8'), row = JSON.parse(original);
+  const others = [{ ...row, verdict: 'measured' }, { ...row, task: '99' }, { ...row, captured: true },
+    { ...row, result: { ...row.result, sha256: '0'.repeat(64) } }, { ...row, result: { ...row.result, blob: '0'.repeat(40) } }];
+  fs.writeFileSync(ledger, others.map(r => JSON.stringify(r)).join('\n') + '\n');
+  ok(git(root, 'add', 'task_list/results.jsonl'));
+  ok(git(root, 'commit', '-qm', 'Other citations at the same path'));
+  fs.writeFileSync(ledger, original);
+  refused(claim(root, 'B', 'child'), /results row is not committed/);
+  ok(git(root, 'commit', '-qam', 'Cite the correct adoption'));
+  ok(claim(root, 'B', 'child'));
+});
+
 function asyncCli(root, who, args, preload, timing = {}) {
   return new Promise(resolve => {
     const options = { cwd: root, env: { ...env, CODEX_SESSION_ID: who, ...timing }, windowsHide: true, timeout: 30000 };
