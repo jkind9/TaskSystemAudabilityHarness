@@ -1,0 +1,33 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { execFileSync } = require('node:child_process');
+const { as, env, git, ok, repo, writeGoal } = require('./queue-fixture.js');
+
+test('an audited Windows handoff proves the tested CRLF bytes and the committed blobs in a fresh clone', t => {
+  const root = repo(t);
+  ok(git(root, 'config', 'core.autocrlf', 'true'));
+  fs.writeFileSync(path.join(root, '.gitattributes'), '*.cjs text eol=lf\n*.bin -text\n');
+  const files = { 'check.cjs': Buffer.from("console.log('pass')\r\n"), 'sample.bin': Buffer.from([0, 13, 10, 255]) };
+  for (const [name, bytes] of Object.entries(files)) fs.writeFileSync(path.join(root, name), bytes);
+  ok(git(root, 'add', '.gitattributes'));
+  ok(git(root, 'commit', '-qm', 'Specify text and binary handling'));
+  writeGoal(root);
+  ok(as(root, 'owner', 'queue', 'add', 'Verify the files', '--id', 'verify'));
+  ok(as(root, 'worker', 'begin', '--from', 'verify', '--files', Object.keys(files).join(',')));
+  ok(as(root, 'worker', 'finish', '--item', 'verify', '--verdict', 'adopted', '--commit', 'Verify text and binary inputs', '--run', 'node', 'check.cjs'));
+  const clone = path.join(root, 'fresh');
+  ok(git(root, 'clone', '-q', '--no-local', root, clone));
+  const readBlob = name => execFileSync('git', ['show', 'HEAD:' + name], { cwd: clone, env, windowsHide: true });
+  const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+  const { result } = JSON.parse(readBlob('task_list/results.jsonl').toString().trim());
+  const bytes = readBlob(result.path), proof = JSON.parse(bytes);
+  assert.equal(result.sha256, digest(bytes));
+  assert.deepEqual(proof.workingInputs, Object.entries(files).map(([name, raw]) => [name, digest(raw)]));
+  assert.deepEqual(proof.inputs, Object.keys(files).map(name => [name, digest(readBlob(name))]));
+  assert.notEqual(proof.workingInputs[0][1], proof.inputs[0][1]);
+  assert.equal(proof.workingInputs[1][1], proof.inputs[1][1]);
+});
