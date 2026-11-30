@@ -26,6 +26,9 @@ test('dedicated Codex profile installs the supplied skills and runs its four nat
   const receipt = bindProfile(home, plugin);
   assert.deepEqual(bindProfile(home, plugin), receipt);
   assert.deepEqual(receipt.skills, ['experiment-queue', 'using-superpowers']);
+  for (const name of receipt.skills) {
+    assert.equal(fs.realpathSync(path.join(home, '.codex', 'skills', name)), fs.realpathSync(path.join(home, '.agents', 'skills', name)));
+  }
   const guide = fs.readFileSync(path.join(home, '.agents/skills/experiment-queue/SKILL.md'), 'utf8');
   assert.match(guide, /queue release/);
   assert.match(guide, /--commit "<one line>" --run/);

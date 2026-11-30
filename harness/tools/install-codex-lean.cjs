@@ -60,7 +60,8 @@ function bindProfile(home, superpowers) {
   links.push(['experiment-queue', path.join(root, 'core', 'codex-queue')]);
   fs.mkdirSync(home, { recursive: true });
   home = fs.realpathSync(home);
-  const codex = directory(home, '.codex'), agents = directory(home, '.agents'), skills = directory(agents, 'skills');
+  const codex = directory(home, '.codex'), agents = directory(home, '.agents');
+  const catalogs = [directory(codex, 'skills'), directory(agents, 'skills')];
   const receipt = path.join(codex, 'fyld-lean.json');
   if (stat(receipt) && !stat(receipt).isFile()) throw new Error('Unexpected profile receipt: ' + receipt);
   const previous = fs.existsSync(receipt) ? JSON.parse(fs.readFileSync(receipt, 'utf8')) : {};
@@ -77,12 +78,11 @@ function bindProfile(home, superpowers) {
       throw new Error('Existing user file at ' + file + '. Choose a separate profile home.');
     }
   }
-  for (const [name, source] of links) {
-    const target = path.join(skills, name);
+  const bindings = catalogs.flatMap(catalog => links.map(([name, source]) => [path.join(catalog, name), source]));
+  for (const [target, source] of bindings) {
     if (stat(target) && fs.realpathSync(target) !== fs.realpathSync(source)) throw new Error('Existing skill at ' + target);
   }
-  for (const [name, source] of links) {
-    const target = path.join(skills, name);
+  for (const [target, source] of bindings) {
     if (!stat(target)) fs.symlinkSync(source, target, 'junction');
   }
   for (const [name, content] of Object.entries(files)) save(path.join(codex, name), content);
