@@ -395,7 +395,13 @@ transcript files last written before the task began. In v2, `finish` runs it
 itself and writes the result into the record (see "The lean core"). Sessions
 that overlap a window are listed separately; add `--session <id>` to count only
 the one that did the work. Codex sessions are not read. Run
-`node --test task-system/tests/test_usage.js`.
+`node --test task-system/tests/test_usage.js task-system/tests/test_usage_totals.js`.
+
+A task's cost line covers its owning session's task window. A metered finish
+with native message IDs saves request fingerprints, timestamps and priced usage
+in the board's `usage/` folder. Keep that receipt with the finished record.
+The queue page and `task.js report` count each shared request once. When older
+meters may overlap and lack request receipts, both show the unique total as unavailable.
 
 ## Which repository a hook judges
 

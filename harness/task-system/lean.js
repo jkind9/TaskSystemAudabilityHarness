@@ -26,6 +26,7 @@ const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
 const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
+const { receiptFile, saveReceipt } = require("./usage-total.js");
 const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const { BLOCK, describeBlock } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
 const queue = require("./queue.js");
@@ -226,13 +227,23 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
     if (!earlier && queue.rows(taskRoot).some(r => r.task === t.id)) die("A concurrent finish recorded this task. Retry to recover its evidence.");
     a.verified = saveCheck(a.result);
   }
-  const result = itemId !== null ? queue.recordResult(a, { root, taskRoot }, t.id, titleOf(text), itemId, measures(taskRoot, t.id, spent, c)) : null;
+  const dest = path.join(taskRoot, "done", t.file);
+  // A crash after publishing the row can leave both records. Keep the meter that produced that row.
+  const recovering = itemId !== null && fs.statSync(dest, { throwIfNoEntry: false })?.isFile()
+    && (earlier || queue.rows(taskRoot).some(r => r.task === t.id && r.item === itemId));
+  const saved = recovering ? readText(dest) : "";
+  const savedCost = section(saved, "Checked").split("\n").find(line => line.startsWith("- cost: "));
+  if (savedCost) checkedBody[1] = savedCost;
+  const usageReceipt = savedCost ? field(saved, "usage_receipt") : saveReceipt(taskRoot, spent.requests, spent.observedAt);
+  if (usageReceipt) text = text.replace(/^status:/m, "usage_receipt: " + usageReceipt + "\nstatus:");
+  const metrics = itemId !== null && measures(taskRoot, t.id, spent, c);
+  if (metrics && usageReceipt) metrics.usageReceipt = usageReceipt;
+  const result = itemId !== null ? queue.recordResult(a, { root, taskRoot }, t.id, titleOf(text), itemId, metrics) : null;
   if (result) checkedBody.splice(1, 0, result.line);
   text = replaceSection(text, "Files", files);
   text = replaceSection(text, "Checked", checkedBody.join("\n"));
   text = replaceSection(text, "Left over", a.left || "None.");
   text = text.replace(/^status:.*$/m, "status: done").replace(/\n+$/, "\n");
-  const dest = path.join(taskRoot, "done", t.file);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, text);
   if (result) result.publish();
@@ -243,8 +254,9 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   baseline.drop(root, t.id);
   const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
   say("Task " + t.id + " done: " + rel(dest));
+  const meterFiles = [receiptFile(taskRoot, usageReceipt)].filter(Boolean);
   if (result) {
-    const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...(saveCheck ? [a.result] : [])]);
+    const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);
     if (board.mine.length && !a.commit) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
@@ -254,7 +266,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
       const work = [...require("./verified-check.js").claimedFiles(root, text), ...removed];
       say(require("./finish-commit.js").report(root, a.commit, [...work.map(p => path.join(root, p)), ...(a.result ? [path.resolve(a.result)] : []), ...board.mine]));
     }
-  }
+  } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
   // A verified check already proved the work; the record keeps the full check block for readers.
   if (saveCheck) say("Check passed: " + a.checked + (saveCheck.reused ? " (kept pass, inputs unchanged)" : "") + ". Proof: " + rel(a.result));
   else say(checkedBody.slice(1).join("\n"));
@@ -270,11 +282,11 @@ function cost(taskRoot, id) {
   const windows = usage.taskWindows(journalText(taskRoot), id);
   const minutes = windows.length ? Math.round(windows.reduce((sum, w) => sum + (w.to - w.from), 0) / 60000) : null;
   const time = minutes !== null ? minutes + " min from begin to finish" : "time not measured (no begin in the journal)";
-  let tokens, priced = null, sessions = null;
+  let tokens, priced = null, sessions = null, requests = null;
   try {
-    const r = usage.forTask(taskRoot, id);
+    const r = usage.forTask(taskRoot, id, true);
     const all = r.total;
-    if (all.messages) { priced = usage.priced(all); sessions = r.sessions.length; }
+    if (all.messages) { priced = usage.priced(all); sessions = r.sessions.length; requests = r.requests; }
     tokens = all.messages
       ? "Claude tokens " + usage.pricedText(all) + "; " + r.sessions.length + " session" + (r.sessions.length === 1 ? "" : "s")
       : "Claude tokens: none found (Codex sessions are not read)";
@@ -282,7 +294,7 @@ function cost(taskRoot, id) {
     if (!["EPERM", "EACCES", "ENOENT"].includes(e.code)) throw e;
     tokens = "Claude tokens not measured: " + e.code + " reading the transcripts";
   }
-  return { line: "- cost: " + time + "; " + tokens, minutes, priced, sessions };
+  return { line: "- cost: " + time + "; " + tokens, minutes, priced, sessions, requests, observedAt: Date.now() };
 }
 /** The measures task.js report and the session page read for a queue item: what it cost, what finish
  *  refused before accepting it, what the checks found, and how it changed the repository's structure. */
@@ -367,6 +379,10 @@ function elsewhereNote(taskRoot, session) {
 /** Entry from task.js: cmd is "begin", "finish", "files", "adopt" or "report", argv the words after it, board from locate(). */
 function run(cmd, argv, board) {
   if (cmd === "report") return require("./report.js").run(argv, board);
+  if (cmd === "queue" && argv[0] === "flow") {
+    if (argv.length !== 1) die("usage: task.js queue flow");
+    return say(require("./queue-flow.js").write(board));
+  }
   if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nCoding item: task.js finish --item <id> --verdict adopted --run <program> [args]\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();

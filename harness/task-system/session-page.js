@@ -9,7 +9,7 @@ const { archiveNote, archivedPlans } = require("./queue-archive.js");
 
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
 const blockSize = 1024;
-const pageFormat = 2;
+const pageFormat = 3;
 const stateDir = root => path.join(root, ".ids");
 const indexFile = root => path.join(stateDir(root), "session-page.json");
 const notesDir = root => path.join(root, "queue", "stage-updates");
@@ -44,6 +44,7 @@ function sourceStamp(root) {
   const hash = crypto.createHash("sha256");
   const include = file => hash.update(path.relative(root, file)).update("\0").update(signature(file) || "missing").update("\0");
   include(path.join(root, "results.jsonl"));
+  include(path.join(root, "usage"));
   include(path.join(root, ".journal.log"));
   include(path.join(root, "GOAL.md"));
   for (const dir of [path.join(root, "queue"), notesDir(root), path.join(root, "queue", "archive")]) {

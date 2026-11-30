@@ -63,9 +63,13 @@ test('queue: items by state, and the verdicts, cost, pace, refusals and structur
   item('E1', 'done'); item('E2', 'done'); item('E3', 'queued', 'owner: data'); item('E4', 'queued');
   const metrics = (minutes, priced, refusals, lines) => ({ minutes, priced, sessions: 1, finishRefusals: refusals, files: 2, added: 10, removed: 1, duplicates: 0, complexityShare: 0, prosePatterns: 0,
     structure: { codeFiles: 1, lines, median: 0, p90: 0, over400: 0, over800: 0, depth: 0, repeatedLines: 0, imports: 1, cycles: 0 } });
+  fs.writeFileSync(path.join(board, '.journal.log'), [
+    '2026-11-24 09:50:00 begin 01 open/01.md session owner', '2026-11-24 10:00:00 finish 01 done/01.md',
+    '2026-11-24 11:30:00 begin 02 open/02.md session owner', '2026-11-24 12:00:00 finish 02 done/02.md',
+  ].join('\n'));
   fs.writeFileSync(path.join(board, 'results.jsonl'), [
-    { item: 'E1', verdict: 'adopted', finished: '2026-11-24T10:00:00Z', metrics: metrics(10, 1000, 0, 20) },
-    { item: 'E2', verdict: 'failed', finished: '2026-11-24T12:00:00Z', metrics: metrics(30, 3000, 2, 5) },
+    { item: 'E1', task: '01', verdict: 'adopted', finished: '2026-11-24T10:00:00Z', metrics: metrics(10, 1000, 0, 20) },
+    { item: 'E2', task: '02', verdict: 'failed', finished: '2026-11-24T12:00:00Z', metrics: metrics(30, 3000, 2, 5) },
     { item: 'D1', verdict: 'measured', finished: '2026-11-01T00:00:00Z' },  // before the period
   ].map(r => JSON.stringify(r)).join('\n') + '\n');
   const q = queueStats(board, new Date('2026-11-20T00:00:00Z'));

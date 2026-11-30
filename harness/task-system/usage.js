@@ -14,6 +14,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { createHash } = require("crypto");
 
 function parseArgs(argv) {
   const args = { id: null, board: path.join(process.cwd(), "task_list"), projects: path.join(os.homedir(), ".claude", "projects"), session: null, json: false };
@@ -74,7 +75,7 @@ function assistantMessages(file) {
     try { record = JSON.parse(line); } catch { continue; }
     const msg = record.message;
     if (!msg || msg.role !== "assistant" || !msg.usage || msg.model === "<synthetic>" || !record.timestamp) continue;
-    byId.set(msg.id || record.uuid, { time: new Date(record.timestamp), model: msg.model, usage: msg.usage });
+    byId.set(msg.id || record.uuid, { id: msg.id, time: new Date(record.timestamp), model: msg.model, usage: msg.usage });
   }
   return [...byId.values()];
 }
@@ -94,16 +95,17 @@ function addMessage(totals, message, isSubagent) {
   if (isSubagent) totals.subagentMessages += 1;
   // Older transcripts give only the write total; those writes are priced as 5-minute ones.
   const writes = u.cache_creation_input_tokens || 0, hour = u.cache_creation?.ephemeral_1h_input_tokens || 0;
-  totals.input += u.input_tokens || 0;
-  totals.cacheWrite1h += hour;
-  totals.cacheWrite5m += writes - hour;
+  const counts = { input: u.input_tokens || 0, cacheWrite1h: hour, cacheWrite5m: writes - hour,
+    cacheRead: u.cache_read_input_tokens || 0, output: u.output_tokens || 0 };
+  for (const [key, value] of Object.entries(counts)) totals[key] += value;
   totals.freshInput += (u.input_tokens || 0) + writes;
-  totals.cacheRead += u.cache_read_input_tokens || 0;
-  totals.output += u.output_tokens || 0;
   totals.models[message.model] = (totals.models[message.model] || 0) + 1;
+  return counts;
 }
-/** Totals priced in uncached input tokens (PRICE). */
-const priced = t => Math.round(Object.entries(PRICE).reduce((sum, [kind, weight]) => sum + (t[kind] || 0) * weight, 0));
+// Twentieths represent every rate in PRICE exactly. Round once after combining requests.
+const PRICE_SCALE = 20;
+const priceUnits = t => Object.entries(PRICE).reduce((sum, [kind, weight]) => sum + (t[kind] || 0) * (weight * PRICE_SCALE), 0);
+const priced = t => Math.round(priceUnits(t) / PRICE_SCALE);
 
 // Unknown origins stay separate; time overlap alone does not attribute work.
 function transcriptCwd(file) {
@@ -133,22 +135,36 @@ function report(args) {
   const windows = taskWindows(journalText, args.id);
   const inWindow = t => windows.some(w => t >= w.from && t <= w.to);
   const sessions = new Map(), unattributed = new Map();
+  const messages = new Map(), unknownMessages = new Map();
   const target = boardRepository(args.board), origins = new Map(), repositories = new Map();
   // A transcript last written before the task's first window cannot hold its messages; skipping it
   // keeps this fast as the transcript folder grows.
   const earliest = windows.length ? Math.min(...windows.map(w => w.from.getTime())) : Infinity;
-  const transcripts = transcriptFiles(args.projects).filter(t => fs.statSync(t.file).mtimeMs >= earliest);
+  const allowed = args.session && new Set([].concat(args.session));
+  const transcripts = transcriptFiles(args.projects).filter(t => (!allowed || allowed.has(t.session)) && fs.statSync(t.file).mtimeMs >= earliest);
   for (const transcript of transcripts.filter(t => !t.isSubagent)) origins.set(transcript.project + '/' + transcript.session, transcriptCwd(transcript.file));
   for (const t of transcripts) {
-    if (args.session && ![].concat(args.session).includes(t.session)) continue;
     const origin = transcriptCwd(t.file) || origins.get(t.project + '/' + t.session);
     if (origin && !repositories.has(origin)) repositories.set(origin, repositoryOf(origin));
     if (origin && repositories.get(origin) !== target) continue;
-    const selected = origin ? sessions : unattributed;
+    const selected = origin ? messages : unknownMessages;
     const identity = t.project + '/' + t.session;
     for (const message of assistantMessages(t.file).filter(m => inWindow(m.time))) {
-      if (!selected.has(identity)) selected.set(identity, emptyTotals(t.session));
-      addMessage(selected.get(identity), message, t.isSubagent);
+      // Parent and subagent streams can use the same message ID for independent work.
+      const key = message.id ? JSON.stringify([t.session, t.isSubagent ? path.basename(t.file) : null, message.id]) : Symbol();
+      const prior = selected.get(key);
+      if (!prior || message.time >= prior.message.time) selected.set(key, { message, identity, transcript: t });
+    }
+  }
+  let requests = args.collectRequests ? [] : null;
+  for (const [readings, totals] of [[messages, sessions], [unknownMessages, unattributed]]) {
+    for (const [key, { message, identity, transcript }] of readings) {
+      if (!totals.has(identity)) totals.set(identity, emptyTotals(transcript.session));
+      const counts = addMessage(totals.get(identity), message, transcript.isSubagent);
+      if (requests && totals === sessions) {
+        if (message.id) requests.push([createHash("sha256").update(key).digest("base64url"), message.time.getTime(), priceUnits(counts)]);
+        else requests = null;
+      }
     }
   }
   const total = emptyTotals("all");
@@ -156,7 +172,8 @@ function report(args) {
     for (const key of COUNTED) total[key] += s[key];
     for (const [model, n] of Object.entries(s.models)) total.models[model] = (total.models[model] || 0) + n;
   }
-  return { task: args.id, windows, sessions: [...sessions.values()], unattributed: [...unattributed.values()], total, coverage: "Claude transcripts only; Codex sessions are not read" };
+  return { task: args.id, windows, sessions: [...sessions.values()], unattributed: [...unattributed.values()], total,
+    ...(args.collectRequests ? { requests } : {}), coverage: "Claude transcripts only; Codex sessions are not read" };
 }
 
 function printText(r) {
@@ -176,14 +193,15 @@ if (require.main === module) {
   if (args.json) console.log(JSON.stringify(r, null, 2));
   else printText(r);
 }
-/** Totals for task `id` on the board at taskRoot. Only the sessions that owned the task are counted
- *  (begin and adopt name them in the journal), so a parallel session's tokens stay with its own tasks;
- *  a task with no named owner counts every session in its windows. */
-function forTask(taskRoot, id) {
+function taskOwners(journalText, id) {
+  return [...new Set(journalText.split(/\r?\n/).map(l => l.match(/ (?:begin|adopt) (\S+) .*?\bsession (\S+)/)).filter(m => m && m[1] === id).map(m => m[2]))];
+}
+/** A task without a recorded owner counts every matching repository session in its windows. */
+function forTask(taskRoot, id, collectRequests = false) {
   let journalText = "";
   try { journalText = fs.readFileSync(path.join(taskRoot, ".journal.log"), "utf8"); } catch (e) { if (e.code !== "ENOENT") throw e; }
-  const owners = [...new Set(journalText.split(/\r?\n/).map(l => l.match(/ (?:begin|adopt) (\S+) .*?\bsession (\S+)/)).filter(m => m && m[1] === id).map(m => m[2]))];
-  return report({ id, board: taskRoot, projects: path.join(os.homedir(), ".claude", "projects"), session: owners.length ? owners : null });
+  const owners = taskOwners(journalText, id);
+  return report({ id, board: taskRoot, projects: path.join(os.homedir(), ".claude", "projects"), session: owners.length ? owners : null, collectRequests });
 }
 /** "priced as N input tokens (input ×1: a; cache write ×1.25: b, ×2: c; cache read ×0.1: d; output ×5: e)". */
 function pricedText(t) {
@@ -193,7 +211,8 @@ function pricedText(t) {
 }
 function queuePriceText(total, counted, finished) {
   if (!counted) return "token usage unmeasured";
+  if (total === null) return "unique token total unavailable (task windows may overlap without request receipts)";
   const label = Math.round(total).toLocaleString("en-US") + " priced tokens";
   return counted === finished ? label : label + " from " + counted + " of " + finished + " items";
 }
-module.exports = { taskWindows, assistantMessages, report, forTask, priced, pricedText, queuePriceText, PRICE };
+module.exports = { taskWindows, taskOwners, assistantMessages, report, forTask, priced, pricedText, queuePriceText, PRICE, PRICE_SCALE };

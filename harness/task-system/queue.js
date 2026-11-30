@@ -463,7 +463,7 @@ function refreshPage(taskRoot, inputs) {
   const ready = active.filter(i => !blocker(i, all));
   const page = [
     "# Queue session", "", ...(goal ? [planBlock(goal), ""] : []),
-    "## Queue status", "", counts(all) + spentSoFar(done),
+    "## Queue status", "", counts(all) + spentSoFar(done, taskRoot),
     ...(!goal ? ["", "Set the plan with task.js queue goal before starting an item."] : []),
     ...(changes.length ? ["", "## Latest changes", "", ...changes.map(change => "- " + change)] : []),
     "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? "; cancelled by the owner: " + field(i.text, "cancelled") : "")), "- nothing running"),
@@ -499,12 +499,13 @@ function spentText(m) {
     m.finishRefusals && "finish refused " + m.finishRefusals + " time" + (m.finishRefusals === 1 ? "" : "s")].filter(Boolean);
 }
 /** " So far: 4 items, 31 min, 5,012,345 priced tokens." over the rows that carry metrics. */
-function spentSoFar(done) {
+function spentSoFar(done, taskRoot) {
   const measured = done.filter(r => r.metrics);
   if (!done.length) return "";
   const sum = key => measured.reduce((s, r) => s + (r.metrics[key] || 0), 0);
-  const prices = measured.map(r => r.metrics.priced).filter(Number.isFinite);
-  const cost = require("./usage.js").queuePriceText(prices.reduce((a, b) => a + b, 0), prices.length, done.length);
+  const prices = measured.filter(r => Number.isFinite(r.metrics.priced)).map(r => ({ id: r.task, ...r.metrics }));
+  const total = require("./usage-total.js").combinedPrice(taskRoot, prices);
+  const cost = require("./usage.js").queuePriceText(total, prices.length, done.length);
   return " So far: " + done.length + " item" + (done.length === 1 ? "" : "s") + (measured.length ? ", " + fmt(sum("minutes")) + " min" : "") + ", " + cost + ".";
 }
 
@@ -699,6 +700,7 @@ const USAGE = [
   '        task.js queue pause [reason]',
   '        task.js queue release',
   '        task.js queue page',
+  '        task.js queue flow         (write queue-flow.html on the board)',
   '        task.js queue status [--full]',
   '        task.js queue goal --goal <project> --target <run> --done <success>',
   '        task.js queue note <stage> [<update>] [--replace <old text>]',
