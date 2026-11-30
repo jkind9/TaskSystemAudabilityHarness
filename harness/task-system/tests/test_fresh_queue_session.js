@@ -49,7 +49,7 @@ test('startup moves completed and skipped queue files out of the active folder a
   cli(root, 'old', 'queue', 'add', 'Complete this result', '--id', 'OLD');
   cli(root, 'old', 'begin', '--from', 'OLD', '--files', 'a.py');
   cli(root, 'old', 'finish', '--checked', 'node --test -> passed', ...measured(root), '--left', 'Obsolete handoff note.');
-  ok(git(root, 'add', '--', 'out.json'));
+  ok(git(root, 'add', '--', 'out.json', 'task_list/results.jsonl'));
   ok(git(root, 'commit', '-qm', 'dependency result'));
   cli(root, 'old', 'queue', 'add', 'Current stage', '--id', 'KEY', '--waits-on', 'OLD:result');
   for (let i = 0; i < 130; i++) {

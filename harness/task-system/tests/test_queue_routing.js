@@ -32,7 +32,7 @@ test('two independent confirmations go to their assigned workers and release one
   assert.match(fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8'), /filtering \[model haiku, lane W2\]/);
   for (const [id, worker] of [['baseline', 'clean-worker'], ['filtering', 'W2']]) {
     ok(as(root, worker, 'finish', '--item', id, ...observation(root, id, id === 'baseline' ? 5 : 3)));
-    ok(git(root, 'add', id + '.json'));
+    ok(git(root, 'add', id + '.json', 'task_list/results.jsonl'));
     ok(git(root, 'commit', '-qm', id));
     if (id === 'baseline') assert.match(claim(root, 'MERGER', 'merge', '--model', 'sol').stderr, /filtering/);
   }

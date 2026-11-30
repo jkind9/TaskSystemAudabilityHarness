@@ -27,8 +27,8 @@ function finishStage(root, session, item, value, summary) {
 
   task(root, session, 'begin', '--from', item, '--files', result);
   task(root, session, 'finish', ...checked, ...measured(root, result, { value }), '--summary', summary);
-  ok(git(root, 'add', '--', result));
-  ok(git(root, 'commit', '-qm', 'save ' + item + ' proof', '--', result));
+  ok(git(root, 'add', '--', result, 'task_list/results.jsonl'));
+  ok(git(root, 'commit', '-qm', 'save ' + item + ' proof', '--', result, 'task_list/results.jsonl'));
 }
 
 function assertSharedPage(root) {
