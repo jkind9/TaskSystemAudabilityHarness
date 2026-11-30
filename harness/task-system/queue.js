@@ -303,7 +303,8 @@ function next(a, { taskRoot }) {
   if (held.length && !a.brief) {
     const [first] = held, item = field(first.text, "item");
     const command = item ? finishItem(item) : TASK + ' finish --checked "<command> -> <result>" --left "<what is left, or none>"';
-    const note = held.length === 1 ? "Task " + first.id + " is still open in this session. Finish it before taking the next item:\n  " + command
+    const brief = item && require("./job-brief.js").heldBrief(taskRoot, first, module.exports);
+    const note = held.length === 1 ? "Task " + first.id + " is still open in this session. Finish it before taking the next item" + (brief ? ".\n" + brief : ":\n  " + command)
       : "Open tasks in this session: " + held.map(t => t.id).join(", ") + ". Use task.js finish --task <id> to finish a specific task.";
     return say([...cancelled, note, "To dispatch another ready item, run task.js next --brief."].join("\n"));
   }

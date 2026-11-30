@@ -93,6 +93,7 @@ function begin(a, { root, taskRoot }) {
   }
   journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : "") + (item ? " item " + item.id : ""));
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
+  if (item) say(require("./job-brief.js").claimBrief(taskRoot, item, files, queue));
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
   try { baseline.capture(root, id); }
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }

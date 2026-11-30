@@ -112,3 +112,23 @@ test('a multi-line or empty commit message is refused before the check runs', t 
   assert.equal(fs.existsSync(path.join(root, 'runs.log')), false);
   assert.equal(openIn(path.join(root, 'task_list'), 'W').length, 1);
 });
+
+test('a claim prints the job brief, and next reprints it with the latest owner words after a steer or restart', t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, 'OWNER', 'queue', 'add', 'Baseline run', '--id', 'baseline', '--goal', 'Measure the baseline on both walks'));
+  ok(as(root, 'OWNER', 'queue', 'add', 'Filtering run', '--id', 'filtering'));
+  const claim = ok(as(root, 'W', 'begin', '--from', 'baseline', '--files', 'measurements/baseline.result.json'));
+  assert.match(claim, /^Job baseline: Baseline run$/m);
+  assert.match(claim, /^Goal: Measure the baseline on both walks$/m);
+  assert.match(claim, /^Files: measurements\/baseline\.result\.json$/m);
+  assert.match(claim, /^Evidence: node ".*task\.js" finish --item baseline --commit/m);
+  const full = ok(as(root, 'OTHER', 'next', 'filtering', '--brief'));
+  const brief = claim.slice(claim.indexOf('Job baseline'));
+  assert.ok(brief.length < full.length / 2, brief.length + ' vs ' + full.length);
+  ok(as(root, 'OWNER', 'queue', 'rank', 'filtering', '1', '--steer', 'Do the filtering run next'));
+  const restarted = ok(as(root, 'W', 'next'));
+  assert.match(restarted, /^Job baseline: Baseline run$/m);
+  assert.match(restarted, /^Latest owner instruction: .*Do the filtering run next/m);
+  assert.doesNotMatch(restarted, /^Next: /m);
+});
