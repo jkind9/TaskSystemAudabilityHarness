@@ -10,6 +10,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const CLI = path.join(ROOT, 'task-system/task.js');
+const printedCli = 'node "' + CLI.replaceAll('\\', '/') + '"';
 // finish reads Claude transcripts under the home folder; give every call a scratch home.
 const SCRATCH_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'lean-home-'));
 test.after(() => fs.rmSync(SCRATCH_HOME, { recursive: true, force: true }));
@@ -34,7 +35,7 @@ test('stop gate: an open task gets one line naming task.js finish', t => {
   assert.equal(r.status, 2);
   const lines = r.stderr.split('\n').filter(l => l.trim());
   assert.equal(lines.length, 1);
-  assert.match(lines[0], /Task 00 is still open\. Run: node "\$HOME\/\.claude\/task-system\/task\.js" finish --checked/);
+  assert.ok(lines[0].includes('Task 00 is still open. Run: ' + printedCli + ' finish --checked'), lines[0]);
 });
 
 test('stop gate: quiet with no open task, after finish, and outside a repository', t => {
@@ -104,7 +105,7 @@ test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the d
   const write = { tool_name: 'Write', tool_input: { file_path: path.join(root, 'b.py'), content: 'y = 1\n' } };
   const lean = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, write);
   assert.equal(lean.status, 2);
-  assert.match(lean.stderr, /node "\$HOME\/\.claude\/task-system\/task\.js" begin "<title>" --files/);
+  assert.ok(lean.stderr.includes(printedCli + ' begin "<title>" --files'), lean.stderr);
   const plain = hook('task-gate.js', root, {}, write);
   assert.equal(plain.status, 2);
   assert.match(plain.stderr, /plan-to-tasks/);
@@ -117,7 +118,7 @@ test('task gate: under ECC_TASK_FLOW=lean a write outside the open task names ta
   const write = { tool_name: 'Write', tool_input: { file_path: path.join(root, 'b.py'), content: 'y = 1\n' } };
   const lean = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, write);
   assert.equal(lean.status, 2);
-  assert.match(lean.stderr, /node "\$HOME\/\.claude\/task-system\/task\.js" files add b\.py/);
+  assert.ok(lean.stderr.includes(printedCli + ' files add b.py'), lean.stderr);
   assert.match(lean.stderr, /separate request .* own record: finish task "?00"? first/);
   const plain = hook('task-gate.js', root, {}, write);
   assert.equal(plain.status, 2);
