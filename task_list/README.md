@@ -5,7 +5,16 @@
 
 In progress: none.
 
-Finished, newest first (25 of 60 in done/):
+Finished, newest first (25 of 69 in done/):
+- [94](done/94_commit_each_worker_result_without_absorbing_a_peer.md) Commit each worker result without absorbing a peer ledger row (2026-11-30 21:46)
+- [93](done/93_require_the_committed_adoption_before_a_dependent_.md) Require the committed adoption before a dependent run (2026-11-30 21:35)
+- [92](done/92_expose_selected_codex_skills_in_ordinary_external_.md) Expose selected Codex skills in ordinary external projects (2026-11-30 21:34)
+- [91](done/91_verify_a_handoff_against_a_results_ledger_larger_t.md) Verify a handoff against a results ledger larger than one MiB (2026-11-30 21:33)
+- [90](done/90_exclude_the_shared_fyld_catalogue_from_the_dedicat.md) Exclude the shared Fyld catalogue from the dedicated Codex profile (2026-11-30 21:30)
+- [86](done/86_enforce_owner_queue_order_and_cancellation_at_clai.md) Enforce owner queue order and cancellation at claim and publication (2026-11-30 21:30)
+- [89](done/89_publish_git_normalized_hashes_for_verified_coding_.md) Publish Git-normalized hashes for verified coding inputs (2026-11-30 21:23)
+- [88](done/88_check_hook_recovery_commands_against_the_installed.md) Check hook recovery commands against the installed task path (2026-11-30 21:18)
+- [87](done/87_install_the_compact_codex_profile_with_the_verifie.md) Install the compact Codex profile with the verified queue command (2026-11-30 21:16)
 - [85](done/85_five_token_savings_on_the_pinned_fyld_candidate.md) Five token savings on the pinned Fyld candidate (2026-11-30 16:34)
 - [84](done/84_attribute_benchmark_tokens_to_the_capabilities_the.md) Attribute benchmark tokens to the capabilities they exercised (2026-11-30 08:37)
 - [83](done/83_let_the_research_board_finish_updating_in_the_offl.md) Let the research board finish updating in the offline Linux worker (2026-11-30 00:16)
@@ -22,15 +31,6 @@ Finished, newest first (25 of 60 in done/):
 - [72](done/72_restore_the_candidate_s_owner_controls_and_result_.md) Restore the candidate's owner controls and result citations (2026-11-29 22:44)
 - [71](done/71_use_the_wide_eyed_octopus_for_the_readme_cover.md) Use the wide-eyed octopus for the README cover (2026-11-28 00:25)
 - [70](done/70_place_the_approved_octopus_cover_in_the_root_readm.md) Place the approved octopus cover in the root README (2026-11-27 23:47)
-- [56](done/56_prepare_the_next_coding_and_queue_tests_offline.md) Prepare the next coding and queue tests offline (2026-11-27 15:28)
-- [55](done/55_supply_only_the_state_a_long_running_worker_needs.md) Supply only the state a long-running worker needs (2026-11-27 14:41)
-- [54](done/54_separate_record_closure_from_queue_membership.md) Separate record closure from queue membership (2026-11-27 14:27)
-- [53](done/53_name_the_regression_test_and_commit_in_each_record.md) Name the regression test and commit in each record (2026-11-27 14:21)
-- [52](done/52_freeze_the_everyday_stock_and_pure_ecc_profiles.md) Freeze the everyday, stock and pure ECC profiles (2026-11-27 14:13)
-- [51](done/51_organise_the_study_worktrees_and_finalise_the_next.md) Organise the study worktrees and finalise the next harness plan (2026-11-27 13:33)
-- [69](done/69_use_the_octopus_clerk_for_the_readme_cover.md) Use the octopus clerk for the README cover (2026-11-27)
-- [68](done/68_style_the_harness_readme.md) Style the harness README (2026-11-27)
-- [67](done/67_show_the_new_queue_session_document.md) Show the new queue session document (2026-11-27)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 18 in queue/.
 <!-- task.js board: end -->

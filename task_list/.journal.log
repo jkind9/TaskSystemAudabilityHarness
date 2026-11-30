@@ -220,3 +220,29 @@
 2026-11-30 15:20:27 files add 85 harness/task-system/result-citation.js
 2026-11-30 15:25:25 files add 85 harness/task-system/tests/test_fresh_queue_session.js,harness/task-system/tests/test_queue_routing.js,harness/task-system/tests/test_sequential_queue_sessions.js
 2026-11-30 16:34:33 finish 85 done/85_five_token_savings_on_the_pinned_fyld_candidate.md
+2026-11-30 21:06:51 begin 86 open/86_enforce_owner_queue_order_and_cancellation_at_clai.md session candidate-owner-controls
+2026-11-30 21:07:00 begin 87 open/87_install_the_compact_codex_profile_with_the_verifie.md session 01a22c43-d26b-7553-b4a3-9046cda8b950
+2026-11-30 21:07:12 files add 87 harness/core/codex-queue/SKILL.md,harness/tools/dispatch.cjs
+2026-11-30 21:10:10 files add 87 harness/scripts/hooks/task-gate.js,harness/scripts/hooks/lean-stop-gate.js
+2026-11-30 21:10:27 files add 87 harness/task-system/job-brief.js
+2026-11-30 21:15:20 files add 86 harness/task-system/finish-commit.js
+2026-11-30 21:16:51 finish 87 done/87_install_the_compact_codex_profile_with_the_verifie.md
+2026-11-30 21:17:54 begin 88 open/88_check_hook_recovery_commands_against_the_installed.md session 01a22c43-d26b-7553-b4a3-9046cda8b950
+2026-11-30 21:18:33 finish 88 done/88_check_hook_recovery_commands_against_the_installed.md
+2026-11-30 21:21:47 begin 89 open/89_publish_git_normalized_hashes_for_verified_coding_.md session 01a22c43-d26b-7553-b4a3-9046cda8b950
+2026-11-30 21:22:15 files add 86 harness/task-system/tests/test_variant_savings.js
+2026-11-30 21:23:52 finish 89 done/89_publish_git_normalized_hashes_for_verified_coding_.md
+2026-11-30 21:28:09 begin 90 open/90_exclude_the_shared_fyld_catalogue_from_the_dedicat.md session 01a22c43-d26b-7553-b4a3-9046cda8b950
+2026-11-30 21:30:11 finish 86 done/86_enforce_owner_queue_order_and_cancellation_at_clai.md
+2026-11-30 21:30:43 finish 90 done/90_exclude_the_shared_fyld_catalogue_from_the_dedicat.md
+2026-11-30 21:31:48 begin 91 open/91_verify_a_handoff_against_a_results_ledger_larger_t.md session candidate-owner-controls
+2026-11-30 21:32:05 files add 91 harness/task-system/result-citation.js
+2026-11-30 21:33:09 finish-unchecked 91
+2026-11-30 21:33:17 finish 91 done/91_verify_a_handoff_against_a_results_ledger_larger_t.md
+2026-11-30 21:33:21 begin 92 open/92_expose_selected_codex_skills_in_ordinary_external_.md session 01a22c43-d26b-7553-b4a3-9046cda8b950
+2026-11-30 21:34:38 begin 93 open/93_require_the_committed_adoption_before_a_dependent_.md session candidate-owner-controls
+2026-11-30 21:34:59 finish 92 done/92_expose_selected_codex_skills_in_ordinary_external_.md
+2026-11-30 21:35:49 finish 93 done/93_require_the_committed_adoption_before_a_dependent_.md
+2026-11-30 21:37:38 begin 94 open/94_commit_each_worker_result_without_absorbing_a_peer.md session candidate-owner-controls
+2026-11-30 21:43:24 files add 94 harness/task-system/lean.js
+2026-11-30 21:46:42 finish 94 done/94_commit_each_worker_result_without_absorbing_a_peer.md
