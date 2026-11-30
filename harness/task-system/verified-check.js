@@ -140,4 +140,7 @@ function runCheck(root, task, argv, cwd = process.cwd(), prior) {
   return save;
 }
 
-module.exports = { describe, runCheck, committed };
+/** The existing files a task claims, globs expanded, board files left out. */
+const claimedFiles = (root, text) => fileNames(scopeOf(text), () => workingFiles(root));
+
+module.exports = { describe, runCheck, committed, claimedFiles };

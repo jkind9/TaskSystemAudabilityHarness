@@ -62,3 +62,53 @@ test('a passing finish answers in one line with the proof path', t => {
   assert.deepEqual([receipt.exit, receipt.argv], [0, ['node', 'verify.cjs']]);
   assert.match(fs.readFileSync(path.join(root, 'task_list/done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), 'utf8'), /complexity share/);
 });
+
+const commitCheck = message => ['finish', '--item', 'repair', '--verdict', 'adopted', '--commit', message, '--run', 'node', 'verify.cjs'];
+const passing = "if (!require('fs').readFileSync('a.py', 'utf8').includes('x = 2')) process.exit(1); console.log('1 contract passed');";
+
+test('finish --commit commits the claimed files, the proof and the board files, and nothing else', t => {
+  const root = fixture(t, passing);
+  ok(as(root, 'OWNER', 'queue', 'add', 'Read the result', '--id', 'reader', '--waits-on', 'repair:adopted'));
+  fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
+  fs.writeFileSync(path.join(root, 'b.py'), 'unrelated\n');
+  ok(git(root, 'add', 'b.py'));
+  const message = 'Fix "a.py"; keep $HOME & 100% intact';
+  const out = ok(as(root, 'W', ...commitCheck(message)));
+  assert.match(out, /^Committed [0-9a-f]{7,}: /m);
+  assert.doesNotMatch(out, /Commit these task board files/);
+  assert.equal(git(root, 'log', '-1', '--format=%s').stdout.trim(), message);
+  const committed = git(root, 'show', '--name-only', '--format=', 'HEAD').stdout.trim().split(/\r?\n/);
+  for (const name of ['a.py', 'verify.cjs', 'task_list/checks/00.json', 'task_list/results.jsonl']) assert.ok(committed.includes(name), name + ' in ' + committed);
+  assert.ok(committed.some(name => name.startsWith('task_list/done/')), committed.join(','));
+  assert.equal(committed.includes('b.py'), false);
+  assert.match(git(root, 'status', '--porcelain', '--', 'b.py').stdout, /^A  b\.py/);
+  assert.match(ok(as(root, 'READER', 'next')), /^Next: reader/m);
+});
+
+test('the committed handoff reproduces in a fresh clone', t => {
+  const root = fixture(t, passing);
+  fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
+  ok(as(root, 'W', ...commitCheck('Repair a.py')));
+  const clone = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'handoff-'));
+  t.after(() => fs.rmSync(clone, { recursive: true, force: true }));
+  ok(git(root, 'clone', '-q', '-c', 'core.autocrlf=false', root, clone));
+  const row = JSON.parse(fs.readFileSync(path.join(clone, 'task_list/results.jsonl'), 'utf8'));
+  const bytes = fs.readFileSync(path.join(clone, row.result.path));
+  const sha = b => require('node:crypto').createHash('sha256').update(b).digest('hex');
+  assert.equal(sha(bytes), row.result.sha256);
+  const receipt = JSON.parse(bytes);
+  for (const [name, digest] of receipt.inputs) assert.equal(sha(fs.readFileSync(path.join(clone, name))), digest, name);
+  const rerun = require('node:child_process').spawnSync(receipt.argv[0] === 'node' ? process.execPath : receipt.argv[0], receipt.argv.slice(1), { cwd: clone, encoding: 'utf8' });
+  assert.deepEqual([rerun.status, rerun.stdout.trim()], [0, receipt.stdout.trim()]);
+});
+
+test('a multi-line or empty commit message is refused before the check runs', t => {
+  const root = fixture(t, counting);
+  for (const bad of ['two\nlines', '  ']) {
+    const r = as(root, 'W', ...commitCheck(bad));
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /one-line message/);
+  }
+  assert.equal(fs.existsSync(path.join(root, 'runs.log')), false);
+  assert.equal(openIn(path.join(root, 'task_list'), 'W').length, 1);
+});

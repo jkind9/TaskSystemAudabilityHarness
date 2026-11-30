@@ -32,7 +32,7 @@ const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
-const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief", "--compact", "--model"],
+const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task", "--commit"], files: ["--task"], adopt: [], next: ["--brief", "--compact", "--model"],
   queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
 const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
 
@@ -184,6 +184,10 @@ function finish(a, { root, taskRoot }) {
   const session = sessionId();
   const t = selectedTask(a, openIn(taskRoot, session), true);
   if (!t) die("no open task to finish in this session (begin one with: task.js begin \"<title>\" --files a,b)." + elsewhereNote(taskRoot, session));
+  if (a.commit !== undefined) {
+    if (!field(t.text, "item") && !a.item) die("--commit closes a queue item. Commit an ordinary task with git.");
+    try { a.commit = require("./finish-commit.js").message(a.commit); } catch (e) { die(e.message); }
+  }
   const verifier = a.run && require("./verified-check.js");
   if (verifier) Object.assign(a, verifier.describe(a, t, taskRoot));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
@@ -240,9 +244,15 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   say("Task " + t.id + " done: " + rel(dest));
   if (result) {
     const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...(saveCheck ? [a.result] : [])]);
-    if (board.mine.length) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
+    if (board.mine.length && !a.commit) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
+    if (a.commit) {
+      // The claimed files as they stand (a check's inputs may predate begin) and any claimed file removed since begin.
+      const claimed = filesOf(text), removed = c.git ? c.files.map(f => f.path).filter(p => claimed.some(g => globMatch(g, p))) : [];
+      const work = [...require("./verified-check.js").claimedFiles(root, text), ...removed];
+      say(require("./finish-commit.js").report(root, a.commit, [...work.map(p => path.join(root, p)), ...(a.result ? [path.resolve(a.result)] : []), ...board.mine]));
+    }
   }
   // A verified check already proved the work; the record keeps the full check block for readers.
   if (saveCheck) say("Check passed: " + a.checked + (saveCheck.reused ? " (kept pass, inputs unchanged)" : "") + ". Proof: " + rel(a.result));
