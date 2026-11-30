@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 59 in done/):
+Finished, newest first (25 of 60 in done/):
+- [85](done/85_five_token_savings_on_the_pinned_fyld_candidate.md) Five token savings on the pinned Fyld candidate (2026-11-30 16:34)
 - [84](done/84_attribute_benchmark_tokens_to_the_capabilities_the.md) Attribute benchmark tokens to the capabilities they exercised (2026-11-30 08:37)
 - [83](done/83_let_the_research_board_finish_updating_in_the_offl.md) Let the research board finish updating in the offline Linux worker (2026-11-30 00:16)
 - [81](done/81_compare_a_full_worker_with_a_task_only_worker_on_t.md) Compare a full worker with a task-only worker on the repaired candidate (2026-11-29 23:59)
@@ -30,9 +31,8 @@ Finished, newest first (25 of 59 in done/):
 - [69](done/69_use_the_octopus_clerk_for_the_readme_cover.md) Use the octopus clerk for the README cover (2026-11-27)
 - [68](done/68_style_the_harness_readme.md) Style the harness README (2026-11-27)
 - [67](done/67_show_the_new_queue_session_document.md) Show the new queue session document (2026-11-27)
-- [66](done/66_protect_running_bash_scripts_from_edits.md) Protect running Bash scripts from edits (2026-11-27)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 12 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 18 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

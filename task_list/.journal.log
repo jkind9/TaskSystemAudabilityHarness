@@ -215,3 +215,8 @@
 2026-11-30 08:11:57 begin 84 open/84_attribute_benchmark_tokens_to_the_capabilities_the.md session 01a22975-bc74-7422-ad41-2316a71cd786
 2026-11-30 08:14:41 files add 84 follow-up/fyld-queue/capability_costs.py,follow-up/fyld-queue/capability_catalog.py,follow-up/fyld-queue/test_capability_costs.py,follow-up/fyld-queue/capability-view.tmpl
 2026-11-30 08:37:20 finish 84 done/84_attribute_benchmark_tokens_to_the_capabilities_the.md
+2026-11-30 15:12:20 begin 85 open/85_five_token_savings_on_the_pinned_fyld_candidate.md session 8d519d93-c86c-4f8c-b7cb-6f0bcf58e8ec
+2026-11-30 15:17:56 files add 85 (none new)
+2026-11-30 15:20:27 files add 85 harness/task-system/result-citation.js
+2026-11-30 15:25:25 files add 85 harness/task-system/tests/test_fresh_queue_session.js,harness/task-system/tests/test_queue_routing.js,harness/task-system/tests/test_sequential_queue_sessions.js
+2026-11-30 16:34:33 finish 85 done/85_five_token_savings_on_the_pinned_fyld_candidate.md
