@@ -33,6 +33,7 @@ const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
+const commits = require("./finish-commit.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task", "--commit"], files: ["--task"], adopt: [], next: ["--brief", "--compact", "--model"],
   queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
 const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
@@ -57,14 +58,14 @@ function parse(cmd, argv) {
 
 function begin(a, { root, taskRoot }) {
   if (a.model && !a.from) die("--model belongs to a queue claim. Supply --from <item>.");
-  const item = a.from ? queue.itemToTake(taskRoot, a.from, a.model) : null;
-  const title = a._[0] || item?.title;
-  if (!title) die('begin needs a title:  task.js begin "<title>" --files a,b --goal "<one line>" --plan "<steps>"');
-  if (item) { a.goal = a.goal || item.goal + (item.adoptIf ? "\n\nAdopt if: " + item.adoptIf : ""); a.plan = a.plan || item.plan; }
   const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
-  if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const session = sessionId();
   const start = () => {
+    const item = a.from ? queue.itemToTake(taskRoot, a.from, a.model) : null;
+    const title = a._[0] || item?.title;
+    if (!title) die('begin needs a title:  task.js begin "<title>" --files a,b --goal "<one line>" --plan "<steps>"');
+    if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
+    if (item) { a.goal = a.goal || item.goal + (item.adoptIf ? "\n\nAdopt if: " + item.adoptIf : ""); a.plan = a.plan || item.plan; }
     const held = !item && openIn(taskRoot, session).find(t => !field(t.text, "item"));
     if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --task " + held.id + " --checked \"<command> -> <result>\" --left \"<what is left>\"");
     const id = claimId(taskRoot);
@@ -81,12 +82,9 @@ function begin(a, { root, taskRoot }) {
     };
     if (item) queue.claim(taskRoot, item, id, writeRecord);
     else writeRecord();
-    return { id, dest };
+    return { id, dest, item, gone: item && queue.take(item, id, taskRoot) };
   };
-  const { id, dest, gone } = item ? whileRunning(taskRoot, () => {
-    const record = start();
-    return { ...record, gone: queue.take(item, record.id, taskRoot) };
-  }) : withBoardLock(taskRoot, "begin", start);
+  const { id, dest, item, gone } = a.from ? whileRunning(taskRoot, start) : withBoardLock(taskRoot, "begin", start);
   if (gone) {
     fs.unlinkSync(dest);
     queue.release(taskRoot, item, id);
@@ -184,11 +182,16 @@ function checkedLines(checked, c) {
 }
 function finish(a, { root, taskRoot }) {
   const session = sessionId();
-  const t = selectedTask(a, openIn(taskRoot, session), true);
+  const open = openIn(taskRoot, session), pending = commits.pendingTasks(taskRoot, session);
+  const t = selectedTask(a, [...open, ...pending.filter(p => !open.some(t => t.id === p.id))], true);
   if (!t) die("no open task to finish in this session (begin one with: task.js begin \"<title>\" --files a,b)." + elsewhereNote(taskRoot, session));
+  if (pending.some(p => p.id === t.id)) {
+    if (!a.commit) die("Task " + t.id + " still needs its requested Git commit. Retry finish --task " + t.id + " with --commit.");
+    return withBoardLock(taskRoot, "finish-" + t.id, () => closeRecord(root, taskRoot, t, true));
+  }
   if (a.commit !== undefined) {
     if (!field(t.text, "item") && !a.item) die("--commit closes a queue item. Commit an ordinary task with git.");
-    try { a.commit = require("./finish-commit.js").message(a.commit); } catch (e) { die(e.message); }
+    try { a.commit = commits.message(a.commit); } catch (e) { die(e.message); }
   }
   const verifier = a.run && require("./verified-check.js");
   if (verifier) Object.assign(a, verifier.describe(a, t, taskRoot));
@@ -198,7 +201,7 @@ function finish(a, { root, taskRoot }) {
   if (!named && !journaled(taskRoot, unchecked)) {
     journal(taskRoot, unchecked);
     die("Task " + t.id + " not finished: --checked names no check that ran. Run one and say what it showed, for example\n" +
-      '  node "$HOME/.claude/task-system/task.js" finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
+      '  ' + require("./job-brief.js").CLI + ' finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
       'or, if this change has nothing to test:  --checked "no test exists: <why>"');
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
@@ -222,12 +225,47 @@ function finish(a, { root, taskRoot }) {
 }
 function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier) {
   if (!fs.existsSync(t.path)) die("Task " + t.id + " already closed.");
+  const dest = path.join(taskRoot, "done", t.file);
+  const save = () => saveFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier, dest);
+  const { result, usageReceipt } = itemId ? queue.withPublication(taskRoot, itemId, save) : save();
+  if (!a.commit) closeRecord(root, taskRoot, t, false);
+  const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
+  const meterFiles = [receiptFile(taskRoot, usageReceipt)].filter(Boolean);
+  if (result) {
+    const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);
+    if (board.mine.length && !a.commit) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
+    if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
+    if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
+    if (a.commit) {
+      const claimed = filesOf(text), removed = c.git ? c.files.map(f => f.path).filter(p => claimed.some(g => globMatch(g, p))) : [];
+      const work = result.cancelled ? [] : [...require("./verified-check.js").claimedFiles(root, text), ...removed];
+      const evidence = a.result && !result.cancelled ? [path.resolve(a.result)] : [];
+      commits.prepare(root, taskRoot, t, a.commit, [...work.map(p => path.join(root, p)), ...evidence], board.mine, result.row);
+    }
+  } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
+  if (a.commit) closeRecord(root, taskRoot, t, true);
+  if (saveCheck) say("Check passed: " + a.checked + (saveCheck.reused ? " (kept pass, inputs unchanged)" : "") + ". Proof: " + rel(a.result));
+  else say(checkedBody.slice(1).join("\n"));
+  return Boolean(itemId);
+}
+function closeRecord(root, taskRoot, task, commit) {
+  if (commit) {
+    try { say(commits.publish(root, taskRoot, task)); } catch (error) { die(error.message); }
+  }
+  const entry = "finish " + task.id + " done/" + task.file;
+  if (!journaled(taskRoot, entry)) journal(taskRoot, entry);
+  if (!commit) fs.unlinkSync(task.path);
+  baseline.drop(root, task.id);
+  if (commit) fs.rmSync(commits.pendingFile(taskRoot, task.id), { force: true });
+  say("Task " + task.id + " done: " + path.relative(process.cwd(), path.join(taskRoot, "done", task.file)).replace(/\\/g, "/"));
+  return Boolean(field(task.text, "item"));
+}
+function saveFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier, dest) {
+  if (itemId) queue.checkVerdict(a, t.text, taskRoot, t.id, Boolean(saveCheck && !earlier));
   if (saveCheck) {
-    queue.checkVerdict(a, t.text, taskRoot, t.id, !earlier);
     if (!earlier && queue.rows(taskRoot).some(r => r.task === t.id)) die("A concurrent finish recorded this task. Retry to recover its evidence.");
     a.verified = saveCheck(a.result);
   }
-  const dest = path.join(taskRoot, "done", t.file);
   // A crash after publishing the row can leave both records. Keep the meter that produced that row.
   const recovering = itemId !== null && fs.statSync(dest, { throwIfNoEntry: false })?.isFile()
     && (earlier || queue.rows(taskRoot).some(r => r.task === t.id && r.item === itemId));
@@ -247,30 +285,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, text);
   if (result) result.publish();
-  // A concurrent finish must see the peer either open or logged as complete.
-  const entry = "finish " + t.id + " done/" + t.file;
-  if (!journaled(taskRoot, entry)) journal(taskRoot, entry);
-  fs.unlinkSync(t.path);
-  baseline.drop(root, t.id);
-  const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
-  say("Task " + t.id + " done: " + rel(dest));
-  const meterFiles = [receiptFile(taskRoot, usageReceipt)].filter(Boolean);
-  if (result) {
-    const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);
-    if (board.mine.length && !a.commit) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
-    if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
-    if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
-    if (a.commit) {
-      // The claimed files as they stand (a check's inputs may predate begin) and any claimed file removed since begin.
-      const claimed = filesOf(text), removed = c.git ? c.files.map(f => f.path).filter(p => claimed.some(g => globMatch(g, p))) : [];
-      const work = [...require("./verified-check.js").claimedFiles(root, text), ...removed];
-      say(require("./finish-commit.js").report(root, a.commit, [...work.map(p => path.join(root, p)), ...(a.result ? [path.resolve(a.result)] : []), ...board.mine]));
-    }
-  } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
-  // A verified check already proved the work; the record keeps the full check block for readers.
-  if (saveCheck) say("Check passed: " + a.checked + (saveCheck.reused ? " (kept pass, inputs unchanged)" : "") + ". Proof: " + rel(a.result));
-  else say(checkedBody.slice(1).join("\n"));
-  return Boolean(itemId);
+  return { result, usageReceipt };
 }
 
 // Minutes from begin to now and the Claude tokens used in that time (usage.js), measured here so

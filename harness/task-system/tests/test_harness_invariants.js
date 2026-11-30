@@ -43,8 +43,9 @@ function sh(cmd, args, opts = {}) {
 function runGate(gate, cwd, sid) {
   return sh("node", [gate], { cwd, input: JSON.stringify({ session_id: sid }) });
 }
-function runTaskGate(cwd, filePath) {
-  return sh("node", [TASK_GATE], { cwd, input: JSON.stringify({ tool_input: { file_path: filePath } }) });
+function runTaskGate(cwd, filePath, flow) {
+  const input = JSON.stringify({ tool_input: { file_path: filePath } });
+  return spawnSync(process.execPath, [TASK_GATE], { cwd, input, encoding: "utf8", env: { ...process.env, ECC_TASK_FLOW: flow } });
 }
 function cli(cwd, args) { return sh("node", [TASKJS].concat(args), { cwd }); }
 function sha1(p) { return crypto.createHash("sha1").update(fs.readFileSync(p)).digest("hex"); }
@@ -161,10 +162,12 @@ try {
   check("9 list strips inline priority comments", /\[HIGH\]\s+commented priority/.test(r.stdout) && !/downgraded later/.test(r.stdout), r.stdout.slice(0, 300));
 
   // -- 10. task-gate regression: off-scope 2nd code write blocks, in-scope passes
-  r = runTaskGate(SCRATCH, path.join(SCRATCH, "src", "c.py"));
-  check("10a task-gate blocks off-scope write", r.status === 2 && /NOT in the scope/.test(r.stderr), "status=" + r.status);
-  r = runTaskGate(SCRATCH, path.join(SCRATCH, "src", "a.py"));
-  check("10b task-gate allows in-scope write", r.status === 0, "status=" + r.status + " " + r.stderr.slice(0, 200));
+  for (const flow of ["lean", "legacy"]) {
+    r = runTaskGate(SCRATCH, path.join(SCRATCH, "src", "c.py"), flow);
+    check("10a " + flow + " task-gate blocks the off-scope write", r.status === 2 && r.stderr.includes("This write (src/c.py)"), "status=" + r.status + " " + r.stderr);
+    r = runTaskGate(SCRATCH, path.join(SCRATCH, "src", "a.py"), flow);
+    check("10b " + flow + " task-gate allows the in-scope write", r.status === 0, "status=" + r.status + " " + r.stderr);
+  }
 
   // -- 11. plan-lint E4/E5/W2/W3/W4 (task 353): red on a hollow HIGH plan, green when filled
   const planBad = path.join(SCRATCH, "plan_probe.md");

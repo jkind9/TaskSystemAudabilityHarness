@@ -37,11 +37,12 @@ const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, la
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
 const route = require("./queue-routing.js");
+const order = require("./queue-order.js");
 const BRIEF_DECISIONS = 10;
-const TASK = 'node "$HOME/.claude/task-system/task.js"';
+const TASK = require("./job-brief.js").CLI;
 const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
 const finishItem = id => FINISH + " --item " + id;
-const codingCheck = id => "For a coding fix, run its first full check with task.js finish --item " + id + " --verdict adopted --run <program> [args].";
+const codingCheck = id => "Coding check: task.js finish --item " + id + " --verdict adopted --run <program> [args].";
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
 const steerFile = taskRoot => path.join(queueDir(taskRoot), "STEERS");
@@ -67,11 +68,11 @@ function items(taskRoot) {
       id: field(text, "id") || path.basename(file, ".md"), path: file, text, title: field(text, "title"), hold, archived,
       status: field(text, "status") || "queued", rank: Number(field(text, "rank")) || 0, task: field(text, "task"),
       verdict: field(text, "verdict"), adoptIf: field(text, "adopt_if"),
-      model: field(text, "model"), lane: field(text, "lane"),
+      model: field(text, "model"), lane: field(text, "lane"), rankOwner: order.owner(text),
       owner: waits.filter(w => ownerWait.test(w)).map(w => w.replace(ownerWait, "")),
       after: deps.map(d => d[0]), needs: Object.fromEntries(deps.map(([id, need]) => [id.toLowerCase(), need || "done"])),
     };
-  }).sort((x, y) => x.rank - y.rank || x.id.localeCompare(y.id, undefined, { numeric: true }));
+  }).sort(order.compare);
 }
 const find = (taskRoot, id) => items(taskRoot).find(i => i.id.toLowerCase() === String(id).toLowerCase());
 
@@ -102,6 +103,7 @@ const met = (dep, need = "done") => dep?.status === "done" && !never(dep, need) 
  *  missing or changed since finish (waiting will not bring it back). */
 function never(dep, need) {
   if (need === "done") return "";
+  if (field(dep.text, "cancelled")) return dep.id + " was cancelled by the owner";
   if (need === "adopted" && dep.verdict !== "adopted") return dep.id + " finished " + (dep.verdict || "without a verdict");
   if (need === "result" && dep.verdict === "failed") return dep.id + " failed";
   const p = proof(dep, need);
@@ -118,6 +120,7 @@ const heads = new Map();  // the last commit's files, read once per command
  *  after finish, and the dependent still started. */
 function proof(dep, need) {
   const taskRoot = path.resolve(path.dirname(dep.path), dep.archived ? "../.." : ".."), root = repoTop(taskRoot);
+  if (dep.task && fs.existsSync(require("./finish-commit.js").pendingFile(taskRoot, dep.task))) return { why: dep.id + " is waiting for its requested Git commit", pending: true };
   const r = rows(taskRoot).filter(x => x.item === dep.id).pop()?.result;
   if (!r) return { why: dep.id + " recorded no results file" };
   const file = path.join(root, r.path), bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
@@ -206,8 +209,10 @@ function add(a, { taskRoot }) {
   if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
   const active = items(taskRoot).filter(i => !i.archived);
   const rank = a.rank || String(active.length ? Math.max(...active.map(i => i.rank)) + 1 : 1);
+  const conflict = !a.proposed && order.rankConflict(active, a, rank, a.rank && a.steer);
+  if (conflict) die(conflict);
   const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""),
-    ...route.fields(a), ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
+    ...route.fields(a), ...(a.rank && a.steer && !a.proposed ? ["rank_owner: " + order.authority()] : []), ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
   fs.mkdirSync(queueDir(taskRoot), { recursive: true });
   fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), recordDirection("---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## Goal\n\n" + (a.goal || title) + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", a.steer, "Queued " + a.id), { flag: "wx" });
   // The session that builds the queue runs it, so only it decides proposals (a research session
@@ -227,13 +232,14 @@ function skip(a, { taskRoot }) {
   if (!item || !why) die('usage:  task.js queue skip <id> "<why>"   (an item that is queued, proposed or running)');
   laneOnly(taskRoot, item, "rejects");
   let was = "", holder = "";
-  setFields(item, text => {
+  withPublication(taskRoot, item.id, () => setFields(item, text => {
     was = field(text, "status") || "queued";
     holder = field(text, "task");
     if (["queued", "proposed"].includes(was)) return { status: "skipped", skipped_because: why, changed_by: sessionId() || "unknown" };
+    if (was === "taken" && rows(taskRoot).some(r => r.task === holder && r.item === item.id)) die("Item " + item.id + " already published its result. Retry its finish to close the record.");
     if (was === "taken") return { cancelled: why + " (" + local(new Date().toISOString()) + ")", changed_by: sessionId() || "unknown" };
     die("item " + item.id + " is " + was + ", so it cannot be skipped. Nothing was changed.");
-  }, a.steer, "Stop " + item.id + ": " + why);
+  }, a.steer, "Stop " + item.id + ": " + why));
   writePage(taskRoot);
   say(was === "taken" ? "Item " + item.id + " is running in task " + holder + ", so it was not skipped: the cancellation is recorded on it, and that task is told at its next task.js next and when it tries to stop."
     : "Skipped " + item.id + ": " + why);
@@ -241,7 +247,7 @@ function skip(a, { taskRoot }) {
 /** The owner's cancellation of the item a task record holds, as an instruction, or "". */
 function cancelNote(taskRoot, record) {
   const item = find(taskRoot, field(record, "item")), why = item && field(item.text, "cancelled");
-  return why ? "The owner cancelled item " + item.id + ": " + why + ". Stop its job and finish it: --verdict inconclusive with the reason in --summary, or the verdict of what was measured." : "";
+  return why ? "The owner cancelled item " + item.id + ": " + why + ". Stop its job and finish it with --verdict inconclusive and the reason in --summary." : "";
 }
 
 /** queue rank: the queue session accepts a proposal or moves an item. Ranks need not be whole numbers,
@@ -253,9 +259,12 @@ function rank(a, { taskRoot }) {
   if (!["queued", "proposed"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so it cannot be ranked. Nothing was changed.");
   if (item.status === "proposed" && field(item.text, "proposed_by") === sessionId()) die("this session proposed " + item.id + "; the queue session decides whether it runs. Nothing was changed.");
   laneOnly(taskRoot, item, "accepts", Boolean(remove));
+  const conflict = order.rankConflict(items(taskRoot), item, n, a.steer);
+  if (conflict) die(conflict);
   setFields(item, text => {
     if (!["queued", "proposed"].includes(field(text, "status"))) die("item " + item.id + " is " + field(text, "status") + ", so it cannot be ranked. Nothing was changed.");
     const update = { status: "queued", rank: n, changed_by: sessionId() || "unknown" };
+    if (a.steer || item.rankOwner) update.rank_owner = a.steer ? order.authority() : item.rankOwner;
     if (remove) {
       const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
       if (!waits.includes(remove)) die("Item " + item.id + " has no wait named " + JSON.stringify(remove) + ". Current waits: " + waits.join(", "));
@@ -264,9 +273,9 @@ function rank(a, { taskRoot }) {
     return update;
   }, a.steer, "Rank " + item.id + " at " + n + (remove ? " and remove wait " + remove : ""));
   writePage(taskRoot);
-  const all = items(taskRoot), order = all.filter(i => i.status === "queued").map(i => i.id);
+  const all = items(taskRoot), rankedIds = all.filter(i => i.status === "queued").map(i => i.id);
   const current = all.find(i => i.id === item.id), why = blocker(current, all);
-  say((item.status === "proposed" ? "Accepted " : "Moved ") + item.id + " to rank " + n + ". Queue by rank: " + order.join(", ") + ".");
+  say((item.status === "proposed" ? "Accepted " : "Moved ") + item.id + " to rank " + n + ". Queue by rank: " + rankedIds.join(", ") + ".");
   if (why) say(item.id + " " + why + "." + (why.startsWith("waits on ") ? ' If the owner changed a prerequisite, use --remove-wait "<one complete wait entry>". Current waits: ' + field(current.text, "waits_on") : ""));
 }
 
@@ -319,6 +328,8 @@ function next(a, { taskRoot }) {
   if (a._[0] && !asked) die("no item " + a._[0] + " in the queue. Run task.js next to see what is ready.");
   if (asked && blocker(asked, all)) die("item " + asked.id + " is not ready: " + blocker(asked, all) + ".");
   if (asked && unsuitable(asked)) die(asked.id + " is " + unsuitable(asked) + ". Request its handoff with next " + asked.id + " --brief.");
+  const conflict = asked && priorOwnerItem(asked, all, a.model || asked.model || undefined, a.brief ? asked.lane || laneId() : laneId());
+  if (conflict) die("item " + asked.id + " is not ready: " + conflict + ".");
   const item = asked || ready[0];
   const proposals = proposalNote(all);
   const { broken, stuck } = deadEnds(all, never);
@@ -531,11 +542,12 @@ function inQueue(taskRoot, session) {
 const AWAY = "Queue mode: the owner is away, so a question stops the queue until they return. Do not ask: decide it yourself (the safer choice when unsure) and write the question and your choice in finish --left.";
 
 /** begin --from: the item to take, refused unless it is ready. */
+const priorOwnerItem = (item, all, model, lane) => order.claimConflict(item, all, peer => !route.mismatch(peer, model, lane) && !blocker(peer, all));
 function itemToTake(taskRoot, id, model) {
   const all = items(taskRoot);
   const item = all.find(i => i.id.toLowerCase() === String(id).toLowerCase());
   if (!item) die("no item " + id + " in the queue. Run task.js next to see what is ready. Nothing was changed.");
-  const why = blocker(item, all) || route.mismatch(item, model);
+  const why = blocker(item, all) || route.mismatch(item, model) || priorOwnerItem(item, all, model);
   if (why) die("item " + item.id + " cannot start: " + why + ". Run task.js next to see what is ready. Nothing was changed.");
   const stop = cannotStart(taskRoot, all);
   if (stop) die(stop + "\nNothing was changed.");
@@ -570,12 +582,13 @@ function checkVerdict(a, record, taskRoot, taskId, pendingCheck = false) {
   const item = itemId ? find(taskRoot, itemId) : null;
   if (item && !linked && (item.model || item.lane)) die("Claim routed item " + item.id + " with begin --from before closing it.");
   if (pendingCheck && (item?.status !== "taken" || item.task !== taskId || field(item.text, "cancelled"))) die("This coding check needs an active, uncancelled claim on " + itemId + ".");
+  if (item && field(item.text, "cancelled") && (a.result || !["failed", "inconclusive"].includes(a.verdict)) && !rows(taskRoot).some(r => r.task === taskId && r.item === item.id)) die("The owner cancelled " + item.id + ". Close it without a result using --verdict inconclusive or failed and --summary with the reason.");
   if (item && item.task && item.task !== taskId) die("item " + item.id + " belongs to task " + item.task + ", not task " + taskId + ". Nothing was changed.");
   if (item && !item.task && !["queued", "taken"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so no task can close it. Nothing was changed.");
   const all = items(taskRoot);
   // --item ties a task begun without --from to an item, so it passes the check begin --from makes (the
   // audit closed an item the owner was holding this way, and its dependent started).
-  const why = item && !item.task && !linked && claimOf(taskRoot, item.id)?.task !== taskId ? blocker(item, all) : "";
+  const why = item && !item.task && !linked && claimOf(taskRoot, item.id)?.task !== taskId ? blocker(item, all) || priorOwnerItem(item, all) : "";
   if (why) die("item " + item.id + " cannot be closed by this task: " + why + ". Nothing was changed.");
   if (!itemId && all.length) {
     const title = field(record, "title"), named = all.find(i => i.status !== "done" && (new RegExp("\\b" + i.id + "\\b", "i").test(title) || title.toLowerCase().includes(i.title.toLowerCase())));
@@ -590,11 +603,7 @@ function checkVerdict(a, record, taskRoot, taskId, pendingCheck = false) {
   return item?.id || itemId;
 }
 
-/** finish: one results row, built from the results file itself, and the item marked done. Returns the
- *  record's line, the board files finish changes, which the session commits with its work (Haiku
- *  runs left them uncommitted in 3 of 6 runs when finish did not name them), and publish(), which
- *  finish calls once the finished record is saved: the audit's failed record write left the item
- *  done and its dependent offered while the task stayed open. */
+/** Publish the result after the done record is saved. An interrupted finish reuses its original row. */
 function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = null) {
   let result = null;
   if (a.result) {
@@ -611,15 +620,20 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
   try { ranAt = require(GITREAD).headFiles(root).sha; } catch { /* no commit yet */ }
   const item = itemId ? find(taskRoot, itemId) : null;
   if (item?.status === "queued" && claimOf(taskRoot, item.id)?.task !== taskId) {
-    whileRunning(taskRoot, () => claim(taskRoot, item, taskId));
+    whileRunning(taskRoot, () => {
+      itemToTake(taskRoot, item.id);
+      claim(taskRoot, item, taskId);
+    });
   }
   // One row per task: a retried finish keeps the row its first attempt wrote.
   const earlier = rows(taskRoot).find(r => r.task === taskId && r.item === (itemId || ""));
   const cancelled = item ? field(item.text, "cancelled") : "";
   const row = earlier || { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", left: a.left || "",
+    ...(a.commit ? { commitReceipt: crypto.randomUUID() } : {}),
     ...(item?.model ? { requestedModel: item.model } : {}), ...(item?.lane ? { assignedLane: item.lane } : {}),
     ...(cancelled ? { cancelled } : {}), result, ran_at: ranAt, finished: new Date().toISOString(), metrics };
   return {
+    row, cancelled: Boolean(row.cancelled),
     line: "- verdict: " + row.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (row.result ? "; result " + row.result.path + " sha256 " + row.result.sha256.slice(0, 12) : "; no results file") + "; row in " + boardName(taskRoot) + "/results.jsonl"
       + (row.result?.blob ? ". Commit " + row.result.path + " with the work: an item that needs this result starts once it is committed" : ""),
     files: [path.join(taskRoot, "results.jsonl"), ...(item ? [item.path] : []), ...(items(taskRoot).length ? [pageFile(taskRoot)] : [])],
@@ -738,11 +752,11 @@ function run(cmd, a, board) {
     writePage(board.taskRoot);
     return say("Stage saved: " + name);
   }
-  if (a._[0] === "add") return add(a, board);
+  if (a._[0] === "add") return withBoardLock(board.taskRoot, "queue-hold", () => add(a, board));
   if (a._[0] === "skip") return skip(a, board);
-  if (a._[0] === "rank") return rank(a, board);
+  if (a._[0] === "rank") return withBoardLock(board.taskRoot, "queue-hold", () => rank(a, board));
   if (a._[0] === "steer") return steer(a, board);
-  if (a._[0] === "lane") return lane(a, board);
+  if (a._[0] === "lane") return withBoardLock(board.taskRoot, "queue-hold", () => lane(a, board));
   if (a._[0] === "leave") return leave(board);
   if (a._[0] === "page") return say("Wrote " + (writePage(board.taskRoot) || "nothing (the queue is empty)"));
   if (a._.length) die(USAGE);
@@ -754,7 +768,9 @@ function run(cmd, a, board) {
 function lane(a, { taskRoot }) {
   if (!laneId()) die("this shell has no session id and no HARNESS_LANE, so there is no lane to add. Nothing was changed.");
   if (a.mode && (!sessionId() || !["interactive", "unattended"].includes(a.mode))) die("--mode interactive or unattended needs a named session.");
-  if (a.replace && !lanes(taskRoot).includes(a.replace)) die("no lane " + a.replace + " in " + boardName(taskRoot) + "/queue/LANE (" + (lanes(taskRoot).join(", ") || "empty") + "). Nothing was changed.");
+  const guards = a.replace ? items(taskRoot).filter(i => i.status === "queued" && i.rankOwner === a.replace) : [];
+  if (a.replace && !guards.length && !lanes(taskRoot).includes(a.replace)) die("no lane " + a.replace + " in " + boardName(taskRoot) + "/queue/LANE (" + (lanes(taskRoot).join(", ") || "empty") + "). Nothing was changed.");
+  for (const item of guards) setFields(item, { rank_owner: order.authority() });
   joinLane(taskRoot, laneId(), a.replace || "", a.mode);
   say("This session (lane " + laneId() + ") runs the queue.\nLanes: " + describeLanes(taskRoot) + ".");
   if (a.mode) say("Question mode: " + a.mode + ".");
@@ -776,4 +792,5 @@ function reassign(taskRoot, itemId, session) {
   if (item) setFields(item, { session });
 }
 
-module.exports = { run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, reassign, checkVerdict, recordResult, boardChanges, stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };
+const withPublication = (taskRoot, id, fn) => withBoardLock(taskRoot, "publish-" + id.toLowerCase(), fn);
+module.exports = { run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, reassign, checkVerdict, withPublication, recordResult, boardChanges, stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };

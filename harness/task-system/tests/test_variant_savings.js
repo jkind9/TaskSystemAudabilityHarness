@@ -163,13 +163,13 @@ test('owner controls hold on the task command, and a dependent run needs a commi
   ok(git(root, 'add', '-A', 'task_list'));
   ok(git(root, 'commit', '-qm', 'cite the result'));
   assert.match(ok(as(root, 'P', 'next')), /^Next: filtering/m);
+  ok(as(root, 'P', 'begin', '--from', 'filtering', '--files', 'measurements/filtering.result.json'));
   const skipped = as(root, 'P', 'begin', '--from', 'smoothing', '--files', 'measurements/smoothing.result.json');
   assert.notEqual(skipped.status, 0);
   add('Baseline confirmation', '--id', 'confirm-baseline', '--rank', '4');
   ok(as(root, 'W', 'begin', '--from', 'confirm-baseline', '--files', 'measurements/confirm-baseline.result.json'));
   const taken = as(root, 'P', 'begin', '--from', 'confirm-baseline', '--files', 'measurements/confirm-baseline.result.json');
   assert.notEqual(taken.status, 0);
-  ok(as(root, 'P', 'begin', '--from', 'filtering', '--files', 'measurements/filtering.result.json'));
 });
 
 test('finish --commit on a measurement commits the result with its citation, so the dependent is ready at once', t => {
