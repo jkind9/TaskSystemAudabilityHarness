@@ -8,6 +8,7 @@ const { randomUUID } = require('node:crypto');
 const { HARNESS, CLI, repo, env, ok } = require('./queue-fixture.js');
 const { install, bindProfile } = require('../../tools/install-codex-lean.cjs');
 const { hash } = require('../../tools/render.cjs');
+const { exclusions } = require('../../tools/codex-lean-skills.cjs');
 
 function release(base) {
   const root = path.join(base, 'release');
@@ -58,13 +59,26 @@ test('profile setup preserves unrelated files and refuses a conflicting skill be
   fs.mkdirSync(path.join(home, '.codex'));
   const userConfig = path.join(home, '.codex/config.toml');
   fs.writeFileSync(userConfig, '# local settings\n');
+  fs.writeFileSync(path.join(home, '.agents/harness-local.md'), 'Use the project’s build folder.\n');
   assert.throws(() => bindProfile(home, plugin), /Existing skill/);
   assert.equal(fs.existsSync(path.join(home, '.codex/AGENTS.md')), false);
   fs.rmdirSync(path.join(skills, 'experiment-queue'));
   bindProfile(home, plugin);
   assert.equal(fs.readFileSync(userConfig, 'utf8'), '# local settings\n');
   const docs = path.join(home, '.codex/AGENTS.md');
+  assert.match(fs.readFileSync(docs, 'utf8'), /Use the project’s build folder/);
   fs.appendFileSync(docs, 'my instructions\n');
   assert.throws(() => bindProfile(home, plugin), /Existing user file/);
   assert.match(fs.readFileSync(docs, 'utf8'), /my instructions/);
+});
+
+test('native exclusions preserve unrelated skills, system skills and existing user settings', t => {
+  const root = repo(t), plugin = release(root);
+  const own = fs.realpathSync(path.join(plugin, 'skills/using-superpowers/SKILL.md'));
+  const full = fs.realpathSync(path.join(HARNESS, 'skills/experiment-queue/SKILL.md'));
+  const keep = [{ path: own, enabled: true }];
+  const inventory = [{ path: own, scope: 'user' }, { path: full, scope: 'user' }];
+  assert.deepEqual(exclusions(keep, inventory, new Set([own])), { hidden: 1, value: [...keep, { path: full, enabled: false }] });
+  assert.deepEqual(exclusions(keep, [{ path: full, scope: 'system' }], new Set()), { hidden: 0, value: keep });
+  assert.deepEqual(exclusions(keep, inventory, new Set([own, full])), { hidden: 0, value: keep });
 });

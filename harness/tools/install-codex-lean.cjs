@@ -65,7 +65,9 @@ function bindProfile(home, superpowers) {
   if (stat(receipt) && !stat(receipt).isFile()) throw new Error('Unexpected profile receipt: ' + receipt);
   const previous = fs.existsSync(receipt) ? JSON.parse(fs.readFileSync(receipt, 'utf8')) : {};
   const cli = path.join(root, 'task-system', 'task.js').replaceAll('\\', '/');
-  const instructions = fs.readFileSync(path.join(root, 'core', 'CODEX-LEAN.md'), 'utf8').replaceAll('\r\n', '\n').replace('{{TASK_CLI}}', () => cli);
+  const noteFile = path.join(agents, 'harness-local.md');
+  const notes = fs.existsSync(noteFile) ? '\n## Machine notes\n\n' + fs.readFileSync(noteFile, 'utf8').trim() + '\n' : '';
+  const instructions = fs.readFileSync(path.join(root, 'core', 'CODEX-LEAN.md'), 'utf8').replaceAll('\r\n', '\n').replace('{{TASK_CLI}}', () => cli) + notes;
   const files = { 'AGENTS.md': instructions, 'hooks.json': hookConfig('codex', JSON.parse(fs.readFileSync(path.join(root, POLICY), 'utf8'))) };
   const hashes = {};
   for (const [name, content] of Object.entries(files)) {
@@ -104,7 +106,10 @@ if (require.main === module) {
     console.error('Usage: node tools/install-codex-lean.cjs --home <dedicated home> --superpowers <Superpowers 7.0.2 root>');
     process.exitCode = 1;
   } else {
-    try { console.log(JSON.stringify(install(path.resolve(home), path.resolve(plugin)))); }
-    catch (error) { console.error(error.message); process.exitCode = 1; }
+    (async () => {
+      const result = install(path.resolve(home), path.resolve(plugin));
+      const hiddenHostSkills = await require('./codex-lean-skills.cjs').configure(result.home, result.skills);
+      console.log(JSON.stringify({ ...result, hiddenHostSkills }));
+    })().catch(error => { console.error(error.message); process.exitCode = 1; });
   }
 }

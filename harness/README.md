@@ -18,7 +18,9 @@ git var GIT_AUTHOR_IDENT
 codex
 ```
 
-Sign in to the new Codex profile. In `/hooks`, review the four commands pointing to this checkout's `tools/dispatch.cjs`. The installer records its files and their SHA-256 in `.codex/fyld-lean.json`. The profile loads the 15 Superpowers skills plus `experiment-queue`. The larger skill library is still available by reading individual files under `skills/`.
+The installer uses `codex` on PATH to discover skills from the operating-system account. It disables copies from the full Fyld catalogue in the dedicated profile's `skills.config`. It preserves the settings for other skills and plugins. Rerun it after adding skills to the shared Fyld installation. For machine-specific instructions, put them in `.agents/harness-local.md` inside the dedicated home and rerun the installer.
+
+Sign in to the new Codex profile. In `/hooks`, review the four commands pointing to this checkout's `tools/dispatch.cjs`. `.codex/fyld-lean.json` records the installed files and their SHA-256. The profile supplies 15 Superpowers skills plus `experiment-queue`. The larger Fyld library is available by reading individual files under `skills/`.
 
 For everyday work, the profile gives the scope, code and writing rules and the task command. For audited jobs or owner-steered research, the queue skill supplies the owner and worker commands, the dependency rules and `finish --commit`. A successful coding finish commits the named work and its passing check together. Rerun the installer in the same home after updating the candidate to refresh its instructions and hook configuration.
 
