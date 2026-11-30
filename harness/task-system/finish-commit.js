@@ -4,14 +4,14 @@
 // Windows quoting cannot split it, and nothing else staged or changed in the checkout is swept in.
 const fs = require("node:fs");
 const path = require("node:path");
-const { spawnSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const { ownerOf, owns } = require("./lean-board.js");
 const { writeAtomic } = require("./session-page.js");
 const { safeRelative, safePath } = require("./result-shapes.js");
+const { withBoardLock } = require("./queue-claim.js");
+const ledger = require("./commit-ledger.js");
 
-const git = (root, args, options = {}) => spawnSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true, ...options });
-const firstLine = r => (r.stderr || r.stdout || r.error?.message || "Git exited " + r.status).trim().split(/\r?\n/)[0];
+const { git, failure: firstLine } = ledger;
 const relativeNames = (root, paths) => [...new Set(paths.map(p => path.relative(root, p).replace(/\\/g, "/")))].filter(n => n && !n.startsWith("../") && n !== ".." && !path.isAbsolute(n));
 
 function message(text) {
@@ -24,8 +24,8 @@ const nulNames = r => r.stdout.split("\0").filter(Boolean);
 const head = (root, args) => git(root, ["--literal-pathspecs", ...args]);
 const containsRow = (root, revision, saved) => git(root, ["show", revision + ":" + saved.ledger], { maxBuffer: Infinity }).stdout?.split(/\r?\n/).includes(saved.row);
 
-function receiptCommit(root, saved) {
-  const sha = head(root, ["log", "-1", "--format=%H", "-S" + saved.receipt, "--", saved.ledger]).stdout?.trim();
+function receiptCommit(root, saved, candidate) {
+  const sha = candidate || head(root, ["log", "-1", "--format=%H", "-S" + saved.receipt, "--", saved.ledger]).stdout?.trim();
   if (!sha || git(root, ["show", "-s", "--format=%B", sha]).stdout?.trimEnd() !== saved.message) return "";
   const changed = nulNames(git(root, ["diff-tree", "--root", "--no-commit-id", "--no-renames", "--name-only", "-r", "-z", sha]));
   const tree = new Map(nulNames(head(root, ["ls-tree", "-r", "-z", sha, "--", ...saved.files])).map(entry => {
@@ -43,30 +43,10 @@ function receiptCommit(root, saved) {
 }
 
 function commitNamed(root, saved) {
-  const names = saved.files;
-  if (!names.length) return { error: "no files to commit", files: [] };
-  const listing = head(root, ["ls-files", "-z", "--", ...names]);
-  if (listing.status !== 0) return { error: firstLine(listing), files: names };
-  const stageable = new Set(nulNames(listing));
-  const previous = new Set(nulNames(head(root, ["ls-tree", "-r", "--name-only", "-z", "HEAD", "--", ...names])));
-  const toAdd = names.filter(n => fs.existsSync(path.join(root, n)) || stageable.has(n));
-  const files = [...new Set([...toAdd, ...names.filter(n => previous.has(n))])];
-  if (!files.length) return { error: "no existing or tracked files to commit", files: names };
-  if (toAdd.length) {
-    const add = head(root, ["add", "-A", "--", ...toAdd]);
-    if (add.status !== 0) return { error: firstLine(add), files };
-  }
   const cited = containsRow(root, "HEAD", saved);
-  if (cited) {
-    const old = receiptCommit(root, saved);
-    if (old) return { sha: old, files, unchanged: true };
-  }
-  const changes = new Set(nulNames(head(root, ["diff", "--cached", "--no-renames", "--name-only", "-z", "--", ...files])));
-  const missing = saved.required.find(name => !changes.has(name));
-  if (missing || cited) return { error: (missing || saved.ledger) + " was committed separately. The original single-commit handoff cannot be confirmed.", files };
-  const commit = head(root, ["commit", "-q", "--only", "-m", message(saved.message), "--", ...files]);
-  if (commit.status !== 0) return { error: firstLine(commit), files };
-  return { sha: receiptCommit(root, saved), files, error: "Git did not retain the handoff receipt" };
+  const old = cited && receiptCommit(root, saved);
+  const sha = ledger.commit(root, saved, old, sha => receiptCommit(root, saved, sha));
+  return (old ? "Already committed " : "Committed ") + sha + ": " + saved.files.join(", ");
 }
 
 const pendingDir = board => path.join(board, ".ids", "pending-commits");
@@ -121,13 +101,15 @@ function prepare(root, board, task, text, work, boardFiles, row) {
     return [name, digest, blob ? blob.stdout.trim() : null];
   });
   verifyRecorded(root, row.result, inputs);
-  const ledger = relativeNames(root, [path.join(board, "results.jsonl")])[0], tracked = inputs.map(([name]) => name);
+  const ledgerPath = relativeNames(root, [path.join(board, "results.jsonl")])[0], tracked = inputs.map(([name]) => name);
   const status = tracked.length && head(root, ["status", "--porcelain=v1", "--no-renames", "-z", "-uall", "--", ...tracked]);
   if (status && status.status !== 0) throw new Error(firstLine(status));
   const required = status ? nulNames(status).map(entry => entry.slice(3)) : [];
   const saved = { file: task.file, text: task.text, message: text, files, inputs,
-    ledger, required, row: JSON.stringify(row), receipt: row.commitReceipt || '"task":' + JSON.stringify(row.task) };
+    ledger: ledgerPath, required, row: JSON.stringify(row), receipt: row.commitReceipt || '"task":' + JSON.stringify(row.task) };
   saved.recovering = containsRow(root, "HEAD", saved);
+  saved.index = ledger.indexEntries(root, files);
+  saved.keepStagedLedgerDeletion = git(root, ["cat-file", "-e", "HEAD:" + ledgerPath]).status === 0 && !head(root, ["ls-files", "--", ledgerPath]).stdout.trim();
   writeAtomic(pendingFile(board, task.id), JSON.stringify(saved));
 }
 function publish(root, board, task) {
@@ -141,9 +123,7 @@ function publish(root, board, task) {
       if (fs.readFileSync(open, "utf8") !== saved.text) throw new Error("The open task changed during the commit.");
       fs.unlinkSync(open);
     }
-    const r = commitNamed(root, saved);
-    if (!r.sha) throw new Error(r.error);
-    return (r.unchanged ? "Already committed " : "Committed ") + r.sha + ": " + r.files.join(", ");
+    return withBoardLock(board, "git-handoff", () => commitNamed(root, saved));
   } catch (error) {
     if (!fs.existsSync(open)) writeAtomic(open, saved.text);
     throw new Error("Git did not complete the handoff for task " + task.id + ": " + error.message +
@@ -151,4 +131,4 @@ function publish(root, board, task) {
   }
 }
 
-module.exports = { message, commitNamed, pendingFile, pendingTasks, prepare, publish };
+module.exports = { message, commitNamed, pendingFile, pendingTasks, prepare, publish, ready: ledger.ready };

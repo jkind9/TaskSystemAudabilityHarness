@@ -33,7 +33,11 @@ function claimOf(taskRoot, id) {
 
 const held = new Set();
 // die() ends the process inside a locked change; release its locks on the way out.
-process.on("exit", () => { for (const lock of held) try { fs.rmdirSync(lock); } catch { /* already gone */ } });
+function unlock(lock) {
+  if (path.basename(lock) === "lock.git-handoff") fs.rmSync(path.join(lock, String(process.pid)), { force: true });
+  fs.rmdirSync(lock);
+}
+process.on("exit", () => { for (const lock of held) try { unlock(lock); } catch { /* already gone */ } });
 const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 /** fn() while this process holds the lock. A lock older than LOCK_STALE_MS was left by a
@@ -44,13 +48,25 @@ function underLock(taskRoot, name, label, fn) {
   for (let tries = 0; ; tries++) {
     try { fs.mkdirSync(lock); break; } catch (e) {
       if (e.code !== "EEXIST") throw e;
-      try { if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) fs.rmdirSync(lock); } catch { /* released meanwhile */ }
+      try {
+        if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) {
+          if (name === "lock.git-handoff") {
+            // A real pre-commit hook can run longer than the stale interval.
+            const owner = fs.readdirSync(lock).find(entry => /^\d+$/.test(entry));
+            if (owner) try { process.kill(Number(owner), 0); } catch (error) { if (error.code === "ESRCH") fs.unlinkSync(path.join(lock, owner)); }
+          }
+          fs.rmdirSync(lock); // A live Git owner's PID file keeps the directory in place.
+        }
+      } catch { /* released meanwhile */ }
       if (tries > 500) throw new Error(label + " stayed locked by another task.js command for 10 seconds. Run the command again.");
       pause(20);
     }
   }
   held.add(lock);
-  try { return fn(); } finally { held.delete(lock); try { fs.rmdirSync(lock); } catch { /* removed as stale */ } }
+  try {
+    if (name === "lock.git-handoff") fs.writeFileSync(path.join(lock, String(process.pid)), "");
+    return fn();
+  } finally { held.delete(lock); try { unlock(lock); } catch { /* removed as stale */ } }
 }
 const withLock = (taskRoot, id, fn) => underLock(taskRoot, "lock-" + id.toLowerCase(), "item " + id, fn);
 const withBoardLock = (taskRoot, name, fn) => underLock(taskRoot, "lock." + name, name, fn);

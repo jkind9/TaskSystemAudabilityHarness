@@ -185,6 +185,7 @@ function finish(a, { root, taskRoot }) {
   const open = openIn(taskRoot, session), pending = commits.pendingTasks(taskRoot, session);
   const t = selectedTask(a, [...open, ...pending.filter(p => !open.some(t => t.id === p.id))], true);
   if (!t) die("no open task to finish in this session (begin one with: task.js begin \"<title>\" --files a,b)." + elsewhereNote(taskRoot, session));
+  if (a.commit) { try { commits.ready(root); } catch (error) { die(error.message); } }
   if (pending.some(p => p.id === t.id)) {
     if (!a.commit) die("Task " + t.id + " still needs its requested Git commit. Retry finish --task " + t.id + " with --commit.");
     return withBoardLock(taskRoot, "finish-" + t.id, () => closeRecord(root, taskRoot, t, true));

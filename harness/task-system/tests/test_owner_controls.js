@@ -132,6 +132,7 @@ for (const reason of ['missing identity', 'rejected pre-commit hook']) {
     assert.doesNotMatch(read(root, 'task_list/.journal.log'), / finish 00 /);
     assert.match(read(root, openPath), /status: in_progress/);
     const original = read(root, 'task_list/results.jsonl');
+    const pending = path.join(root, 'task_list/.ids/pending-commits/00.json'), intent = fs.readFileSync(pending);
     refused(claim(root, 'B', 'dependent'), /waiting for its requested Git commit/);
     if (reason === 'missing identity') ok(git(root, 'config', 'user.email', 't@example.invalid'));
     else ok(git(root, 'config', '--unset', 'core.hooksPath'));
@@ -154,6 +155,14 @@ for (const reason of ['missing identity', 'rejected pre-commit hook']) {
     assert.equal(git(root, 'diff', '--cached', '--name-only').stdout.trim(), 'unrelated.txt');
     assert.equal(git(root, 'cat-file', '-e', 'HEAD:unrelated.txt').status === 0, false);
     ok(claim(root, 'B', 'dependent'));
+    if (reason === 'missing identity') {
+      ok(as(root, 'B', 'finish', ...check, ...measured(root, 'dependent.json'), '--commit', 'Peer handoff'));
+      const laterIndex = ok(git(root, 'ls-files', '--stage')), laterHead = ok(git(root, 'rev-parse', 'HEAD'));
+      fs.writeFileSync(pending, intent); // A crashed just before clearing its successful handoff marker.
+      assert.match(ok(as(root, 'W', ...retry)), /Already committed/);
+      assert.equal(ok(git(root, 'ls-files', '--stage')), laterIndex);
+      assert.equal(ok(git(root, 'rev-parse', 'HEAD')), laterHead);
+    }
   });
 }
 
@@ -164,6 +173,7 @@ test('a manual split of the original work and receipt cannot become a successful
   ok(git(root, 'config', '--unset', 'user.email'));
   refused(as(root, 'W', 'finish', ...check, ...measured(root, 'run.json'), '--commit', 'Measured run'), /Git did not complete/);
   ok(git(root, 'config', 'user.email', 't@example.invalid'));
+  ok(git(root, 'add', 'run.json', 'task_list/results.jsonl'));
   ok(git(root, 'commit', '--only', '-qm', 'Manual proof only', '--', 'run.json'));
   ok(git(root, 'commit', '--only', '-qm', 'Manual row only', '--', 'task_list/results.jsonl'));
   const oldHead = git(root, 'rev-parse', 'HEAD').stdout;
@@ -206,6 +216,78 @@ test('a tracked adoption needs its own committed verdict, task and result hashes
   ok(claim(root, 'B', 'child'));
 });
 
+test('a peer can commit while another handoff awaits a hook retry, each with its own row and evidence', t => {
+  const root = jobs(t, [['alpha'], ['beta']]);
+  ok(claim(root, 'A', 'alpha'));
+  ok(claim(root, 'B', 'beta'));
+  const hooks = path.join(root, '.test-hooks');
+  fs.mkdirSync(hooks);
+  fs.writeFileSync(path.join(hooks, 'pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  ok(git(root, 'config', 'core.hooksPath', hooks));
+  refused(as(root, 'A', 'finish', ...check, ...measured(root, 'alpha.json'), '--commit', 'Alpha'), /Git did not complete/);
+  ok(git(root, 'config', '--unset', 'core.hooksPath'));
+  fs.writeFileSync(path.join(root, 'outside.txt'), 'belongs to another worker');
+  ok(git(root, 'add', 'outside.txt', 'task_list/results.jsonl'));
+  ok(as(root, 'B', 'finish', ...check, ...measured(root, 'beta.json'), '--commit', 'Beta'));
+  const first = git(root, 'rev-parse', 'HEAD').stdout.trim(), ledger = 'task_list/results.jsonl';
+  assert.deepEqual(ok(git(root, 'show', first + ':' + ledger)).trim().split('\n').map(s => JSON.parse(s).item), ['beta']);
+  assert.notEqual(git(root, 'cat-file', '-e', first + ':alpha.json').status, 0);
+  assert.equal(git(root, 'cat-file', '-e', first + ':beta.json').status, 0);
+  assert.deepEqual(read(root, ledger).trim().split('\n').map(s => JSON.parse(s).item), ['alpha', 'beta']);
+  assert.equal(ok(git(root, 'show', ':' + ledger)), read(root, ledger));
+  ok(as(root, 'A', 'finish', '--task', '00', '--commit', 'Alpha'));
+  assert.equal(ok(git(root, 'show', 'HEAD:' + ledger)), read(root, ledger));
+  assert.match(ok(git(root, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')), /^alpha\.json$/m);
+  assert.doesNotMatch(ok(git(root, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')), /^beta\.json$/m);
+  assert.equal(ok(git(root, 'diff', '--cached', '--name-only')).trim(), 'outside.txt');
+  assert.equal(ok(git(root, 'status', '--porcelain', '--', ledger)).trim(), '');
+});
+
+test('a pending user merge keeps its real index, HEAD and merge state', t => {
+  const root = jobs(t, [['job']]);
+  ok(claim(root, 'W', 'job'));
+  const original = ok(git(root, 'symbolic-ref', '--short', 'HEAD')).trim();
+  ok(git(root, 'checkout', '-qb', 'incoming'));
+  fs.writeFileSync(path.join(root, 'incoming.txt'), 'from peer');
+  ok(git(root, 'add', '--', 'incoming.txt')); ok(git(root, 'commit', '-qm', 'Incoming work'));
+  ok(git(root, 'checkout', '-q', original));
+  ok(git(root, 'merge', '--no-commit', '--no-ff', 'incoming'));
+  const head = ok(git(root, 'rev-parse', 'HEAD', 'MERGE_HEAD')), index = ok(git(root, 'ls-files', '--stage'));
+  const args = ['finish', ...check, ...measured(root, 'job.json'), '--commit', 'Job'];
+  refused(as(root, 'W', ...args), /unfinished Git operation/);
+  assert.equal(ok(git(root, 'rev-parse', 'HEAD', 'MERGE_HEAD')), head);
+  assert.equal(ok(git(root, 'ls-files', '--stage')), index);
+  assert.equal(fs.existsSync(path.join(root, 'task_list/results.jsonl')), false);
+  ok(git(root, 'merge', '--abort'));
+  ok(as(root, 'W', ...args));
+});
+
+test('a real Git commit advancing HEAD during a job survives and the job retries onto it', async t => {
+  const root = jobs(t, [['job']]);
+  ok(claim(root, 'W', 'job'));
+  const hooks = path.join(root, '.hooks');
+  fs.mkdirSync(hooks);
+  fs.writeFileSync(path.join(hooks, 'pre-commit'), [
+    '#!/bin/sh', 'case "$GIT_INDEX_FILE" in *fyld-commit-indices*)',
+    '  touch before-publish', '  n=0', '  while [ ! -f resume ]; do test "$n" -lt 12 || exit 1; sleep 1; n=$((n+1)); done', 'esac', 'exit 0', '',
+  ].join('\n'), { mode: 0o755 });
+  ok(git(root, 'config', 'core.hooksPath', hooks));
+  const finish = asyncCli(root, 'W', ['finish', ...check, ...measured(root, 'job.json'), '--commit', 'Job']);
+  let peer;
+  try {
+    await waitFor(root, 'before-publish');
+    fs.writeFileSync(path.join(root, 'peer.txt'), 'must survive');
+    ok(git(root, 'add', '--', 'peer.txt')); ok(git(root, 'commit', '-qm', 'Independent commit'));
+    peer = ok(git(root, 'rev-parse', 'HEAD')).trim();
+  } finally { fs.writeFileSync(path.join(root, 'resume'), 'yes'); }
+  refused(await finish, /cannot lock ref|expected/i);
+  assert.equal(ok(git(root, 'rev-parse', 'HEAD')).trim(), peer);
+  ok(as(root, 'W', 'finish', '--task', '00', '--commit', 'Job'));
+  assert.equal(ok(git(root, 'rev-parse', 'HEAD^')).trim(), peer);
+  assert.equal(ok(git(root, 'show', 'HEAD:peer.txt')), 'must survive');
+  assert.equal(ok(git(root, 'status', '--porcelain', '--', 'peer.txt')), '');
+});
+
 function asyncCli(root, who, args, preload, timing = {}) {
   return new Promise(resolve => {
     const options = { cwd: root, env: { ...env, CODEX_SESSION_ID: who, ...timing }, windowsHide: true, timeout: 30000 };
@@ -242,23 +324,55 @@ test('a cancellation during a real coding check wins before its passing proof is
 function pauseAtRecord() {
   const fs = require('node:fs'), path = require('node:path');
   const write = fs.writeFileSync, mkdir = fs.mkdirSync;
-  const ownerWrites = process.env.OWNER_WRITES_RANK === '1';
+  const ownerWrites = process.env.OWNER_WRITES_RANK === '1', gitLock = process.env.PAUSE_GIT_LOCK === '1';
   if (process.env.CODEX_SESSION_ID === (ownerWrites ? 'OWNER' : 'W')) fs.writeFileSync = function (file, ...rest) {
-    if (ownerWrites ? path.basename(file) === 'filtering.md' : path.basename(path.dirname(file)) === 'done') {
+    const folder = path.basename(path.dirname(file));
+    if (gitLock ? folder === 'lock.git-handoff' : ownerWrites ? path.basename(file) === 'filtering.md' : folder === 'done') {
+      if (gitLock) {
+        write.call(this, file, ...rest);
+        const stale = new Date(Date.now() - 60000);
+        fs.utimesSync(path.dirname(file), stale, stale);
+      }
       write('publishing', 'yes');
       const until = Date.now() + 15000;
       while (!fs.existsSync('resume')) {
         if (Date.now() > until) throw new Error('publication timed out');
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
       }
+      if (gitLock) return;
     }
     return write.call(this, file, ...rest);
   };
   if (process.env.CODEX_SESSION_ID === (ownerWrites ? 'W' : 'OWNER')) fs.mkdirSync = function (dir, ...rest) {
-    if (path.basename(path.dirname(dir)) === '.ids' && path.basename(dir).startsWith('lock')) write('skipping', 'yes');
+    const lock = gitLock ? 'lock.git-handoff' : ownerWrites ? 'lock.queue-hold' : 'lock.publish-run';
+    if (path.basename(dir) === lock) write('skipping', 'yes');
     return mkdir.call(this, dir, ...rest);
   };
 }
+
+test('overlapping handoffs wait out a live Git owner and commit only their own evidence', async t => {
+  const root = jobs(t, [['alpha'], ['beta']]);
+  ok(claim(root, 'W', 'alpha')); ok(claim(root, 'OWNER', 'beta'));
+  const preload = path.join(root, 'pause-git.cjs'), timing = { PAUSE_GIT_LOCK: '1' };
+  fs.writeFileSync(preload, '(' + pauseAtRecord.toString() + ')();');
+  const lock = path.join(root, 'task_list/.ids/lock.git-handoff');
+  fs.mkdirSync(lock);
+  fs.writeFileSync(path.join(lock, '1000000000'), '');
+  const stale = new Date(Date.now() - 60000);
+  fs.utimesSync(lock, stale, stale);
+  const first = asyncCli(root, 'W', ['finish', ...check, ...measured(root, 'alpha.json'), '--commit', 'Alpha'], preload, timing);
+  let second;
+  try {
+    await waitFor(root, 'publishing');
+    second = asyncCli(root, 'OWNER', ['finish', ...check, ...measured(root, 'beta.json'), '--commit', 'Beta'], preload, timing);
+    await waitFor(root, 'skipping');
+  } finally { fs.writeFileSync(path.join(root, 'resume'), 'yes'); }
+  ok(await first); ok(await second);
+  const ledger = 'task_list/results.jsonl';
+  assert.equal(JSON.parse(ok(git(root, 'show', 'HEAD^:' + ledger))).item, 'alpha');
+  assert.deepEqual(ok(git(root, 'show', 'HEAD:' + ledger)).trim().split('\n').map(s => JSON.parse(s).item), ['alpha', 'beta']);
+  assert.doesNotMatch(ok(git(root, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')), /^alpha\.json$/m);
+});
 
 test('a claim overlapping the owner rank reads the new order under the claim lock', async t => {
   const root = jobs(t, [['smoothing'], ['filtering']]);
