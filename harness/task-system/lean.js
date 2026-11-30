@@ -244,7 +244,9 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   }
-  say(checkedBody.slice(1).join("\n"));
+  // A verified check already proved the work; the record keeps the full check block for readers.
+  if (saveCheck) say("Check passed: " + a.checked + (saveCheck.reused ? " (kept pass, inputs unchanged)" : "") + ". Proof: " + rel(a.result));
+  else say(checkedBody.slice(1).join("\n"));
   return Boolean(itemId);
 }
 

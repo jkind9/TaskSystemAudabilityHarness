@@ -76,12 +76,36 @@ function describe(a, task, taskRoot) {
   return { checked: display(a.run) + ' -> exit 0', result: path.join(taskRoot, 'checks', task.id + '.json') };
 }
 
+// Full check output stays in the local git folder, never in a commit; the model reads a short result and the path.
+function localFile(root, name) {
+  const folder = path.resolve(root, git(root, ['rev-parse', '--git-path', 'fyld-checks'])[0]);
+  fs.mkdirSync(folder, { recursive: true });
+  return path.join(folder, name);
+}
+const TAIL_LINES = 12;
+function failure(root, task, cwd, child) {
+  const log = localFile(root, task.id + '.log'), output = [child.stdout, child.stderr].filter(Boolean).join('\n');
+  fs.writeFileSync(log, output);
+  const tail = output.trimEnd().split(/\r?\n/).slice(-TAIL_LINES).join('\n');
+  return new Error('Check failed (' + (child.signal || 'exit ' + child.status) + '). Task stays open. Full output: ' +
+    portable(path.relative(cwd, log)) + '\n' + tail);
+}
+/** A pass on these exact inputs, kept until closure so a refused finish does not run the check again. */
+function cachedPass(file, digest, where, argv, before) {
+  let saved;
+  try { saved = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+  const same = saved.digest === digest && saved.data?.cwd === where && JSON.stringify(saved.data.argv) === JSON.stringify(argv) &&
+    JSON.stringify(saved.data.inputs) === JSON.stringify(before);
+  return same ? saved.data : null;
+}
+
 function runCheck(root, task, argv, cwd = process.cwd(), prior) {
   const scope = scopeOf(task.text), before = inputs(root, scope);
   if (!before.some(([, digest]) => digest)) throw new Error('List the source and tests used by this check under files first.');
   const digest = gitDigest(root, before);
   const where = portable(path.relative(root, cwd)) || '.';
-  let data;
+  const passFile = localFile(root, task.id + '.pass.json');
+  let data, reused = false;
   if (prior) {
     const file = safePath(root, prior.path, 'file');
     const bytes = file && fs.readFileSync(file);
@@ -89,16 +113,18 @@ function runCheck(root, task, argv, cwd = process.cwd(), prior) {
     data = JSON.parse(bytes);
     if (prior.verified?.digest !== digest || data.cwd !== where || JSON.stringify(data.argv) !== JSON.stringify(argv) ||
       JSON.stringify(data.inputs) !== JSON.stringify(before)) throw new Error('The earlier receipt belongs to different inputs or a different command.');
+  } else if ((data = cachedPass(passFile, digest, where, argv, before))) {
+    reused = true;
   } else {
     const child = spawnSync(argv[0], argv.slice(1), {
       cwd, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024,
     });
     if (child.error) throw child.error;
-    if (child.status !== 0) throw new Error('Check failed (' + (child.signal || 'exit ' + child.status) + '). Task stays open.\n' +
-      [child.stdout, child.stderr].filter(Boolean).join('\n').slice(-3000));
+    if (child.status !== 0) { fs.rmSync(passFile, { force: true }); throw failure(root, task, cwd, child); }
     data = { task: task.id, item: field(task.text, 'item'), cwd: where, argv, exit: child.status, stdout: child.stdout, stderr: child.stderr, inputs: before };
+    fs.writeFileSync(passFile, JSON.stringify({ digest, data }));
   }
-  return file => {
+  const save = file => {
     if (readText(task.path) !== task.text || JSON.stringify(inputs(root, scope)) !== JSON.stringify(before) || gitDigest(root, before) !== digest) {
       throw new Error('The task or a claimed input changed during closure. Run the check on the new revision.');
     }
@@ -107,8 +133,11 @@ function runCheck(root, task, argv, cwd = process.cwd(), prior) {
     fs.mkdirSync(dir, { recursive: true });
     if (!safePath(root, portable(path.relative(root, dir)), 'directory')) throw new Error('Cannot verify the evidence directory.');
     if (!prior) writeAtomic(file, JSON.stringify(data, null, 2) + '\n');
+    fs.rmSync(passFile, { force: true });
     return { scope, digest };
   };
+  save.reused = reused;
+  return save;
 }
 
 module.exports = { describe, runCheck, committed };
