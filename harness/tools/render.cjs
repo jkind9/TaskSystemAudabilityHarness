@@ -39,6 +39,15 @@ function instructionTexts(home = installedHome()) {
 }
 function instructionText() { return instructionTexts().codex; }
 function isClaudeInstructionFile(file) { return /[\\/]\.claude[\\/]CLAUDE\.md$/i.test(file); }
+function hookConfig(provider, policy) {
+  const events = [...new Set(['SessionStart', 'UserPromptSubmit', ...policy.hooks.map(h => h.event)])];
+  const hooks = {};
+  for (const event of events) {
+    const command = 'node "' + path.join(root, 'tools', 'dispatch.cjs').replace(/\\/g, '/') + '" ' + provider + ' ' + event;
+    hooks[event] = [{ matcher: '*', hooks: [{ type: 'command', command, timeout: event === 'SessionEnd' ? 3 : 300 }] }];
+  }
+  return JSON.stringify({ hooks }, null, 2) + '\n';
+}
 function render(home) {
   require('./propagation-state.cjs').recover(root);
   const texts = instructionTexts(home);
@@ -63,13 +72,8 @@ function render(home) {
     writeChanged(path.join(root, 'skills', skillName, 'SKILL.md'), '---\nname: ' + skillName + '\ndescription: ' + JSON.stringify(description) + '\n---\n\n' + body);
   }
   const policy = JSON.parse(read(POLICY));
-  const events = [...new Set(['SessionStart', 'UserPromptSubmit', ...policy.hooks.map(h => h.event)])];
   for (const provider of ['claude', 'codex']) {
-    const hooks = {};
-    for (const event of events) {
-      hooks[event] = [{ matcher: '*', hooks: [{ type: 'command', command: 'node "' + path.join(root, 'tools', 'dispatch.cjs').replace(/\\/g, '/') + '" ' + provider + ' ' + event, timeout: event === 'SessionEnd' ? 3 : 300 }] }];
-    }
-    writeChanged(path.join(root, 'generated', provider + '-hooks.json'), JSON.stringify({ hooks }, null, 2) + '\n');
+    writeChanged(path.join(root, 'generated', provider + '-hooks.json'), hookConfig(provider, policy));
   }
   // Restore instruction parity even if an editor replaced a linked file atomically.
   const install = path.join(root, 'installation.json');
@@ -82,5 +86,5 @@ function render(home) {
     agents: fs.readdirSync(path.join(root, 'agents')).filter(n => n.endsWith('.md')).length,
   };
 }
-module.exports = { root, render, hash, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, POLICY };
+module.exports = { root, render, hash, hookConfig, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, POLICY };
 if (require.main === module) console.log(JSON.stringify(render()));

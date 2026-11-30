@@ -1,5 +1,27 @@
 # Shared Claude and Codex harness
 
+## Lean Codex profile for coding and queues
+
+From this `harness` folder, install into a dedicated home. Supply a Superpowers 7.0.2 release extracted with its original line endings (`22f0b463e7a5e579904dd6211a520321035526f7`). The installer checks the 80 skill files and the plugin manifest against the release. Keep both source folders in place while using the profile. Open a new PowerShell window and run the commands below.
+
+```powershell
+$fyldProfile = Join-Path $env:LOCALAPPDATA 'FyldLean'
+node tools/install-codex-lean.cjs --home $fyldProfile --superpowers C:/tools/superpowers
+if ($LASTEXITCODE) { throw 'Profile installation failed' }
+if (!$env:GIT_CONFIG_GLOBAL -and (Test-Path (Join-Path $HOME '.gitconfig'))) {
+    $env:GIT_CONFIG_GLOBAL = Join-Path $HOME '.gitconfig'
+}
+$env:CODEX_HOME = Join-Path $fyldProfile '.codex'
+$env:HOME = $fyldProfile
+$env:USERPROFILE = $fyldProfile
+git var GIT_AUTHOR_IDENT
+codex
+```
+
+Sign in to the new Codex profile. In `/hooks`, review the four commands pointing to this checkout's `tools/dispatch.cjs`. The installer records its files and their SHA-256 in `.codex/fyld-lean.json`. The profile loads the 15 Superpowers skills plus `experiment-queue`. The larger skill library is still available by reading individual files under `skills/`.
+
+For everyday work, the profile gives the scope, code and writing rules and the task command. For audited jobs or owner-steered research, the queue skill supplies the owner and worker commands, the dependency rules and `finish --commit`. A successful coding finish commits the named work and its passing check together. Rerun the installer in the same home after updating the candidate to refresh its instructions and hook configuration.
+
 This is harness **v2**. `core/` holds what every session loads: `core/AGENTS.md`
 (what is enforced, the four task commands, a short style card for code and
 writing) and `core/policy.json` (five hooks). Notes for one machine go in

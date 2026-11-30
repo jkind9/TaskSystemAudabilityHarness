@@ -19,6 +19,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { isCode } = require('../../task-system/file-size.js');
+const { CLI } = require('../../task-system/job-brief.js');
 const { bashReader } = require('../../task-system/running-script.js');
 const { frontOf, ownerOf, owns, globMatch, claimedElsewhere } = require('../../task-system/lean-board.js');
 
@@ -94,7 +95,7 @@ process.stdin.on('end', () => {
 
     if (active.length === 0 && process.env.ECC_TASK_FLOW === 'lean') {
       block(['2nd+ code file this session and no task is open. Start one, then re-issue the write:',
-        '  node "$HOME/.claude/task-system/task.js" begin "<title>" --files ' + rel + ',<other files this work changes> --goal "<one line>" --plan "<steps>"']);
+        '  ' + CLI + ' begin "<title>" --files ' + rel + ',<other files this work changes> --goal "<one line>" --plan "<steps>"']);
     }
     if (active.length === 0) {
       block([
@@ -108,7 +109,7 @@ process.stdin.on('end', () => {
     const matching = active.find(a => a.files.some(g => globMatch(g, rel)));
     if (active.length > 1 && !matching) {
       const change = process.env.ECC_TASK_FLOW === 'lean'
-        ? 'Run: node "$HOME/.claude/task-system/task.js" files add ' + rel + ' --task <id>'
+        ? 'Run: ' + CLI + ' files add ' + rel + ' --task <id>'
         : 'Add the path to the correct task\'s "files:" list.';
       block([
         'This write (' + rel + ') is outside the open tasks in this session (' + active.map(a => a.id).join(', ') + ').',
@@ -118,7 +119,7 @@ process.stdin.on('end', () => {
     const task = matching || active[0];
     if (process.env.ECC_TASK_FLOW === 'lean' && !matching) {
       block(['This write (' + rel + ') is not in open task ' + task.id + "'s files. If it belongs to this work, add it, then re-issue the write:",
-        '  node "$HOME/.claude/task-system/task.js" files add ' + rel,
+        '  ' + CLI + ' files add ' + rel,
         'If it is a separate request (a chore, a fix to earlier work), it gets its own record: finish task ' + task.id + ' first, then begin one.']);
     }
     if (!task.hasFilesKey || task.files.length === 0) {

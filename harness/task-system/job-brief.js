@@ -37,4 +37,4 @@ function heldBrief(taskRoot, record, queue) {
   return item ? claimBrief(taskRoot, item, filesOf(record.text), queue) : "";
 }
 
-module.exports = { jobBrief, claimBrief, heldBrief };
+module.exports = { CLI, jobBrief, claimBrief, heldBrief };

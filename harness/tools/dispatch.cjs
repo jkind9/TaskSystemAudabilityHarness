@@ -212,7 +212,9 @@ function dispatch(provider, event, input) {
   const env = { ...process.env, ...policy.env, CLAUDE_PLUGIN_ROOT: root, CODEX_PLUGIN_ROOT: root, ECC_HARNESS_ROOT: root, CLAUDE_PROJECT_DIR: input.cwd };
   const records = [], messages = [];
   let revision;
-  if (event === 'SessionStart' || event === 'UserPromptSubmit') revision = render();
+  if (event === 'SessionStart' || event === 'UserPromptSubmit') {
+    revision = (provider === 'codex' && require('./install-codex-lean.cjs').loadedRevision()) || render();
+  }
   const inputs = inputsFor(input);
   const unrebuilt = inputs.filter(i => i.unrebuilt).map(i => i.tool_input.file_path);
   if (unrebuilt.length) log({ provider, event, session: input.session_id, unrebuilt, note: 'patch context not found; allowed, gates judged the path only' });

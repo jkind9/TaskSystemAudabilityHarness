@@ -10,6 +10,7 @@ const { openHere, boardOf } = require('../../task-system/lean-board.js');
 const { items, blocker, inQueue, cancelNote, AWAY } = require('../../task-system/queue.js');
 const { laneMode, laneId } = require('../../task-system/queue-claim.js');
 const { mismatch } = require('../../task-system/queue-routing.js');
+const { CLI } = require('../../task-system/job-brief.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -28,13 +29,13 @@ process.stdin.on('end', () => {
     const [task] = open;
     if (task) {
       const cancel = board ? cancelNote(board, task.text) : '';
-      console.error('[Hook] ' + (cancel ? cancel + ' ' : '') + 'Task ' + task.id + ' is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt ' + task.id + '.' + (away ? ' ' + AWAY : ''));
+      console.error('[Hook] ' + (cancel ? cancel + ' ' : '') + 'Task ' + task.id + ' is still open. Run: ' + CLI + ' finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt ' + task.id + '.' + (away ? ' ' + AWAY : ''));
       process.exit(2);
     }
     const all = queued ? items(board) : [];
     const ready = all.find(i => !blocker(i, all) && !mismatch(i, undefined, laneId(session)));
     if (!ready) { console.log(d); process.exit(0); }
-    console.error('[Hook] Item ' + ready.id + ' is ready. ' + (away ? AWAY + ' Then run: ' : 'Run: ') + 'node "$HOME/.claude/task-system/task.js" next. If the owner told you to stop, stop again.');
+    console.error('[Hook] Item ' + ready.id + ' is ready. ' + (away ? AWAY + ' Then run: ' : 'Run: ') + CLI + ' next. If the owner told you to stop, stop again.');
     process.exit(2);
   } catch { console.log(d); process.exit(0); }
 });
