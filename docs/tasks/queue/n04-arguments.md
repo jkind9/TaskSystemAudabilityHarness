@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 03
 id: n04-arguments
 title: Preserve checks and waits
-status: queued
+status: done
 rank: 4
 waits_on: n03-grade
 adopt_if: No lost field, premature release or partial write.

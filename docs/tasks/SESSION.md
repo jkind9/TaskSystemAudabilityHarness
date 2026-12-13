@@ -17,7 +17,7 @@ Every item has a verified disposition. Reports/morning.md separates observed tes
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 11 waiting, 3 done. So far: 3 items, 1 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 10 waiting, 4 done. So far: 4 items, 4 min, token usage unmeasured.
 
 ## Now
 
@@ -25,13 +25,14 @@ Queue: 1 ready, 0 taken, 11 waiting, 3 done. So far: 3 items, 1 min, token usage
 
 ## Done, newest first
 
+- **n04-arguments Preserve checks and waits**: adopted (2026-12-13 22:15, task 03, 3 min). Dev accepted conflicting goals and retained only B. Both results now gate C. Checks and child flags survive in order. Results: docs/tasks/checks/03.json.
 - **n03-grade Make the grader distinguish delivery from claims**: adopted (2026-12-13 22:12, task 02, 0 min). Structured ratings remained 3 and 4 despite 5/5 tests. Archived delivery counted only on the promised surface. Nearby citations failed. Results: docs/tasks/checks/02.json.
 - **n02-meter Reconcile resumed usage**: adopted (2026-12-13 22:12, task 01, 0 min). Both counter patterns reconcile 34 unique requests to 1678689 reads. The reset final alone misses 647269. Results: docs/tasks/checks/01.json.
 - **n01-isolate Verify the private dev checkout**: measured (2026-12-13 22:11, task 00, 1 min). Both dev trees match. All 13 board checks passed in a disposable copy. Results: Reports/n01-isolate.md.
 
 ## Next
 
-1. n04-arguments Preserve checks and waits
+1. n05-closure Bound closure and prove readiness
 
 ## Waiting on you
 
@@ -39,7 +40,6 @@ Queue: 1 ready, 0 taken, 11 waiting, 3 done. So far: 3 items, 1 min, token usage
 
 ## Waiting on other items
 
-- n05-closure Bound closure and prove readiness: waits on n04-arguments
 - n06-ordinary Verify an ordinary change once: waits on n05-closure
 - n07-recovery Restore critical facts and authority: waits on n06-ordinary
 - n08-style Keep plain English and simple complete code: waits on n07-recovery
