@@ -1,0 +1,52 @@
+# Queue session
+
+<!-- task.js plan: start -->
+## Project goal
+
+Improve correct delivery and independent auditability with plain English and simple code at lower equal-work cost.
+
+## Session target
+
+Overnight 119. Serial offline work in study/overnight-119 only. Read ../../docs/harness-investigation/next-stage.md from this clone.
+
+## Done looks like
+
+Every item has a verified disposition. Reports/morning.md separates observed tests, omissions, cost evidence and the next decision. No live calls or deployment.
+
+<!-- task.js plan: end -->
+
+## Queue status
+
+Queue: 1 ready, 0 taken, 13 waiting, 1 done. So far: 1 item, 1 min, token usage unmeasured.
+
+## Now
+
+- nothing running
+
+## Done, newest first
+
+- **n01-isolate Verify the private dev checkout**: measured (2026-12-13 22:11, task 00, 1 min). Both dev trees match. All 13 board checks passed in a disposable copy. Results: Reports/n01-isolate.md.
+
+## Next
+
+1. n02-meter Reconcile resumed usage
+
+## Waiting on you
+
+- nothing
+
+## Waiting on other items
+
+- n03-grade Make the grader distinguish delivery from claims: waits on n02-meter
+- n04-arguments Preserve checks and waits: waits on n03-grade
+- n05-closure Bound closure and prove readiness: waits on n04-arguments
+- n06-ordinary Verify an ordinary change once: waits on n05-closure
+- n07-recovery Restore critical facts and authority: waits on n06-ordinary
+- n08-style Keep plain English and simple complete code: waits on n07-recovery
+- n09-context Reduce repeated reading: waits on n08-style
+- n10-publish Publish the correct board and only owned files: waits on n09-context
+- n11-route Select eligible models using remaining allowances: waits on n10-publish
+- n12-reviews Test two blind reviews of one revision: waits on n11-route
+- n13-stock Prepare a reusable stock comparison: waits on n12-reviews
+- n14-integrate Rehearse the combined workflow: waits on n13-stock
+- n15-morning Hand over the evidence and decision: waits on n14-integrate
