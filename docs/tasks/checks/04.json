@@ -1,0 +1,40 @@
+{
+  "task": "04",
+  "item": "n05-closure",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-timeout=120000",
+    "harness/task-system/tests/test_lean_checks.js"
+  ],
+  "exit": 0,
+  "stdout": "TAP version 13\n# Subtest: duplicates: a 6-line block pasted twice counts once, as one block\nok 1 - duplicates: a 6-line block pasted twice counts once, as one block\n  ---\n  duration_ms: 1.883\n  type: 'test'\n  ...\n# Subtest: duplicates: an added block copied from existing code counts\nok 2 - duplicates: an added block copied from existing code counts\n  ---\n  duration_ms: 0.7682\n  type: 'test'\n  ...\n# Subtest: duplicates: 5 repeated lines, blank or bracket-only lines do not count\nok 3 - duplicates: 5 repeated lines, blank or bracket-only lines do not count\n  ---\n  duration_ms: 0.2466\n  type: 'test'\n  ...\n# Subtest: duplicates: code moved into a new function does not count; a copy left behind does\nok 4 - duplicates: code moved into a new function does not count; a copy left behind does\n  ---\n  duration_ms: 0.2708\n  type: 'test'\n  ...\n# Subtest: duplicates: copies are counted across the whole tree, not only the changed files\nok 5 - duplicates: copies are counted across the whole tree, not only the changed files\n  ---\n  duration_ms: 0.265\n  type: 'test'\n  ...\n# Subtest: complexity: python functions get McCabe-style scores; share counts only those over 10\nok 6 - complexity: python functions get McCabe-style scores; share counts only those over 10\n  ---\n  duration_ms: 154.2869\n  type: 'test'\n  ...\n# Subtest: complexity: python source with non-ASCII text is scored (stdin read as UTF-8, not the Windows code page)\nok 7 - complexity: python source with non-ASCII text is scored (stdin read as UTF-8, not the Windows code page)\n  ---\n  duration_ms: 75.0921\n  type: 'test'\n  ...\n# Subtest: complexity: no function over 10 gives a share of 0, and no functions gives null\nok 8 - complexity: no function over 10 gives a share of 0, and no functions gives null\n  ---\n  duration_ms: 72.8661\n  type: 'test'\n  ...\n# Subtest: complexity: javascript functions are scored approximately\nok 9 - complexity: javascript functions are scored approximately\n  ---\n  duration_ms: 1.2705\n  type: 'test'\n  ...\n# Subtest: prose: a banned word is a hit, the same word in quotes or backticks is not\nok 10 - prose: a banned word is a hit, the same word in quotes or backticks is not\n  ---\n  duration_ms: 2.4313\n  type: 'test'\n  ...\n# Subtest: prose: contrast cliche, three same openings, one-line closer and bold labels fire\nok 11 - prose: contrast cliche, three same openings, one-line closer and bold labels fire\n  ---\n  duration_ms: 0.5665\n  type: 'test'\n  ...\n# Subtest: prose: near misses stay quiet\nok 12 - prose: near misses stay quiet\n  ---\n  duration_ms: 0.4008\n  type: 'test'\n  ...\n# Subtest: python lookup: the first name that runs Python 3, else the first name\nok 13 - python lookup: the first name that runs Python 3, else the first name\n  ---\n  duration_ms: 130.7518\n  type: 'test'\n  ...\n# Subtest: dead code: a missing tool is reported as not checked, never as zero\nok 14 - dead code: a missing tool is reported as not checked, never as zero\n  ---\n  duration_ms: 1.4056\n  type: 'test'\n  ...\n# Subtest: tests: definitions on added lines of test files, as file::name, in diff order\nok 15 - tests: definitions on added lines of test files, as file::name, in diff order\n  ---\n  duration_ms: 0.5693\n  type: 'test'\n  ...\n# Subtest: closure timing reports begin only after a delayed baseline\nok 16 - closure timing reports begin only after a delayed baseline\n  ---\n  duration_ms: 470.2355\n  type: 'test'\n  ...\n# Subtest: closure timing marks a stalled analyzer, reaps it and permits a fresh score\nok 17 - closure timing marks a stalled analyzer, reaps it and permits a fresh score\n  ---\n  duration_ms: 663.8211\n  type: 'test'\n  ...\n# Subtest: closure timing refuses adoption without a baseline and leaves the claim for retry\nok 18 - closure timing refuses adoption without a baseline and leaves the claim for retry\n  ---\n  duration_ms: 946.1401\n  type: 'test'\n  ...\n# Subtest: unavailable dead code checks cannot report zero findings\nok 19 - unavailable dead code checks cannot report zero findings\n  ---\n  duration_ms: 1.1603\n  type: 'test'\n  ...\n1..19\n# tests 19\n# suites 0\n# pass 19\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 2594.8546\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "harness/checks/baseline.cjs",
+      "0f7ced7e6c52b1ab993cb69aa275c109a038e6081911cdd694f923cdf9ff0008"
+    ],
+    [
+      "harness/checks/complexity.cjs",
+      "537a398728af47313a3b9370f7c02abae568855a2c53708c75590cdde8c45b78"
+    ],
+    [
+      "harness/checks/deadcode.cjs",
+      "5534304c050fb7171cc5097fcfbc5fed5375eeaf904ee3a7ffcd7566c358be4d"
+    ],
+    [
+      "harness/checks/run.cjs",
+      "d2f868af3598f4aff875a97763c91e27acdd23899c53be19af51b2689b3ba0fe"
+    ],
+    [
+      "harness/task-system/lean.js",
+      "2e31ddf37f2e82e54dab8c9120440ef356a5c626b9b345be2ecab117d1d2da95"
+    ],
+    [
+      "harness/task-system/tests/test_lean_checks.js",
+      "a57cdc99534047e4b4de5c068a7136a6b842023f938e8ca59563ec2ecad4e394"
+    ]
+  ]
+}

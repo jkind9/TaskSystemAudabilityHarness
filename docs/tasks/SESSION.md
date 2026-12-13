@@ -17,7 +17,7 @@ Every item has a verified disposition. Reports/morning.md separates observed tes
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 10 waiting, 4 done. So far: 4 items, 4 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 9 waiting, 5 done. So far: 5 items, 6 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 1 ready, 0 taken, 10 waiting, 4 done. So far: 4 items, 4 min, token usage
 
 ## Done, newest first
 
+- **n05-closure Bound closure and prove readiness**: adopted (2026-12-13 22:17, task 04, 2 min). Three controls failed on dev. Readiness now follows capture. Missing baselines block certification. Timed out analysis is labelled and retry succeeds. Results: docs/tasks/checks/04.json.
 - **n04-arguments Preserve checks and waits**: adopted (2026-12-13 22:15, task 03, 3 min). Dev accepted conflicting goals and retained only B. Both results now gate C. Checks and child flags survive in order. Results: docs/tasks/checks/03.json.
 - **n03-grade Make the grader distinguish delivery from claims**: adopted (2026-12-13 22:12, task 02, 0 min). Structured ratings remained 3 and 4 despite 5/5 tests. Archived delivery counted only on the promised surface. Nearby citations failed. Results: docs/tasks/checks/02.json.
 - **n02-meter Reconcile resumed usage**: adopted (2026-12-13 22:12, task 01, 0 min). Both counter patterns reconcile 34 unique requests to 1678689 reads. The reset final alone misses 647269. Results: docs/tasks/checks/01.json.
@@ -32,7 +33,7 @@ Queue: 1 ready, 0 taken, 10 waiting, 4 done. So far: 4 items, 4 min, token usage
 
 ## Next
 
-1. n05-closure Bound closure and prove readiness
+1. n06-ordinary Verify an ordinary change once
 
 ## Waiting on you
 
@@ -40,7 +41,6 @@ Queue: 1 ready, 0 taken, 10 waiting, 4 done. So far: 4 items, 4 min, token usage
 
 ## Waiting on other items
 
-- n06-ordinary Verify an ordinary change once: waits on n05-closure
 - n07-recovery Restore critical facts and authority: waits on n06-ordinary
 - n08-style Keep plain English and simple complete code: waits on n07-recovery
 - n09-context Reduce repeated reading: waits on n08-style

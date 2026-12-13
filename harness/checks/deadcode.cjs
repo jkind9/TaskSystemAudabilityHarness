@@ -7,14 +7,20 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { findPython } = require('./python.cjs');
 
-const run = (exe, args, cwd) => spawnSync(exe, args, { cwd, encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
+const run = (exe, args, cwd) => spawnSync(exe, args, { cwd, timeout: 10000, killSignal: 'SIGKILL', encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
 const FINDING = /^(.+?):(\d+):\s*(.+)$/;
+
+function unavailable(tool, result) {
+  return { findings: null, notes: [tool + ' unavailable (' + (result.error?.code || result.signal || result.status) + ')'] };
+}
 
 function vulture(root, files, pythonExe) {
   if (!files.length) return { skip: true };
   const probe = run(pythonExe, ['-c', 'import vulture'], root);
+  if (probe.error?.code === 'ETIMEDOUT') return unavailable('vulture', probe);
   if (probe.error || probe.status !== 0) return { findings: null, notes: ['vulture not installed'] };
   const result = run(pythonExe, ['-m', 'vulture', '--min-confidence', '80', ...files], root);
+  if (result.error || ![0, 3].includes(result.status)) return unavailable('vulture', result);
   const findings = result.stdout.split(/\r?\n/).map(line => line.match(FINDING)).filter(Boolean)
     .map(m => ({ file: path.resolve(root, m[1]), line: Number(m[2]), text: m[3] }));
   return { findings, notes: [] };
@@ -25,6 +31,7 @@ function knip(root, files) {
   const bin = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'knip.cmd' : 'knip');
   if (!fs.existsSync(bin)) return { findings: null, notes: ['knip not installed'] };
   const result = run(bin, ['--reporter', 'compact', '--no-progress'], root);
+  if (result.error || ![0, 1].includes(result.status)) return unavailable('knip', result);
   const wanted = new Set(files.map(f => path.resolve(f).toLowerCase()));
   const findings = result.stdout.split(/\r?\n/).map(line => line.match(FINDING)).filter(Boolean)
     .map(m => ({ file: path.resolve(root, m[1]), line: Number(m[2]), text: m[3] }))

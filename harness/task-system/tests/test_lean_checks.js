@@ -127,3 +127,73 @@ test('tests: definitions on added lines of test files, as file::name, in diff or
   assert.deepEqual(addedTests(files), ['tests/test_core.py::test_sub', 'tests/test_core.py::test_wait', 'web/app.test.js::keeps a quoted # in a name',
     'web/app.test.js::counts a nested it block', 'pkg/core_test.go::TestSub']);
 });
+
+test('closure timing reports begin only after a delayed baseline', t => {
+  const {repo, env, CLI} = require('./queue-fixture.js');
+  const root = repo(t);
+  const program = `
+    const b = require(process.argv[1]);
+    const capture = b.capture;
+    b.capture = (...args) => {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+      capture(...args);
+      console.log('captured');
+    };
+    process.argv.splice(1,1);
+    require(process.argv[1]);
+  `;
+  const r = require('node:child_process').spawnSync(process.execPath, ['-e', program,
+    path.join(CHECKS,'baseline.cjs'), CLI, 'begin','Slow','--files','a.py'],
+  {cwd:root, env, encoding:'utf8', windowsHide:true, timeout:5000});
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /captured\r?\nTask 00 begun/);
+});
+
+test('closure timing marks a stalled analyzer, reaps it and permits a fresh score', t => {
+  const cp = require('node:child_process'), spawn = cp.spawnSync;
+  const root = require('./queue-fixture.js').repo(t);
+  let pid, stalled = true;
+  t.mock.method(cp, 'spawnSync', (exe, args, opts) => {
+    const code = stalled ? 'setTimeout(()=>console.log("{}"), 900)' : 'console.log("{}")';
+    const r = spawn(process.execPath, ['-e',code], {...opts, cwd:root, timeout:opts.timeout ? 400 : 3000});
+    pid = r.pid;
+    return r;
+  });
+  const mod = path.join(CHECKS,'complexity.cjs');
+  delete require.cache[mod];
+  const score = () => require(mod).functionComplexity({'a.py':'def f(): return 1'}, {pythonExe:'stub'});
+  const first = score();
+  assert.match(first.method, /timed out/);
+  assert.throws(() => process.kill(pid, 0), {code:'ESRCH'});
+  stalled = false;
+  assert.equal(score().method, 'python ast');
+  assert.equal(first.functions['a.py'].length, 1);
+  delete require.cache[mod];
+});
+
+test('closure timing refuses adoption without a baseline and leaves the claim for retry', t => {
+  const q = require('./queue-fixture.js'), root = q.repo(t);
+  q.writeGoal(root);
+  q.ok(q.as(root, 'W', 'queue', 'add', 'One', '--id', 'A'));
+  q.ok(q.as(root, 'W', 'begin', '--from', 'A', '--files', 'a.py'));
+  const fs = require('node:fs'), saved = path.join(root,'.git','harness-task-baselines','00.json');
+  fs.renameSync(saved, saved + '.bak');
+  const finish = () => q.as(root, 'W', 'finish', '--item', 'A', '--verdict', 'adopted',
+    '--run', 'node', '-e', 'console.log("checked")');
+  assert.match(finish().stderr, /baseline/);
+  fs.renameSync(saved + '.bak', saved);
+  assert.match(q.ok(finish()), /Task 00 done/);
+});
+
+test('unavailable dead code checks cannot report zero findings', t => {
+  const cp = require('node:child_process');
+  const mod = path.join(CHECKS,'deadcode.cjs');
+  const input = {root:process.cwd(), python:['abc.py'], javascript:[]};
+  const stub = t.mock.method(cp,'spawnSync', () => ({error:{code:'ETIMEDOUT'}}));
+  delete require.cache[mod];
+  const check = () => require(mod).deadCode(input, {pythonExe:'stub'});
+  assert.match(check().note, /ETIMEDOUT/);
+  stub.mock.mockImplementation((exe,args) => ({status:args[0] === '-c' ? 0 : 2, stdout:''}));
+  assert.equal(check().count, null);
+  delete require.cache[mod];
+});

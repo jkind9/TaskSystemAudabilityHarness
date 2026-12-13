@@ -108,7 +108,7 @@ function pythonFunctions(files, pythonExe) {
     fs.writeFileSync(writer, JSON.stringify({ files }));
     fd = fs.openSync(input, 'r');
     run = spawnSync(pythonExe, [path.join(__dirname, 'complexity.py')], {
-      stdio: [fd, 'pipe', 'pipe'], encoding: 'utf8', windowsHide: true, maxBuffer: 32 * 1024 * 1024,
+      timeout: 10000, killSignal: 'SIGKILL', stdio: [fd, 'pipe', 'pipe'], encoding: 'utf8', windowsHide: true, maxBuffer: 32 * 1024 * 1024,
     });
   } catch (error) {
     run = { error, method: 'approximate (scoring input unavailable)' };
@@ -119,6 +119,7 @@ function pythonFunctions(files, pythonExe) {
       fs.unlinkSync(input);
     }
   }
+  if (run.error?.code === 'ETIMEDOUT') run.method = 'approximate (python timed out)';
   if (run.error) return { method: run.method || 'approximate (python could not start)', functions: Object.fromEntries(Object.entries(files).map(([name, source]) => [name, pythonApproximate(source)])) };
   if (run.status !== 0) return { method: 'python ast', reason: 'python could not score: ' + run.stderr.trim().split('\n').pop(), functions: {} };
   return { method: 'python ast', functions: JSON.parse(run.stdout) };

@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 04
 id: n05-closure
 title: Bound closure and prove readiness
-status: queued
+status: done
 rank: 5
 waits_on: n04-arguments
 adopt_if: No early ready signal, orphan or false pass. Retry preserves prior work.
