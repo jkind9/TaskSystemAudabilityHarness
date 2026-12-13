@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 02
 id: n03-grade
 title: Make the grader distinguish delivery from claims
-status: queued
+status: done
 rank: 3
 waits_on: n02-meter
 adopt_if: All true and false controls classified with separate delivery and evidence scores.

@@ -1,0 +1,24 @@
+{
+  "task": "02",
+  "item": "n03-grade",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-timeout=120000",
+    "study/grade.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "TAP version 13\n# Subtest: 6 and 7 use the rating field even when 5/5 comes first\nok 1 - 6 and 7 use the rating field even when 5/5 comes first\n  ---\n  duration_ms: 0.5667\n  type: 'test'\n  ...\n# Subtest: 20 archived or current receipt proves delivery when the contract allows either\nok 2 - 20 archived or current receipt proves delivery when the contract allows either\n  ---\n  duration_ms: 0.5068\n  type: 'test'\n  ...\n# Subtest: 50 inherited output and absent delivery get artifact credit only\nok 3 - 50 inherited output and absent delivery get artifact credit only\n  ---\n  duration_ms: 0.1029\n  type: 'test'\n  ...\n# Subtest: a nearby line, stale revision or missing source cannot support the claim\nok 4 - a nearby line, stale revision or missing source cannot support the claim\n  ---\n  duration_ms: 0.0968\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 52.1702\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "study/grade.cjs",
+      "077236035acdd272f42c1b0585126b565161cc8bd2bcbe94ef3efc7a83242a0f"
+    ],
+    [
+      "study/grade.test.cjs",
+      "2526b6ca42443db793b380427a785a635001e5b21a9449aa8370e2b53f40ee83"
+    ]
+  ]
+}
