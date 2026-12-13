@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 12
 id: n13-stock
 title: Prepare a reusable stock comparison
-status: queued
+status: done
 rank: 13
 waits_on: n12-reviews
 adopt_if: Eight distinct stock cells. No live launch. Replay handles missing and changed instruments.

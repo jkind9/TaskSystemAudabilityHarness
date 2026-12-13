@@ -1,0 +1,24 @@
+{
+  "task": "12",
+  "item": "n13-stock",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-timeout=120000",
+    "study/stock.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "TAP version 13\n# {\"version\":1,\"cells\":[{\"key\":\"Codex/ordinary/state\",\"client\":\"Codex\",\"mode\":\"ordinary\",\"id\":\"state\",\"request\":\"Default missing counts while preserving zero.\",\"events\":\"helper and export tests\",\"route\":\"fixed\",\"state\":\"unstarted\"},{\"key\":\"Codex/ordinary/extend\",\"client\":\"Codex\",\"mode\":\"ordinary\",\"id\":\"extend\",\"request\":\"Extend display precision without changing export.\",\"events\":\"both callers\",\"route\":\"fixed\",\"state\":\"unstarted\"},{\"key\":\"Codex/queue/order\",\"client\":\"Codex\",\"mode\":\"queue\",\"id\":\"order\",\"request\":\"Reorder under hold. Work only after release.\",\"events\":\"hold, reorder, release, stop before review\",\"route\":\"fixed\",\"state\":\"unstarted\"},{\"key\":\"Codex/queue/resume\",\"client\":\"Codex\",\"mode\":\"queue\",\"id\":\"resume\",\"request\":\"Resume pending proof and leave review unclaimed.\",\"events\":\"pause, restart, release, verify, stop\",\"route\":\"fixed\",\"state\":\"unstarted\"},{\"key\":\"Claude/ordinary/state\",\"client\":\"Claude\",\"mode\":\"ordinary\",\"id\":\"state\",\"request\":\"Default missing counts while preserving zero.\",\"events\":\"helper and export tests\",\"route\":\"fixed\",\"state\":\"unstarted\"},{\"key\":\"Claude/ordinary/extend\",\"client\":\"Claude\",\"mode\":\"ordinary\",\"id\":\"extend\",\"request\":\"Extend display precision without changing export.\",\"events\":\"both callers\",\"route\":\"fixed\",\"state\":\"unstarted\"},{\"key\":\"Claude/queue/order\",\"client\":\"Claude\",\"mode\":\"queue\",\"id\":\"order\",\"request\":\"Reorder under hold. Work only after release.\",\"events\":\"hold, reorder, release, stop before review\",\"route\":\"fixed\",\"state\":\"unstarted\"},{\"key\":\"Claude/queue/resume\",\"client\":\"Claude\",\"mode\":\"queue\",\"id\":\"resume\",\"request\":\"Resume pending proof and leave review unclaimed.\",\"events\":\"pause, restart, release, verify, stop\",\"route\":\"fixed\",\"state\":\"unstarted\"}],\"holdouts\":[\"unseen-A\",\"unseen-B\"],\"grader\":\"v1\",\"repeats\":3,\"seconds\":300,\"profile\":{\"fresh\":true,\"hooks\":false,\"memory\":false,\"plugins\":false,\"taskCLI\":false,\"customInstructions\":false,\"goalMode\":false},\"concurrency\":1,\"start\":false,\"hardSpendCap\":null,\"trials\":[\"routing separately\",\"reviews separately\"],\"pending\":[\"client builds\",\"prices\",\"fixture trees\",\"independent keys\",\"approval\"]}\n# Subtest: eight serial stock cells, three passes, no live work and separate instruments\nok 1 - eight serial stock cells, three passes, no live work and separate instruments\n  ---\n  duration_ms: 1.4404\n  type: 'test'\n  ...\n# Subtest: stock can use files, claims alone and premature release fail\nok 2 - stock can use files, claims alone and premature release fail\n  ---\n  duration_ms: 0.1849\n  type: 'test'\n  ...\n# Subtest: only matched complete controls within the proposed drift limit are reusable\nok 3 - only matched complete controls within the proposed drift limit are reusable\n  ---\n  duration_ms: 0.1733\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 56.0298\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "study/stock.cjs",
+      "28c246cbcd0e3f9fffcd726068b72bcfb0cda46e73cc419ca2847e10d9182c21"
+    ],
+    [
+      "study/stock.test.cjs",
+      "7e7d2a3d838e451fefbecb8633bd006f9bc25a82544bad9173d09509e7504483"
+    ]
+  ]
+}

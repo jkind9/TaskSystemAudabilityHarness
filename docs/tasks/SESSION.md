@@ -17,7 +17,7 @@ Every item has a verified disposition. Reports/morning.md separates observed tes
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 2 waiting, 12 done. So far: 12 items, 14 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 1 waiting, 13 done. So far: 13 items, 14 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 1 ready, 0 taken, 2 waiting, 12 done. So far: 12 items, 14 min, token usa
 
 ## Done, newest first
 
+- **n13-stock Prepare a reusable stock comparison**: adopted (2026-12-13 22:26, task 12, 0 min). Eight distinct stock cells are unstarted. File evidence passed with an observed check. A changed grader and incomplete controls blocked reuse. Results: docs/tasks/checks/12.json.
 - **n12-reviews Test two blind reviews of one revision**: adopted (2026-12-13 22:26, task 11, 1 min). Both simulated approvals missed a duplicate. SQLite accepted it. One caller dissent reproduced. Two shared false alarms failed the counterexample. Missing evidence held the claim. Results: docs/tasks/checks/11.json.
 - **n11-route Select eligible models using remaining allowances**: adopted (2026-12-13 22:25, task 10, 1 min). A lacked two weekly points. B retained ten after the reservation. A pin held the assignment. Shared pool copies did not expand capacity. Results: docs/tasks/checks/10.json.
 - **n10-publish Publish the correct board and only owned files**: adopted (2026-12-13 22:24, task 09, 2 min). The first result and board arrived together. A racing ref blocked release. Retry preserved the peer note and index. Lost acknowledgement produced one commit. Results: docs/tasks/checks/09.json.
@@ -40,7 +41,7 @@ Queue: 1 ready, 0 taken, 2 waiting, 12 done. So far: 12 items, 14 min, token usa
 
 ## Next
 
-1. n13-stock Prepare a reusable stock comparison
+1. n14-integrate Rehearse the combined workflow
 
 ## Waiting on you
 
@@ -48,5 +49,4 @@ Queue: 1 ready, 0 taken, 2 waiting, 12 done. So far: 12 items, 14 min, token usa
 
 ## Waiting on other items
 
-- n14-integrate Rehearse the combined workflow: waits on n13-stock
 - n15-morning Hand over the evidence and decision: waits on n14-integrate
