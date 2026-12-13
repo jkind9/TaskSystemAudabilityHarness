@@ -49,7 +49,8 @@ function parse(cmd, argv) {
       const value = SWITCHES.includes(arg) || argv[++i];
       if (value === undefined || String(value).startsWith("--")) die(arg + " needs a value.");
       const key = arg.slice(2);
-      if ((key === "checked" || key === "waits-on") && !value.trim()) die(arg + " needs a value.");
+      if (key === "checked" && !value.trim()) die(arg + " needs a value.");
+      if (key === "waits-on" && key in a && (!a[key].trim() || !value.trim())) die(arg + " needs a value.");
       if (!(key in a)) a[key] = value;
       else if (key === "checked") a[key] += "; " + value;
       else if (key === "waits-on" || key === "files") a[key] += ", " + value;

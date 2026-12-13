@@ -17,7 +17,7 @@ Every item has a verified disposition. Reports/morning.md separates observed tes
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 1 waiting, 13 done. So far: 13 items, 14 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 0 waiting, 14 done. So far: 14 items, 29 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 1 ready, 0 taken, 1 waiting, 13 done. So far: 13 items, 14 min, token usa
 
 ## Done, newest first
 
+- **n14-integrate Rehearse the combined workflow**: adopted (2026-12-13 22:42, task 13, 15 min). First pass 235 of 236. Restored the existing help for an empty wait. Both dev slots and swapped labels agree. Removing each repair loses its targeted observation. Results: docs/tasks/checks/13.json.
 - **n13-stock Prepare a reusable stock comparison**: adopted (2026-12-13 22:26, task 12, 0 min). Eight distinct stock cells are unstarted. File evidence passed with an observed check. A changed grader and incomplete controls blocked reuse. Results: docs/tasks/checks/12.json.
 - **n12-reviews Test two blind reviews of one revision**: adopted (2026-12-13 22:26, task 11, 1 min). Both simulated approvals missed a duplicate. SQLite accepted it. One caller dissent reproduced. Two shared false alarms failed the counterexample. Missing evidence held the claim. Results: docs/tasks/checks/11.json.
 - **n11-route Select eligible models using remaining allowances**: adopted (2026-12-13 22:25, task 10, 1 min). A lacked two weekly points. B retained ten after the reservation. A pin held the assignment. Shared pool copies did not expand capacity. Results: docs/tasks/checks/10.json.
@@ -41,7 +42,7 @@ Queue: 1 ready, 0 taken, 1 waiting, 13 done. So far: 13 items, 14 min, token usa
 
 ## Next
 
-1. n14-integrate Rehearse the combined workflow
+1. n15-morning Hand over the evidence and decision
 
 ## Waiting on you
 
@@ -49,4 +50,4 @@ Queue: 1 ready, 0 taken, 1 waiting, 13 done. So far: 13 items, 14 min, token usa
 
 ## Waiting on other items
 
-- n15-morning Hand over the evidence and decision: waits on n14-integrate
+- nothing

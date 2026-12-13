@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 13
 id: n14-integrate
 title: Rehearse the combined workflow
-status: queued
+status: done
 rank: 14
 waits_on: n13-stock
 adopt_if: Document full pass and fail counts, missing coverage and the smallest defensible subset.

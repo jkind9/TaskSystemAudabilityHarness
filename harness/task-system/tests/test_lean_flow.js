@@ -531,7 +531,10 @@ test('repeated options preserve checks in order and reject conflicting goals bef
   const args = ['begin', 'Patch', '--files', 'pkg/core.py', '--goal', 'first'];
   assert.notEqual(cli(root, ...args, '--goal', 'other').status, 0);
   assert.ok(!fs.existsSync(path.join(root, 'task_list/open')));
-  assert.notEqual(cli(root, 'queue', 'add', 'test', '--id', 'X', '--waits-on', 'A', '--waits-on', ' ').status, 0);
+  for (const [a, b] of [['A',' '], [' ','A']]) {
+    assert.notEqual(cli(root, 'queue', 'add', 'test', '--id', 'X', '--waits-on', a, '--waits-on', b).status, 0);
+    assert.ok(!fs.existsSync(path.join(root, 'task_list/queue/X.md')));
+  }
   assert.equal(cli(root, ...args, '--files', 'spec.py').status, 0);
   const [file] = open(root);
   assert.match(read(root, 'open', file), /pkg\/core.py\n  - spec.py/);
