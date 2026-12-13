@@ -1,0 +1,28 @@
+{
+  "task": "09",
+  "item": "n10-publish",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-timeout=120000",
+    "study/publish.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "TAP version 13\n# Subtest: first publication, crash before update and lost acknowledgement release exactly one result\nok 1 - first publication, crash before update and lost acknowledgement release exactly one result\n  ---\n  duration_ms: 3107.0967\n  type: 'test'\n  ...\n# Subtest: a racing peer wins the ref and retains staged deletion, retry keeps their note\nok 2 - a racing peer wins the ref and retains staged deletion, retry keeps their note\n  ---\n  duration_ms: 2982.6541\n  type: 'test'\n  ...\n# Subtest: refuse unsupported paths, ignored output, hook change or peer edit before release\nok 3 - refuse unsupported paths, ignored output, hook change or peer edit before release\n  ---\n  duration_ms: 5993.257\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 12147.4995\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "harness/task-system/result-shapes.js",
+      "313975c396bd5eb1e85cf33c35977d5188491cbe2dcacfa9ad2ee4dd049b3ea4"
+    ],
+    [
+      "study/publish.cjs",
+      "76b82bb8bda27585fb835e9a11207635e756ea0d40dce9f197d0451a292ae04c"
+    ],
+    [
+      "study/publish.test.cjs",
+      "a5059a93c3540c107dfac48e242f666d3977656c4aa17d8ba72cf62835519844"
+    ]
+  ]
+}

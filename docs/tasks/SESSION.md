@@ -17,7 +17,7 @@ Every item has a verified disposition. Reports/morning.md separates observed tes
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 5 waiting, 9 done. So far: 9 items, 10 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 4 waiting, 10 done. So far: 10 items, 12 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 1 ready, 0 taken, 5 waiting, 9 done. So far: 9 items, 10 min, token usage
 
 ## Done, newest first
 
+- **n10-publish Publish the correct board and only owned files**: adopted (2026-12-13 22:24, task 09, 2 min). The first result and board arrived together. A racing ref blocked release. Retry preserved the peer note and index. Lost acknowledgement produced one commit. Results: docs/tasks/checks/09.json.
 - **n09-context Reduce repeated reading**: adopted (2026-12-13 22:22, task 08, 0 min). All four layouts recovered the same fixture facts. Repeat board text was empty. Check 08 records UTF-8 bytes for board, procedure, output and retrieval in order. Results: docs/tasks/checks/08.json.
 - **n08-style Keep plain English and simple complete code**: adopted (2026-12-13 22:22, task 07, 0 min). The fixed key detected the omitted timeout, false success and missing source. Both callers survived the small extension. The cue returned with the revised goal. Results: docs/tasks/checks/07.json.
 - **n07-recovery Restore critical facts and authority**: adopted (2026-12-13 22:21, task 06, 2 min). Both frozen trees missed the standing rule. Resume and compact now restore it or require lookup. The fixture refused a decoy and accepted an authorized successor. Results: docs/tasks/checks/06.json.
@@ -37,7 +38,7 @@ Queue: 1 ready, 0 taken, 5 waiting, 9 done. So far: 9 items, 10 min, token usage
 
 ## Next
 
-1. n10-publish Publish the correct board and only owned files
+1. n11-route Select eligible models using remaining allowances
 
 ## Waiting on you
 
@@ -45,7 +46,6 @@ Queue: 1 ready, 0 taken, 5 waiting, 9 done. So far: 9 items, 10 min, token usage
 
 ## Waiting on other items
 
-- n11-route Select eligible models using remaining allowances: waits on n10-publish
 - n12-reviews Test two blind reviews of one revision: waits on n11-route
 - n13-stock Prepare a reusable stock comparison: waits on n12-reviews
 - n14-integrate Rehearse the combined workflow: waits on n13-stock
