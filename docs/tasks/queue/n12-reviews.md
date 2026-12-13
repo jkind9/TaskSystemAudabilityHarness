@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 11
 id: n12-reviews
 title: Test two blind reviews of one revision
-status: queued
+status: done
 rank: 12
 waits_on: n11-route
 adopt_if: Reject mismatched packets and shared errors. A missing reviewer cannot count as agreement.
