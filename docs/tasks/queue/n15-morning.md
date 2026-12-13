@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 14
 id: n15-morning
 title: Hand over the evidence and decision
-status: queued
+status: done
 rank: 15
 waits_on: n14-integrate
 adopt_if: Fresh reader can locate every result and identify what remains unverified.
