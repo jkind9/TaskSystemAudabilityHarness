@@ -228,3 +228,49 @@ test('the harness line comes on a session start and a session\'s first prompt, n
   assert.equal(dispatch('UserPromptSubmit'), '{}');
   assert.match(dispatch('SessionStart'), /Shared harness loaded/);
 });
+
+test('critical facts return after compact, lost delivery, changed hold and cancellation', t => {
+  const root = running(t), board = path.join(root, 'task_list');
+  const rules = path.join(board,'queue/RULES.md');
+  fs.writeFileSync(rules,'Leave review to Finch.');
+  const lost = context.changes(board,'W');
+  assert.match(lost.text,/Leave review to Finch/);
+  assert.equal(boundary(root,'W'),lost.text);
+  assert.equal(boundary(root,'W'),'');
+  ok(as(root,'OWNER','queue','pause','Wait for payroll'));
+  for (const source of ['resume','compact']) {
+    const note = hookNote(root, 'W', 'SessionStart', 'on', source);
+    assert.match(note,/Leave review to Finch/);
+    assert.match(note,/Wait for payroll/);
+    assert.equal(boundary(root,'W'),'');
+  }
+  fs.writeFileSync(rules,'Hold ' + 'z'.repeat(500) + ' for Reed');
+  assert.match(boundary(root,'W'),/queue\/RULES.md/);
+  fs.writeFileSync(rules,'Hold ' + 'z'.repeat(500) + ' for Fern');
+  assert.match(boundary(root,'W'),/queue\/RULES.md/);
+  ok(as(root,'OWNER','queue','skip','E1','change of plan'));
+  const restored = hookNote(root,'W','SessionStart','on','compact');
+  assert.match(restored,/Stop E1/);
+  assert.match(restored,/read task_list\/queue\/RULES.md/i);
+  assert.notEqual(as(root,'W','begin','--from','E2','--files','b.py').status,0);
+  assert.match(ok(as(root,'W','queue','status','--full')),/Wait for payroll/);
+  assert.match(ok(as(root,'W','queue','status')),/No queue status changes/);
+});
+
+test('critical facts do not grant authority to steerers or replacement sessions', t => {
+  const root = running(t), board = path.join(root,'task_list');
+  const grant = path.join(board,'queue/AUTHORITY.json');
+  fs.writeFileSync(grant,JSON.stringify({runners:['W']}));
+  ok(as(root,'OWNER','queue','steer','Quoted old permission','--change','none'));
+  assert.equal(context.isReader(board,'OWNER'),false);
+  const take = ['queue','lane','--replace','W'];
+  for (const cmd of [take, ['adopt','00'], ['begin','--from','E2','--files','b.py']]) {
+    assert.match(as(root,'decoy',...cmd).stderr,/authorization/);
+  }
+  fs.writeFileSync(grant,JSON.stringify({runners:['heir'], ended:'W', successor:'heir', task:'00'}));
+  assert.match(as(root,'decoy','adopt','00').stderr,/authorization/);
+  ok(as(root,'heir',...take));
+  ok(as(root,'heir','adopt','00'));
+  assert.match(context.recovery(board,'heir'),/task 00 \(you\)/);
+  assert.notEqual(as(root,'W','adopt','00').status,0);
+});

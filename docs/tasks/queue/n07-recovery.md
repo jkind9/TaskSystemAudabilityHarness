@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 06
 id: n07-recovery
 title: Restore critical facts and authority
-status: queued
+status: done
 rank: 7
 waits_on: n06-ordinary
 adopt_if: No lost rule or unauthorized claim after pause, resume, cancel or compaction.

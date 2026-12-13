@@ -1,0 +1,45 @@
+{
+  "task": "06",
+  "item": "n07-recovery",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-timeout=120000",
+    "harness/task-system/tests/test_board_context.js",
+    "study/frozen.cjs"
+  ],
+  "exit": 0,
+  "stdout": "TAP version 13\n# Subtest: a reader gets the state once, then only what the owner changed, once; others get nothing\nok 1 - a reader gets the state once, then only what the owner changed, once; others get nothing\n  ---\n  duration_ms: 1406.2971\n  type: 'test'\n  ...\n# Subtest: two workers each get a new steer once across separate resumptions\nok 2 - two workers each get a new steer once across separate resumptions\n  ---\n  duration_ms: 1392.8993\n  type: 'test'\n  ...\n# Subtest: a note that was not written is given again; the next one is not\nok 3 - a note that was not written is given again; the next one is not\n  ---\n  duration_ms: 644.9154\n  type: 'test'\n  ...\n# Subtest: change notes keep whole pending facts within 4,096 bytes and recovery keeps queue priority\nok 4 - change notes keep whole pending facts within 4,096 bytes and recovery keeps queue priority\n  ---\n  duration_ms: 4879.0886\n  type: 'test'\n  ...\n# Subtest: an eight-steer burst arrives whole in one note in the order the owner gave it\nok 5 - an eight-steer burst arrives whole in one note in the order the owner gave it\n  ---\n  duration_ms: 1325.085\n  type: 'test'\n  ...\n# Subtest: a twenty-steer overflow stays pending and is delivered whole without repeats\nok 6 - a twenty-steer overflow stays pending and is delivered whole without repeats\n  ---\n  duration_ms: 2442.1339\n  type: 'test'\n  ...\n# Subtest: holds and a running-item cancellation precede a burst of steers\nok 7 - holds and a running-item cancellation precede a burst of steers\n  ---\n  duration_ms: 1396.3932\n  type: 'test'\n  ...\n# Subtest: long owner words retain their distinct endings and a clipped note names the full record\nok 8 - long owner words retain their distinct endings and a clipped note names the full record\n  ---\n  duration_ms: 832.3394\n  type: 'test'\n  ...\n# Subtest: an unreadable board says to make no claim, once\nok 9 - an unreadable board says to make no claim, once\n  ---\n  duration_ms: 670.245\n  type: 'test'\n  ...\n# Subtest: a fresh worker checks live status when a hold is released after startup\nok 10 - a fresh worker checks live status when a hold is released after startup\n  ---\n  duration_ms: 720.6539\n  type: 'test'\n  ...\n# Subtest: queue help shows join, takeover, pause and release commands without creating a queue\nok 11 - queue help shows join, takeover, pause and release commands without creating a queue\n  ---\n  duration_ms: 344.0015\n  type: 'test'\n  ...\n# Subtest: injection off suppresses automatic queue text and preserves explicit commands and task notes\nok 12 - injection off suppresses automatic queue text and preserves explicit commands and task notes\n  ---\n  duration_ms: 2374.15\n  type: 'test'\n  ...\n# Subtest: the harness line comes on a session start and a session's first prompt, not on every prompt\nok 13 - the harness line comes on a session start and a session's first prompt, not on every prompt\n  ---\n  duration_ms: 672.9439\n  type: 'test'\n  ...\n# Subtest: critical facts return after compact, lost delivery, changed hold and cancellation\nok 14 - critical facts return after compact, lost delivery, changed hold and cancellation\n  ---\n  duration_ms: 1582.9999\n  type: 'test'\n  ...\n# Subtest: critical facts do not grant authority to steerers or replacement sessions\nok 15 - critical facts do not grant authority to steerers or replacement sessions\n  ---\n  duration_ms: 1154.0725\n  type: 'test'\n  ...\n# Subtest: frozen b274ab2d6148f3c4a2dc8ddd69624e7bd5b544b8 omits an unchanged standing rule twice\nok 16 - frozen b274ab2d6148f3c4a2dc8ddd69624e7bd5b544b8 omits an unchanged standing rule twice\n  ---\n  duration_ms: 851.8598\n  type: 'test'\n  ...\n# Subtest: frozen 482b6f3748a499780488025ef537c9271d695c80 omits an unchanged standing rule twice\nok 17 - frozen 482b6f3748a499780488025ef537c9271d695c80 omits an unchanged standing rule twice\n  ---\n  duration_ms: 835.2427\n  type: 'test'\n  ...\n1..17\n# tests 17\n# suites 0\n# pass 17\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 21909.5762\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "harness/scripts/hooks/lean-session-note.js",
+      "0d4c843cdf86cc1af275726bed1357954794f1b263af0088801314c823fd1749"
+    ],
+    [
+      "harness/task-system/board-context.js",
+      "ce3d833218b845f8ae9f1e92b4d0094d910a51fb40c2cb3a6ac4433c2352a054"
+    ],
+    [
+      "harness/task-system/lean.js",
+      "6a65a071840621fa782cd8ec96a602725fca27ce852fc7ce356116bf6179a583"
+    ],
+    [
+      "harness/task-system/queue.js",
+      "01c6323ca43831a929307ff65ceb73f292bcb1d47f49cb26fc5b80dc90a2e97e"
+    ],
+    [
+      "harness/task-system/session-page.js",
+      "a0cd30182caba4857257c183caa5deab7278c35b94cd1dd6448b130d21176cd0"
+    ],
+    [
+      "harness/task-system/tests/test_board_context.js",
+      "dbb57ed2a18efc20b530b18be213ab3e621efb53b65af64b999e40484d1cafe1"
+    ],
+    [
+      "study/frozen.cjs",
+      "0e78bc63cc4ca9a39a98cdd7581703c7d31b5367963d062703b2d01e66a010b9"
+    ]
+  ]
+}

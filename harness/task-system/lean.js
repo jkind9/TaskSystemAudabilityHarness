@@ -390,6 +390,7 @@ function run(cmd, argv, board) {
   if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nOrdinary proof: task.js finish --run node check.cjs (print a JSON array with claim, actual and expected)\nCoding item: task.js finish --item <id> --verdict adopted --run <program> [args]\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();
+  authorize(board.taskRoot, session, cmd, a);
   if (!context.enabled) return command(cmd, a, board);
   // What this session changes it already knows; the owner's changes from another chat stay to be told.
   const before = fs.existsSync(path.join(board.taskRoot, "queue")) ? context.facts(board.taskRoot) : null;
@@ -400,6 +401,23 @@ function run(cmd, argv, board) {
     if (note.text) { say(note.text); note.commit(); }
   }
 }
+// Offline fixture. A trusted controller supplies the current grants independently of board prose.
+function authorize(root, session, cmd, a) {
+  const file = path.join(root, "queue", "AUTHORITY.json");
+  if (!fs.existsSync(file)) return;
+  const grant = JSON.parse(readText(file));
+  const lane = cmd === "queue" && a._[0] === "lane";
+  const moving = cmd === "adopt" || (lane && a.replace);
+  if (!moving && !lane && !(cmd === "begin" && a.from)) return;
+  if (!grant.runners.includes(session)) die("No runner authorization.");
+  if (!moving) return;
+  const record = openTasks(root).find(t => t.id === grant.task);
+  const from = lane ? a.replace : record && ownerOf(record.text);
+  if (!from || from !== grant.ended || grant.successor !== session || (!lane && grant.task !== a._[0])) {
+    die("No takeover authorization.");
+  }
+}
+
 function command(cmd, a, board) {
   if (cmd === "next" || cmd === "queue") return queue.run(cmd, a, board);
   if (cmd === "files") return filesAdd(a, board);
