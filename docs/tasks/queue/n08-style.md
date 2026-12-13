@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 07
 id: n08-style
 title: Keep plain English and simple complete code
-status: queued
+status: done
 rank: 8
 waits_on: n07-recovery
 adopt_if: Gold examples distinguish unsupported clarity, needless layers and broken callers.

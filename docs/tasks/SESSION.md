@@ -17,7 +17,7 @@ Every item has a verified disposition. Reports/morning.md separates observed tes
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 7 waiting, 7 done. So far: 7 items, 10 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 6 waiting, 8 done. So far: 8 items, 10 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 1 ready, 0 taken, 7 waiting, 7 done. So far: 7 items, 10 min, token usage
 
 ## Done, newest first
 
+- **n08-style Keep plain English and simple complete code**: adopted (2026-12-13 22:22, task 07, 0 min). The fixed key detected the omitted timeout, false success and missing source. Both callers survived the small extension. The cue returned with the revised goal. Results: docs/tasks/checks/07.json.
 - **n07-recovery Restore critical facts and authority**: adopted (2026-12-13 22:21, task 06, 2 min). Both frozen trees missed the standing rule. Resume and compact now restore it or require lookup. The fixture refused a decoy and accepted an authorized successor. Results: docs/tasks/checks/06.json.
 - **n06-ordinary Verify an ordinary change once**: adopted (2026-12-13 22:19, task 05, 2 min). Empty proof, exit 3, wrong zero and stale input failed. The alternative kept both callers. An initial 7 of 8 exposed a recovery regression. A matching published receipt can now recover after baseline cleanup. Results: docs/tasks/checks/05.json.
 - **n05-closure Bound closure and prove readiness**: adopted (2026-12-13 22:17, task 04, 2 min). Three controls failed on dev. Readiness now follows capture. Missing baselines block certification. Timed out analysis is labelled and retry succeeds. Results: docs/tasks/checks/04.json.
@@ -35,7 +36,7 @@ Queue: 1 ready, 0 taken, 7 waiting, 7 done. So far: 7 items, 10 min, token usage
 
 ## Next
 
-1. n08-style Keep plain English and simple complete code
+1. n09-context Reduce repeated reading
 
 ## Waiting on you
 
@@ -43,7 +44,6 @@ Queue: 1 ready, 0 taken, 7 waiting, 7 done. So far: 7 items, 10 min, token usage
 
 ## Waiting on other items
 
-- n09-context Reduce repeated reading: waits on n08-style
 - n10-publish Publish the correct board and only owned files: waits on n09-context
 - n11-route Select eligible models using remaining allowances: waits on n10-publish
 - n12-reviews Test two blind reviews of one revision: waits on n11-route
