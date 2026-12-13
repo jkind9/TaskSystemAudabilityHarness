@@ -1,0 +1,36 @@
+{
+  "task": "08",
+  "item": "n09-context",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-timeout=120000",
+    "study/context.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "TAP version 13\n# {\"phase\":\"first\",\"bounded\":false,\"targeted\":false,\"channels\":[501,9270,19889,0],\"lookups\":0}\n# {\"phase\":\"repeat\",\"bounded\":false,\"targeted\":false,\"channels\":[0,0,19931,0],\"lookups\":0}\n# {\"phase\":\"restart\",\"bounded\":false,\"targeted\":false,\"channels\":[501,9296,19931,0],\"lookups\":0}\n# {\"phase\":\"first\",\"bounded\":false,\"targeted\":true,\"channels\":[501,122,19889,0],\"lookups\":1}\n# {\"phase\":\"repeat\",\"bounded\":false,\"targeted\":true,\"channels\":[0,0,19931,0],\"lookups\":0}\n# {\"phase\":\"restart\",\"bounded\":false,\"targeted\":true,\"channels\":[501,122,19931,0],\"lookups\":1}\n# {\"phase\":\"first\",\"bounded\":true,\"targeted\":false,\"channels\":[501,9270,147,0],\"lookups\":0}\n# {\"phase\":\"repeat\",\"bounded\":true,\"targeted\":false,\"channels\":[0,0,148,28],\"lookups\":1}\n# {\"phase\":\"restart\",\"bounded\":true,\"targeted\":false,\"channels\":[501,9296,148,28],\"lookups\":1}\n# {\"phase\":\"first\",\"bounded\":true,\"targeted\":true,\"channels\":[501,122,147,0],\"lookups\":1}\n# {\"phase\":\"repeat\",\"bounded\":true,\"targeted\":true,\"channels\":[0,0,148,28],\"lookups\":1}\n# {\"phase\":\"restart\",\"bounded\":true,\"targeted\":true,\"channels\":[501,122,148,28],\"lookups\":2}\n# Subtest: a clipped preview alone loses the failure, and a stale pointer fails closed\nok 1 - a clipped preview alone loses the failure, and a stale pointer fails closed\n  ---\n  duration_ms: 1.1899\n  type: 'test'\n  ...\n# Subtest: two by two replay charges lookups and restores the rule on restart\nok 2 - two by two replay charges lookups and restores the rule on restart\n  ---\n  duration_ms: 334.6896\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 398.8031\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "harness/task-system/board-context.js",
+      "ce3d833218b845f8ae9f1e92b4d0094d910a51fb40c2cb3a6ac4433c2352a054"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "6ec6d9c8f11ac8f5032b7fde4e11a76bd825d2f4cd102d0114aa65917fee15b0"
+    ],
+    [
+      "study/context.cjs",
+      "13b59fb2e993661f94a88c4154b62394c44beb968537ba3dc6333f4b5f6257f5"
+    ],
+    [
+      "study/context.test.cjs",
+      "889c1c41daa9d77d7d655c9201348f0c24dcda184ee2972808a3d7118ad556bc"
+    ],
+    [
+      "study/style.cjs",
+      "e88ed3310d0bac5b02bcfde1bc3619bf978627ec751a95ff2f47abc022f24603"
+    ]
+  ]
+}

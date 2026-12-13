@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 08
 id: n09-context
 title: Reduce repeated reading
-status: queued
+status: done
 rank: 9
 waits_on: n08-style
 adopt_if: Zero unchanged board text. The omitted failure and moved reference remain recoverable.
