@@ -1,0 +1,28 @@
+{
+  "task": "05",
+  "item": "n06-ordinary",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-timeout=120000",
+    "harness/task-system/tests/test_verified_check.js"
+  ],
+  "exit": 0,
+  "stdout": "TAP version 13\n# Subtest: finish help gives the first-pass command without opening a board\nok 1 - finish help gives the first-pass command without opening a board\n  ---\n  duration_ms: 295.3405\n  type: 'test'\n  ...\n# Subtest: one passing execution closes the repaired item and its committed evidence releases the reader\nok 2 - one passing execution closes the repaired item and its committed evidence releases the reader\n  ---\n  duration_ms: 4452.5622\n  type: 'test'\n  ...\n# Subtest: a peer edit after the successful process exits invalidates the observed input\nok 3 - a peer edit after the successful process exits invalidates the observed input\n  ---\n  duration_ms: 775.4916\n  type: 'test'\n  ...\n# Subtest: a check that changes a claimed input or runs after cancellation cannot close an item\nok 4 - a check that changes a claimed input or runs after cancellation cannot close an item\n  ---\n  duration_ms: 1228.873\n  type: 'test'\n  ...\n# Subtest: interrupted publication recovers the original output without a second execution\nok 5 - interrupted publication recovers the original output without a second execution\n  ---\n  duration_ms: 1451.2267\n  type: 'test'\n  ...\n# Subtest: an ignored verified receipt still needs a commit before handoff\nok 6 - an ignored verified receipt still needs a commit before handoff\n  ---\n  duration_ms: 1431.1531\n  type: 'test'\n  ...\n# Subtest: ordinary run rejects empty proof and a broken caller, then checks the delivered revision\nok 7 - ordinary run rejects empty proof and a broken caller, then checks the delivered revision\n  ---\n  duration_ms: 1379.6708\n  type: 'test'\n  ...\n# Subtest: ordinary run rejects a discrepancy even when the process exits zero\nok 8 - ordinary run rejects a discrepancy even when the process exits zero\n  ---\n  duration_ms: 504.6208\n  type: 'test'\n  ...\n1..8\n# tests 8\n# suites 0\n# pass 8\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 11585.7702\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "harness/task-system/lean.js",
+      "50b02c13b90952e0d815c3eb423ee7a6c8433bdb877648a5be9fd77840e83bcb"
+    ],
+    [
+      "harness/task-system/tests/test_verified_check.js",
+      "c6184d3f06a23bef362a4e9bd9a45371f16d6abd5b5a6c379f16f13571db8a5a"
+    ],
+    [
+      "harness/task-system/verified-check.js",
+      "5419c8173f3121c06bb4ff713367a06afb4fa55d15a9d71cfb912fe72d3ae593"
+    ]
+  ]
+}

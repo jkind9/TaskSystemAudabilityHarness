@@ -17,7 +17,7 @@ Every item has a verified disposition. Reports/morning.md separates observed tes
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 9 waiting, 5 done. So far: 5 items, 6 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 8 waiting, 6 done. So far: 6 items, 8 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 1 ready, 0 taken, 9 waiting, 5 done. So far: 5 items, 6 min, token usage 
 
 ## Done, newest first
 
+- **n06-ordinary Verify an ordinary change once**: adopted (2026-12-13 22:19, task 05, 2 min). Empty proof, exit 3, wrong zero and stale input failed. The alternative kept both callers. An initial 7 of 8 exposed a recovery regression. A matching published receipt can now recover after baseline cleanup. Results: docs/tasks/checks/05.json.
 - **n05-closure Bound closure and prove readiness**: adopted (2026-12-13 22:17, task 04, 2 min). Three controls failed on dev. Readiness now follows capture. Missing baselines block certification. Timed out analysis is labelled and retry succeeds. Results: docs/tasks/checks/04.json.
 - **n04-arguments Preserve checks and waits**: adopted (2026-12-13 22:15, task 03, 3 min). Dev accepted conflicting goals and retained only B. Both results now gate C. Checks and child flags survive in order. Results: docs/tasks/checks/03.json.
 - **n03-grade Make the grader distinguish delivery from claims**: adopted (2026-12-13 22:12, task 02, 0 min). Structured ratings remained 3 and 4 despite 5/5 tests. Archived delivery counted only on the promised surface. Nearby citations failed. Results: docs/tasks/checks/02.json.
@@ -33,7 +34,7 @@ Queue: 1 ready, 0 taken, 9 waiting, 5 done. So far: 5 items, 6 min, token usage 
 
 ## Next
 
-1. n06-ordinary Verify an ordinary change once
+1. n07-recovery Restore critical facts and authority
 
 ## Waiting on you
 
@@ -41,7 +42,6 @@ Queue: 1 ready, 0 taken, 9 waiting, 5 done. So far: 5 items, 6 min, token usage 
 
 ## Waiting on other items
 
-- n07-recovery Restore critical facts and authority: waits on n06-ordinary
 - n08-style Keep plain English and simple complete code: waits on n07-recovery
 - n09-context Reduce repeated reading: waits on n08-style
 - n10-publish Publish the correct board and only owned files: waits on n09-context

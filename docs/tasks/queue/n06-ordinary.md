@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 05
 id: n06-ordinary
 title: Verify an ordinary change once
-status: queued
+status: done
 rank: 6
 waits_on: n05-closure
 adopt_if: Sound alternative passes. Mutated and stale evidence fail. Simple work stays simple.

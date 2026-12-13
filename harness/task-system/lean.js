@@ -210,8 +210,9 @@ function finish(a, { root, taskRoot }) {
   const itemId = queue.checkVerdict(a, text, taskRoot, t.id, Boolean(verifier && !earlier));
   const snapshot = baseline.load(root, t.id);
   const certify = verifier || a.verdict === "adopted";
-  if (certify && !snapshot) die("Cannot certify without the begin baseline. Task stays open.");
-  const saveCheck = verifier && verifier.runCheck(root, t, a.run, process.cwd(), earlier?.result);
+  // A completed publication drops its baseline. Recovery verifies the saved receipt again.
+  if (certify && !snapshot && !earlier?.result?.verified) die("Cannot certify without the begin baseline. Task stays open.");
+  const saveCheck = verifier && verifier.runCheck(root, t, a.run, process.cwd(), earlier?.result, a.left);
   if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
@@ -233,6 +234,10 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
     queue.checkVerdict(a, t.text, taskRoot, t.id, !earlier);
     if (!earlier && queue.rows(taskRoot).some(r => r.task === t.id)) die("A concurrent finish recorded this task. Retry to recover its evidence.");
     a.verified = saveCheck(a.result);
+    if (itemId === null) {
+      const evidence = path.relative(root, a.result).replace(/\\/g, "/");
+      checkedBody.push("- Evidence: " + evidence + " sha256 " + require("node:crypto").createHash("sha256").update(fs.readFileSync(a.result)).digest("hex"));
+    }
   }
   const dest = path.join(taskRoot, "done", t.file);
   // A crash after publishing the row can leave both records. Keep the meter that produced that row.
@@ -382,7 +387,7 @@ function run(cmd, argv, board) {
     if (argv.length !== 1) die("usage: task.js queue flow");
     return say(require("./queue-flow.js").write(board));
   }
-  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nCoding item: task.js finish --item <id> --verdict adopted --run <program> [args]\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
+  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nOrdinary proof: task.js finish --run node check.cjs (print a JSON array with claim, actual and expected)\nCoding item: task.js finish --item <id> --verdict adopted --run <program> [args]\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();
   if (!context.enabled) return command(cmd, a, board);
