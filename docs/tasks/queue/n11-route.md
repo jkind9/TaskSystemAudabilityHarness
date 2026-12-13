@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 10
 id: n11-route
 title: Select eligible models using remaining allowances
-status: queued
+status: done
 rank: 11
 waits_on: n10-publish
 adopt_if: Quality and permissions win. No unauthorized fallback, quota double count or invented allowance.

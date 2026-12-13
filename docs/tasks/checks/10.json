@@ -1,0 +1,24 @@
+{
+  "task": "10",
+  "item": "n11-route",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-timeout=120000",
+    "study/route.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "TAP version 13\n# {\"version\":1,\"policy\":\"room\",\"task\":\"Q\",\"rev\":\"r1\",\"role\":\"repair\",\"effort\":\"fixed\",\"choice\":\"B\",\"trace\":[{\"id\":\"A\",\"pool\":\"A\",\"cents\":3,\"age\":50,\"refresh\":1250,\"room\":[36,-2],\"minimum\":-2,\"reason\":\"week\"},{\"id\":\"B\",\"pool\":\"B\",\"cents\":9,\"age\":50,\"refresh\":1250,\"room\":[14,10],\"minimum\":10}],\"reservation\":\"[\\\\\"Q\\\\\",1]\",\"reason\":\"room\",\"actual\":null,\"costKnown\":false}\n# fixed [ 'A', null ]\n# eligible [ 'A', 'B' ]\n# cost [ 'A', 'B' ]\n# room [ 'B', 'B' ]\n# Subtest: disabled, pinned and active assignments never switch providers\nok 1 - disabled, pinned and active assignments never switch providers\n  ---\n  duration_ms: 1.5275\n  type: 'test'\n  ...\n# Subtest: refusals name missing quality, permission, tools, budget, stale and conflicting windows\nok 2 - refusals name missing quality, permission, tools, budget, stale and conflicting windows\n  ---\n  duration_ms: 0.9333\n  type: 'test'\n  ...\n# Subtest: two waiting attempts recheck the same pool and settle only once\nok 3 - two waiting attempts recheck the same pool and settle only once\n  ---\n  duration_ms: 0.3512\n  type: 'test'\n  ...\n# Subtest: same arrivals under four policies expose the cost and room trade-off\nok 4 - same arrivals under four policies expose the cost and room trade-off\n  ---\n  duration_ms: 0.4826\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 59.6833\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "study/route.cjs",
+      "572f549297407a00ec137a7f310490f694d5316ee3682cfaf748b3b561db43bf"
+    ],
+    [
+      "study/route.test.cjs",
+      "d79c29b469f7ea5b8535051baaac32d849e6daa95bf4992bfdff429cdce8e6cb"
+    ]
+  ]
+}

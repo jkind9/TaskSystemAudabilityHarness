@@ -17,7 +17,7 @@ Every item has a verified disposition. Reports/morning.md separates observed tes
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 4 waiting, 10 done. So far: 10 items, 12 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 3 waiting, 11 done. So far: 11 items, 13 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 1 ready, 0 taken, 4 waiting, 10 done. So far: 10 items, 12 min, token usa
 
 ## Done, newest first
 
+- **n11-route Select eligible models using remaining allowances**: adopted (2026-12-13 22:25, task 10, 1 min). A lacked two weekly points. B retained ten after the reservation. A pin held the assignment. Shared pool copies did not expand capacity. Results: docs/tasks/checks/10.json.
 - **n10-publish Publish the correct board and only owned files**: adopted (2026-12-13 22:24, task 09, 2 min). The first result and board arrived together. A racing ref blocked release. Retry preserved the peer note and index. Lost acknowledgement produced one commit. Results: docs/tasks/checks/09.json.
 - **n09-context Reduce repeated reading**: adopted (2026-12-13 22:22, task 08, 0 min). All four layouts recovered the same fixture facts. Repeat board text was empty. Check 08 records UTF-8 bytes for board, procedure, output and retrieval in order. Results: docs/tasks/checks/08.json.
 - **n08-style Keep plain English and simple complete code**: adopted (2026-12-13 22:22, task 07, 0 min). The fixed key detected the omitted timeout, false success and missing source. Both callers survived the small extension. The cue returned with the revised goal. Results: docs/tasks/checks/07.json.
@@ -38,7 +39,7 @@ Queue: 1 ready, 0 taken, 4 waiting, 10 done. So far: 10 items, 12 min, token usa
 
 ## Next
 
-1. n11-route Select eligible models using remaining allowances
+1. n12-reviews Test two blind reviews of one revision
 
 ## Waiting on you
 
@@ -46,7 +47,6 @@ Queue: 1 ready, 0 taken, 4 waiting, 10 done. So far: 10 items, 12 min, token usa
 
 ## Waiting on other items
 
-- n12-reviews Test two blind reviews of one revision: waits on n11-route
 - n13-stock Prepare a reusable stock comparison: waits on n12-reviews
 - n14-integrate Rehearse the combined workflow: waits on n13-stock
 - n15-morning Hand over the evidence and decision: waits on n14-integrate
