@@ -17,7 +17,7 @@ Every item has a verified disposition. Reports/morning.md separates observed tes
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 13 waiting, 1 done. So far: 1 item, 1 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 12 waiting, 2 done. So far: 2 items, 1 min, token usage unmeasured.
 
 ## Now
 
@@ -25,11 +25,12 @@ Queue: 1 ready, 0 taken, 13 waiting, 1 done. So far: 1 item, 1 min, token usage 
 
 ## Done, newest first
 
+- **n02-meter Reconcile resumed usage**: adopted (2026-12-13 22:12, task 01, 0 min). Both counter patterns reconcile 34 unique requests to 1678689 reads. The reset final alone misses 647269. Results: docs/tasks/checks/01.json.
 - **n01-isolate Verify the private dev checkout**: measured (2026-12-13 22:11, task 00, 1 min). Both dev trees match. All 13 board checks passed in a disposable copy. Results: Reports/n01-isolate.md.
 
 ## Next
 
-1. n02-meter Reconcile resumed usage
+1. n03-grade Make the grader distinguish delivery from claims
 
 ## Waiting on you
 
@@ -37,7 +38,6 @@ Queue: 1 ready, 0 taken, 13 waiting, 1 done. So far: 1 item, 1 min, token usage 
 
 ## Waiting on other items
 
-- n03-grade Make the grader distinguish delivery from claims: waits on n02-meter
 - n04-arguments Preserve checks and waits: waits on n03-grade
 - n05-closure Bound closure and prove readiness: waits on n04-arguments
 - n06-ordinary Verify an ordinary change once: waits on n05-closure

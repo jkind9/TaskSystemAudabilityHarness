@@ -1,0 +1,24 @@
+{
+  "task": "01",
+  "item": "n02-meter",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-timeout=120000",
+    "study/meter.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "TAP version 13\n# Subtest: 27 continuous and 28 reset reconcile to 34 synthetic requests\nok 1 - 27 continuous and 28 reset reconcile to 34 synthetic requests\n  ---\n  duration_ms: 1.1197\n  type: 'test'\n  ...\n# Subtest: ambiguous boundary, conflicting repeat, unwitnessed tail and missing output block comparison\nok 2 - ambiguous boundary, conflicting repeat, unwitnessed tail and missing output block comparison\n  ---\n  duration_ms: 0.853\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 52.8467\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "study/meter.cjs",
+      "0f34d3cc81d36361175a6d9712303db4845164b73db06985345faf52af10514a"
+    ],
+    [
+      "study/meter.test.cjs",
+      "b28c71310dbe537056c061469d9966bd8cd7c90d181d9b815665eebb1da98eb3"
+    ]
+  ]
+}

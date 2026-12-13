@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a27174-790a-7123-9d0b-62652fc94ee5
+task: 01
 id: n02-meter
 title: Reconcile resumed usage
-status: queued
+status: done
 rank: 2
 waits_on: n01-isolate
 adopt_if: No missing or double-counted reads on known streams. Ambiguity blocks savings.
