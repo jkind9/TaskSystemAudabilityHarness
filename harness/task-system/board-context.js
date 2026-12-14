@@ -96,6 +96,12 @@ function recovery(taskRoot, session, current = facts(taskRoot)) {
   const required = lines.splice(0, 3);
   if (current.Cancelled.length && bytes(hold.join("; ")) > LINE - 24) required.push("Check cancellations in " + b + "/SESSION.md.");
   if (rule) required.push(bytes(rule) > LINE ? lookup : rule);
+  const latest = current["Owner steer"].at(-1);
+  if (latest) {
+    const seen = readCursor(taskRoot, session)?.facts;
+    const pending = seen && !seen["Owner steer"]?.includes(latest);
+    required.push(pending || bytes(latest) > LINE ? "Read " + b + "/queue/STEERS before acting." : "Latest owner request: " + latest);
+  }
   if (pause && bytes(pause) > LINE - 24) required.push("Read " + b + "/queue/STATE before acting.");
   const note = () => [...required, ...lines, detail].join("\n");
   while (lines.length && bytes(note()) > LIMIT) lines.pop();
