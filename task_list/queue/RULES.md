@@ -1,0 +1,8 @@
+- Only plan here. Leave this board paused. After approval and verified Release 120, prepare the working queue in the fresh clone and recheck all holds.
+- Work locally, in order, one item at a time. Keep the installed harness, old candidate, release, earlier boards, evidence and grades untouched.
+- No deployment, push, live campaign, billable call, real model launch or automatic selection without separate permission. Use invented data and simulated workers offline.
+- Keep one useful In plain English section under each title. State the problem, change and check. At closure include failures, limits, proof and the safe next step.
+- Start each change from fixed dev or its smallest proved prerequisite. Measure the original, one change and its regressions. Keep simple complete code and a separately removable commit.
+- Count only equivalent work. Hold the contract, effort, tools, inputs, tests, delivery, review depth and accessible proof fixed. Include all attempts and roles in cost.
+- Keep the controller and answer key outside the product. Use independent checks. Preserve raw outcomes, hashes, failed attempts, missing data and disagreement.
+- Stop for missed holds, unauthorized action, lost work, privacy leaks, false success, hidden failures or stale evidence. Never waive a check to save tokens.
