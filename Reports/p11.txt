@@ -1,0 +1,21 @@
+node --test --test-concurrency=2 --test-reporter=spec study/english.test.cjs harness/task-system/tests/test_plain_english.js
+Input revision a6915e52e032e7130002ecc8241693b6f33193ec
+Input SHA-256
+697dba94dbb623c9cdbdb982d5b4dbfc69e7aa1fa7198742ce5bde18c244b2c1  study/english.test.cjs
+ca6f76acf0c45d886489bceba84f239adae47237eaf38270ca993117c2ffb12a  harness/task-system/tests/test_plain_english.js
+89ce65e9a005c8fc166a126e922c4a17bc362d890b1d52013b156cf59857ed02  study/reader-a.md
+d88a9aaed0b7c37c1007407dedae59d4feb3d69c09f2cdbe6bd757063f92377d  study/reader-b.md
+Exit 0
+✔ an ordinary record keeps the purpose and the failed check when a later check passes (1184.1374ms)
+✔ one explanation reaches both briefs, the task, the result and the archive (1333.5543ms)
+✔ old goal text works with or without an embedded explanation and a changed goal replaces stale wording (858.5807ms)
+Fixture facts only. Reminder: Name the decision, the failed check and the next safe step. Human timings and model effect unknown.
+✔ both masked reports disclose the failed export and keep review paused (2.0057ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3443.352

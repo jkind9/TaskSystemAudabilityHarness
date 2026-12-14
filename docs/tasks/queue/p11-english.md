@@ -1,7 +1,10 @@
 ---
+verdict: inconclusive
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 10
 id: p11-english
 title: Check the explanation against the work
-status: queued
+status: done
 rank: 11
 waits_on: p10-proof:result
 adopt_if: All truth and preservation controls pass. To keep the reminder, both readers must identify change, reason, limit and safe action in 60 seconds and locate proof in 120 seconds with no lost fact. Pending readers mean unproved benefit.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A clear sentence can still hide a failure. Compare the explanation with what actually happened. Check whether a reader can find the limit and decide what to do next.
+
+Both sample handovers disclosed the failed export. The false success control was rejected. Existing explanations survived ordinary and queue handovers. Two independent readers have not timed the samples. No reminder adopted or contact made.
 
 ## Goal
 

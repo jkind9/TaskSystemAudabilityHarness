@@ -17,7 +17,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 15 waiting, 10 done. So far: 10 items, 19 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 14 waiting, 11 done. So far: 11 items, 20 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 15 waiting, 10 done. So far: 10 items, 19 min, token us
 
 ## Done, newest first
 
+- **p11-english Check the explanation against the work**: inconclusive (2026-12-14 10:28, task 10, 1 min). Both sample handovers disclosed the failed export. The false success control was rejected. Existing explanations survived ordinary and queue handovers. [Results](../../Reports/p11.txt).
 - **p10-proof Check that a test proves the delivered change**: measured (2026-12-14 10:26, task 09, 1 min). Both repairs passed in new checkouts. The planted defect failed, as did later edits. Verification did not rerun either successful proof. Keep the existing path. [Results](../../Reports/p10.txt).
 - **p09-callers Make the smallest change that preserves both callers**: measured (2026-12-14 10:25, task 08, 1 min). Checking the display alone missed both broken exports. Checking both callers found both. Removing the forwarding wrapper preserved all four input cases. [Results](../../Reports/p09.txt).
 - **p08-restore Recover the latest instruction after a restart**: adopted (2026-12-14 10:22, task 07, 1 min). Six interrupted reads restored all eight required fields after retry. Each unchanged repeat returned zero bytes. Stale information and a different actor blocked the simulated action. [Results](../../docs/tasks/checks/07.json).
@@ -51,8 +52,7 @@ Queue: 0 ready, 0 taken, 15 waiting, 10 done. So far: 10 items, 19 min, token us
 
 ## Waiting on other items
 
-- p11-english Check the explanation against the work: waits on p10-proof (needs a result: Reports/p10.txt is not committed yet)
-- p12-order Respect a pause when two checks change order: waits on p11-english (needs a result)
+- p12-order Respect a pause when two checks change order: waits on p11-english (needs a result: Reports/p11.txt is not committed yet)
 - p13-handoff Recover a committed result without duplicating it: waits on p12-order (needs a result)
 - p14-task Honor an explicit model choice on an ordinary task: waits on p13-handoff (needs a result)
 - p15-stage Keep the selected model through each queue stage: waits on p14-task (needs adopted)
@@ -62,7 +62,7 @@ Queue: 0 ready, 0 taken, 15 waiting, 10 done. So far: 10 items, 19 min, token us
 - p19-eligibility Exclude models without proof for the job: waits on p18-value (needs a result), p14-task (needs adopted)
 - p20-allowance Reserve shared allowances once and recover them safely: waits on p19-eligibility (needs adopted)
 - p21-routing Compare automatic choices with the fixed default: waits on p20-allowance (needs adopted)
-- p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result), p10-proof (needs a result: Reports/p10.txt is not committed yet), p11-english (needs a result), p12-order (needs a result), p13-handoff (needs a result)
+- p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result), p11-english (needs a result: Reports/p11.txt is not committed yet), p12-order (needs a result), p13-handoff (needs a result)
 - p23-audit Rehearse the independent comparison without starting clients: waits on p22-combine (needs adopted)
 
 ## Standing rules
