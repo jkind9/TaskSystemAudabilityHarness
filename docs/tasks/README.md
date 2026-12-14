@@ -5,7 +5,13 @@
 
 In progress: none.
 
-Finished, newest first (24 of 24 in done/):
+Finished, newest first (25 of 30 in done/):
+- [29](done/29_compare_stock_deployed_and_candidate_on_quick_and_.md) Compare stock, deployed and candidate on QUICK and check the viewer (2026-12-14 12:39)
+- [28](done/28_compare_the_implemented_candidate_with_qualified_d.md) Compare the implemented candidate with qualified dev (2026-12-14 12:23)
+- [27](done/27_route_tasks_and_stages_to_an_explicit_model.md) Route tasks and stages to an explicit model (2026-12-14 12:14)
+- [26](done/26_deliver_the_right_guidance_when_work_changes.md) Deliver the right guidance when work changes (2026-12-14 12:11)
+- [25](done/25_make_the_handover_explain_outcomes_and_limits.md) Make the handover explain outcomes and limits (2026-12-14 12:08)
+- [24](done/24_catch_false_success_and_show_the_decisive_check.md) Catch false success and show the decisive check (2026-12-14 12:06)
 - [23](done/23_compare_quick_checks_and_a_sample_of_the_full_suit.md) Compare quick checks and a sample of the full suite (2026-12-14 11:24)
 - [22](done/22_rehearse_the_independent_comparison_without_starti.md) Rehearse the independent comparison without starting clients (2026-12-14 10:56)
 - [21](done/21_remove_each_change_and_keep_the_smallest_useful_se.md) Remove each change and keep the smallest useful set (2026-12-14 10:53)
@@ -25,11 +31,6 @@ Finished, newest first (24 of 24 in done/):
 - [07](done/07_recover_the_latest_instruction_after_a_restart.md) Recover the latest instruction after a restart (2026-12-14 10:22)
 - [06](done/06_avoid_repeating_unchanged_board_text.md) Avoid repeating unchanged board text (2026-12-14 10:21)
 - [05](done/05_check_what_each_shorter_version_contributes.md) Check what each shorter version contributes (2026-12-14 10:19)
-- [04](done/04_load_just_the_procedure_a_task_needs.md) Load just the procedure a task needs (2026-12-14 10:18)
-- [03](done/03_shorten_tool_output_and_keep_the_full_result_avail.md) Shorten tool output and keep the full result available (2026-12-14 10:16)
-- [02](done/02_check_the_grader_against_known_answers.md) Check the grader against known answers (2026-12-14 10:11)
-- [01](done/01_check_token_accounting_across_interruptions.md) Check token accounting across interruptions (2026-12-14 10:10)
-- [00](done/00_verify_the_qualified_base_and_swap_two_identical_c.md) Verify the qualified base and swap two identical copies (2026-12-14 10:09)
 
-Also on the board: 26 in queue/.
+Also on the board: 31 in queue/.
 <!-- task.js board: end -->
