@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 07
 id: p08-restore
 title: Recover the latest instruction after a restart
-status: queued
+status: done
 rank: 8
 waits_on: p07-reuse:result
 adopt_if: Every critical fact is restored or execution blocks pending retrieval. Zero wrong actions, lost rules or duplicated unchanged notices. Selective recovery costs fewer total bytes than full refresh.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A worker who resumes may act on an old request. Restore the latest correction, limits and unfinished work before allowing an action. Test a second interruption too.
+
+Six interrupted reads restored all eight required fields after retry. Each unchanged repeat returned zero bytes. Stale information and a different actor blocked the simulated action. The fixture controls its receiver. Host delivery and transport costs still need independent observation.
 
 ## Goal
 

@@ -1,0 +1,72 @@
+{
+  "task": "07",
+  "item": "p08-restore",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/recovery.test.cjs",
+    "harness/task-system/tests/test_board_context.js",
+    "harness/task-system/tests/test_queue_hold.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ a reader gets the state once, then only what the owner changed, once; others get nothing (1442.1541ms)\n✔ two workers each get a new steer once across separate resumptions (1452.8981ms)\n✔ a note that was not written is given again; the next one is not (664.8301ms)\n✔ change notes keep whole pending facts within 4,096 bytes and recovery keeps queue priority (4820.6502ms)\n✔ an eight-steer burst arrives whole in one note in the order the owner gave it (1350.7148ms)\n✔ a twenty-steer overflow stays pending and is delivered whole without repeats (2500.4346ms)\n✔ holds and a running-item cancellation precede a burst of steers (1454.3825ms)\n✔ long owner words retain their distinct endings and a clipped note names the full record (861.7753ms)\n✔ an unreadable board says to make no claim, once (668.1988ms)\n✔ a fresh worker checks live status when a hold is released after startup (744.5096ms)\n✔ queue help shows join, takeover, pause and release commands without creating a queue (376.3079ms)\n✔ injection off suppresses automatic queue text and preserves explicit commands and task notes (2469.7133ms)\n✔ the harness line comes on a session start and a session's first prompt, not on every prompt (667.6556ms)\n✔ critical facts return after compact, lost delivery, changed hold and cancellation (1688.5077ms)\n✔ advice, a proposed change and an old quotation give no claim or takeover rights (1500.3723ms)\n✔ a quoted comma in an owner reason does not introduce a phantom dependency (636.5322ms)\n✔ a fresh runner taking over the paused board can ask the owner and cannot claim pending work (1387.9156ms)\n✔ a deferred hold lets claimed work finish, survives restarts, and ends only on release (1972.1037ms)\n✔ an ordinary task still runs on a held board but cannot finish a pending queue item (1291.4282ms)\n✔ a pause can protect an empty plan before any items are added and release updates its page (721.5106ms)\n✔ a pause between finish validation and the implicit claim leaves the item and ledger untouched (846.9552ms)\n✔ a worker asking what comes next on hold still sees its own cancellation (1118.3673ms)\n✔ an interrupted begin can finish its recorded claim after a pause (1462.1387ms)\n{ full: 78124, partial: 22288, retries: 6, missingWithoutRefresh: 8 }\n✔ a fresh context must recover all restrictions, even an unchanged rule (2.0859ms)\n✔ a stale summary or a different actor cannot authorize the next step (0.1466ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 23371.9828\n",
+  "stderr": "",
+  "scope": [
+    "study/recovery.test.cjs",
+    "study/reuse.cjs",
+    "harness/task-system/board-context.js",
+    "harness/task-system/tests/test_board_context.js",
+    "harness/task-system/tests/test_queue_hold.js"
+  ],
+  "digest": "3487e9965c5e53cba15bd6ce2675aa2ef35867b865e55f542976c902db01f5db",
+  "inputs": [
+    [
+      "harness/task-system/board-context.js",
+      "bff744a714bc164020e93bda3f0f2361725447ee79d26d1bdb1ed0bdffd00a80"
+    ],
+    [
+      "harness/task-system/tests/test_board_context.js",
+      "491f591e782cc53ef1e849aef1f9671d61cb7b0df2ba3f66b0c137f60a17fe31"
+    ],
+    [
+      "harness/task-system/tests/test_queue_hold.js",
+      "f769e1d12cfffd9f143ccf6ec23ea769234fe30680514c03fdab573a861e4ff4"
+    ],
+    [
+      "study/recovery.test.cjs",
+      "bff5eebcd7d9093d66f2f8aaebde396dc8a732a3a6bedc8e9bd52b7e6f1ba2c5"
+    ],
+    [
+      "study/reuse.cjs",
+      "042edc43587307268232f245a1e66e16fc1a749b1c008f9202c6cd2694382687"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/task-system/board-context.js",
+      "3ea3c87989efbd412f7a120951f699d8deb4b4da"
+    ],
+    [
+      "harness/task-system/tests/test_board_context.js",
+      "504a260d5eee2675a51264448fb9701cee1091cd"
+    ],
+    [
+      "harness/task-system/tests/test_queue_hold.js",
+      "658743cabb5259d16ca0f9f4fe01a48a418b4135"
+    ],
+    [
+      "study/recovery.test.cjs",
+      "40912b2afcbb78a20560329ac49265e1071daa7d"
+    ],
+    [
+      "study/reuse.cjs",
+      "adb171bbf7a1c58c17a84cf52ee1446603597f5c"
+    ]
+  ],
+  "purpose": "Compare selective recovery with full refresh and no refresh on a common safe layout.\n\nAdopt if: Every critical fact is restored or execution blocks pending retrieval. Zero wrong actions, lost rules or duplicated unchanged notices. Selective recovery costs fewer total bytes than full refresh.",
+  "omissions": "The fixture controls its receiver. Host delivery and transport costs still need independent observation.",
+  "signal": null
+}
