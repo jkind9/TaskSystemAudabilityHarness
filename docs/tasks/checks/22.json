@@ -1,0 +1,108 @@
+{
+  "task": "22",
+  "item": "p23-audit",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/benchmark.test.cjs",
+    "study/meter.test.cjs",
+    "study/grade.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "8 pairs, 16 slots, 0 launches. Reserved identifiers only. Live costs and models unknown.\nTwo label orders. 16 identical controls per order. Broken export and interrupted handover rejected.\nThree scripted attempts, one success, 60 invented units per success. Missing meter gives unknown.\n✔ the schedule has eight unstarted pairs with reversed order in every client and mode (126.7326ms)\n✔ score identical copies and reject bad deliveries in a clean, separate reader (252.8452ms)\n✔ keep timeouts and interruptions in cost and withhold unknown usage (0.3307ms)\nwarning: in the working copy of 'proof', LF will be replaced by CRLF the next time Git touches it\n13 controls x 2 labels. Archived and alternative work accepted. 5/5 retained separate ratings 3 and 4.\n✔ fresh reader matches the sealed key in both label orders (292.8701ms)\n{\n  reset: false,\n  total: { read: 1678689, fresh: 68, write: 0, output: 34 },\n  duplicates: 1,\n  byRole: {\n    startup: 5,\n    retrieval: 5,\n    coding: 4,\n    testing: 4,\n    retry: 4,\n    review: 4,\n    recovery: 4,\n    closure: 4\n  }\n}\n{\n  reset: true,\n  total: { read: 1678689, fresh: 68, write: 0, output: 34 },\n  duplicates: 1,\n  byRole: {\n    startup: 5,\n    retrieval: 5,\n    coding: 4,\n    testing: 4,\n    retry: 4,\n    review: 4,\n    recovery: 4,\n    closure: 4\n  }\n}\n✔ both boundaries agree with an independent per-role count over all 34 requests (2.239ms)\n✔ unknown totals stay unknown even when the last whole segment vanishes (0.9678ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 432.758\n",
+  "stderr": "",
+  "scope": [
+    "study/benchmark.test.cjs",
+    "study/meter.test.cjs",
+    "study/grade.test.cjs",
+    "study/meter.cjs",
+    "study/grade.cjs",
+    "study/key.json",
+    "study/schedule.json",
+    "study/contracts.md",
+    "Reports/offline.md"
+  ],
+  "digest": "3dc20ced5ed63bf55757930d531c88694cf9d664a7a80312cdb47e94f28baa5a",
+  "inputs": [
+    [
+      "Reports/offline.md",
+      "70fb6ca7d5639fed1c5eb4986a683b47388dec4997c7c01d973dcfdc3a3e2f82"
+    ],
+    [
+      "study/benchmark.test.cjs",
+      "780f797826735d8609af4ac7dbd8ee3fd683cffa6cfba6da9425325740959ca9"
+    ],
+    [
+      "study/contracts.md",
+      "4dd2427d4d581ee587c82a2be30710a3eca0410dab09d7a8652f47f26945a0fc"
+    ],
+    [
+      "study/grade.cjs",
+      "736f6571c853193dcd7db39ceb64b4473d1f11767ab07606e0f0c6fd5a23c748"
+    ],
+    [
+      "study/grade.test.cjs",
+      "7951a93ddeaeeeeb38fd2e6c7967af774013fba2bb9e8f5a0c624a12e066246d"
+    ],
+    [
+      "study/key.json",
+      "3372fa3eabc8cd604cc8f4ae032af3771f956f915e8a7fe204c63e0d6c276d69"
+    ],
+    [
+      "study/meter.cjs",
+      "4124d5b6a3b5feb56a1201a6fb8b1df46668f95bd143bd70d1feb74b4344b056"
+    ],
+    [
+      "study/meter.test.cjs",
+      "87c0db4135c536b99e80b10aed519570a89f0b6ea4c2755f1da98c21089136f1"
+    ],
+    [
+      "study/schedule.json",
+      "ea6c1b8d19ff5fc6dae3dd27b2d2e1cae08d228c56281d2ed58a132c9357d64e"
+    ]
+  ],
+  "blobs": [
+    [
+      "Reports/offline.md",
+      "57549e292defdbc755a1310bcf5a081058a8b502"
+    ],
+    [
+      "study/benchmark.test.cjs",
+      "528715b81a0c969070995f8e6311cdb7b5bf83ef"
+    ],
+    [
+      "study/contracts.md",
+      "33cac849b5f6a36efa1ae1bbce36c1bb7d7850f0"
+    ],
+    [
+      "study/grade.cjs",
+      "4bc2956ccd1d66297c55945ab6a07d4e7090ab6e"
+    ],
+    [
+      "study/grade.test.cjs",
+      "297c44efe0c320ff7749ad6cbfe70534a9509606"
+    ],
+    [
+      "study/key.json",
+      "12868ca56ecf63bd26161375eade37398af8589a"
+    ],
+    [
+      "study/meter.cjs",
+      "4463afad9f8d2bb393ff59ff0db65793d8816d57"
+    ],
+    [
+      "study/meter.test.cjs",
+      "903621961f2f2afc829730721a076b4e9706f7b2"
+    ],
+    [
+      "study/schedule.json",
+      "e8a5235d460b2172be70d323c82676dfc09c103c"
+    ]
+  ],
+  "purpose": "Validate a blinded schedule, scoring and cost calculation on substitutes. Keep unseen families sealed.\n\nAdopt if: All decoys match the sealed key. Eight unique pairs remain unstarted. Zero label effect, family leakage, lost attempt or unflagged drift. No real launch. A separate evaluator and spend limit are required for live work.",
+  "omissions": "Offline rehearsal only. Unseen tasks, independent evaluation, deployment check, models, actual cost and live permission remain outstanding.",
+  "signal": null
+}

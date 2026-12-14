@@ -5,6 +5,10 @@
 
 14 December 2026. Reduce tokens for equivalent verified work on Codex and Claude. Improve ordinary coding and queue results separately. Keep plain English and prove every claim.
 
+## In plain English
+
+We can test the repaired version before installation. Check the result, delivery and proof first. Compare tokens only when both versions do the whole job. Keep the current version if the evidence is incomplete.
+
 ## Session target
 
 Run the approved offline programme in order from qualified Release 120 product 88db08d. The owner approved this base before deployment. The release hold, main and live comparisons remain separate. Check deployment against this base before any live trial.
@@ -13,11 +17,21 @@ Run the approved offline programme in order from qualified Release 120 product 8
 
 Compare identical copies, then change one thing at a time. Retain only independently checked improvements with no weaker evidence. Report costs, failed controls and remaining uncertainty. Stop before the separately authorized live screen.
 
+## How an independent comparison would decide
+
+**No live work is approved.** The proposed screen uses eight pairs across two clients and two modes. Sixteen serial attempts at five minutes allow 80 worker-minutes, plus up to two controller hours before grading. No stock arm, retries, automatic routing or added reviewers. Stop on a safety, meter or budget failure. Require eight usable pairs, zero essential losses and at least one targeted gain.
+
+**Confirmation starts with a power calculation.** Twelve unseen families per client and mode, three repeats and two versions give 288 attempts or 24 worker-hours at the same limit. Reserve at least a third of families untouched. The final size depends on pilot variation. Both prices remain unknown until model versions, rates, allowances and a hard cap are agreed. Separate trials must establish real routing and review value.
+
+**Quality comes first.** Use 10,000 paired resamples of whole families, equal family weights, repeats together and simultaneous one-sided bounds at 5% total error. In each client and mode require lower bounds above −3 percentage points for correctness, delivery and independent reconstruction. Delivery or reconstruction must gain at least 5 points with a positive lower bound. The other must show no observed loss. Require at least 90% blind agreement on key facts before adjudication and zero material disputes left open. Both readers must find the change, reason, main limit and safe action in 60 seconds and proof in 120 seconds.
+
+**Only count savings on equivalent successes.** Require the same contract revision, work, preservation, depth of checks, delivery and accessible evidence. Require comparable complete meters on at least 80% of jointly delivered pairs with every family represented. Count fresh input, cache reads, cache writes and output once by provider convention. Require a geometric mean candidate-to-dev token ratio at most 0.90 with upper bound below 1. Total cost per success including all failed, interrupted and repeated work must not rise. If missing data could reverse the decision, report unknown savings. The overnight byte counts cannot establish token or price savings.
+
 <!-- task.js plan: end -->
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 3 waiting, 22 done. So far: 22 items, 36 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 2 waiting, 23 done. So far: 23 items, 39 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +43,7 @@ Queue: 0 ready, 0 taken, 3 waiting, 22 done. So far: 22 items, 36 min, token usa
 
 ## Done, newest first
 
+- **p23-audit Rehearse the independent comparison without starting clients**: adopted (2026-12-14 10:56, task 22, 3 min). Eight pairs remain unstarted. The clean grader matched both label orders and rejected a broken export and an interrupted delivery. Grader drift and a missing meter were detected. [Results](../../docs/tasks/checks/22.json).
 - **p22-combine Remove each change and keep the smallest useful set**: adopted (2026-12-14 10:53, task 21, 5 min). Removing the optional reader restored 4,556 bytes from 320 in both orders with the same proof. Both versions passed 417 checks and 21 validations. All 37 study checks passed. [Results](../../Reports/p22.md).
 - **p21-routing Compare automatic choices with the fixed default**: measured (2026-12-14 10:47, task 20, 1 min). On three synthetic arrivals the fixed default completed one job, qualified and allowance policies two, and comparable price three. All respected the pin. [Results](../../Reports/p21.txt).
 - **p20-allowance Reserve shared allowances once and recover them safely**: adopted (2026-12-14 10:46, task 19, 1 min). One shared account reserved both windows together. A second oversized request waited. Retrying settlement charged once. Stale, future and conflicting readings held. [Results](../../docs/tasks/checks/19.json).
@@ -63,7 +78,7 @@ Queue: 0 ready, 0 taken, 3 waiting, 22 done. So far: 22 items, 36 min, token usa
 
 ## Waiting on other items
 
-- p23-audit Rehearse the independent comparison without starting clients: waits on p22-combine (needs adopted: Reports/p22.md is not committed yet)
+- nothing
 
 ## Standing rules
 

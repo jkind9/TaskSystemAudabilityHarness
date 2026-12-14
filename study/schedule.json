@@ -1,0 +1,38 @@
+{
+  "scope": "offline rehearsal",
+  "approved": false,
+  "launched": [],
+  "products": {
+    "dev": ["88db08d860fbde9c946de42a47d8099229121fcf", "c7b2115cccfac037ed356150279a97385659296e"],
+    "trial": ["bea03393c745335a1a7f51b038599cbaa253ff69", "2545a64fe06c4ab92636d5b83978b5501272250e"]
+  },
+  "controller": {
+    "node": "v22.23.5",
+    "git": "git version 2.56.1.windows.1",
+    "source": "65095a4ee8ab7468a7be918cfcb25680ed26672c",
+    "sha256": {
+      "contracts.md": "4dd2427d4d581ee587c82a2be30710a3eca0410dab09d7a8652f47f26945a0fc",
+      "grade.cjs": "736f6571c853193dcd7db39ceb64b4473d1f11767ab07606e0f0c6fd5a23c748",
+      "key.json": "3372fa3eabc8cd604cc8f4ae032af3771f956f915e8a7fe204c63e0d6c276d69",
+      "meter.cjs": "4124d5b6a3b5feb56a1201a6fb8b1df46668f95bd143bd70d1feb74b4344b056"
+    }
+  },
+  "limits": {
+    "parallel": 1, "secondsPerAttempt": 300, "retries": 0, "controllerMinutes": 120,
+    "routing": false, "extraReviews": false, "spendCap": null
+  },
+  "clientBuilds": null, "models": null, "effort": null, "toolPermissions": null,
+  "dataApproval": null, "independentEvaluator": null, "rates": null, "allowances": null,
+  "unseenSlots": ["H1", "H2"],
+  "columns": ["pair", "client", "mode", "developmentFamily", "first", "second"],
+  "pairs": [
+    ["01", "Codex", "ordinary", "D1", "dev",   "trial"],
+    ["02", "Codex", "ordinary", "D2", "trial", "dev"],
+    ["03", "Codex", "queue",    "D3", "dev",   "trial"],
+    ["04", "Codex", "queue",    "D4", "trial", "dev"],
+    ["05", "Claude", "ordinary", "D2", "dev",   "trial"],
+    ["06", "Claude", "ordinary", "D1", "trial", "dev"],
+    ["07", "Claude", "queue",    "D4", "dev",   "trial"],
+    ["08", "Claude", "queue",    "D3", "trial", "dev"]
+  ]
+}
