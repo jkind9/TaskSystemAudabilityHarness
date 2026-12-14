@@ -24,6 +24,8 @@ Example for a review that starts too soon. "Reviewers can miss the second result
 
     node "$HOME/.claude/task-system/task.js" files add b.py
 
+For an ordinary task that needs repeatable evidence, list the source and check script under files. Use `finish --summary "<finding>" --left "<what the check leaves out>" --run node check.cjs` once. The trusted script prints a nonempty JSON array of comparisons, each with claim, actual and expected. Keep private data out of its output. Commit the named evidence, record and inputs together. A reader can run `finish --verify <id>` to compare them with the current commit without running the script again. This covers declared inputs only.
+
 A separate request the user makes mid-task, such as a chore or a fix to earlier work, is a new piece of work. Finish your record first, with what is left in `--left`, then begin one for the request. Use `begin`, `finish` and `adopt` to keep the record list at the top of `task_list/README.md` current.
 
 A record belongs to the session that began it. A session can hold one ordinary task and a separate record for each queue item started with `begin --from <item>`. With several open records, use `finish --item <item>` for a queue item or `finish --task <id>` for a task record. Use `files add <path> --task <id>` to widen one record's scope. Leave another session's records to that session. If `begin` says another session's open task lists one of your files, ask the user which goes first.

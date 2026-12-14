@@ -17,7 +17,7 @@ Verify the installed files against fixed dev. Check main after owner review. Sav
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 5 waiting, 5 done. So far: 5 items, 10 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 4 waiting, 6 done. So far: 6 items, 12 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 0 ready, 0 taken, 5 waiting, 5 done. So far: 5 items, 10 min, token usage
 
 ## Done, newest first
 
+- **r06-proof Tie ordinary checks to the files people receive**: adopted (2026-12-14 09:29, task 05, 2 min). A broken export lost zero even though the screen worked. Two repairs preserved both values. Empty results, a false comparison and a later edit failed verification. Results: docs/tasks/checks/05.json.
 - **r05-closure Start only when ready and bound slow checks**: adopted (2026-12-14 09:27, task 04, 2 min). The worker sees the start only after its files are recorded. A stalled analyzer and its child both exited. A retry used the published result once. Results: docs/tasks/checks/04.json.
 - **r04-recovery Restore standing rules and respect who may act**: adopted (2026-12-14 09:24, task 03, 3 min). One race test first tried to claim without a runner. It now uses its assigned runner. Recovery restores rules and cancellations, and advice alone cannot claim a job. Results: docs/tasks/checks/03.json.
 - **r03-english Restore In plain English on tasks and queue items**: adopted (2026-12-14 09:20, task 02, 3 min). Both records now keep the explanation, finding and limit. The first run passed 56 of 57. Removing repeated placeholders restored the short record. Results: docs/tasks/checks/02.json.
@@ -41,8 +42,7 @@ Queue: 0 ready, 0 taken, 5 waiting, 5 done. So far: 5 items, 10 min, token usage
 
 ## Waiting on other items
 
-- r06-proof Tie ordinary checks to the files people receive: waits on r05-closure (needs adopted: docs/tasks/checks/04.json is not committed yet)
-- r07-handoff Check what the next worker can actually use: waits on r06-proof (needs adopted)
+- r07-handoff Check what the next worker can actually use: waits on r06-proof (needs adopted: docs/tasks/checks/05.json is not committed yet)
 - r08-qualify Test the complete release and prepare rollback: waits on r07-handoff (needs adopted)
 - r09-deploy Deploy verified dev and check the installed harness: waits on r08-qualify (needs adopted)
 

@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273d4-21e6-7312-8801-9d140959a32e
+task: 05
 id: r06-proof
 title: Tie ordinary checks to the files people receive
-status: queued
+status: done
 rank: 6
 waits_on: r05-closure:adopted
 adopt_if: A meaningful passing check runs once. Wrong, missing and stale evidence cannot count as current. Simple tasks keep their existing path.

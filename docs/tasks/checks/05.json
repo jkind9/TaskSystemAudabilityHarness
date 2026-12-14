@@ -1,0 +1,38 @@
+{
+  "task": "05",
+  "item": "r06-proof",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=4",
+    "--test-reporter=spec",
+    "harness/task-system/tests/test_verified_check.js",
+    "harness/task-system/tests/test_lean_flow.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ begin writes goal, plan and files in one call and makes the task active (339.3502ms)\n✔ begin refuses while another task is open, and needs --files (675.7863ms)\n✔ a lean option that lacks its value leaves the board alone (268.0673ms)\n✔ task records preserve dollar signs and template markers in arguments (726.2091ms)\n✔ finish compares with the checkout at begin: a commit during the task counts, an earlier change does not (1084.769ms)\n✔ finish: moving a block into a new module passes; copying it from an untouched file is refused (1841.4291ms)\n✔ begin and finish keep the record list on task_list/README.md current (635.9186ms)\n✔ a hand-written board page keeps its text and line endings; the list goes under the first heading, once (777.609ms)\n✔ a record git ignores is neither listed nor counted on the board page (769.865ms)\n✔ the list: open records with their session, finished newest first by journal time and capped at 25, other folders counted (57.9324ms)\n✔ finish records the check, the numbers and what is left, then moves the task to done/ (995.5537ms)\n✔ the next begin shows what the last finished task left over (786.3308ms)\n✔ finish refuses a new duplicate block and leaves the task open (911.2269ms)\n✔ finish refuses a touched code file over 800 lines (978.2704ms)\n✔ finish applies the size gate limit to Svelte files (599.2493ms)\n✔ a file already over 800 lines may be touched without growing; finish reports it and passes (1081.701ms)\n✔ help shows the lean syntax itself, so nobody has to read lean.js (209.44ms)\n✔ files add puts new paths under the open task, once each (413.6087ms)\n✔ files add needs an open task and a path (559.3208ms)\n✔ core/AGENTS.md names one way to widen a task, and only commands task.js has (0.6919ms)\n✔ help names files add (226.1608ms)\n✔ finish refuses a check that did not run, once, naming the command to use (2883.761ms)\n✔ finish accepts a check that ran, or a plain statement that no test exists (1867.1712ms)\n✔ finish records the minutes since begin and the Claude tokens used in that time (1014.3573ms)\n✔ finish says plainly when no Claude tokens were found (629.2171ms)\n✔ finish needs --checked and an open task (476.7309ms)\n✔ next names the first ready item with the commands that run it, and says why the others wait (734.7528ms)\n✔ begin --from takes the item; finish needs a verdict, then writes the row from the results file (1838.1315ms)\n✔ a queue item keeps the measures finish takes: cost, refusals, changes, checks and structure (1423.8454ms)\n✔ a failed run closes without a results file, and an empty queue says to stop (1593.3966ms)\n✔ next --brief carries the rules and the results it builds on; the session page follows every change (1357.2856ms)\n✔ next lists the other ready items, and next <id> names one, so a session can pass over the first (808.8583ms)\n✔ a proposal waits until the queue session accepts it with rank or rejects it with skip; rank moves items (1293.1474ms)\n✔ with nothing ready, next says proposals wait instead of saying stop (648.8864ms)\n✔ a verdict on a task begun without --from is refused on a queue board; --item ties it to its item (1037.5638ms)\n✔ repeated options preserve checks in order and reject conflicting goals before begin (846.0234ms)\n✔ repeated options wait for both results after A (2423.4153ms)\n✔ repeated options wait for both results after B (2458.4725ms)\n✔ finish help gives the first-pass command without opening a board (298.1605ms)\n✔ one passing execution closes the repaired item and its committed evidence releases the reader (5054.295ms)\n✔ a peer edit after the successful process exits invalidates the observed input (906.0091ms)\n✔ a check that changes a claimed input or runs after cancellation cannot close an item (1197.9474ms)\n✔ interrupted publication recovers the original output without a second execution (1673.5591ms)\n✔ an ignored verified receipt still needs a commit before handoff (1661.4027ms)\n✔ ordinary run rejects empty proof and a broken caller, then checks the delivered revision (1947.3123ms)\n✔ ordinary run rejects a discrepancy even when the process exits zero (708.7594ms)\n✔ the finished record and both caller results travel across Windows line endings (2167.8222ms)\n✔ missing inputs or an unlisted proof script cannot certify ordinary work (1339.5948ms)\nℹ tests 48\nℹ suites 0\nℹ pass 48\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37345.4605\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "harness/core/AGENTS.md",
+      "ae4039ad9fea03d1573998a7b61e9ed0b216cdbaa1aced8d9bace73421d44218"
+    ],
+    [
+      "harness/task-system/lean.js",
+      "0148bbf50e02842274278ed3df060ba8a9cd3d0545d9c205039c2aa5c0a9f52c"
+    ],
+    [
+      "harness/task-system/tests/test_lean_flow.js",
+      "5db5d23297df7058f33ab5a86c61de866971945aedb7dbd11184eb3feb8caff3"
+    ],
+    [
+      "harness/task-system/tests/test_verified_check.js",
+      "1f43fa99685d2d13fd71435105f44a76fbb977be4f953872dec1be2b2386bb04"
+    ],
+    [
+      "harness/task-system/verified-check.js",
+      "b3d4f023edbedc09af67c547925272e4be7ed6894957caa6640ba040c65c2f34"
+    ]
+  ]
+}

@@ -223,7 +223,7 @@ function finish(a, { root, taskRoot }) {
   // Journaled so `task.js report` can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
   if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");
-  const saveCheck = verifier && verifier.runCheck(root, t, a.run, process.cwd(), earlier?.result);
+  const saveCheck = verifier && verifier.runCheck(root, t, a.run, process.cwd(), earlier?.result, a.left);
   const files = c.git ? c.files.map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)").join("\n") || "- none changed" : "- not listed: " + c.reason;
   const checkedBody = checkedLines(shown, c);
   const spent = cost(taskRoot, t.id);
@@ -236,6 +236,11 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
     queue.checkVerdict(a, t.text, taskRoot, t.id, !earlier);
     if (!earlier && queue.rows(taskRoot).some(r => r.task === t.id)) die("A concurrent finish recorded this task. Retry to recover its evidence.");
     a.verified = saveCheck(a.result);
+    if (itemId === null) {
+      const evidence = path.relative(root, a.result).replace(/\\/g, '/');
+      const sha = require('node:crypto').createHash('sha256').update(readText(a.result)).digest('hex');
+      checkedBody.push('- Evidence: ' + evidence + ' sha256 ' + sha);
+    }
   }
   const dest = path.join(taskRoot, "done", t.file);
   // A crash after publishing the row can leave both records. Keep the meter that produced that row.
@@ -387,7 +392,8 @@ function run(cmd, argv, board) {
     if (argv.length !== 1) die("usage: task.js queue flow");
     return say(require("./queue-flow.js").write(board));
   }
-  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nCoding item: task.js finish --item <id> --verdict adopted --run <program> [args]\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
+  if (cmd === "finish" && argv.length === 2 && argv[0] === "--verify") return say(require("./verified-check.js").verifyTask(board, argv[1]));
+  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nOrdinary proof: task.js finish --run node check.cjs (print a nonempty JSON array of claim, actual and expected). After committing, task.js finish --verify <id> checks delivery.\nCoding item: task.js finish --item <id> --verdict adopted --run <program> [args]\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();
   if (!context.enabled) return command(cmd, a, board);

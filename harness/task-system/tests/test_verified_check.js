@@ -114,3 +114,99 @@ test('an ignored verified receipt still needs a commit before handoff', t => {
   ok(git(root, 'commit', '-qm', 'verified receipt'));
   assert.match(ok(as(root, 'R', 'next')), /^Next: reader/m);
 });
+
+test('ordinary run rejects empty proof and a broken caller, then checks the delivered revision', t => {
+  const root = repo(t), file = name => path.join(root, name);
+  const run = () => as(root, 'W', 'finish', '--left', 'Only two callers', '--run', 'node', 'proof.cjs');
+  ok(as(root, 'W', 'begin', 'Keep zero', '--files', 'helper.cjs,proof.cjs', '--goal', 'Default missing counts and preserve zero.'));
+  const helper = expression => fs.writeFileSync(file('helper.cjs'), 'module.exports = n => ' + expression);
+  helper('n || 1');
+  fs.writeFileSync(file('proof.cjs'), 'console.log("[]")');
+  assert.match(run().stderr, /assertion/);
+  fs.writeFileSync(file('proof.cjs'), `
+    const count = require('./helper.cjs');
+    const screen = () => String(count(undefined));
+    const exportRow = () => [count(0)];
+    require('fs').appendFileSync('calls.log', 'x');
+    const rows = [
+      {claim:'screen defaults', actual:screen(), expected:'1'},
+      {claim:'export preserves zero', actual:exportRow(), expected:[0]},
+    ];
+    console.log(JSON.stringify(rows));
+    if (rows[1].actual[0] !== 0) process.exitCode = 3;
+  `);
+  assert.match(run().stderr, /exit 3/);
+  helper('n ?? 1');
+  const closed = ok(run());
+  assert.match(closed, /checks[\\/]00.json/);
+  assert.equal(fs.readFileSync(file('calls.log'),'utf8'), 'xx');
+  const dir = file('task_list/checks'), names = fs.readdirSync(dir);
+  const attempts = names.map(name => JSON.parse(fs.readFileSync(path.join(dir,name))));
+  assert.equal(attempts.length, 3);
+  assert.ok(attempts.some(r => r.exit === 3 && r.stdout.includes('export preserves zero')));
+  const proof = 'task_list/checks/00.json';
+  const data = JSON.parse(fs.readFileSync(file(proof)));
+  assert.match(data.purpose, /preserve zero/);
+  assert.equal(data.assertions.length, 2);
+  assert.equal(data.omissions, 'Only two callers');
+  const { delivered } = require('../verified-check.js');
+  const sha = createHash('sha256').update(fs.readFileSync(file(proof))).digest('hex');
+  assert.equal(delivered(root,proof,sha), false);
+  ok(git(root,'add','helper.cjs','proof.cjs',proof));
+  ok(git(root,'commit','-qm','sound alternative'));
+  assert.equal(delivered(root,proof,sha), true);
+  helper('n || 1');
+  assert.equal(delivered(root,proof,sha), false);
+  ok(git(root,'commit','-qam','stale proof'));
+  assert.equal(delivered(root,proof,sha), false);
+});
+
+test('ordinary run rejects a discrepancy even when the process exits zero', t => {
+  const root = repo(t);
+  ok(as(root,'W','begin','Check value','--files','a.py,check.cjs'));
+  fs.writeFileSync(path.join(root,'check.cjs'), 'console.log(JSON.stringify([{claim:"value",actual:1,expected:2}]))');
+  const result = as(root,'W','finish','--run','node','check.cjs');
+  assert.match(result.stderr,/assertion/);
+});
+
+test('the finished record and both caller results travel across Windows line endings', t => {
+  const root = repo(t);
+  const write = (name, body) => fs.writeFileSync(path.join(root, name), body + '\r\n');
+  ok(git(root, 'config', 'core.autocrlf', 'true'));
+  write('value.cjs', 'module.exports = x => x === undefined ? 1 : x;');
+  write('proof.cjs', [
+    "const f = require('./value.cjs');",
+    "console.log(JSON.stringify([{claim:'screen',actual:f(),expected:1},{claim:'export',actual:f(0),expected:0}]));",
+  ].join('\r\n'));
+  ok(as(root, 'W', 'begin', 'Compare', '--files', 'value.cjs,proof.cjs'));
+  const verify = dir => as(dir, 'new-reader', 'finish', '--verify', '00');
+  const proof = 'task_list/checks/00.json';
+  ok(as(root, 'W', 'finish', '--run', 'node', 'proof.cjs'));
+  assert.notEqual(verify(root).status, 0);
+  ok(git(root, 'add', '--', 'value.cjs', 'proof.cjs', proof, 'task_list/done'));
+  ok(git(root, 'commit', '-qm', 'deliver proof'));
+  assert.match(ok(verify(root)), /matches/);
+  const clone = path.join(root, 'reader');
+  ok(git(root, '-c', 'core.autocrlf=false', 'clone', '-q', '--local', root, clone));
+  ok(verify(clone));
+  fs.writeFileSync(path.join(clone, proof), '{}');
+  assert.notEqual(verify(clone).status, 0);
+  fs.unlinkSync(path.join(clone, proof));
+  assert.notEqual(verify(clone).status, 0);
+  write('value.cjs', 'module.exports = x => x || 1;');
+  assert.notEqual(verify(root).status, 0);
+  ok(git(root, 'commit', '-qam', 'later change'));
+  assert.notEqual(verify(root).status, 0);
+});
+
+test('missing inputs or an unlisted proof script cannot certify ordinary work', t => {
+  const root = repo(t);
+  ok(as(root, 'W', 'begin', 'Check caller', '--files', 'a.py,missing.js'));
+  fs.writeFileSync(path.join(root, 'proof.cjs'), 'console.log("[{}]")');
+  const finish = () => as(root, 'W', 'finish', '--run', 'node', 'proof.cjs');
+  assert.match(finish().stderr, /missing.js/);
+  fs.writeFileSync(path.join(root, 'missing.js'), 'exports.count = 0');
+  assert.match(finish().stderr, /script/);
+  ok(as(root, 'W', 'files', 'add', 'proof.cjs'));
+  assert.match(finish().stderr, /assertion/);
+});
