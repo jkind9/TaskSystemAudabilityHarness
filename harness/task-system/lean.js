@@ -34,9 +34,9 @@ const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
-const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief", "--compact", "--model"],
-  queue: ["--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
-const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
+const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
+  queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
+const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -356,6 +356,7 @@ function adopt(a, { taskRoot }) {
     say("Task " + t.id + " already belongs to this session.");
     return Boolean(item);
   }
+  if (item && was && (a.ended !== was || !a["owner-confirmed"])) die("Only after the owner confirms this session ended, use adopt " + t.id + " --ended " + was + " --owner-confirmed. Nothing was changed.");
   const held = openIn(taskRoot, session).find(o => o.id !== t.id && field(o.text, "item").toLowerCase() === item.toLowerCase());
   if (held) die("Task " + held.id + " is open in this session. Finish it first. Nothing was changed.");
   const stamped = was || /^session:/m.test(text) ? text.replace(/^session:.*$/m, "session: " + session) : text.replace(/^status:.*$/m, "$&\nsession: " + session);

@@ -22,6 +22,7 @@ function fixture(t, script) {
   fs.writeFileSync(path.join(root, 'verify.cjs'), script);
   ok(as(root, 'OWNER', 'queue', 'add', 'Repair', '--id', 'repair'));
   ok(as(root, 'OWNER', 'queue', 'add', 'Read the result', '--id', 'reader', '--waits-on', 'repair:adopted'));
+  ok(as(root, 'W', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'W', 'begin', '--from', 'repair', '--files', 'a.py,verify.cjs'));
   return root;
 }

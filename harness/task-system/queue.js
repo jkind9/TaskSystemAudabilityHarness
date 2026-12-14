@@ -34,7 +34,7 @@ const pageStore = require("./session-page.js");
 const { stateFile, readHold, setHold, holdChangedBy, whileRunning } = require("./queue-hold.js");
 const { goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
 const { itemFiles, archiveClosed, archivePlans, archiveNote } = require("./queue-archive.js");
-const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
+const { requireRunner, STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
 const route = require("./queue-routing.js");
@@ -46,6 +46,7 @@ const codingCheck = id => "For a coding fix, run its first full check with task.
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
 const steerFile = taskRoot => path.join(queueDir(taskRoot), "STEERS");
+const waitsOf = text => (text.match(/(?:[^",]|"[^"]*")+/g) || []).map(s => s.trim()).filter(Boolean);
 const ownerWait = /^owner(?:\s*:\s*|\s+|$)/i;
 /** The board folder as named from the repository top (locate.js finds task_list/ or docs/tasks/). */
 const boardName = taskRoot => (/[\\/]docs[\\/]tasks$/.test(taskRoot) ? "docs/tasks" : "task_list");
@@ -62,7 +63,7 @@ function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
 function items(taskRoot) {
   const hold = readHold(taskRoot);
   return itemFiles(taskRoot).map(({ file, text, archived }) => {
-    const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
+    const waits = waitsOf(field(text, "waits_on"));
     const deps = waits.filter(w => !ownerWait.test(w)).map(w => w.split(":").map(s => s.trim()));
     return {
       id: field(text, "id") || path.basename(file, ".md"), path: file, text, title: field(text, "title"), hold, archived,
@@ -201,8 +202,8 @@ function add(a, { taskRoot }) {
   if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--proposed]');
   if (!/^[0-9A-Za-z][0-9A-Za-z._-]*$/.test(a.id)) die("--id may hold letters, digits, dots, dashes and underscores only.");
   if (find(taskRoot, a.id)) die("item " + a.id + " is already in the queue. Nothing was changed.");
-  const waits = String(a["waits-on"] || "").split(",").map(s => s.trim());
-  if (a["waits-on"] !== undefined && (!a["waits-on"].trim() || a._.length > 2 || waits.some(w => /^owner\s*:?\s*$/i.test(w)))) die('Give the reason and quote the complete argument, for example --waits-on "owner: confirm the dataset".');
+  const waits = waitsOf(a["waits-on"] || "");
+  if (a["waits-on"] !== undefined && (!waits.length || (a["waits-on"].match(/"/g) || []).length % 2 || a._.length > 2 || waits.some(w => /^owner\s*:?\s*$/i.test(w)))) die('Give the reason and quote the complete argument, for example --waits-on "owner: confirm the dataset".');
   const odd = waits.filter(w => w && !ownerWait.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
   if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
   const active = items(taskRoot).filter(i => !i.archived);
@@ -214,7 +215,7 @@ function add(a, { taskRoot }) {
   fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), recordDirection("---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## In plain English\n\n" + english + "\n\n## Goal\n\n" + goal + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", a.steer, "Queued " + a.id), { flag: "wx" });
   // The session that builds the queue runs it, so only it decides proposals (a research session
   // could accept another's proposal while the queue was being planned).
-  if (!a.proposed) joinLane(taskRoot);
+  if (!a.proposed && !lanes(taskRoot).length) joinLane(taskRoot);
   writePage(taskRoot);
   say(a.proposed ? "Proposed " + a.id + ": " + title + ". It runs only once the queue session accepts it (task.js queue rank " + a.id + " <n>); it may reject it (task.js queue skip)."
     : "Queued " + a.id + " at rank " + rank + ": " + title);
@@ -259,7 +260,7 @@ function rank(a, { taskRoot }) {
     if (!["queued", "proposed"].includes(field(text, "status"))) die("item " + item.id + " is " + field(text, "status") + ", so it cannot be ranked. Nothing was changed.");
     const update = { status: "queued", rank: n, changed_by: sessionId() || "unknown" };
     if (remove) {
-      const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
+      const waits = waitsOf(field(text, "waits_on"));
       if (!waits.includes(remove)) die("Item " + item.id + " has no wait named " + JSON.stringify(remove) + ". Current waits: " + waits.join(", "));
       update.waits_on = waits.filter(w => w !== remove).join(", ");
     }
@@ -541,9 +542,10 @@ function itemToTake(taskRoot, id, model) {
   if (why) die("item " + item.id + " cannot start: " + why + ". Run task.js next to see what is ready. Nothing was changed.");
   const stop = cannotStart(taskRoot, all);
   if (stop) die(stop + "\nNothing was changed.");
+  requireRunner(taskRoot, item);
   return { ...item, goal: section(item.text, "Goal"), plan: section(item.text, "Plan") };
 }
-/** Marks the item taken by the task, and this session's lane as running the queue. Returns why not
+/** Marks the item taken by the task. Returns why not
  *  when the item changed after begin read it (skipped meanwhile): begin then removes its record and claim. */
 function take(item, taskId, taskRoot) {
   let why = "";
@@ -552,7 +554,6 @@ function take(item, taskId, taskRoot) {
     why = field(text, "status") + (field(text, "skipped_because") ? ": " + field(text, "skipped_because") : "");
     return null;
   });
-  if (!why) joinLane(taskRoot);
   writePage(taskRoot);
   return why;
 }
@@ -697,7 +698,7 @@ const USAGE = [
   '        task.js queue skip <id> "<why>"',
   '        task.js queue rank <id> <n> [--remove-wait "<one complete wait entry>"] [--steer "<owner words>"]',
   '        task.js queue steer "<the owner\'s words>" --change "<what you changed>"',
-  '        task.js queue lane [--replace <ended lane>] [--mode interactive|unattended]',
+  '        task.js queue lane [--replace <ended lane>] [--owner-confirmed] [--mode interactive|unattended]',
   '        task.js queue leave    (this session stops running the queue)',
   '        task.js queue pause [reason]',
   '        task.js queue release',
@@ -757,6 +758,10 @@ function lane(a, { taskRoot }) {
   if (!laneId()) die("this shell has no session id and no HARNESS_LANE, so there is no lane to add. Nothing was changed.");
   if (a.mode && (!sessionId() || !["interactive", "unattended"].includes(a.mode))) die("--mode interactive or unattended needs a named session.");
   if (a.replace && !lanes(taskRoot).includes(a.replace)) die("no lane " + a.replace + " in " + boardName(taskRoot) + "/queue/LANE (" + (lanes(taskRoot).join(", ") || "empty") + "). Nothing was changed.");
+  const runners = lanes(taskRoot);
+  if ((a.replace || (runners.length && !runners.includes(laneId()))) && !a["owner-confirmed"]) {
+    die("Only join or replace another runner with the owner?s agreement. Use queue lane --owner-confirmed after confirmation.");
+  }
   joinLane(taskRoot, laneId(), a.replace || "", a.mode);
   say("This session (lane " + laneId() + ") runs the queue.\nLanes: " + describeLanes(taskRoot) + ".");
   if (a.mode) say("Question mode: " + a.mode + ".");

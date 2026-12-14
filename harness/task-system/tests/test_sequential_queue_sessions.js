@@ -87,6 +87,7 @@ test('two sequential plans share one live page, keep old receipts and run new it
   assert.match(section(next, 'History'), /2 archived items[\s\S]*results\.jsonl/);
   assertSharedPage(root);
 
+  ok(as(root, 'second', 'queue', 'lane', '--owner-confirmed'));
   finishStage(root, 'second', 'Z-FIRST', 16, 'Validated at 16.');
   assert.match(task(root, 'second', 'next'), /^Next: A-LATER /);
   finishStage(root, 'second', 'A-LATER', 17, 'Repeated at 17.');

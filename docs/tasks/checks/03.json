@@ -1,0 +1,106 @@
+{
+  "task": "03",
+  "item": "r04-recovery",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=4",
+    "--test-reporter=spec",
+    "harness/task-system/tests/test_board_context.js",
+    "harness/task-system/tests/test_queue_hold.js",
+    "harness/task-system/tests/test_queue_claims.js",
+    "harness/task-system/tests/test_session_page_changes.js",
+    "harness/task-system/tests/test_fast_scenarios.js",
+    "harness/task-system/tests/test_followup_queue_reports.js",
+    "harness/task-system/tests/test_live_queue_regressions.js",
+    "harness/task-system/tests/test_queue_integrity.js",
+    "harness/task-system/tests/test_queue_routing.js",
+    "harness/task-system/tests/test_result_capture.js",
+    "harness/task-system/tests/test_sequential_queue_sessions.js",
+    "harness/task-system/tests/test_shared_queue_session.js",
+    "harness/task-system/tests/test_verified_check.js",
+    "harness/task-system/tests/test_lean_hooks.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ a reader gets the state once, then only what the owner changed, once; others get nothing (1438.3616ms)\n✔ two workers each get a new steer once across separate resumptions (1489.9323ms)\n✔ a note that was not written is given again; the next one is not (687.5383ms)\n✔ change notes keep whole pending facts within 4,096 bytes and recovery keeps queue priority (4847.4738ms)\n✔ an eight-steer burst arrives whole in one note in the order the owner gave it (1355.5112ms)\n✔ a twenty-steer overflow stays pending and is delivered whole without repeats (2561.9592ms)\n✔ holds and a running-item cancellation precede a burst of steers (1441.633ms)\n✔ long owner words retain their distinct endings and a clipped note names the full record (896.53ms)\n✔ an unreadable board says to make no claim, once (672.9475ms)\n✔ a fresh worker checks live status when a hold is released after startup (815.1312ms)\n✔ queue help shows join, takeover, pause and release commands without creating a queue (351.7248ms)\n✔ injection off suppresses automatic queue text and preserves explicit commands and task notes (2439.9245ms)\n✔ the harness line comes on a session start and a session's first prompt, not on every prompt (716.4865ms)\n✔ critical facts return after compact, lost delivery, changed hold and cancellation (1742.2367ms)\n✔ advice, a proposed change and an old quotation give no claim or takeover rights (1634.6958ms)\n✔ a quoted comma in an owner reason does not introduce a phantom dependency (560.1849ms)\n✔ smoke coding: a failing calculation is fixed, tested and recorded (1026.7527ms)\nℹ {\"contextBytes\":{\"resume\":104,\"fresh\":0},\"total\":104,\"elapsedMs\":1017}\n✔ smoke queue: hold, release, claim and finish one measured stage (1584.4308ms)\nℹ {\"contextBytes\":{\"fresh\":171,\"brief\":1445,\"compact\":453},\"total\":2069,\"elapsedMs\":1576}\n✔ duplicate refusal names matching ranges in both files (898.9213ms)\n✔ a docstring delimiter and five Python imports pass the duplication gate (926.8202ms)\n✔ owner-written notes inside the SESSION.md plan survive a goal edit and page refresh (488.4186ms)\n✔ correcting a note retains its place and an explicit archive keeps a receipt off the live page (683.1928ms)\n✔ the canonical plan ignores edits to a legacy GOAL file and records who issued goal commands (793.1211ms)\n✔ an interactive lane can ask while an unattended lane keeps its question gate (992.1564ms)\n✔ stop gate: an open task gets one line naming task.js finish (430.5919ms)\n✔ stop gate: quiet with no open task, after finish, and outside a repository (803.2409ms)\n✔ session note names the open task on resume and leaves finished history on the board (806.1369ms)\n✔ session note: one line for a session outside the queue, the state in at most 1,024 bytes for its runner (552.8859ms)\n✔ queue mode: a session that took an item is not asked to wait on the owner; other sessions are unchanged (1593.8563ms)\n✔ task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the default message is unchanged (507.1581ms)\n✔ task gate: under ECC_TASK_FLOW=lean a write outside the open task names task.js files add (654.9724ms)\n✔ task gate: a commit does not give the session a new free code file; another session still has one (1024.1881ms)\n✔ task gate counts code recognized by the size gate (825.4023ms)\n✔ task gate counts a dirty Unicode path as the same file (358.2626ms)\n✔ begin run in a subfolder with its own task_list writes the board the gate reads (497.447ms)\n✔ task gate counts the destination of a staged rename once (353.1653ms)\n✔ a fresh brief caps old decisions on an 89-result board and points to the ledger (412.1254ms)\n✔ lane registration and full status distinguish a recent action from an undated legacy lane (487.6854ms)\n✔ begin dates a conflicting session record even when the session left it open (712.4789ms)\n✔ begin on a released queue omits the previous task’s pause reminder (1169.2058ms)\n✔ finish leaves an owner-held board README out of the commit instructions (849.2944ms)\n✔ finish accounts for 12 newly repeated lines when only one line was added to a matching window (1005.9038ms)\n✔ finish credits a tracked STATE deletion to the session that released it (1816.7654ms)\n✔ two sessions that begin the same item at once: exactly one takes it (4178.4968ms)\n✔ a task cannot close an item another task holds (1266.6398ms)\n✔ --item claims an unclaimed item, so begin --from cannot take it afterwards (1124.1368ms)\n✔ a finish whose record cannot be saved publishes nothing, and a retry finishes it with one row (1353.2298ms)\n✔ adopt moves the item with the task but not the lanes; queue lane --replace takes an ended lane over (1015.1977ms)\n✔ queue leave removes only the leaving session; a peer keeps its lane, item and claim (1052.8975ms)\n✔ finish names this session's board files; another session's proposal and items are listed apart (1273.2929ms)\n✔ a session cannot accept its own proposal; the queue session can (753.6836ms)\n✔ next --brief gives no brief while a proposal waits (674.0419ms)\n✔ a dependency can need a result or an adoption; a plain id still runs after a failure (1397.6903ms)\n✔ a fresh runner taking over the paused board can ask the owner and cannot claim pending work (1341.5357ms)\n✔ a deferred hold lets claimed work finish, survives restarts, and ends only on release (1959.6172ms)\n✔ an ordinary task still runs on a held board but cannot finish a pending queue item (1266.7445ms)\n✔ a pause can protect an empty plan before any items are added and release updates its page (719.936ms)\n✔ a pause between finish validation and the implicit claim leaves the item and ledger untouched (884.0977ms)\n✔ a worker asking what comes next on hold still sees its own cancellation (1152.4022ms)\n✔ an interrupted begin can finish its recorded claim after a pause (1396.4235ms)\n✔ no item starts until the owner's end goal is written; a placeholder from the form does not count (624.617ms)\n✔ a cycle or an unknown id stops the queue, naming each, instead of telling the session to stop (1033.2832ms)\n✔ with nothing ready, next says whether the rest waits or the queue is finished; both say stop (1176.9428ms)\n✔ the current plan and change reach the page, brief and compaction note with past decisions available in the brief (1794.228ms)\n✔ on a docs/tasks board every path the queue names is under docs/tasks (626.1162ms)\n✔ finish --item cannot close an item the owner is holding, so its dependent never starts (772.6219ms)\n✔ a verdict that reports a measurement needs its results file; failed and inconclusive need the cause (930.9678ms)\n✔ a dependent needing a result starts once the file is committed as recorded; a replaced or removed file stops it (1741.4855ms)\n✔ a CRLF results file: the row keeps the blob git commits, and the commit the work ran on as ran_at (1379.919ms)\n✔ a results file git ignores is checked against its SHA-256 on disk (1087.5953ms)\n✔ a begin stopped after its claim: the same session retakes the item at once, another after the claim lapses (853.5752ms)\n✔ a claim with no record lapses after two minutes for every session (978.4386ms)\n✔ a begin stopped after writing its record, before marking the item taken: that task can still finish it (971.8663ms)\n✔ a finish whose record cannot be saved does not release the dependent (1391.9532ms)\n✔ a skip between a claim and the take wins: begin gives the item up and the reason stays (506.4419ms)\n✔ a skip and a begin at the same moment, 20 times: never both reported done with the skip lost (12494.436ms)\n✔ a cancelled running item: the holder is told by next, the page and the stop gate; the row keeps it (1081.1018ms)\n✔ only the sessions running the queue accept or reject proposals, from the moment it is built; queue lane adds one (1045.2206ms)\n✔ queue mode follows the lane and the queue: questions are allowed while building and after the end, and HARNESS_LANE carries it to a new session (1513.9873ms)\n✔ two independent confirmations go to their assigned workers and release one merge (2915.1404ms)\n✔ the small research brief carries owner constraints and can run from an empty worker home (1347.3187ms)\nℹ fixture brief bytes: full=1668 compact=783\n✔ unassigned items keep their original fields and claims; an ordinary task cannot close a routed item (1005.6189ms)\n✔ dispatch checks the owner goal and prerequisites before offering a routed item (546.4601ms)\n✔ learned folder and sibling shapes match only their result paths (0.8212ms)\n✔ two-hop expansion returns in-repository files and rejects linked ancestors (238.612ms)\n✔ capture skips active, fresh and malformed result files (334.7256ms)\n✔ missing, truncated or mismatched task journal evidence fails closed (264.3274ms)\n✔ journal intervals include the entire finish second (0.2849ms)\n✔ captured unreviewed rows do not teach a new path shape (230.327ms)\n✔ Stop hook is silent and records each eligible result only once (485.6699ms)\n✔ a queue-less git repository creates no board lock on Stop (273.9726ms)\n✔ Stop capture followed by explicit finish links the prior unreviewed row (1316.1962ms)\n✔ concurrent Stop hooks serialize capture under the board lock (421.5468ms)\n✔ a linked board or lock directory cannot receive automatic result writes (427.3791ms)\n✔ Stop policy runs result capture before the lean stop gate (0.719ms)\n✔ two sequential plans share one live page, keep old receipts and run new items in rank order (5618.13ms)\n✔ starting the planner after a finished session archives its page once before the next plan (1289.8957ms)\n✔ an older cached page rebuilds once even if no queue files changed (230.277ms)\n✔ an unchanged 40 KB page needs zero page reads or writes; a one-byte correction writes one byte (22.0009ms)\n✔ the ordinary CLI gives each reader changes, keeps the goal and patches only the requested stage (1394.4069ms)\n✔ two concurrent stage updates survive in the same session page (336.0699ms)\n✔ status repairs a saved stage after an interrupted publication and observes a session plan edit (654.3618ms)\n✔ a parent and two helpers can hold and finish separate records under one session ID (3043.0208ms)\n✔ a session can open its ordinary task and adopt another item while a helper is running (1120.7364ms)\n✔ helpers can begin and finish distinct items concurrently, with both outcomes on the board (1005.5214ms)\n✔ the write gate accepts declared files from any open record of the session (869.1521ms)\n✔ a brief tells a refused helper what to report and names the item to finish (486.0696ms)\n✔ the session note and stop gate name all open records when work overlaps (823.5591ms)\n✔ a second helper cannot reclaim a live begin in the same session (1560.6092ms)\n✔ finish help gives the first-pass command without opening a board (314.6382ms)\n✔ one passing execution closes the repaired item and its committed evidence releases the reader (4839.3243ms)\n✔ a peer edit after the successful process exits invalidates the observed input (866.2372ms)\n✔ a check that changes a claimed input or runs after cancellation cannot close an item (1368.1611ms)\n✔ interrupted publication recovers the original output without a second execution (1556.7705ms)\n✔ an ignored verified receipt still needs a commit before handoff (1526.6936ms)\nℹ tests 115\nℹ suites 0\nℹ pass 115\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41242.1041\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "harness/skills/experiment-queue/SKILL.md",
+      "771e57878bc6c366c70727dc09374950cf13d33b4f1fa1466a6758b7c7b163ff"
+    ],
+    [
+      "harness/task-system/board-context.js",
+      "bff744a714bc164020e93bda3f0f2361725447ee79d26d1bdb1ed0bdffd00a80"
+    ],
+    [
+      "harness/task-system/lean.js",
+      "821113f811ec2ff0520ade595bee2b4b2aa7f32800c5e2025cc4fff155cad088"
+    ],
+    [
+      "harness/task-system/queue-claim.js",
+      "84a40efe2ae6e3ef761bc854e770f253cab8e5c183fa3fd0091ca02404d17aba"
+    ],
+    [
+      "harness/task-system/queue.js",
+      "6a41c034aeb9d906e003cb47ec103eeb612a6c4c165a04d29b1fa89c586517b9"
+    ],
+    [
+      "harness/task-system/tests/test_board_context.js",
+      "491f591e782cc53ef1e849aef1f9671d61cb7b0df2ba3f66b0c137f60a17fe31"
+    ],
+    [
+      "harness/task-system/tests/test_fast_scenarios.js",
+      "a192bd2c967e1835ccc4dffe365016397b1d0750855e0918eb168983e81210cb"
+    ],
+    [
+      "harness/task-system/tests/test_followup_queue_reports.js",
+      "bced97263a01e3901802d798b8a27d1cec134b6dea6d3bb154a2567c11692f5f"
+    ],
+    [
+      "harness/task-system/tests/test_lean_hooks.js",
+      "70dcc37851d6c4548ca716565b69263b4345d815f69ceab9b538aba305bb9eeb"
+    ],
+    [
+      "harness/task-system/tests/test_live_queue_regressions.js",
+      "ac78ec5b901f7497298880db6453576ceeb541b14776ba652f1a99b992619dc6"
+    ],
+    [
+      "harness/task-system/tests/test_queue_claims.js",
+      "e2ad7a1e67ddc9851576511ea64505b0365c02aea05aaca5bfe54710c3bb0aae"
+    ],
+    [
+      "harness/task-system/tests/test_queue_hold.js",
+      "f769e1d12cfffd9f143ccf6ec23ea769234fe30680514c03fdab573a861e4ff4"
+    ],
+    [
+      "harness/task-system/tests/test_queue_integrity.js",
+      "f9f2c62c83fc411eed4c782eddf0fe3348c5955eb27116dde1875f62c400df72"
+    ],
+    [
+      "harness/task-system/tests/test_queue_routing.js",
+      "83f2a87a31ef64f6c0f66b6b573f5be297b63d5076458f46531a343b312af632"
+    ],
+    [
+      "harness/task-system/tests/test_result_capture.js",
+      "f8c77808c5f8f6eef3cc49abb4c249e1126069e82496f7d8f2f7b7c3788c99d4"
+    ],
+    [
+      "harness/task-system/tests/test_sequential_queue_sessions.js",
+      "188a92bc30494ec98ec4c660c4b1bc9ff4b2e5e0649396c6096f902c41ba49ea"
+    ],
+    [
+      "harness/task-system/tests/test_session_page_changes.js",
+      "bd3a91438819746cff870f27bbab0ea127a1c5741321737eeeae11aacce0cda3"
+    ],
+    [
+      "harness/task-system/tests/test_shared_queue_session.js",
+      "de32385acd8da9ca0a2630dbdb0c70eb0444ccb7e8a838ffd7dcb079895e21cc"
+    ],
+    [
+      "harness/task-system/tests/test_verified_check.js",
+      "457d95c535c752a065afdf21bebc3a20a3a32057cfc5938b46f5140afd45d243"
+    ]
+  ]
+}

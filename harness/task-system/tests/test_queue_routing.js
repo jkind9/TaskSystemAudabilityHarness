@@ -40,6 +40,7 @@ test('two independent confirmations go to their assigned workers and release one
   assert.deepEqual(rows.map(r => [r.item, r.requestedModel, r.assignedLane]), [['baseline', 'haiku', 'W1'], ['filtering', 'haiku', 'W2']]);
   const handoff = ok(as(root, 'OWNER', 'next', 'merge', '--brief', '--compact'));
   for (const id of ['baseline', 'filtering']) assert.ok(handoff.includes(id + '.json'));
+  ok(as(root, 'MERGER', 'queue', 'lane', '--owner-confirmed'));
   ok(claim(root, 'MERGER', 'merge', '--model', 'sol'));
 });
 
@@ -56,6 +57,7 @@ test('the small research brief carries owner constraints and can run from an emp
   const entry = short.match(/^T = node "([^"]+)"$/m)[1];
   const cli = args => spawnSync(process.execPath, [entry, ...args], { cwd: root, encoding: 'utf8', env: { ...env, CLAUDE_CODE_SESSION_ID: 'RESEARCH' } });
   assert.equal(fs.existsSync(path.join(env.HOME, '.claude/task-system/task.js')), false);
+  ok(cli(['queue', 'lane', '--owner-confirmed']));
   ok(cli(['begin', '--from', 'survey', '--model', 'sol', '--files', 'survey.json']));
   ok(cli(['queue', 'status']));
   ok(cli(['finish', '--item', 'survey', ...observation(root, 'survey', 2)]));

@@ -48,7 +48,7 @@ function facts(taskRoot) {
   const flat = s => cut(s.replace(/\s+/g, " ").trim(), LINE);
   const hold = readHold(taskRoot);
   return {
-    Hold: hold ? [flat(hold)] : [],
+    Hold: hold ? [hold] : [],
     Goal: PARTS.map(p => [p, section(g, p)]).filter(([, v]) => v).map(([p, v]) => flat(p + ": " + v)),
     "Owner steer": queue.steerLines(taskRoot),
     Direction: queue.itemDirections(all).map(flat),
@@ -56,25 +56,26 @@ function facts(taskRoot) {
     Cancelled: all.filter(i => i.status === "taken" && field(i.text, "cancelled")).map(i => flat(i.id + ": " + field(i.text, "cancelled"))),
     Skipped: all.filter(i => i.status === "skipped").map(i => flat(i.id + ": " + field(i.text, "skipped_because"))),
     Proposed: all.filter(i => i.status === "proposed").map(i => flat(i.id + " " + i.title)),
-    Rule: fs.existsSync(rules) ? readText(rules).split("\n").map(l => l.trim()).filter(Boolean).map(flat) : [],
+    Rule: fs.existsSync(rules) ? readText(rules).split("\n").map(l => l.trim()).filter(Boolean) : [],
   };
 }
 const holdsItem = (taskRoot, session) => openIn(taskRoot, session).filter(t => field(t.text, "item"));
 const isReader = (taskRoot, session) => Boolean(session) && (lanes(taskRoot).includes(laneId(session)) || holdsItem(taskRoot, session).length > 0);
 
 /** The current state for a reader starting or resuming, or "" when no item remains. */
-function recovery(taskRoot, session) {
+function recovery(taskRoot, session, current = facts(taskRoot)) {
   const all = queue.items(taskRoot);
-  const pause = readHold(taskRoot);
+  const pause = current.Hold[0];
   if (!live(all) && !pause) return "";
   const b = boardName(taskRoot), me = laneId(session), runners = lanes(taskRoot), mine = holdsItem(taskRoot, session);
   const unavailable = i => queue.blocker(i, all) || route.mismatch(i, undefined, me);
   const running = all.filter(i => i.status === "taken"), ready = all.filter(i => !unavailable(i));
   const left = all.filter(i => ["queued", "taken"].includes(i.status) && unavailable(i));
   const hold = [pause, ...all.filter(i => i.status === "queued" && i.owner.length).map(i => i.id + " waits on you (" + i.owner.join("; ") + ")"),
-    ...running.filter(i => field(i.text, "cancelled")).map(i => i.id + " cancelled by the owner"),
+    ...running.filter(i => field(i.text, "cancelled")).map(i => i.id + " cancelled by the owner: " + field(i.text, "cancelled")),
     ...(all.some(i => i.status === "proposed") ? ["proposals not yet accepted: " + all.filter(i => i.status === "proposed").map(i => i.id).join(", ")] : [])].filter(Boolean);
-  const next = mine.length ? "finish task " + mine.map(t => t.id + " (item " + field(t.text, "item") + ")").join(", ")
+  const cancelled = mine.map(t => field(t.text, "item")).filter(id => current.Cancelled.some(line => line.startsWith(id + ":")));
+  const next = cancelled.length ? "Stop " + cancelled.join(", ") + " and record the cancellation" : mine.length ? "finish task " + mine.map(t => t.id + " (item " + field(t.text, "item") + ")").join(", ")
     : pause ? "wait for the owner to release the queue"
     : !runners.includes(me) ? "none: this session does not run the queue (task.js queue lane only if the owner says it does)"
       : ready.length ? "task.js next, then begin --from " + ready[0].id
@@ -90,16 +91,24 @@ function recovery(taskRoot, session) {
     last ? "Last result: " + last.item + " " + last.verdict + (last.result?.path ? " (" + last.result.path + ")" : "") + "." : "",
   ].filter(Boolean).map(l => cut(l, LINE));
   const detail = "Detail: " + [...mine.map(t => b + "/queue/" + field(t.text, "item") + ".md"), b + "/SESSION.md"].join(", ") + ".";
-  while (bytes([...lines, detail].join("\n")) > LIMIT && lines.length > 3) lines.pop();
-  return [...lines, detail].join("\n");
+  const rule = current.Rule.length ? "Rule: " + current.Rule.join(" / ") : "";
+  const lookup = "Before acting read " + b + "/queue/RULES.md.";
+  const required = lines.splice(0, 3);
+  if (current.Cancelled.length && bytes(hold.join("; ")) > LINE - 24) required.push("Check cancellations in " + b + "/SESSION.md.");
+  if (rule) required.push(bytes(rule) > LINE ? lookup : rule);
+  if (pause && bytes(pause) > LINE - 24) required.push("Read " + b + "/queue/STATE before acting.");
+  const note = () => [...required, ...lines, detail].join("\n");
+  while (lines.length && bytes(note()) > LIMIT) lines.pop();
+  if (bytes(note()) > LIMIT) return "Stop. Read " + b + "/SESSION.md and run task.js queue status --full." + (rule ? " " + lookup : "");
+  return note();
 }
 
 /** A recovery note summarizes the board. Keep an existing delivery cursor through resume or compaction. */
 function attach(taskRoot, session) {
-  const cursor = readCursor(taskRoot, session), text = recovery(taskRoot, session);
-  if (cursor?.facts) return { text, commit() {} };
-  const now = facts(taskRoot);
-  return { text, commit: () => saveCursor(taskRoot, session, { facts: now }) };
+  const cursor = readCursor(taskRoot, session), now = facts(taskRoot);
+  const text = recovery(taskRoot, session, now);
+  const shown = cursor?.facts ? { ...cursor.facts, Hold: now.Hold, Rule: now.Rule, Cancelled: now.Cancelled } : now;
+  return { text, commit: () => saveCursor(taskRoot, session, { facts: shown }) };
 }
 
 /** What this reader should be told now, and commit() to record it as given. text is "" for a session
@@ -122,7 +131,9 @@ function changes(taskRoot, session) {
     const added = list.map((line, index) => ({ line, index })).filter(e => !had.includes(e.line));
     for (const { line, index } of added) {
       const label = timed && index < newestGiven ? "Earlier " + key.toLowerCase() : key;
-      const display = key === "Owner steer" && bytes(line) > LIMIT ? cut(line, LIMIT) + " (full text: " + boardName(taskRoot) + "/queue/STEERS)" : line;
+      const source = key === "Rule" ? "RULES.md" : key === "Hold" ? "STATE" : "";
+      const display = source && bytes(line) > LINE ? "Read " + boardName(taskRoot) + "/queue/" + source + " before acting."
+        : key === "Owner steer" && bytes(line) > LIMIT ? cut(line, LIMIT) + " (full text: " + boardName(taskRoot) + "/queue/STEERS)" : line;
       entries.push({ key, line, add: true, latest: timed && index === list.length - 1, text: label + ": " + display });
     }
     for (const line of had.filter(l => !list.includes(l))) entries.push({ key, line, add: false, text: key + " no longer: " + cut(line, LINE) });

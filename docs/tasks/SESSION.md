@@ -17,7 +17,7 @@ Verify the installed files against fixed dev. Check main after owner review. Sav
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 7 waiting, 3 done. So far: 3 items, 5 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 6 waiting, 4 done. So far: 4 items, 8 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 0 ready, 0 taken, 7 waiting, 3 done. So far: 3 items, 5 min, token usage 
 
 ## Done, newest first
 
+- **r04-recovery Restore standing rules and respect who may act**: adopted (2026-12-14 09:24, task 03, 3 min). One race test first tried to claim without a runner. It now uses its assigned runner. Recovery restores rules and cancellations, and advice alone cannot claim a job. Results: docs/tasks/checks/03.json.
 - **r03-english Restore In plain English on tasks and queue items**: adopted (2026-12-14 09:20, task 02, 3 min). Both records now keep the explanation, finding and limit. The first run passed 56 of 57. Removing repeated placeholders restored the short record. Results: docs/tasks/checks/02.json.
 - **r02-arguments Keep every check and prerequisite**: adopted (2026-12-14 09:16, task 01, 1 min). A second check used to erase the first. Both orders now wait for two committed results, and the record keeps the failed check. Results: docs/tasks/checks/01.json.
 - **r01-baseline Check the starting point and protect current work**: adopted (2026-12-14 09:15, task 00, 1 min). Both smoke checks passed. A separate example lost the first requirement and both records lacked the explanation. Results: Reports/r01.md.
@@ -39,8 +40,7 @@ Queue: 0 ready, 0 taken, 7 waiting, 3 done. So far: 3 items, 5 min, token usage 
 
 ## Waiting on other items
 
-- r04-recovery Restore standing rules and respect who may act: waits on r03-english (needs adopted: docs/tasks/checks/02.json is not committed yet)
-- r05-closure Start only when ready and bound slow checks: waits on r04-recovery (needs adopted)
+- r05-closure Start only when ready and bound slow checks: waits on r04-recovery (needs adopted: docs/tasks/checks/03.json is not committed yet)
 - r06-proof Tie ordinary checks to the files people receive: waits on r05-closure (needs adopted)
 - r07-handoff Check what the next worker can actually use: waits on r06-proof (needs adopted)
 - r08-qualify Test the complete release and prepare rollback: waits on r07-handoff (needs adopted)

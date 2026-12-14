@@ -55,12 +55,20 @@ function underLock(taskRoot, name, label, fn) {
 const withLock = (taskRoot, id, fn) => underLock(taskRoot, "lock-" + id.toLowerCase(), "item " + id, fn);
 const withBoardLock = (taskRoot, name, fn) => underLock(taskRoot, "lock." + name, name, fn);
 
+function requireRunner(taskRoot, item) {
+  const runners = lanes(taskRoot);
+  if (!item.lane && (runners.length || laneId()) && !runners.includes(laneId())) {
+    throw new Error("Only a registered runner can claim " + item.id + ". Ask the owner before joining the queue.");
+  }
+}
+
 /** Claims an item for `task`. Its own claim passes (a retried finish, or a begin that stopped before
  *  marking the item taken); an abandoned one is taken over. */
 function claim(taskRoot, item, task, writeRecord) {
   withLock(taskRoot, item.id, () => {
     const dir = claimDir(taskRoot, item.id), now = claimOf(taskRoot, item.id);
     if (now && now.task === task) return;
+    requireRunner(taskRoot, item);
     if (now?.abandoned) fs.rmSync(dir, { recursive: true, force: true });
     try { fs.mkdirSync(dir); }
     catch (e) {
@@ -81,7 +89,7 @@ function release(taskRoot, item, task) {
 const laneFile = taskRoot => path.join(taskRoot, "queue", "LANE");
 /** This process's lane name: HARNESS_LANE, else the session id ("" outside an agent session). */
 const laneId = (session = sessionId()) => process.env.HARNESS_LANE || session;
-const lanes = taskRoot => { try { return fs.readFileSync(laneFile(taskRoot), "utf8").split(/\r?\n/).map(s => s.trim()).filter(Boolean); } catch { return []; } };
+const lanes = taskRoot => { try { return fs.readFileSync(laneFile(taskRoot), "utf8").split(/\r?\n/).map(s => s.trim()).filter(Boolean); } catch (e) { if (e.code === "ENOENT") return []; throw e; } };
 function laneMode(taskRoot, session) {
   const prefix = " lane-mode " + session + " ";
   const entry = journalText(taskRoot).split(/\r?\n/).findLast(line => line.includes(prefix));
@@ -108,4 +116,4 @@ function joinLane(taskRoot, lane = laneId(), replacing = "", mode = "") {
   });
 }
 
-module.exports = { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, laneMode, describeLanes, joinLane };
+module.exports = { requireRunner, STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, laneMode, describeLanes, joinLane };

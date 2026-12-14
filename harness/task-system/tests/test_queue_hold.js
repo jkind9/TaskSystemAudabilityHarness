@@ -11,7 +11,8 @@ function setup(t) {
   const root = repo(t);
   writeGoal(root);
   for (const id of ['peer', 'waiting']) ok(as(root, 'owner', 'queue', 'add', id, '--id', id));
-  ok(as(root, 'old', 'queue', 'lane'));
+  ok(as(root, 'old', 'queue', 'lane', '--owner-confirmed'));
+  ok(as(root, 'peer-worker', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'peer-worker', 'begin', '--from', 'peer', '--files', 'a.py'));
   return { root, board: path.join(root, 'task_list') };
 }
@@ -27,7 +28,7 @@ test('a fresh runner taking over the paused board can ask the owner and cannot c
   const state = 'planned: paused for the owner review (2026-01-12 12:00)\n';
   fs.writeFileSync(path.join(board, 'queue', 'STATE'), state);
   const peerFile = path.join(board, 'queue', 'peer.md'), original = fs.readFileSync(peerFile, 'utf8');
-  const takeover = ok(as(root, 'fresh', 'queue', 'lane', '--replace', 'old'));
+  const takeover = ok(as(root, 'fresh', 'queue', 'lane', '--replace', 'old', '--owner-confirmed'));
   assert.equal(ask(root, 'fresh'), 0);
   assert.match(takeover, /Next allowed action: wait/i);
   assert.match(context.recovery(board, 'fresh'), /Hold: [^\n]*paused for the owner review/i);
@@ -58,7 +59,7 @@ test('a deferred hold lets claimed work finish, survives restarts, and ends only
   assert.match(context.recovery(board, 'peer-worker'), /Next allowed action: finish task/);
   ok(as(root, 'peer-worker', 'finish', '--item', 'peer', '--checked', 'python a.py -> passed', ...measured(root), '--left', 'none'));
   ok(as(root, 'owner', 'queue', 'add', 'new while paused', '--id', 'late'));
-  ok(as(root, 'replacement', 'queue', 'lane', '--replace', 'old'));
+  ok(as(root, 'replacement', 'queue', 'lane', '--replace', 'old', '--owner-confirmed'));
   assert.equal(ask(root, 'replacement'), 0);
   assert.notEqual(as(root, 'replacement', 'begin', '--from', 'late', '--files', 'c.py').status, 0);
   ok(as(root, 'owner', 'queue', 'release'));
@@ -127,6 +128,7 @@ test('a worker asking what comes next on hold still sees its own cancellation', 
 test('an interrupted begin can finish its recorded claim after a pause', t => {
   const { root, board } = setup(t);
   const pending = path.join(board, 'queue', 'waiting.md'), before = fs.readFileSync(pending);
+  ok(as(root, 'new-worker', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'new-worker', 'begin', '--from', 'waiting', '--files', 'b.py'));
   // Simulate the process exiting after the claim and open record were saved, before queue.take.
   fs.writeFileSync(pending, before);

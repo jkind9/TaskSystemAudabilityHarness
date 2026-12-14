@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273d4-21e6-7312-8801-9d140959a32e
+task: 03
 id: r04-recovery
 title: Restore standing rules and respect who may act
-status: queued
+status: done
 rank: 4
 waits_on: r03-english:adopted
 adopt_if: No lost hold, duplicate unchanged notice or unauthorized claim. Long rules remain reachable. Recovery preserves the explanation.

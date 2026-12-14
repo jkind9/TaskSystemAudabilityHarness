@@ -43,6 +43,8 @@ Loop until the queue is done:
 
 When `T next` prints "No item is ready" with no proposal waiting, quote that line in your last message and stop. When it says "The queue is stuck", do not stop: skip each item it names or correct its `waits_on` line, then run `T next` again.
 
+An unassigned item needs a registered runner. Advice and proposals confer no right to claim. For a different worker, assign the item with --lane when adding it. To join existing runners use `T queue lane --owner-confirmed` only when the owner has authorized that worker. This records an operator decision. It cannot authenticate a local writer.
+
 To hand ready items to helpers in the same session, give each helper `T next <id> --brief` for a distinct item. Each helper waits for its `begin --from` to succeed before writing and uses `finish --item <id>` to close its record. If a helper needs to list another file, it uses `files add <path> --task <id>` with the task number printed by `begin`.
 
 For a model-specific assignment, add `--model <label>` to `queue add`. Select that model in your worker launcher. Its worker claims with `begin --from <id> --model <label>`, or sets `HARNESS_MODEL`. Use `--lane <worker>` when a named lane or session should get exactly one particular job. Two independent items and a merge with `--waits-on a:result,b:result` form a comparison. The ledger records the requested model. Provider receipts identify the model that actually ran.
@@ -56,8 +58,8 @@ Use `T next <id> --brief --compact` for a short research task. It gives the work
 - For a stage result, timing or blocker, use `T queue note "<stage>" "<update>"` when finish does not already record it. Add `--replace "<exact old text>"` to correct part of a stage. Use `T queue note "<stage>" --archive` to retire it. Keep permanent working notes between the plan markers in `SESSION.md`.
 - At fresh startup, read `SESSION.md` for the current plan. The harness archives closed items, stale plan files and old stage notes. Continue or adopt earlier work when the owner asks.
 - **The owner cancels a running item:** `T queue skip <id> "<why>"` records it on the item. The task holding it is told at `T next` and when it tries to stop: stop the job, then finish it `inconclusive` with the reason, or with the verdict of what was measured.
-- **Carrying on after the session running the queue ended** (the owner says so): `T queue lane --replace <its lane in queue/LANE>`, then `T adopt <id>` for its open task. Only a session running the queue accepts or rejects proposals.
-- **Closing an ended session's records** without running the queue: `T adopt <id>`, then `T finish --task <id>`. The lanes stay as they are.
+- **Carrying on after the session running the queue ended** (the owner says so): `T queue lane --replace <its lane in queue/LANE> --owner-confirmed`, then `T adopt <id> --ended <previous session> --owner-confirmed` for its open task. Only a session running the queue accepts or rejects proposals.
+- **Closing an ended session's records** without running the queue: `T adopt <id> --ended <previous session> --owner-confirmed`, then `T finish --task <id>`. The lanes stay as they are.
 - **The owner says this session leaves the queue:** `T queue leave`. Other lanes and their claims stay.
 - **The owner's questions:** answer in a few lines, then carry on in the same turn.
 - When the owner wants questions during a run, register with `T queue lane --mode interactive`. Use `--mode unattended` when the owner asks the lane to work alone. An unattended lane writes decisions in `finish --left`. An item that needs an owner's answer can finish `inconclusive`. During an owner hold, ask the question needed for release.
