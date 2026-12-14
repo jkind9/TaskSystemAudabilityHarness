@@ -1,0 +1,90 @@
+{
+  "task": "05",
+  "item": "p06-matrix",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/layout.test.cjs",
+    "study/logs.test.cjs",
+    "study/guide.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "{ full: 17252, targeted: 10321, lookups: 1, retries: 0 }\n✔ the recipient gets the same permanent rules and whole current procedure with either layout (1.5941ms)\n✔ a changed helper, lost section or duplicate blocks use, while a move and quoted old text do not (0.3359ms)\n{\n  name: 'full/full',\n  bytes: 118332,\n  lookups: 0,\n  ms: 0.8440999999999974\n}\n{\n  name: 'full/short',\n  bytes: 94808,\n  lookups: 2,\n  ms: 2.9044000000000025\n}\n{\n  name: 'target/full',\n  bytes: 90612,\n  lookups: 4,\n  ms: 0.19550000000000267\n}\n{\n  name: 'target/short',\n  bytes: 67088,\n  lookups: 6,\n  ms: 2.880499999999998\n}\n{\n  name: 'target/short',\n  bytes: 67088,\n  lookups: 6,\n  ms: 2.5572000000000017\n}\n{\n  name: 'target/full',\n  bytes: 90612,\n  lookups: 4,\n  ms: 0.12819999999999965\n}\n{\n  name: 'full/short',\n  bytes: 94808,\n  lookups: 2,\n  ms: 2.5653000000000006\n}\n{\n  name: 'full/full',\n  bytes: 118332,\n  lookups: 0,\n  ms: 0.1319999999999979\n}\n✔ each component saves bytes after both failure lookups in either order (20.1488ms)\n{\n  name: 'missing',\n  full: 14052,\n  compact: 274,\n  validationRead: 14052,\n  elapsedMs: 50.25429999999983\n}\n{\n  name: 'other',\n  full: 13650,\n  compact: 323,\n  validationRead: 13650,\n  elapsedMs: 50.9067\n}\n{\n  name: 'hold',\n  full: 13449,\n  compact: 322,\n  validationRead: 13449,\n  elapsedMs: 49.328199999999924\n}\n{\n  name: 'recovery',\n  full: 14283,\n  compact: 306,\n  validationRead: 14283,\n  elapsedMs: 52.07109999999989\n}\n{\n  full: 55434,\n  compact: 1225,\n  withBothFailuresOpened: 28324,\n  compactWithAllLogsReturned: 56659,\n  modelTokens: null\n}\n✔ both trial suites preserve the baseline checks and generated settings (4.9563ms)\n✔ the real ordinary proof can be read once committed and does not certify a later edit (1732.4673ms)\n✔ same four jobs, first discrepancy and full proof after a fresh read (211.6064ms)\n✔ changed, absent and unrecognized evidence never looks like a passing summary (355.8014ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2412.8921\n",
+  "stderr": "",
+  "scope": [
+    "study/layout.test.cjs",
+    "study/logs.test.cjs",
+    "study/guide.cjs",
+    "study/guide.test.cjs",
+    "harness/task-system/check-output.js",
+    "harness/skills/experiment-queue/SKILL.md",
+    "harness/core/AGENTS.md"
+  ],
+  "digest": "6fdf98efd7bd7fde399c491fb74c0bce216b485564eca5d982e7557845557cc3",
+  "inputs": [
+    [
+      "harness/core/AGENTS.md",
+      "ae4039ad9fea03d1573998a7b61e9ed0b216cdbaa1aced8d9bace73421d44218"
+    ],
+    [
+      "harness/skills/experiment-queue/SKILL.md",
+      "771e57878bc6c366c70727dc09374950cf13d33b4f1fa1466a6758b7c7b163ff"
+    ],
+    [
+      "harness/task-system/check-output.js",
+      "a7efd449b718a68743a5ceaa4ba1dd78c455951522ee9010f1f78424878724e5"
+    ],
+    [
+      "study/guide.cjs",
+      "03642a97bafdda8b08932bc1fbc6bc2700a1952aab1d08b73bad8108f671c838"
+    ],
+    [
+      "study/guide.test.cjs",
+      "e955ccd6e4b96344889cf3749ec3ac813f3f3a5d6b33de3d7dfe82447281e2e1"
+    ],
+    [
+      "study/layout.test.cjs",
+      "074062eae5555d212c4c4bf4fe3ba83c6799956722b2d0c97cf953928160459c"
+    ],
+    [
+      "study/logs.test.cjs",
+      "da367bc173c2ace13937622c4a727744c18ddbc628d6d96043b9be9fa96ef708"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/core/AGENTS.md",
+      "456d85eed8dd510345df1cf61576bac6b2079b09"
+    ],
+    [
+      "harness/skills/experiment-queue/SKILL.md",
+      "f518529cc5210a540a8398592723d141eae094b1"
+    ],
+    [
+      "harness/task-system/check-output.js",
+      "4fa9b644091f4d90523d88478846aa19f7f52086"
+    ],
+    [
+      "study/guide.cjs",
+      "777a30f0b27454f1e6963552b070d7838c69c43b"
+    ],
+    [
+      "study/guide.test.cjs",
+      "5a104c23045239e5370d58e5deef16e54b29f52d"
+    ],
+    [
+      "study/layout.test.cjs",
+      "04b395aa650c476ee4a586bd0b3ce8eceadf66c0"
+    ],
+    [
+      "study/logs.test.cjs",
+      "c513a3ff91a43c1c4edb440852022c3987646691"
+    ]
+  ],
+  "purpose": "Test interaction between output length and instruction loading after both isolated checks.\n\nAdopt if: Each retained change passed alone, has a positive incremental byte reduction on equivalent work and loses zero checks, facts or evidence. Ties keep the simpler layout.",
+  "omissions": "The local simulation includes full instructions on each control read. No native token saving has been established.",
+  "signal": null
+}

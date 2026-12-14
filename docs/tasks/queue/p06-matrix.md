@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 05
 id: p06-matrix
 title: Check what each shorter version contributes
-status: queued
+status: done
 rank: 6
 waits_on: p04-logs:result, p05-guide:result
 adopt_if: Each retained change passed alone, has a positive incremental byte reduction on equivalent work and loses zero checks, facts or evidence. Ties keep the simpler layout.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A shorter message may force a second lookup. Compare all four combinations and count every lookup. Keep only changes with a benefit of their own.
+
+Each change reduced returned bytes alone and in combination. The same four outcomes survived reversed order and two full failure lookups. The local simulation includes full instructions on each control read. No native token saving has been established.
 
 ## Goal
 
