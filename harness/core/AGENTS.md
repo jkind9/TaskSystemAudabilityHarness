@@ -16,6 +16,8 @@ One record per piece of work, in `task_list/` at the repository's top folder: `o
 
 Group `begin` with independent reads. Wait for the claim before editing.
 
+If the owner names a model, use `begin --model <label>` and check that the approved launcher supplies the matching `HARNESS_MODEL`. Never set a label to simulate a switch. A label cannot prove which model ran. Without a request, keep the default.
+
 Start with two to five sentences under In plain English. Say who could be affected, what could go wrong, how the change helps and how to check it. Use --english or let a clear goal do both jobs. Keep commands and paths in Goal, Plan and Checked. At finish give the observed result in --summary, including any failed check. Put the limit and safe next step in --left.
 
 Example for a review that starts too soon. "Reviewers can miss the second result. We will wait for both checks. We will try each order and see when the review can start."

@@ -31,7 +31,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 3 waiting, 26 done. So far: 26 items, 44 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 2 waiting, 27 done. So far: 27 items, 47 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -44,6 +44,7 @@ Queue: 1 ready, 0 taken, 3 waiting, 26 done. So far: 26 items, 44 min, token usa
 
 ## Done, newest first
 
+- **i04-model Route tasks and stages to an explicit model**: adopted (2026-12-14 12:14, task 27, 3 min). The four new controls failed on the earlier path and now pass. Task and stage requests persist. Conflicting labels block work. An offline preview filtered out an underqualified cheaper option and respected a pinned stage. [Results](../../docs/tasks/checks/27.json).
 - **i03-context Deliver the right guidance when work changes**: adopted (2026-12-14 12:11, task 26, 2 min). The first ordinary reminder used 188 bytes and the next used zero. The hook restored the task purpose and the exact owner request after compaction. A lost write retried and another session received nothing. [Results](../../docs/tasks/checks/26.json).
 - **i02-english Make the handover explain outcomes and limits**: adopted (2026-12-14 12:08, task 25, 1 min). Both new handover examples failed before the change. Now the worker, task and queue card keep the failed check or earlier attempt. The later pass no longer stands alone. [Results](../../docs/tasks/checks/25.json).
 - **i01-proof Catch false success and show the decisive check**: adopted (2026-12-14 12:06, task 24, 2 min). Before the change, both new controls failed. Now a broken comparison, an empty list and an all-skipped run keep the task open. Full failed checks survive with a hash. Passing Node text can be read in a shorter form. [Results](../../docs/tasks/checks/24.json).
@@ -68,12 +69,11 @@ Queue: 1 ready, 0 taken, 3 waiting, 26 done. So far: 26 items, 44 min, token usa
 - **p05-guide Load just the procedure a task needs**: adopted (2026-12-14 10:18, task 04, 1 min). The requested procedure and permanent rules reached the local reader. A moved section worked. A stale or ambiguous one stopped the lookup. [Results](../../docs/tasks/checks/04.json).
 - **p04-logs Shorten tool output and keep the full result available**: adopted (2026-12-14 10:16, task 03, 5 min). Four structured records fell from 55,434 to 1,225 bytes, or 28,324 with both failures opened. Fresh Windows reads initially failed. The corrected view passed. [Results](../../docs/tasks/checks/03.json).
 - **p03-grade Check the grader against known answers**: adopted (2026-12-14 10:11, task 02, 1 min). All 13 grading controls matched the sealed answers under both labels. A 5/5 test count left ratings at 3 and 4. Broken, missing and inaccessible proof remained distinct. [Results](../../docs/tasks/checks/02.json).
-- **p02-meter Check token accounting across interruptions**: adopted (2026-12-14 10:10, task 01, 1 min). Both synthetic streams recover 34 requests and 1,678,689 cache reads. Using the last counter after reset misses 647,269. Eleven corruptions and an empty stream withhold totals. [Results](../../docs/tasks/checks/01.json).
-- and 1 more: task.js queue
+- and 2 more: task.js queue
 
 ## Next
 
-1. i04-model Route tasks and stages to an explicit model
+1. i05-compare Compare the implemented candidate with qualified dev
 
 ## Waiting on you
 
@@ -82,7 +82,7 @@ Queue: 1 ready, 0 taken, 3 waiting, 26 done. So far: 26 items, 44 min, token usa
 
 ## Waiting on other items
 
-- i05-compare Compare the implemented candidate with qualified dev: waits on i04-model
+- nothing
 
 ## Standing rules
 

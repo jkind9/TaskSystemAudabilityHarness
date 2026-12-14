@@ -1,0 +1,136 @@
+{
+  "task": "27",
+  "item": "i04-model",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=3",
+    "--test-reporter=spec",
+    "harness/task-system/tests/test_candidate_model.js",
+    "harness/task-system/tests/test_queue_routing.js",
+    "harness/task-system/tests/test_queue_claims.js",
+    "harness/task-system/tests/test_instruction_load.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ an ordinary model request stays with the task across restarts and adoption (1424.2843ms)\n✔ a queue label cannot override a different worker identity at claim or finish (1550.3118ms)\n✔ offline recommendations respect a stage pin and never start an item or spend an allowance (1247.6158ms)\n✔ the lowest comparable cost wins only after every eligibility check (3.5817ms)\n✔ render exposes a Claude text and a Codex text (5.9274ms)\n✔ this machine's notes come from the home's .agents/harness-local.md, and only when it exists (5.5656ms)\n✔ both texts carry core/AGENTS.md, and nothing from the v1 instructions or rules (1.4345ms)\n✔ install no longer targets ~/.claude/AGENTS.md (0.2993ms)\n✔ every web rule is limited to web files by a paths filter (4.7223ms)\n✔ the installed Claude file holds the Claude text and no duplicate AGENTS.md exists (0.2476ms)\n✔ two sessions that begin the same item at once: exactly one takes it (5628.1034ms)\n✔ a task cannot close an item another task holds (1780.709ms)\n✔ --item claims an unclaimed item, so begin --from cannot take it afterwards (1705.7886ms)\n✔ a finish whose record cannot be saved publishes nothing, and a retry finishes it with one row (1723.4822ms)\n✔ adopt moves the item with the task but not the lanes; queue lane --replace takes an ended lane over (1211.881ms)\n✔ queue leave removes only the leaving session; a peer keeps its lane, item and claim (1235.1102ms)\n✔ finish names this session's board files; another session's proposal and items are listed apart (1535.8572ms)\n✔ a session cannot accept its own proposal; the queue session can (899.443ms)\n✔ next --brief gives no brief while a proposal waits (882.6073ms)\n✔ a dependency can need a result or an adoption; a plain id still runs after a failure (1899.4173ms)\n✔ two independent confirmations go to their assigned workers and release one merge (4078.319ms)\n✔ the small research brief carries owner constraints and can run from an empty worker home (1695.9081ms)\nℹ fixture brief bytes: full=1668 compact=785\n✔ unassigned items keep their original fields and claims; an ordinary task cannot close a routed item (1130.6756ms)\n✔ dispatch checks the owner goal and prerequisites before offering a routed item (749.9645ms)\nℹ tests 24\nℹ suites 0\nℹ pass 24\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 18622.2296\n",
+  "stderr": "",
+  "scope": [
+    "harness/task-system/lean.js",
+    "harness/task-system/queue-routing.js",
+    "harness/task-system/queue.js",
+    "harness/task-system/model-route.js",
+    "harness/task-system/tests/test_candidate_model.js",
+    "harness/core/AGENTS.md",
+    "harness/skills/experiment-queue/SKILL.md",
+    "harness/task-system/tests/test_queue_routing.js",
+    "harness/task-system/tests/test_queue_claims.js",
+    "harness/task-system/tests/test_instruction_load.js",
+    "harness/task-system/task-context.js",
+    "harness/task-system/tests/queue-fixture.js"
+  ],
+  "digest": "bbba03e1b6dafd0c364c96d486eabe1e5c6ac9c8b947134aeaea500b561a8314",
+  "inputs": [
+    [
+      "harness/core/AGENTS.md",
+      "00523a0ef53a4b15ac26b02db1211ce2399365e2a29be27bb5f97ff621f487ae"
+    ],
+    [
+      "harness/skills/experiment-queue/SKILL.md",
+      "e09da8b3e2e865a272ce14609b5891d9227d389fbebeaf4cbbb5b8e596783d67"
+    ],
+    [
+      "harness/task-system/lean.js",
+      "af966c2b32a512f07b5a67576bb1918980cb460e592e421ceec2afb59a431787"
+    ],
+    [
+      "harness/task-system/model-route.js",
+      "ad31da63c76defdf78aa84e88694592aa5e40e3870fe6940db83299842ac8fb5"
+    ],
+    [
+      "harness/task-system/queue-routing.js",
+      "995d257fdb900afae95371bbd46c1f706f3979b31d9a1491d289a9ad43600a29"
+    ],
+    [
+      "harness/task-system/queue.js",
+      "2cd0d9fd45e44203d565dce5a41d26a443093150c41dbf5dcc3c0d9dd59022b4"
+    ],
+    [
+      "harness/task-system/task-context.js",
+      "71ce39bb237cdcd5d58e4972cc257553b568fabb64dd5604549b895f4ee7612c"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "47c73bf48264908b0c788a878c089b44c77a7edcf2ed2fd6a842c7babc148b3e"
+    ],
+    [
+      "harness/task-system/tests/test_candidate_model.js",
+      "f0eed50e5e9c759d31812f5ad2628d32bb2f69b1c9f824c0a352ddfba22c2017"
+    ],
+    [
+      "harness/task-system/tests/test_instruction_load.js",
+      "6ca67124b3549566b53008576baf48b1fed6045c5928a9859e39f2ae63685ca4"
+    ],
+    [
+      "harness/task-system/tests/test_queue_claims.js",
+      "e2ad7a1e67ddc9851576511ea64505b0365c02aea05aaca5bfe54710c3bb0aae"
+    ],
+    [
+      "harness/task-system/tests/test_queue_routing.js",
+      "83f2a87a31ef64f6c0f66b6b573f5be297b63d5076458f46531a343b312af632"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/core/AGENTS.md",
+      "161f5323af029fbe8d7dae1e74870a31cd02aee0"
+    ],
+    [
+      "harness/skills/experiment-queue/SKILL.md",
+      "ba7c745e121c772ddc77b3523edaf5a5a7f9fa27"
+    ],
+    [
+      "harness/task-system/lean.js",
+      "fbb872622407c1a420b5aab4dbf3239464394389"
+    ],
+    [
+      "harness/task-system/model-route.js",
+      "5537abbf0312f9d8cd5e0c4ef9c551a60b5bb590"
+    ],
+    [
+      "harness/task-system/queue-routing.js",
+      "b02259becc3cd49fc760e661f5ad007e7be9c582"
+    ],
+    [
+      "harness/task-system/queue.js",
+      "67d87e474eb874941f23ff2da39624c92a70c1a4"
+    ],
+    [
+      "harness/task-system/task-context.js",
+      "757006ef2e3e9bdab2d4258157997f27c97a72e4"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "7a314401466b46ad46b46c37e48ed9ea3661c572"
+    ],
+    [
+      "harness/task-system/tests/test_candidate_model.js",
+      "62752797f788456453236da11857a7434898d8a7"
+    ],
+    [
+      "harness/task-system/tests/test_instruction_load.js",
+      "477a41c2a70008f3db65710017f875caebd36363"
+    ],
+    [
+      "harness/task-system/tests/test_queue_claims.js",
+      "604dfb09f1dba81eea89ad97c3166547475cb5ed"
+    ],
+    [
+      "harness/task-system/tests/test_queue_routing.js",
+      "bdc6abb40e5005ecd7b7d5d0b71869d2fc3569b1"
+    ]
+  ],
+  "purpose": "Implement task and stage choice, including an offline recommendation from supplied capability, cost and allowance evidence.\n\nAdopt if: Explicit pins persist. Conflicts stop with a reason, a recommendation cannot claim work and the default stays unchanged.",
+  "omissions": "Recommendations use supplied observations. A worker label cannot prove provider execution. No live routing, reservation or model launch.",
+  "signal": null
+}
