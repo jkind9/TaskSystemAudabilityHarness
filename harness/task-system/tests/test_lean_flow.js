@@ -567,3 +567,21 @@ for (const [first, second] of [['A', 'B'], ['B', 'A']]) test('repeated options w
   git(root, 'commit', '-qm', second);
   run('begin', '--from', 'C', '--files', 'a.py');
 });
+
+test('a summary placed after --run stops the finish and changes nothing', t => {
+  const q = require('./queue-fixture.js'), root = q.repo(t);
+  q.writeGoal(root);
+  const run = (...args) => q.ok(q.as(root, 'W', ...args));
+  run('queue', 'add', 'A', '--id', 'A');
+  // Like most test programs, this one ignores arguments it does not know.
+  fs.writeFileSync(path.join(root, 'check.js'), "console.log('ok');\n");
+  run('begin', '--from', 'A', '--files', 'a.py,check.js');
+  const check = ['--run', 'node', 'check.js'], words = ['--summary', 'Counted one.', '--left', 'none'];
+  const late = q.as(root, 'W', 'finish', '--item', 'A', '--verdict', 'adopted', ...check, ...words);
+  assert.notEqual(late.status, 0);
+  assert.match(late.stderr, /--summary came after --run.*before --run/);
+  assert.equal(open(root).length, 1);
+  assert.ok(!fs.existsSync(path.join(root, 'task_list/checks')));
+  run('finish', '--item', 'A', '--verdict', 'adopted', ...words, ...check);
+  assert.match(fs.readFileSync(path.join(root, 'task_list/results.jsonl'), 'utf8'), /"summary":"[^"]*Counted one\./);
+});
