@@ -26,8 +26,14 @@ process.stdin.on('end', () => {
     const queue = board && context.enabled && !state.text ? stateLine(board) : '';
     if (queue) notes.push(queue);
     if (inp.source === 'compact' && open.length) notes.push('The conversation was just compacted. Read the record for the task you are working on.');
-    const text = notes.join(' ') + (state.text ? (notes.length ? '\n\n' : '') + state.text : '');
-    if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }), error => { if (!error) state.commit(); });
+    const extra = context.enabled && open.length && require('../../task-system/task-context.js').guidance(board, session, { recovery: true });
+    const text = [notes.join(' '), state.text, extra?.text].filter(Boolean).join('\n\n');
+    if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }), error => {
+      if (!error) {
+        state.commit();
+        if (extra) extra.commit();
+      }
+    });
   } catch { /* no note */ }
   process.exitCode = 0;
 });

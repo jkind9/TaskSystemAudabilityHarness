@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 26
 id: i03-context
 title: Deliver the right guidance when work changes
-status: queued
+status: done
 rank: 3
 waits_on: i02-english
 adopt_if: No repeat on unchanged tool calls. Show relevant purpose, verification and current limits after recovery. No leak to another worker.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 After a restart the worker may miss the reason for a change. Load only the active task and the current instructions. Repeat the check after a correction or interruption.
+
+The first ordinary reminder used 188 bytes and the next used zero. The hook restored the task purpose and the exact owner request after compaction. A lost write retried and another session received nothing. The hook confirms a completed write only. Client delivery and token costs remain unmeasured.
 
 ## Goal
 

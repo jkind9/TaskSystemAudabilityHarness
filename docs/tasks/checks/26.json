@@ -1,0 +1,118 @@
+{
+  "task": "26",
+  "item": "i03-context",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=3",
+    "--test-reporter=spec",
+    "harness/task-system/tests/test_candidate_context.js",
+    "harness/task-system/tests/test_board_context.js",
+    "harness/task-system/tests/test_fast_scenarios.js",
+    "harness/task-system/tests/test_lean_hooks.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ a reader gets the state once, then only what the owner changed, once; others get nothing (1783.4699ms)\n✔ two workers each get a new steer once across separate resumptions (1811.3829ms)\n✔ a note that was not written is given again; the next one is not (787.5032ms)\n✔ change notes keep whole pending facts within 4,096 bytes and recovery keeps queue priority (6162.881ms)\n✔ an eight-steer burst arrives whole in one note in the order the owner gave it (1668.6198ms)\n✔ a twenty-steer overflow stays pending and is delivered whole without repeats (3119.9191ms)\n✔ holds and a running-item cancellation precede a burst of steers (1648.0391ms)\n✔ long owner words retain their distinct endings and a clipped note names the full record (1010.3909ms)\n✔ an unreadable board says to make no claim, once (801.6604ms)\n✔ a fresh worker checks live status when a hold is released after startup (878.7754ms)\n✔ queue help shows join, takeover, pause and release commands without creating a queue (458.0674ms)\n✔ injection off suppresses automatic queue text and preserves explicit commands and task notes (2773.7538ms)\n✔ the harness line comes on a session start and a session's first prompt, not on every prompt (910.5942ms)\n✔ critical facts return after compact, lost delivery, changed hold and cancellation (2194.711ms)\n✔ advice, a proposed change and an old quotation give no claim or takeover rights (2002.1811ms)\n✔ a quoted comma in an owner reason does not introduce a phantom dependency (751.311ms)\n✔ ordinary coding gets one relevant reminder, with recovery and no cross-session disclosure (1313.8388ms)\nℹ First task reminder 188 bytes. Repeat 0.\n✔ recovery shows the actual owner request and restrictions even after delivery (1307.9632ms)\n✔ a lost write retries the task guidance and a long purpose points to the whole record (576.2517ms)\n✔ smoke coding: a failing calculation is fixed, tested and recorded (1338.7801ms)\nℹ {\"contextBytes\":{\"resume\":104,\"fresh\":0},\"total\":104,\"elapsedMs\":1325}\n✔ smoke queue: hold, release, claim and finish one measured stage (2027.3166ms)\nℹ {\"contextBytes\":{\"fresh\":171,\"brief\":1445,\"compact\":453},\"total\":2069,\"elapsedMs\":2019}\n✔ stop gate: an open task gets one line naming task.js finish (508.6489ms)\n✔ stop gate: quiet with no open task, after finish, and outside a repository (1111.1331ms)\n✔ session note names the open task on resume and leaves finished history on the board (1030.3064ms)\n✔ session note: one line for a session outside the queue, the state in at most 1,024 bytes for its runner (826.1604ms)\n✔ queue mode: a session that took an item is not asked to wait on the owner; other sessions are unchanged (2073.0259ms)\n✔ task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the default message is unchanged (635.514ms)\n✔ task gate: under ECC_TASK_FLOW=lean a write outside the open task names task.js files add (826.0922ms)\n✔ task gate: a commit does not give the session a new free code file; another session still has one (1306.6318ms)\n✔ task gate counts code recognized by the size gate (1078.7167ms)\n✔ task gate counts a dirty Unicode path as the same file (468.4607ms)\n✔ begin run in a subfolder with its own task_list writes the board the gate reads (655.7395ms)\n✔ task gate counts the destination of a staged rename once (452.3473ms)\nℹ tests 33\nℹ suites 0\nℹ pass 33\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28847.0276\n",
+  "stderr": "",
+  "scope": [
+    "harness/task-system/task-context.js",
+    "harness/task-system/board-context.js",
+    "harness/scripts/hooks/board-changes.js",
+    "harness/scripts/hooks/lean-session-note.js",
+    "harness/task-system/tests/test_candidate_context.js",
+    "harness/task-system/tests/test_board_context.js",
+    "harness/task-system/tests/test_fast_scenarios.js",
+    "harness/task-system/tests/test_lean_hooks.js",
+    "harness/task-system/lean-board.js",
+    "harness/task-system/tests/queue-fixture.js"
+  ],
+  "digest": "3e9426093afe7925a63b3e00f89a66bc11766f39f2fedf5c6dd998c206654f43",
+  "inputs": [
+    [
+      "harness/scripts/hooks/board-changes.js",
+      "a93c3bb79f104bc7de6fa7e1d1f3f1c08d4946cb997210eb8a3cad2a05c92a18"
+    ],
+    [
+      "harness/scripts/hooks/lean-session-note.js",
+      "d67c27a781aa681a2946bae7d6c1e2eb1f6999ab3be118ba463b45ba78f21546"
+    ],
+    [
+      "harness/task-system/board-context.js",
+      "71d8dc714847061cf5ac546220f4f5a7c2fd885910b472be139b90cc7df81699"
+    ],
+    [
+      "harness/task-system/lean-board.js",
+      "57650a4f468b49de5fe414fa300f342d8001ed9b74cca05beaad77bb364ece3e"
+    ],
+    [
+      "harness/task-system/task-context.js",
+      "71ce39bb237cdcd5d58e4972cc257553b568fabb64dd5604549b895f4ee7612c"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "47c73bf48264908b0c788a878c089b44c77a7edcf2ed2fd6a842c7babc148b3e"
+    ],
+    [
+      "harness/task-system/tests/test_board_context.js",
+      "491f591e782cc53ef1e849aef1f9671d61cb7b0df2ba3f66b0c137f60a17fe31"
+    ],
+    [
+      "harness/task-system/tests/test_candidate_context.js",
+      "a58b8969a6856df9446a7f10475e8a35b5dd180e82862bdff1ab06e81625697f"
+    ],
+    [
+      "harness/task-system/tests/test_fast_scenarios.js",
+      "a192bd2c967e1835ccc4dffe365016397b1d0750855e0918eb168983e81210cb"
+    ],
+    [
+      "harness/task-system/tests/test_lean_hooks.js",
+      "70dcc37851d6c4548ca716565b69263b4345d815f69ceab9b538aba305bb9eeb"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/scripts/hooks/board-changes.js",
+      "c0414b66152c27823fcc66bd2c8bda92da70a10e"
+    ],
+    [
+      "harness/scripts/hooks/lean-session-note.js",
+      "e47d80c630d4891b661ef97e62338bcac4981724"
+    ],
+    [
+      "harness/task-system/board-context.js",
+      "2f68461092b84e29ec21763ddab51dcf3bb40824"
+    ],
+    [
+      "harness/task-system/lean-board.js",
+      "69b260b3b7b9013a3224200fbde1b8c0b3cdf908"
+    ],
+    [
+      "harness/task-system/task-context.js",
+      "757006ef2e3e9bdab2d4258157997f27c97a72e4"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "7a314401466b46ad46b46c37e48ed9ea3661c572"
+    ],
+    [
+      "harness/task-system/tests/test_board_context.js",
+      "504a260d5eee2675a51264448fb9701cee1091cd"
+    ],
+    [
+      "harness/task-system/tests/test_candidate_context.js",
+      "68a245cc586fe8deb37c0cd4077d0eb9ca80f059"
+    ],
+    [
+      "harness/task-system/tests/test_fast_scenarios.js",
+      "ee1ca941de23658435c59dc64bd236fc79a71e44"
+    ],
+    [
+      "harness/task-system/tests/test_lean_hooks.js",
+      "56e4c2a04425bb9fce1d55d6dffaf0a5ae282438"
+    ]
+  ],
+  "purpose": "Make the existing hooks deliver task-specific coding guidance and recover the latest decision.\n\nAdopt if: No repeat on unchanged tool calls. Show relevant purpose, verification and current limits after recovery. No leak to another worker.",
+  "omissions": "The hook confirms a completed write only. Client delivery and token costs remain unmeasured.",
+  "signal": null
+}
