@@ -1,0 +1,62 @@
+{
+  "task": "13",
+  "item": "p14-task",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/task-choice.test.cjs",
+    "harness/task-system/tests/test_queue_routing.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ two independent confirmations go to their assigned workers and release one merge (2954.4433ms)\n✔ the small research brief carries owner constraints and can run from an empty worker home (1293.4112ms)\nℹ fixture brief bytes: full=1668 compact=785\n✔ unassigned items keep their original fields and claims; an ordinary task cannot close a routed item (834.2427ms)\n✔ dispatch checks the owner goal and prerequisites before offering a routed item (555.4987ms)\n{\n  requested: 'B',\n  simulated: {\n    id: 'B',\n    version: '1',\n    effort: 'fixed',\n    attempt: 'a1',\n    revision: 'r1',\n    role: 'code'\n  },\n  reserved: 9\n}\n{ pin: 'alias' } Requested model unavailable: alias\n{ context: 21 } Context or deadline exceeded\n{ tools: [ 'unavailable' ] } Required tool unavailable\n{ limit: 8 } Insufficient budget including review\n{ role: 'review' } Unsupported role\n{ permissions: [ 'admin' ] } Access boundary differs\n{ deadline: 3 } Context or deadline exceeded\n{ data: 'outside' } Access boundary differs\n✔ keep the approved default and persist an explicit choice across restart (1.7477ms)\n✔ exclude unsupported choices with reasons and never fall back from a pin (0.7911ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5697.1905\n",
+  "stderr": "",
+  "scope": [
+    "study/choice.cjs",
+    "study/task-choice.test.cjs",
+    "harness/task-system/queue-routing.js",
+    "harness/task-system/tests/test_queue_routing.js"
+  ],
+  "digest": "07db8b86c3584a0ae00fd91ec0c853b5b9518828872479203d099990e5aea44a",
+  "inputs": [
+    [
+      "harness/task-system/queue-routing.js",
+      "33ae726e53ab43b6d11f8d3ea9a848133e663f79539d8cd06aca269b5dfba388"
+    ],
+    [
+      "harness/task-system/tests/test_queue_routing.js",
+      "83f2a87a31ef64f6c0f66b6b573f5be297b63d5076458f46531a343b312af632"
+    ],
+    [
+      "study/choice.cjs",
+      "287017acafe498a065f8f4eb707114b6aae8522e6e9a4d77fd4a4c7b68a0aa25"
+    ],
+    [
+      "study/task-choice.test.cjs",
+      "12247481e00cfb05907cf30ba3e558af97e2681ddcc9cc933da857c08a1ed3a1"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/task-system/queue-routing.js",
+      "79344b6b0f3c35c31af0b5d7a4d41c9adb4a2ff5"
+    ],
+    [
+      "harness/task-system/tests/test_queue_routing.js",
+      "bdc6abb40e5005ecd7b7d5d0b71869d2fc3569b1"
+    ],
+    [
+      "study/choice.cjs",
+      "f602249519b43e88f02e662f84cd40956f160a3a"
+    ],
+    [
+      "study/task-choice.test.cjs",
+      "a2c504dd3a0603dcc0ab2b45ed6048e9a06f33bd"
+    ]
+  ],
+  "purpose": "Simulate a fixed task assignment with an approved default and no automatic fallback.\n\nAdopt if: Every simulated valid assignment matches exactly. Every unsupported choice holds with a reason. Missing or mismatched receipts invalidate comparison. No silent switch or added step for ordinary default work.",
+  "omissions": "No real identity or host launch was tested. This control stays offline.",
+  "signal": null
+}

@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 13
 id: p14-task
 title: Honor an explicit model choice on an ordinary task
-status: queued
+status: done
 rank: 14
 waits_on: p13-handoff:result
 adopt_if: Every simulated valid assignment matches exactly. Every unsupported choice holds with a reason. Missing or mismatched receipts invalidate comparison. No silent switch or added step for ordinary default work.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 The owner may choose who handles a task. Compare that choice with a separate record of who actually ran it. Stop visibly when the choice is unavailable.
+
+The simulation preserved the default and the explicit pin through restart. Eight invalid choices held with a reason. Missing or mismatched receipts failed. No real identity or host launch was tested. This control stays offline.
 
 ## Goal
 
