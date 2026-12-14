@@ -47,7 +47,9 @@ An unassigned item needs a registered runner. Advice and proposals confer no rig
 
 To hand ready items to helpers in the same session, give each helper `T next <id> --brief` for a distinct item. Each helper waits for its `begin --from` to succeed before writing and uses `finish --item <id>` to close its record. If a helper needs to list another file, it uses `files add <path> --task <id>` with the task number printed by `begin`.
 
-For a model-specific assignment, add `--model <label>` to `queue add`. Select that model in your worker launcher. Its worker claims with `begin --from <id> --model <label>`, or sets `HARNESS_MODEL`. Use `--lane <worker>` when a named lane or session should get exactly one particular job. Two independent items and a merge with `--waits-on a:result,b:result` form a comparison. The ledger records the requested model. Provider receipts identify the model that actually ran.
+To assign a stage, add `--model <label>` to `queue add`. Use `--lane <worker>` to restrict the session too. The approved launcher supplies `HARNESS_MODEL`. The worker can claim with `begin --from <id> --model <label>`. A conflicting label stops the claim. An adopted result needs a matching worker label at finish. Only provider receipts confirm execution.
+
+For offline advice from an approved local snapshot, run `T next <id> --recommend <file>` or `T begin "<title>" --recommend <file>` for ordinary work. Neither command claims work, reserves capacity or calls a provider. Keep the owner's choice. Two independent items and a merge with `--waits-on a:result,b:result` form a comparison.
 
 Use `T next <id> --brief --compact` for a short research task. It gives the worker the task CLI path, constraints and prerequisite results without loading a full worker profile. A worker using the CLI checks status for owner changes. For a read-only lookup the claiming lane can send just the question and source paths to a helper, then verify its answer and record the result itself.
 

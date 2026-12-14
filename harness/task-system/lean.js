@@ -34,7 +34,8 @@ const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
-const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
+const { checkWorker } = require("./queue-routing.js");
+const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model", "--recommend"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model", "--recommend"],
   queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
 const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
 
@@ -56,7 +57,7 @@ function parse(cmd, argv) {
       const value = SWITCHES.includes(arg) || argv[++i];
       if (value === undefined || String(value).startsWith("--")) die(arg + " needs a value.");
       const key = arg.slice(2);
-      if (key === "checked" && !value.trim()) die(arg + " needs a value.");
+      if (["checked", "model", "recommend"].includes(key) && !value.trim()) die(arg + " needs a value.");
       if (key === "waits-on" && key in a && (!a[key].trim() || !value.trim())) die(arg + " needs a value.");
       if (!(key in a)) a[key] = value;
       else if (key === "checked") a[key] += "; " + value;
@@ -70,8 +71,14 @@ function parse(cmd, argv) {
 }
 
 function begin(a, { root, taskRoot }) {
-  if (a.model && !a.from) die("--model belongs to a queue claim. Supply --from <item>.");
+  if (a.recommend) {
+    if (a.from || !a._[0]) die("Supply a task title, or use next <id> --recommend <file> for a stage.");
+    say(require("./model-route.js").preview(a.recommend, a._[0], a.model));
+    return true;
+  }
   const item = a.from ? queue.itemToTake(taskRoot, a.from, a.model) : null;
+  const pin = item?.model || a.model;
+  checkWorker(pin, !item);
   const title = a._[0] || item?.title;
   if (!title) die('begin needs a title:  task.js begin "<title>" --files a,b --goal "<one line>" --plan "<steps>"');
   const { goal, english } = plain.opening(a, title, item);
@@ -92,7 +99,8 @@ function begin(a, { root, taskRoot }) {
     const dest = path.join(taskRoot, "open", id + "_" + slug + ".md");
     const writeRecord = () => {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.writeFileSync(dest, item ? text.replace(/^files:/m, "item: " + item.id + "\nfiles:") : text, { flag: "wx" });
+      const assignment = (item ? "item: " + item.id + "\n" : "") + (pin ? "model: " + pin + "\n" : "");
+      fs.writeFileSync(dest, text.replace(/^files:/m, () => assignment + "files:"), { flag: "wx" });
     };
     if (item) queue.claim(taskRoot, item, id, writeRecord);
     else writeRecord();
@@ -114,6 +122,7 @@ function begin(a, { root, taskRoot }) {
     die("Task " + id + " claimed but not ready. Cannot save baseline: " + e.message + ". Stop before editing.");
   }
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
+  if (pin) say("Requested model " + pin + ". " + (process.env.HARNESS_MODEL ? "Worker label matches." : "No worker label supplied.") + " Provider execution unverified.");
   warnShared(taskRoot, id, session, files);
   const last = !item && lastDoneIn(taskRoot);
   const previous = last && readRecord(last)?.text;
@@ -202,6 +211,8 @@ function finish(a, { root, taskRoot }) {
   const session = sessionId();
   const t = selectedTask(a, openIn(taskRoot, session), true);
   if (!t) die("no open task to finish in this session (begin one with: task.js begin \"<title>\" --files a,b)." + elsewhereNote(taskRoot, session));
+  a.requestedModel = field(t.text, "model");
+  checkWorker(a.requestedModel, !field(t.text, "item") || !!a.run || a.verdict === "adopted");
   const verifier = a.run && require("./verified-check.js");
   if (verifier) Object.assign(a, verifier.describe(a, t, taskRoot));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
@@ -234,6 +245,8 @@ function finish(a, { root, taskRoot }) {
   const checkedBody = checkedLines(shown, c);
   const spent = cost(taskRoot, t.id);
   checkedBody.splice(1, 0, spent.line);
+  if (a.requestedModel) checkedBody.push("- Requested " + a.requestedModel + ". Worker label " +
+    (process.env.HARNESS_MODEL || "unavailable") + ", provider execution unverified.");
   return withBoardLock(taskRoot, "finish-" + t.id, () => publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier));
 }
 function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier) {
@@ -375,6 +388,7 @@ function adopt(a, { taskRoot }) {
   const t = openTasks(taskRoot).find(x => Number(x.id) === Number(id));
   if (!t) die("no open task " + id + " on this board. Nothing was changed.");
   const text = t.text, was = ownerOf(text), item = field(text, "item");
+  checkWorker(field(text, "model"), true);
   if (was === session) {
     say("Task " + t.id + " already belongs to this session.");
     return Boolean(item);

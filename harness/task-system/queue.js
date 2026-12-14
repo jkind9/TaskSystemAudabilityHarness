@@ -318,7 +318,7 @@ function next(a, { taskRoot }) {
   }
   const all = items(taskRoot);
   const available = all.filter(i => !blocker(i, all));
-  const unsuitable = i => a.brief && !a.model ? "" : route.mismatch(i, a.model);
+  const unsuitable = i => (a.brief || a.recommend) && !a.model ? "" : route.mismatch(i, a.model);
   const ready = available.filter(i => !unsuitable(i));
   // next <id> names one ready item, for a session that must pass over the first one (the owner said
   // not to run it, or skipping it was refused): Study 3b sessions stopped there with others ready.
@@ -347,6 +347,7 @@ function next(a, { taskRoot }) {
   }
   // A dispatcher hands the brief to a worker unread, so proposals are decided before any worker starts.
   if (a.brief && proposals) return say(proposals + "\nDecide these before the next worker starts, then run task.js next --brief again.");
+  if (a.recommend) return say(require("./model-route.js").preview(a.recommend, item.id, item.model || a.model));
   if (a.brief) return say(brief(taskRoot, item, a.compact));
   const others = ready.filter(i => i !== item).map(i => i.id);
   if (proposals) say(proposals + "\n\n");
@@ -626,7 +627,9 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
   const earlier = rows(taskRoot).find(r => r.task === taskId && r.item === (itemId || ""));
   const cancelled = item ? field(item.text, "cancelled") : "";
   const row = earlier || { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", left: a.left || "",
-    ...(item?.model ? { requestedModel: item.model } : {}), ...(item?.lane ? { assignedLane: item.lane } : {}),
+    ...(a.requestedModel || item?.model ? { requestedModel: a.requestedModel || item.model,
+      workerModel: process.env.HARNESS_MODEL || null, executionVerified: false } : {}),
+    ...(item?.lane ? { assignedLane: item.lane } : {}),
     ...(cancelled ? { cancelled } : {}), result, ran_at: ranAt, finished: new Date().toISOString(), metrics };
   return {
     line: "- verdict: " + row.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (row.result ? "; result " + row.result.path + " sha256 " + row.result.sha256.slice(0, 12) : "; no results file") + "; row in " + boardName(taskRoot) + "/results.jsonl"
@@ -700,7 +703,7 @@ const USAGE = [
   'usage:  task.js queue            (list the items)',
   '        task.js queue --help     (show the commands)',
   '        task.js queue add "<title>" --id <id> [--model <label>] [--lane <worker>] [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--proposed]',
-  '        task.js next [<id>] [--model <label>] [--brief [--compact]]',
+  '        task.js next [<id>] [--model <label>] [--brief [--compact]] [--recommend <offline.json>]',
   '        task.js queue skip <id> "<why>"',
   '        task.js queue rank <id> <n> [--remove-wait "<one complete wait entry>"] [--steer "<owner words>"]',
   '        task.js queue steer "<the owner\'s words>" --change "<what you changed>"',

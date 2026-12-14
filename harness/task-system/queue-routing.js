@@ -6,13 +6,14 @@ const { section } = require('./lean-board.js');
 const keys = ['model', 'lane'];
 function fields(values) {
   return keys.filter(key => values[key] !== undefined).map(key => {
-    if (!/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(values[key])) throw new Error('--' + key + ' needs one model or lane label.');
+    if (!require('./model-route.js').label(values[key])) throw new Error('--' + key + ' needs one model or lane label.');
     return key + ': ' + values[key];
   });
 }
 function mismatch(item, model = process.env.HARNESS_MODEL, lane = laneId()) {
   if (item.lane && item.lane !== lane) return 'assigned to lane ' + item.lane;
   if (item.model && item.model !== model) return 'assigned to model ' + item.model;
+  if (model && process.env.HARNESS_MODEL && model !== process.env.HARNESS_MODEL) return 'blocked because this work requires ' + model + ' and the worker reports ' + process.env.HARNESS_MODEL;
   return '';
 }
 const suffix = item => {
@@ -35,4 +36,12 @@ function compact(item, ownerGoal, rules, steer, direction, builds) {
     'Check T queue status for owner changes. T finish --item ' + item.id + ' --verdict measured --result <file> --checked "<command> -> <outcome>" --summary "<finding>". Commit the named evidence.',
   ].filter(Boolean).join('\n');
 }
-module.exports = { fields, mismatch, suffix, claimModel, compact };
+function checkWorker(pin, required) {
+  if (!pin) return;
+  fields({ model: pin });
+  const worker = process.env.HARNESS_MODEL;
+  if (!worker && required) throw new Error('This task requires ' + pin + '. No worker supplied HARNESS_MODEL.');
+  if (worker && worker !== pin) throw new Error('This task requires ' + pin + '. Worker model differs.');
+}
+
+module.exports = { fields, mismatch, suffix, claimModel, compact, checkWorker };
