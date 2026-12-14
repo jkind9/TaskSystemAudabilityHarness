@@ -40,11 +40,12 @@ Queue: 0 ready, 0 taken, 2 waiting, 8 done. So far: 8 items, 21 min, token usage
 
 ## Waiting on you
 
+- Queue paused: Hold deployment while they work..
 - r10-main Merge the reviewed dev release into main: review the full deployed dev to main change and approve the named commits
 
 ## Waiting on other items
 
-- r09-deploy Deploy verified dev and check the installed harness: waits on r08-qualify (needs adopted: Reports/r08.md is not committed yet)
+- nothing
 
 ## Standing rules
 
