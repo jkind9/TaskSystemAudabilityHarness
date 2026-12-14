@@ -6,6 +6,12 @@ const path = require('node:path');
 const { as, repo, writeGoal, ok, measured } = require('./queue-fixture.js');
 const { section } = require('../lean-board.js');
 
+test('numerical error and zero failures are measurements', () => {
+  const args = { checked: 'node calc -> error 0.31; suite -> 0 failures', summary: 'The error was 0.31.' };
+  assert.equal(require('../plain-english.js').observed(args, []), '');
+  assert.equal(args.summary, 'The error was 0.31.');
+});
+
 test('without a summary a recovery keeps the failed and passing outcomes', () => {
   const args = { checked: 'node first.js -> exit 1; node second.js -> passed' };
   const text = require('../plain-english.js').observed(args, []);
