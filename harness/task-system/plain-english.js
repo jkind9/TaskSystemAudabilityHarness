@@ -17,6 +17,32 @@ function brief(text) {
   return (english ? "## " + heading + "\n\n" + english + "\n\n" : "") + "Goal: " + goal;
 }
 
+function observed(args, previous) {
+  const checks = args.checked.split(/; (?=[^;]+? -> )/).map(s => s.split(" -> "));
+  const summary = args.summary?.trim();
+  const facts = [];
+  const failed = /\b(fail(?:s|ed|ure)?|error|exit [1-9]\d*|cancelled)\b/i;
+  if (!args.run && (previous.length || checks.some(([, outcome]) => failed.test(outcome)))) {
+    checks.forEach(([command, outcome], index) => {
+      if (!outcome || (summary && (!failed.test(outcome) || summary.includes(outcome)))) return;
+      const name = /^[\w-]+$/.test(command) ? command : "Check " + (index + 1);
+      facts.push(name + " " + outcome + ".");
+    });
+  }
+  if (previous.length) facts.push(previous.length === 1 ? "An earlier attempt failed." :
+    previous.length + " earlier attempts failed.");
+  const { counts, comparisons } = args.verified || {};
+  if (counts) {
+    facts.push(counts.pass + (counts.pass === 1 ? " test passed." : " tests passed."));
+    if (counts.skipped || counts.todo) facts.push(counts.skipped + " skipped and " + counts.todo + " still to do.");
+  } else if (comparisons) facts.push(comparisons + (comparisons === 1 ? " comparison passed." : " comparisons passed."));
+  else if (args.verified && !summary) facts.push("The command exited successfully.");
+  if (args.verified) facts.push("Commit the evidence with the work and verify the saved files before relying on it.");
+  if (!facts.length) return "";
+  args.summary = [summary, ...facts].filter(Boolean).join(" ");
+  return [args.summary, /^none\.?$/i.test(args.left?.trim()) ? "" : args.left].filter(Boolean).join(" ");
+}
+
 function close(text, args) {
   const start = section(text, heading);
   if (!start) return text;
@@ -34,4 +60,4 @@ function copyExplanation(card, record) {
   return card.replace(/^## Goal/m, () => "## " + heading + "\n\n" + body + "\n\n## Goal");
 }
 
-module.exports = { opening, brief, close, copyExplanation };
+module.exports = { opening, brief, observed, close, copyExplanation };
