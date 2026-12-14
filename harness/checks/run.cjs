@@ -91,8 +91,8 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   const scorable = code.filter(f => PYTHON.test(f.path) || SCRIPT.test(f.path));
   const after = scored(scorable.map(f => [f.path, f.after]));
   const before = scored(scorable.filter(f => f.before).map(f => [f.path, f.before]));
-  const method = after.method && after.method !== 'python ast' ? after.method : '';
-  result.complexity = { before: complexityShare(before.functions), after: complexityShare(after.functions), note: [after.reason, method].filter(Boolean).join('; ') };
+  const notes = [before, after].flatMap(score => [score.reason, score.method !== 'python ast' && score.method]).filter(Boolean);
+  result.complexity = { before: complexityShare(before.functions), after: complexityShare(after.functions), note: [...new Set(notes)].join('; ') };
   const dead = deadCode({ root, python: scorable.filter(f => PYTHON.test(f.path)).map(f => path.join(root, f.path)), javascript: scorable.filter(f => SCRIPT.test(f.path)).map(f => path.join(root, f.path)) }, { pythonExe });
   if (dead.count !== null) {
     const rel = file => path.relative(root, file).replace(/\\/g, '/');

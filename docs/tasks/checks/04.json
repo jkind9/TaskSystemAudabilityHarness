@@ -1,0 +1,59 @@
+{
+  "task": "04",
+  "item": "r05-closure",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=4",
+    "--test-reporter=spec",
+    "harness/task-system/tests/test_lean_checks.js",
+    "harness/task-system/tests/test_finish_inputs.js",
+    "harness/task-system/tests/test_verified_check.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ finish traces a copy from alpha.test.js to beta.test.js (963.2892ms)\n✔ finish traces a copy from alpha.test.js to beta.js (889.7435ms)\n✔ finish traces a copy from alpha.js to beta.test.js (857.9525ms)\n✔ a production match beyond three test examples still blocks (6.173ms)\n✔ Python scores UTF-8 source through a regular input file (301.2831ms)\n✔ a missing temporary folder leaves the approximate score available (250.1453ms)\n✔ the board lists tracked and public records without piping private names to Git (407.5934ms)\n✔ duplicates: a 6-line block pasted twice counts once, as one block (1.9906ms)\n✔ duplicates: an added block copied from existing code counts (0.9622ms)\n✔ duplicates: 5 repeated lines, blank or bracket-only lines do not count (0.2051ms)\n✔ duplicates: code moved into a new function does not count; a copy left behind does (0.2902ms)\n✔ duplicates: copies are counted across the whole tree, not only the changed files (0.2794ms)\n✔ complexity: python functions get McCabe-style scores; share counts only those over 10 (273.9669ms)\n✔ complexity: python source with non-ASCII text is scored (stdin read as UTF-8, not the Windows code page) (148.2163ms)\n✔ complexity: no function over 10 gives a share of 0, and no functions gives null (144.3431ms)\n✔ complexity: javascript functions are scored approximately (1.338ms)\n✔ prose: a banned word is a hit, the same word in quotes or backticks is not (2.7189ms)\n✔ prose: contrast cliche, three same openings, one-line closer and bold labels fire (0.6923ms)\n✔ prose: near misses stay quiet (0.402ms)\n✔ python lookup: the first name that runs Python 3, else the first name (380.853ms)\n✔ dead code: a missing tool is reported as not checked, never as zero (60.0236ms)\n✔ tests: definitions on added lines of test files, as file::name, in diff order (0.6617ms)\n✔ closure timing reports begin only after a delayed baseline (550.0603ms)\n✔ closure timing refuses adoption without a baseline and leaves the claim for retry (1202.2523ms)\n✔ unavailable dead code checks cannot report zero findings (13.1051ms)\n✔ a missing capture reports the cause without announcing a start (403.4621ms)\n✔ a timed out analyzer and its child exit before the next score (2134.4317ms)\n✔ finish help gives the first-pass command without opening a board (330.33ms)\n✔ one passing execution closes the repaired item and its committed evidence releases the reader (6028.8041ms)\n✔ a peer edit after the successful process exits invalidates the observed input (1031.4921ms)\n✔ a check that changes a claimed input or runs after cancellation cannot close an item (1397.6108ms)\n✔ interrupted publication recovers the original output without a second execution (1897.0145ms)\n✔ an ignored verified receipt still needs a commit before handoff (1782.9544ms)\nℹ tests 33\nℹ suites 0\nℹ pass 33\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 12546.9815\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "harness/checks/baseline.cjs",
+      "d1bc7e3db64954396b62568889f342f94d1f9533b79d64aab415a6217bba5be6"
+    ],
+    [
+      "harness/checks/bounded.cjs",
+      "484007b99d76fc8acdaa1d94d63a2ab7b028031926c1e9f0523b05d08bd5fb44"
+    ],
+    [
+      "harness/checks/complexity.cjs",
+      "e2d5bb8a39342cf67de1a8b6dad4058ae91c097707fb5170e92a4eb88aa8baf4"
+    ],
+    [
+      "harness/checks/deadcode.cjs",
+      "1665168a28efa4da0ae38e7231be2a2ec7bcfab27e0cb4aed6488fabf66df3aa"
+    ],
+    [
+      "harness/checks/python.cjs",
+      "1fb5353f1014c47a43a3e30ae829ca212516985a4097dcd49b5670689e1485eb"
+    ],
+    [
+      "harness/checks/run.cjs",
+      "ea8372a2650d93ec7d88bda4f4cea03fc092072a37a669b7f5da08d6aa3fcf97"
+    ],
+    [
+      "harness/task-system/lean.js",
+      "b9e76948608b94b5eb2de642c3067c05c40834b5a2d527e4cf41216ae1551685"
+    ],
+    [
+      "harness/task-system/tests/test_finish_inputs.js",
+      "dcae199932dbc96233e1b5c3fdec751f03e1311f8a47b25a3a89600388b67260"
+    ],
+    [
+      "harness/task-system/tests/test_lean_checks.js",
+      "ee8bb0d3722f9384a071c98be8877644dae7f53eac4e1a335f28f6f3519049be"
+    ],
+    [
+      "harness/task-system/tests/test_verified_check.js",
+      "457d95c535c752a065afdf21bebc3a20a3a32057cfc5938b46f5140afd45d243"
+    ]
+  ]
+}

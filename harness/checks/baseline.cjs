@@ -21,7 +21,9 @@ const unchanged = (buf, sha) => blobSha(buf) === sha || (buf.includes('\r\n') &&
 /** Saves the baseline for task `id`; returns the commit it names. */
 function capture(root, id) {
   const head = headFiles(root);
-  const present = workingFiles(root, new Set(head.files.keys())).filter(name => !BOARD.test(name));
+  const files = workingFiles(root, new Set(head.files.keys()));
+  if (files.skipped.length) throw new Error('Cannot read ' + files.skipped.join(', '));
+  const present = files.filter(name => !BOARD.test(name));
   const changed = {};
   for (const name of present) {
     const buf = fs.readFileSync(path.join(root, name));

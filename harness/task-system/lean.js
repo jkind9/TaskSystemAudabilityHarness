@@ -102,10 +102,12 @@ function begin(a, { root, taskRoot }) {
     die("item " + item.id + " was " + gone + " while this begin ran, so it was not taken. Nothing was changed. Run task.js next for another item.");
   }
   journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : "") + (item ? " item " + item.id : ""));
-  say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
-  // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
   try { baseline.capture(root, id); }
-  catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
+  catch (e) {
+    journal(taskRoot, "baseline-failed " + id + " " + e.message.replace(/\s+/g, " "));
+    die("Task " + id + " claimed but not ready. Cannot save baseline: " + e.message + ". Stop before editing.");
+  }
+  say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
   warnShared(taskRoot, id, session, files);
   const last = !item && lastDoneIn(taskRoot);
   const previous = last && readRecord(last)?.text;
@@ -181,7 +183,7 @@ function checkedLines(checked, c) {
     "- new duplicate blocks: " + c.duplicates.count,
     ...(c.duplicates.testOnly ? ["- test-only duplicate blocks: " + c.duplicates.testOnly + " (" + c.duplicates.testExamples.map(describeBlock).join("; ") + ")"] : []),
     "- complexity share (functions over 10): " + share(c.complexity.after) + " (was " + share(c.complexity.before) + ")" + (c.complexity.note ? "; " + c.complexity.note : ""),
-    "- dead code on added lines: " + dead,
+    "- dead code on added lines: " + dead + (c.deadCode.count !== null && c.deadCode.note ? " (" + c.deadCode.note + ")" : ""),
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
@@ -209,15 +211,19 @@ function finish(a, { root, taskRoot }) {
   let text = t.text;
   const earlier = verifier && queue.rows(taskRoot).find(r => r.task === t.id && r.item === field(t.text, "item"));
   const itemId = queue.checkVerdict(a, text, taskRoot, t.id, Boolean(verifier && !earlier));
-  const saveCheck = verifier && verifier.runCheck(root, t, a.run, process.cwd(), earlier?.result);
+  const snapshot = baseline.load(root, t.id);
+  const certify = verifier || a.verdict === "adopted";
+  if (certify && !snapshot && !earlier?.result?.verified) die("Cannot certify without the begin baseline. Task stays open.");
   if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
   const skip = claimedElsewhere(otherTaskFiles(taskRoot, t.id), scope);
-  const c = runChecks({ root, taskText: text, skip, baseline: baseline.load(root, t.id) });
+  const c = runChecks({ root, taskText: text, skip, baseline: snapshot });
+  if (certify && (!c.git || c.unreadable.length)) die("Required checks incomplete. Task stays open. " + (c.reason || c.unreadable.join(", ")));
   // Journaled so `task.js report` can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
   if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");
+  const saveCheck = verifier && verifier.runCheck(root, t, a.run, process.cwd(), earlier?.result);
   const files = c.git ? c.files.map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)").join("\n") || "- none changed" : "- not listed: " + c.reason;
   const checkedBody = checkedLines(shown, c);
   const spent = cost(taskRoot, t.id);

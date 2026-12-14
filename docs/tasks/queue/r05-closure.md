@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273d4-21e6-7312-8801-9d140959a32e
+task: 04
 id: r05-closure
 title: Start only when ready and bound slow checks
-status: queued
+status: done
 rank: 5
 waits_on: r04-recovery:adopted
 adopt_if: No premature start, orphan or false success. A retry preserves work and can recover a genuinely published receipt.
