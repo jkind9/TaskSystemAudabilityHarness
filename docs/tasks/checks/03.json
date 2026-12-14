@@ -1,0 +1,153 @@
+{
+  "task": "03",
+  "item": "p04-logs",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/logs.test.cjs",
+    "harness/task-system/tests/test_result_capture.js",
+    "harness/task-system/tests/test_verified_check.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ learned folder and sibling shapes match only their result paths (0.7576ms)\n✔ two-hop expansion returns in-repository files and rejects linked ancestors (302.4096ms)\n✔ capture skips active, fresh and malformed result files (386.2375ms)\n✔ missing, truncated or mismatched task journal evidence fails closed (272.6468ms)\n✔ journal intervals include the entire finish second (0.4802ms)\n✔ captured unreviewed rows do not teach a new path shape (274.1894ms)\n✔ Stop hook is silent and records each eligible result only once (560.1361ms)\n✔ a queue-less git repository creates no board lock on Stop (341.8536ms)\n✔ Stop capture followed by explicit finish links the prior unreviewed row (1330.8031ms)\n✔ concurrent Stop hooks serialize capture under the board lock (483.3579ms)\n✔ a linked board or lock directory cannot receive automatic result writes (608.5345ms)\n✔ Stop policy runs result capture before the lean stop gate (0.8913ms)\n✔ finish help gives the first-pass command without opening a board (368.1687ms)\n✔ one passing execution closes the repaired item and its committed evidence releases the reader (4700.2221ms)\n✔ a peer edit after the successful process exits invalidates the observed input (1190.5965ms)\n✔ a check that changes a claimed input or runs after cancellation cannot close an item (1456.4283ms)\n✔ interrupted publication recovers the original output without a second execution (1949.5415ms)\n✔ an ignored verified receipt still needs a commit before handoff (3335.882ms)\n✔ ordinary run rejects empty proof and a broken caller, then checks the delivered revision (2634.486ms)\n✔ ordinary run rejects a discrepancy even when the process exits zero (1138.7373ms)\n✔ the finished record and both caller results travel across Windows line endings (2772.3435ms)\n✔ missing inputs or an unlisted proof script cannot certify ordinary work (1643.9627ms)\n{\n  name: 'missing',\n  full: 14052,\n  compact: 274,\n  validationRead: 14052,\n  elapsedMs: 57.36290000000008\n}\n{\n  name: 'other',\n  full: 13650,\n  compact: 323,\n  validationRead: 13650,\n  elapsedMs: 57.41010000000006\n}\n{\n  name: 'hold',\n  full: 13449,\n  compact: 322,\n  validationRead: 13449,\n  elapsedMs: 54.2820999999999\n}\n{\n  name: 'recovery',\n  full: 14283,\n  compact: 306,\n  validationRead: 14283,\n  elapsedMs: 55.69399999999996\n}\n{\n  full: 55434,\n  compact: 1225,\n  withBothFailuresOpened: 28324,\n  compactWithAllLogsReturned: 56659,\n  modelTokens: null\n}\n✔ both trial suites preserve the baseline checks and generated settings (5.3885ms)\n✔ the real ordinary proof can be read once committed and does not certify a later edit (1894.7604ms)\n✔ same four jobs, first discrepancy and full proof after a fresh read (232.8132ms)\n✔ changed, absent and unrecognized evidence never looks like a passing summary (398.5162ms)\nℹ tests 26\nℹ suites 0\nℹ pass 26\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 21265.5442\n",
+  "stderr": "",
+  "scope": [
+    "harness/task-system/check-output.js",
+    "harness/task-system/verified-check.js",
+    "study/logs.test.cjs",
+    "study/contracts.md",
+    "harness/task-system/tests/test_result_capture.js",
+    "harness/task-system/tests/test_verified_check.js",
+    "study/qualify.cjs",
+    "Reports/p04.md",
+    "harness/task-system/tests/queue-fixture.js",
+    "harness/task-system/lean-board.js",
+    "kept-data/qualified-120/p04-logs.json",
+    "kept-data/qualified-120/p04-logs-lf.json",
+    "kept-data/MANIFEST.md",
+    "kept-data/qualified-120/A1.json"
+  ],
+  "digest": "14ac47bc55f0a5f9cc99e007ba796a2d6f1bbc59d313c282eb2923fd6fd057fc",
+  "inputs": [
+    [
+      "Reports/p04.md",
+      "de8c68acaeb8da42b64bd51e6090e6a720c50b3a51f5918dba74cca67547cd17"
+    ],
+    [
+      "harness/task-system/check-output.js",
+      "a7efd449b718a68743a5ceaa4ba1dd78c455951522ee9010f1f78424878724e5"
+    ],
+    [
+      "harness/task-system/lean-board.js",
+      "57650a4f468b49de5fe414fa300f342d8001ed9b74cca05beaad77bb364ece3e"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "47c73bf48264908b0c788a878c089b44c77a7edcf2ed2fd6a842c7babc148b3e"
+    ],
+    [
+      "harness/task-system/tests/test_result_capture.js",
+      "01fbc5466000977a9f57830fbcb9c7e7451d265282c58a6decf9a3738511b790"
+    ],
+    [
+      "harness/task-system/tests/test_verified_check.js",
+      "a79ffb14ee5ba983faed0637c78b6c421eada00f101a06258f8a418ec219d29d"
+    ],
+    [
+      "harness/task-system/verified-check.js",
+      "a518f2a38dd52122f5f4341b800a4d2fb26a3c2f914e0ddc94919d2edfba2152"
+    ],
+    [
+      "kept-data/MANIFEST.md",
+      "a751bc9b87df190313e01a53d938580aa37b4c3023a4000b315b235755a1d2e8"
+    ],
+    [
+      "kept-data/qualified-120/A1.json",
+      "fffe29e434d1b591464aaa4a8ab90827cf51d63e98d66c222a13deac8a053c5d"
+    ],
+    [
+      "kept-data/qualified-120/p04-logs-lf.json",
+      "316bbbf3cc119047d1f0e89145da3bfa09580016c4683e6f67495466c2d40113"
+    ],
+    [
+      "kept-data/qualified-120/p04-logs.json",
+      "f812f26c63ce58cd615e56412b8f270851ad8afb6e967720d8dcee84ba5eecd5"
+    ],
+    [
+      "study/contracts.md",
+      "4dd2427d4d581ee587c82a2be30710a3eca0410dab09d7a8652f47f26945a0fc"
+    ],
+    [
+      "study/logs.test.cjs",
+      "da367bc173c2ace13937622c4a727744c18ddbc628d6d96043b9be9fa96ef708"
+    ],
+    [
+      "study/qualify.cjs",
+      "14a7f7afa986f657e97f56a70964ab962d11cac21041acd579bb387899d47602"
+    ]
+  ],
+  "blobs": [
+    [
+      "Reports/p04.md",
+      "908dbc38d370c689b2c97f286cfcc34f42c6a4e6"
+    ],
+    [
+      "harness/task-system/check-output.js",
+      "4fa9b644091f4d90523d88478846aa19f7f52086"
+    ],
+    [
+      "harness/task-system/lean-board.js",
+      "69b260b3b7b9013a3224200fbde1b8c0b3cdf908"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "7a314401466b46ad46b46c37e48ed9ea3661c572"
+    ],
+    [
+      "harness/task-system/tests/test_result_capture.js",
+      "74204e8ab9edd56df2cdaefbdf29a1103c04197d"
+    ],
+    [
+      "harness/task-system/tests/test_verified_check.js",
+      "d7d06df80ff21625b3876b52538c905f11088ec8"
+    ],
+    [
+      "harness/task-system/verified-check.js",
+      "d876de8c41d9daed45df4a92bf856a821c7dcb1d"
+    ],
+    [
+      "kept-data/MANIFEST.md",
+      "5f6363d790cc03584f7cb58ce64df45683754705"
+    ],
+    [
+      "kept-data/qualified-120/A1.json",
+      "31caa7236de370ef40f350179980e9436efe42ed"
+    ],
+    [
+      "kept-data/qualified-120/p04-logs-lf.json",
+      "091c2801b0c3f24b35df19629cb3ceacf61f8766"
+    ],
+    [
+      "kept-data/qualified-120/p04-logs.json",
+      "04dca019bd2d369d3bd96dc24760ae38fa8db8c1"
+    ],
+    [
+      "study/contracts.md",
+      "33cac849b5f6a36efa1ae1bbce36c1bb7d7850f0"
+    ],
+    [
+      "study/logs.test.cjs",
+      "c513a3ff91a43c1c4edb440852022c3987646691"
+    ],
+    [
+      "study/qualify.cjs",
+      "2c82ccc93566677954ae20621ac3a9b1ac5431e1"
+    ]
+  ],
+  "purpose": "Compare full and short logs with identical full instructions. This is the first product experiment.\n\nAdopt if: All required facts and failures match full logs. Every valid reference opens and every stale or unavailable one is flagged. Total bytes including retrieval fall without lost evidence. This only qualifies a variant for further testing.",
+  "omissions": "Opening every full record costs 56,659 bytes. Unstructured logs pass through. Tokens and cost remain unknown.",
+  "signal": null
+}
