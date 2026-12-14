@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 06
 id: p07-reuse
 title: Avoid repeating unchanged board text
-status: queued
+status: done
 rank: 7
 waits_on: p06-matrix:result
 adopt_if: Zero repeated board bytes on unchanged incremental reads. Every change arrives once per reader after acknowledgement. No missed hold or suppressed recovery. A requested full read remains complete.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 Readers should see a correction once and still have access to the whole record. Repeat the same request and then change a single rule. Make sure a failed delivery can be retried.
+
+The fixed status can consume a message that never reaches the reader. The simulated receiver retries before acknowledging. Both readers received the correction and zero repeated bytes. The receiver is a local prototype with fixed fields. Real host acknowledgements remain unproved.
 
 ## Goal
 

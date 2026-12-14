@@ -1,0 +1,62 @@
+{
+  "task": "06",
+  "item": "p07-reuse",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/reuse.test.cjs",
+    "harness/task-system/tests/test_session_page_changes.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ an older cached page rebuilds once even if no queue files changed (239.2359ms)\n✔ an unchanged 40 KB page needs zero page reads or writes; a one-byte correction writes one byte (19.8458ms)\n✔ the ordinary CLI gives each reader changes, keeps the goal and patches only the requested stage (1490.6437ms)\n✔ two concurrent stage updates survive in the same session page (323.6218ms)\n✔ status repairs a saved stage after an interrupted publication and observes a session plan edit (667.4065ms)\n{\n  reader: 'A',\n  first: 64,\n  lost: 41,\n  retry: 41,\n  full: 72,\n  total: 218,\n  unchanged: 0\n}\n{\n  reader: 'B',\n  first: 64,\n  lost: 41,\n  retry: 41,\n  full: 72,\n  total: 218,\n  unchanged: 0\n}\n✔ the original status advances before delivery to the receiver (12.4413ms)\n✔ two readers retry a lost correction before acknowledging, with a complete full refresh (1.3735ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2800.8876\n",
+  "stderr": "",
+  "scope": [
+    "study/reuse.test.cjs",
+    "study/reuse.cjs",
+    "harness/task-system/session-page.js",
+    "harness/task-system/tests/test_session_page_changes.js"
+  ],
+  "digest": "547b2bc37673bdf2ea2e12c71b276c5690054b5149b7496e716b5a6b91dc70d5",
+  "inputs": [
+    [
+      "harness/task-system/session-page.js",
+      "d92afebf862cefa60a35925661afde70d9f371bf61f6fc322cff2f1497e8b993"
+    ],
+    [
+      "harness/task-system/tests/test_session_page_changes.js",
+      "d01cab11ed4480dc8311c29992af97d8e7ac18fa708028d815e671cc0a0bbbe2"
+    ],
+    [
+      "study/reuse.cjs",
+      "042edc43587307268232f245a1e66e16fc1a749b1c008f9202c6cd2694382687"
+    ],
+    [
+      "study/reuse.test.cjs",
+      "2301c0402dfd11940e6b60f21c12e2b8e7d0d3b7baa577fec5559fd83121f117"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/task-system/session-page.js",
+      "3d0aa326da0bbe83ed4e6808b8dedad14d882f40"
+    ],
+    [
+      "harness/task-system/tests/test_session_page_changes.js",
+      "5cb4332e0413358e7997153ae8f6adf747497d06"
+    ],
+    [
+      "study/reuse.cjs",
+      "adb171bbf7a1c58c17a84cf52ee1446603597f5c"
+    ],
+    [
+      "study/reuse.test.cjs",
+      "e77d305b223e5f906a8292187fff08590f2f4eb1"
+    ]
+  ],
+  "purpose": "Measure what a reader receives on an unchanged status check and after one update.\n\nAdopt if: Zero repeated board bytes on unchanged incremental reads. Every change arrives once per reader after acknowledgement. No missed hold or suppressed recovery. A requested full read remains complete.",
+  "omissions": "The receiver is a local prototype with fixed fields. Real host acknowledgements remain unproved.",
+  "signal": null
+}

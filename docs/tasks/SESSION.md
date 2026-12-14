@@ -17,7 +17,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 19 waiting, 6 done. So far: 6 items, 15 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 18 waiting, 7 done. So far: 7 items, 16 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 19 waiting, 6 done. So far: 6 items, 15 min, token usag
 
 ## Done, newest first
 
+- **p07-reuse Avoid repeating unchanged board text**: adopted (2026-12-14 10:21, task 06, 1 min). The fixed status can consume a message that never reaches the reader. The simulated receiver retries before acknowledging. Both readers received the correction and zero repeated bytes. [Results](../../docs/tasks/checks/06.json).
 - **p06-matrix Check what each shorter version contributes**: adopted (2026-12-14 10:19, task 05, 1 min). Each change reduced returned bytes alone and in combination. The same four outcomes survived reversed order and two full failure lookups. [Results](../../docs/tasks/checks/05.json).
 - **p05-guide Load just the procedure a task needs**: adopted (2026-12-14 10:18, task 04, 1 min). The requested procedure and permanent rules reached the local reader. A moved section worked. A stale or ambiguous one stopped the lookup. [Results](../../docs/tasks/checks/04.json).
 - **p04-logs Shorten tool output and keep the full result available**: adopted (2026-12-14 10:16, task 03, 5 min). Four structured records fell from 55,434 to 1,225 bytes, or 28,324 with both failures opened. Fresh Windows reads initially failed. The corrected view passed. [Results](../../docs/tasks/checks/03.json).
@@ -47,8 +48,7 @@ Queue: 0 ready, 0 taken, 19 waiting, 6 done. So far: 6 items, 15 min, token usag
 
 ## Waiting on other items
 
-- p07-reuse Avoid repeating unchanged board text: waits on p06-matrix (needs a result: docs/tasks/checks/05.json is not committed yet)
-- p08-restore Recover the latest instruction after a restart: waits on p07-reuse (needs a result)
+- p08-restore Recover the latest instruction after a restart: waits on p07-reuse (needs a result: docs/tasks/checks/06.json is not committed yet)
 - p09-callers Make the smallest change that preserves both callers: waits on p08-restore (needs a result)
 - p10-proof Check that a test proves the delivered change: waits on p09-callers (needs a result)
 - p11-english Check the explanation against the work: waits on p10-proof (needs a result)
@@ -62,7 +62,7 @@ Queue: 0 ready, 0 taken, 19 waiting, 6 done. So far: 6 items, 15 min, token usag
 - p19-eligibility Exclude models without proof for the job: waits on p18-value (needs a result), p14-task (needs adopted)
 - p20-allowance Reserve shared allowances once and recover them safely: waits on p19-eligibility (needs adopted)
 - p21-routing Compare automatic choices with the fixed default: waits on p20-allowance (needs adopted)
-- p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result), p06-matrix (needs a result: docs/tasks/checks/05.json is not committed yet), p07-reuse (needs a result), p08-restore (needs a result), p09-callers (needs a result), p10-proof (needs a result), p11-english (needs a result), p12-order (needs a result), p13-handoff (needs a result)
+- p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result), p07-reuse (needs a result: docs/tasks/checks/06.json is not committed yet), p08-restore (needs a result), p09-callers (needs a result), p10-proof (needs a result), p11-english (needs a result), p12-order (needs a result), p13-handoff (needs a result)
 - p23-audit Rehearse the independent comparison without starting clients: waits on p22-combine (needs adopted)
 
 ## Standing rules
