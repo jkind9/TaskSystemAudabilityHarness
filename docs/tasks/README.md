@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 31 in done/):
+Finished, newest first (25 of 32 in done/):
+- [31](done/31_reproduce_and_fix_the_candidate_queue_finish_timeo.md) Reproduce and fix the candidate queue finish timeout in Windows isolation (2026-12-14 13:37)
 - [30](done/30_check_and_publish_the_live_quick_evidence_from_the.md) Check and publish the live QUICK evidence from the isolated viewer (2026-12-14 13:16)
 - [29](done/29_compare_stock_deployed_and_candidate_on_quick_and_.md) Compare stock, deployed and candidate on QUICK and check the viewer (2026-12-14 12:39)
 - [28](done/28_compare_the_implemented_candidate_with_qualified_d.md) Compare the implemented candidate with qualified dev (2026-12-14 12:23)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 31 in done/):
 - [09](done/09_check_that_a_test_proves_the_delivered_change.md) Check that a test proves the delivered change (2026-12-14 10:27)
 - [08](done/08_make_the_smallest_change_that_preserves_both_calle.md) Make the smallest change that preserves both callers (2026-12-14 10:25)
 - [07](done/07_recover_the_latest_instruction_after_a_restart.md) Recover the latest instruction after a restart (2026-12-14 10:22)
-- [06](done/06_avoid_repeating_unchanged_board_text.md) Avoid repeating unchanged board text (2026-12-14 10:21)
 
 Also on the board: 31 in queue/.
 <!-- task.js board: end -->
