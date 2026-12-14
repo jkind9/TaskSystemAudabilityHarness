@@ -1,0 +1,52 @@
+{
+  "task": "15",
+  "item": "p16-reviews",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/review-packet.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "{\n  body: '{\"packet\":\"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341\",\"question\":\"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7\",\"receipt\":{\"id\":\"X\",\"role\":\"review\",\"version\":\"1\",\"effort\":\"fixed\",\"revision\":\"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341\",\"attempt\":\"X\"},\"reply\":{\"decision\":\"check zero\",\"scope\":[\"display\",\"export\"],\"omissions\":[\"no insert test\"],\"tools\":\"read\",\"effort\":\"fixed\",\"budget\":6,\"cost\":5,\"writes\":false,\"leak\":false}}',\n  digest: 'a61c4ebc8dc6d0acc06fd8738ea8bc4f8463ec764e2785245b8887a44a28566c'\n}\n{\n  body: '{\"packet\":\"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341\",\"question\":\"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7\",\"receipt\":{\"id\":\"Y\",\"role\":\"review\",\"version\":\"1\",\"effort\":\"fixed\",\"revision\":\"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341\",\"attempt\":\"Y\"},\"reply\":{\"decision\":\"accept\",\"scope\":[\"display\",\"export\"],\"omissions\":[\"no insert test\"],\"tools\":\"read\",\"effort\":\"fixed\",\"budget\":6,\"cost\":5,\"writes\":false,\"leak\":false}}',\n  digest: '03ebb9032bc87c1a2a104f2733ef121a7e3c91aeee16f22665b59ce4475ccddd'\n}\n{\n  body: '{\"packet\":\"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119\",\"question\":\"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7\",\"receipt\":{\"id\":\"X\",\"role\":\"review\",\"version\":\"1\",\"effort\":\"fixed\",\"revision\":\"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119\",\"attempt\":\"X\"},\"reply\":{\"decision\":\"check zero\",\"scope\":[\"display\",\"export\"],\"omissions\":[\"no insert test\"],\"tools\":\"read\",\"effort\":\"fixed\",\"budget\":6,\"cost\":5,\"writes\":false,\"leak\":false}}',\n  digest: '4f8520d4201418891a30b35828ee8a9c84e1f6167d9e8469144e63f3459fc083'\n}\n{\n  body: '{\"packet\":\"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119\",\"question\":\"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7\",\"receipt\":{\"id\":\"Y\",\"role\":\"review\",\"version\":\"1\",\"effort\":\"fixed\",\"revision\":\"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119\",\"attempt\":\"Y\"},\"reply\":{\"decision\":\"accept\",\"scope\":[\"display\",\"export\"],\"omissions\":[\"no insert test\"],\"tools\":\"read\",\"effort\":\"fixed\",\"budget\":6,\"cost\":5,\"writes\":false,\"leak\":false}}',\n  digest: '0aa036b86c792513ddb9429957a41aebaa3247a9817cce7524e5e87628ba070f'\n}\n✔ ordinary sends one identical question to two serial processes (128.8448ms)\n✔ queue-stage sends one identical question to two serial processes (95.031ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 287.6673\n",
+  "stderr": "",
+  "scope": [
+    "study/review-packet.cjs",
+    "study/review-packet.test.cjs",
+    "study/choice.cjs"
+  ],
+  "digest": "5f43db035fc7eccd28261fec1a16dc1d57ab3fa99a067babcefac4ae7fbed32e",
+  "inputs": [
+    [
+      "study/choice.cjs",
+      "287017acafe498a065f8f4eb707114b6aae8522e6e9a4d77fd4a4c7b68a0aa25"
+    ],
+    [
+      "study/review-packet.cjs",
+      "b8e843eb540fbf87a39148f9d017a55bb60580c2ceed289d2f9bebbd399bc692"
+    ],
+    [
+      "study/review-packet.test.cjs",
+      "d29cd49745f4ed8bd71f80101e404be091372a2fd619e5066d50c1784abb05f9"
+    ]
+  ],
+  "blobs": [
+    [
+      "study/choice.cjs",
+      "f602249519b43e88f02e662f84cd40956f160a3a"
+    ],
+    [
+      "study/review-packet.cjs",
+      "d66708bc60b882fe13d776694edb245586e94893"
+    ],
+    [
+      "study/review-packet.test.cjs",
+      "de0fdedaf85b54de7c83ce77b0e54a5e52cb7748"
+    ]
+  ],
+  "purpose": "Use separate, serial, read-only simulations of two different reviewers on one task and one named queue stage.\n\nAdopt if: Two distinct simulated identities receive byte-identical inputs. Zero cross-reader information or writes. Every alias, leak, missing reply, changed packet or unavailable proof prevents a complete verdict. No claim of real independence.",
+  "omissions": "These were scripted replies in separate processes. Matching their hashes cannot prove real model independence.",
+  "signal": null
+}

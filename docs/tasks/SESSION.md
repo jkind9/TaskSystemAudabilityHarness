@@ -17,7 +17,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 10 waiting, 15 done. So far: 15 items, 25 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 9 waiting, 16 done. So far: 16 items, 26 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 10 waiting, 15 done. So far: 15 items, 25 min, token us
 
 ## Done, newest first
 
+- **p16-reviews Give two reviewers the same change in isolation**: adopted (2026-12-14 10:38, task 15, 1 min). Two serial processes saw identical packets. Both work modes rejected incomplete, repeated, changed and leaked reviews. [Results](../../docs/tasks/checks/15.json).
 - **p15-stage Keep the selected model through each queue stage**: adopted (2026-12-14 10:35, task 14, 1 min). Three simulated roles kept their choices after restart. A handover retained the reservation and rejected the prior worker. Conflicts stopped visibly. [Results](../../docs/tasks/checks/14.json).
 - **p14-task Honor an explicit model choice on an ordinary task**: adopted (2026-12-14 10:33, task 13, 1 min). The simulation preserved the default and the explicit pin through restart. Eight invalid choices held with a reason. Missing or mismatched receipts failed. [Results](../../docs/tasks/checks/13.json).
 - **p13-handoff Recover a committed result without duplicating it**: measured (2026-12-14 10:32, task 12, 1 min). Two local retries found one commit. A clean reader recovered eight facts. Review remained unclaimed and the peer edit and ignored file stayed out of the delivery. [Results](../../Reports/p13.txt).
@@ -56,8 +57,7 @@ Queue: 0 ready, 0 taken, 10 waiting, 15 done. So far: 15 items, 25 min, token us
 
 ## Waiting on other items
 
-- p16-reviews Give two reviewers the same change in isolation: waits on p15-stage (needs adopted: docs/tasks/checks/14.json is not committed yet)
-- p17-actions Verify each finding and produce one ordered action list: waits on p16-reviews (needs adopted)
+- p17-actions Verify each finding and produce one ordered action list: waits on p16-reviews (needs adopted: docs/tasks/checks/15.json is not committed yet)
 - p18-value Measure what a second review adds: waits on p17-actions (needs adopted)
 - p19-eligibility Exclude models without proof for the job: waits on p18-value (needs a result)
 - p20-allowance Reserve shared allowances once and recover them safely: waits on p19-eligibility (needs adopted)
