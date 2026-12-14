@@ -83,6 +83,7 @@ test('queue mode: a session that took an item is not asked to wait on the owner;
   cli(root, 'queue', 'add', 'Longer run', '--id', 'E2');
   assert.equal(ask('lean-hooks').status, 0, 'a queue this session took nothing from');
   assert.equal(stop('lean-hooks').status, 0);
+  assert.equal(as('lean-hooks', 'queue', 'lane', '--owner-confirmed').status, 0);
   assert.equal(as('lean-hooks', 'begin', '--from', 'E1', '--files', 'a.py').status, 0);
   const refused = ask('lean-hooks');
   assert.equal(refused.status, 2);

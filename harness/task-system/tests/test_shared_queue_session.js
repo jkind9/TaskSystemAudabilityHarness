@@ -65,8 +65,9 @@ test('a session can open its ordinary task and adopt another item while a helper
   const root = board(t);
   ok(task(root, 'begin', '--from', 'E1', '--files', 'wider.py'));
   ok(task(root, 'begin', 'Work on the parent task', '--files', 'a.py'));
+  ok(as(root, 'ended', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'ended', 'begin', '--from', 'E2', '--files', 'longer.py'));
-  ok(task(root, 'adopt', '02'));
+  ok(task(root, 'adopt', '02', '--ended', 'ended', '--owner-confirmed'));
   assert.match(record(root, 'open', '02'), /^session: shared$/m);
   assert.match(record(root, 'open', '02'), /^item: E2$/m);
   assert.notEqual(as(root, 'ended', 'finish', ...CHECKED, '--item', 'E2').status, 0);

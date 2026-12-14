@@ -48,7 +48,7 @@ test('Python scores UTF-8 source through a regular input file', t => {
   const spawn = child.spawnSync;
   let regular = false;
   t.mock.method(child, 'spawnSync', (program, args, options) => {
-    if (args[0]?.endsWith('complexity.py')) regular = Number.isInteger(options.stdio?.[0]) && fs.fstatSync(options.stdio[0]).isFile();
+    if (args.at(-1)?.endsWith('complexity.py')) regular = Number.isInteger(options.stdio?.[0]) && fs.fstatSync(options.stdio[0]).isFile();
     return spawn(program, args, options);
   });
   const { functionComplexity } = require('../../checks/complexity.cjs');

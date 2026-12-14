@@ -48,6 +48,7 @@ test('a reader gets the state once, then only what the owner changed, once; othe
 
 test('two workers each get a new steer once across separate resumptions', t => {
   const root = running(t);
+  ok(as(root, 'PEER', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'PEER', 'begin', '--from', 'E2', '--files', 'b.py'));
   const workers = ['W', 'PEER'];
   workers.forEach(worker => boundary(root, worker));
@@ -227,4 +228,67 @@ test('the harness line comes on a session start and a session\'s first prompt, n
   assert.match(dispatch('UserPromptSubmit'), /Shared harness loaded; instructions SHA256 [0-9a-f]{64}\./);
   assert.equal(dispatch('UserPromptSubmit'), '{}');
   assert.match(dispatch('SessionStart'), /Shared harness loaded/);
+});
+
+test('critical facts return after compact, lost delivery, changed hold and cancellation', t => {
+  const root = running(t), board = path.join(root, 'task_list');
+  const rules = path.join(board,'queue/RULES.md');
+  fs.writeFileSync(rules,'Leave review to Finch.');
+  const lost = context.changes(board,'W');
+  assert.match(lost.text,/Leave review to Finch/);
+  assert.equal(boundary(root,'W'),lost.text);
+  assert.equal(boundary(root,'W'),'');
+  ok(as(root,'OWNER','queue','pause','Wait for payroll'));
+  for (const source of ['resume','compact']) {
+    const note = hookNote(root, 'W', 'SessionStart', 'on', source);
+    assert.match(note,/Leave review to Finch/);
+    assert.match(note,/Wait for payroll/);
+    assert.equal(boundary(root,'W'),'');
+  }
+  fs.writeFileSync(rules,'Hold ' + 'z'.repeat(500) + ' for Reed');
+  assert.match(boundary(root,'W'),/queue\/RULES.md/);
+  fs.writeFileSync(rules,'Hold ' + 'z'.repeat(500) + ' for Fern');
+  assert.match(boundary(root,'W'),/queue\/RULES.md/);
+  ok(as(root,'OWNER','queue','skip','E1','change of plan'));
+  const restored = hookNote(root,'W','SessionStart','on','compact');
+  assert.match(restored,/Stop E1/);
+  assert.equal(boundary(root,'W'),'');
+  assert.match(restored,/read task_list\/queue\/RULES.md/i);
+  assert.notEqual(as(root,'W','begin','--from','E2','--files','b.py').status,0);
+  assert.match(ok(as(root,'W','queue','status','--full')),/Wait for payroll/);
+  assert.match(ok(as(root,'W','queue','status')),/No queue status changes/);
+});
+
+
+test('advice, a proposed change and an old quotation give no claim or takeover rights', t => {
+  const root = running(t), board = path.join(root, 'task_list');
+  const act = (...args) => as(root, 'other', ...args);
+  ok(act('queue', 'steer', 'Old note says "take over W"', '--change', 'No decision'));
+  ok(act('queue', 'add', 'Suggestion', '--id', 'proposal', '--proposed'));
+  for (const args of [['queue', 'lane'], ['queue', 'lane', '--replace', 'W'], ['adopt', '00'],
+    ['adopt', '00', '--ended', 'someone-else'], ['begin', '--from', 'E2', '--files', 'b.py']]) {
+    assert.match(act(...args).stderr, /owner|runner/i);
+  }
+  assert.notEqual(act('adopt', '00', '--ended', 'W').status, 0);
+  assert.equal(context.isReader(board, 'other'), false);
+  assert.equal(fs.readdirSync(path.join(board, 'open')).length, 1);
+  assert.equal(fs.existsSync(path.join(board, '.ids/item-e2')), false);
+  assert.equal(fs.existsSync(path.join(board, '.ids/01')), false);
+  const file = path.join(board, 'open/00_wider_window.md');
+  const record = fs.readFileSync(file, 'utf8');
+  ok(as(root, 'heir', 'queue', 'lane', '--replace', 'W', '--owner-confirmed'));
+  ok(as(root, 'heir', 'adopt', '00', '--ended', 'W', '--owner-confirmed'));
+  assert.equal(fs.readFileSync(file, 'utf8'), record.replace('session: W', 'session: heir'));
+  assert.match(context.recovery(board, 'heir'), /task 00 \(you\)/);
+  assert.notEqual(as(root, 'W', 'adopt', '00').status, 0);
+});
+
+test('a quoted comma in an owner reason does not introduce a phantom dependency', t => {
+  const root = repo(t), reason = 'owner: inspect "a,b"';
+  writeGoal(root);
+  const task = (...args) => ok(as(root, 'W', ...args));
+  task('queue', 'add', 'Check', '--id', 'r', '--waits-on', reason);
+  assert.ok(task('next').includes(reason.slice(7)));
+  task('queue', 'rank', 'r', '1', '--remove-wait', reason);
+  assert.match(task('next'), /^Next: r/);
 });

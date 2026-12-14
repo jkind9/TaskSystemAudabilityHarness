@@ -9,6 +9,10 @@ created: {{CREATED}}
 ---
 # {{TITLE}}
 
+## In plain English
+
+{{ENGLISH}}
+
 ## Goal
 
 {{GOAL}}
@@ -19,11 +23,7 @@ created: {{CREATED}}
 
 ## Files
 
-(written by task.js finish)
-
 ## Checked
-
-(written by task.js finish)
 
 ## Left over
 

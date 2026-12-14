@@ -16,6 +16,7 @@ function board(t) {
   writeGoal(root);
   ok(as(root, 'owner', 'queue', 'add', 'Wider window', '--id', 'E1'));
   ok(as(root, 'owner', 'queue', 'add', 'Longer run', '--id', 'E2'));
+  ok(as(root, 'lane', 'queue', 'lane', '--owner-confirmed'));
   return root;
 }
 const rows = root => fs.readFileSync(path.join(root, 'task_list/results.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
@@ -27,6 +28,7 @@ const begin = (root, session) => new Promise(resolve => {
 test('two sessions that begin the same item at once: exactly one takes it', async t => {
   for (let n = 0; n < 5; n++) {
     const root = board(t);
+    for (const worker of ['lane-a', 'lane-b']) ok(as(root, worker, 'queue', 'lane', '--owner-confirmed'));
     const codes = await Promise.all([begin(root, 'lane-a'), begin(root, 'lane-b')]);
     assert.equal(codes.filter(c => c === 0).length, 1, 'try ' + n + ': exit codes ' + codes);
     assert.equal(fs.readdirSync(path.join(root, 'task_list/open')).length, 1, 'one task record');
@@ -70,21 +72,23 @@ test('a finish whose record cannot be saved publishes nothing, and a retry finis
 
 test('adopt moves the item with the task but not the lanes; queue lane --replace takes an ended lane over', t => {
   const root = board(t), tasks = path.join(root, 'task_list'), lanes = () => fs.readFileSync(path.join(tasks, 'queue/LANE'), 'utf8').split('\n').filter(Boolean);
+  ok(as(root, 'old-lane', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'old-lane', 'begin', '--from', 'E1', '--files', 'a.py'));
   const before = lanes();
-  assert.match(ok(as(root, 'closer', 'adopt', '00')), /lanes are unchanged/);
+  assert.match(ok(as(root, 'closer', 'adopt', '00', '--ended', 'old-lane', '--owner-confirmed')), /lanes are unchanged/);
   assert.match(fs.readFileSync(path.join(tasks, 'queue/E1.md'), 'utf8'), /^session: closer$/m);
   assert.deepEqual(lanes(), before, 'closing an ended session\'s record leaves the lanes alone');
   assert.ok(!queue.inQueue(tasks, 'closer'), 'so the closer may still ask the owner a question');
   assert.match(as(root, 'heir', 'queue', 'lane', '--replace', 'no-such-lane').stderr, /no lane no-such-lane/);
-  ok(as(root, 'heir', 'queue', 'lane', '--replace', 'old-lane'));
+  ok(as(root, 'heir', 'queue', 'lane', '--replace', 'old-lane', '--owner-confirmed'));
   assert.deepEqual(lanes(), [...before.filter(l => l !== 'old-lane'), 'heir']);
 });
 
 test('queue leave removes only the leaving session; a peer keeps its lane, item and claim', t => {
   const root = board(t), tasks = path.join(root, 'task_list'), lanes = () => fs.readFileSync(path.join(tasks, 'queue/LANE'), 'utf8').split('\n').filter(Boolean);
+  ok(as(root, 'peer', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'peer', 'begin', '--from', 'E1', '--files', 'a.py'));
-  ok(as(root, 'leaver', 'queue', 'lane'));
+  ok(as(root, 'leaver', 'queue', 'lane', '--owner-confirmed'));
   const item = fs.readFileSync(path.join(tasks, 'queue/E1.md'), 'utf8'), claim = fs.readFileSync(path.join(tasks, '.ids/item-e1/attempt.json'), 'utf8');
   assert.match(ok(as(root, 'leaver', 'queue', 'leave')), /no longer runs the queue/);
   assert.deepEqual(lanes().filter(l => l === 'leaver'), []);

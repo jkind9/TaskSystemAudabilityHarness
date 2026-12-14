@@ -11,14 +11,20 @@
 
 One record per piece of work, in `task_list/` at the repository's top folder: `open/` while in progress, `done/` after. A one-file change needs no record. Write the record twice, one command each:
 
-    node "$HOME/.claude/task-system/task.js" begin "<title>" --files a.py,tests/test_a.py --goal "<one line>" --plan "1. ... 2. ..."
-    node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>"
+    node "$HOME/.claude/task-system/task.js" begin "<title>" --files a.py,tests/test_a.py --goal "<goal>" --english "<why and how to check>" --plan "1. ... 2. ..."
+    node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --summary "<what happened>" --left "<limit and safe next step, or none>"
 
 Group `begin` with independent reads. Wait for the claim before editing.
 
-`begin` writes Goal and Plan. `finish` runs the end-of-task checks and writes Files (what changed), Checked (your command and result, then duplicate blocks, complexity share, dead code and prose patterns) and Left over, then moves the record to `done/`. `--checked` names a check you ran and what it showed; if the change has nothing to test, write `--checked "no test exists: <why>"`. "Not run" is not a check. If the work needs a file you did not list, add it to the open record (do not begin a new one):
+Start with two to five sentences under In plain English. Say who could be affected, what could go wrong, how the change helps and how to check it. Use --english or let a clear goal do both jobs. Keep commands and paths in Goal, Plan and Checked. At finish give the observed result in --summary, including any failed check. Put the limit and safe next step in --left.
+
+Example for a review that starts too soon. "Reviewers can miss the second result. We will wait for both checks. We will try each order and see when the review can start."
+
+`begin` writes In plain English, Goal and Plan. `finish` runs the end-of-task checks and writes Files (what changed), Checked (your command and result, then duplicate blocks, complexity share, dead code and prose patterns) and Left over, then moves the record to `done/`. `--checked` names a check you ran and what it showed; if the change has nothing to test, write `--checked "no test exists: <why>"`. "Not run" is not a check. If the work needs a file you did not list, add it to the open record (do not begin a new one):
 
     node "$HOME/.claude/task-system/task.js" files add b.py
+
+For an ordinary task that needs repeatable evidence, list the source and check script under files. Use `finish --summary "<finding>" --left "<what the check leaves out>" --run node check.cjs` once. The trusted script prints a nonempty JSON array of comparisons, each with claim, actual and expected. Keep private data out of its output. Commit the named evidence, record and inputs together. A reader can run `finish --verify <id>` to compare them with the current commit without running the script again. This covers declared inputs only.
 
 A separate request the user makes mid-task, such as a chore or a fix to earlier work, is a new piece of work. Finish your record first, with what is left in `--left`, then begin one for the request. Use `begin`, `finish` and `adopt` to keep the record list at the top of `task_list/README.md` current.
 

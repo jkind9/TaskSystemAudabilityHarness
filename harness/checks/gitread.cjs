@@ -28,6 +28,7 @@ function resolveRef(dir, ref) {
       if (line) return line.split(' ')[0];
     }
   }
+  if (ref.startsWith('refs/heads/')) return '';
   throw new Error('cannot resolve ' + ref);
 }
 
@@ -128,6 +129,7 @@ function headFiles(root, at) {
   const dir = gitDir(root);
   const head = fs.readFileSync(path.join(dir, 'HEAD'), 'utf8').trim();
   const sha = at || (head.startsWith('ref:') ? resolveRef(dir, head.slice(4).trim()) : head);
+  if (at === '' || !sha) return { sha: '', files: new Map() };
   const store = new ObjectStore(dir);
   const tree = store.read(sha).data.toString('utf8').match(/^tree ([0-9a-f]{40})/)[1];
   const files = new Map();

@@ -171,7 +171,9 @@ test('a results file git ignores is checked against its SHA-256 on disk', t => {
   ok(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py'));
   fs.mkdirSync(path.join(root, 'runs'));
   ok(as(root, 'S', 'finish', ...CHECK, ...measured(root, 'runs/out.json')));
-  assert.equal(JSON.parse(read(root, 'task_list/results.jsonl').trim()).result.blob, null);
+  const result = JSON.parse(read(root, 'task_list/results.jsonl').trim()).result;
+  assert.equal(result.blob, null);
+  assert.equal(result.data, null);
   assert.match(ok(as(root, 'S', 'next')), /^Next: E2 /);
   fs.writeFileSync(path.join(root, 'runs/out.json'), '{"error": 99}\n');
   assert.match(as(root, 'S', 'next').stderr, /E2 needs a result from E1, but runs\/out\.json changed since finish/);
@@ -210,6 +212,7 @@ test('a claim with no record lapses after two minutes for every session', t => {
   const old = new Date(Date.now() - 3 * 60 * 1000);
   fs.utimesSync(path.join(root, 'task_list/.ids/item-e1'), old, old);
   assert.match(ok(as(root, 'OTHER', 'next')), /^Next: E1 /);
+  ok(as(root, 'OTHER', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'OTHER', 'begin', '--from', 'E1', '--files', 'a.py'));
 });
 
@@ -240,6 +243,9 @@ test('a finish whose record cannot be saved does not release the dependent', t =
 test('a skip between a claim and the take wins: begin gives the item up and the reason stays', t => {
   const root = twoItems(t);
   const board = path.join(root, 'task_list');
+  const original = process.env.HARNESS_LANE;
+  process.env.HARNESS_LANE = 'S';
+  t.after(() => { if (original) process.env.HARNESS_LANE = original; else delete process.env.HARNESS_LANE; });
   const item = queue.itemToTake(board, 'E1');
   queue.claim(board, item, '00');
   assert.match(ok(as(root, 'OWNER', 'queue', 'skip', 'E1', 'wrong dataset')), /^Skipped E1: wrong dataset/);
@@ -257,6 +263,7 @@ test('a skip and a begin at the same moment, 20 times: never both reported done 
   });
   for (let n = 0; n < 20; n++) {
     const root = twoItems(t);
+    ok(as(root, 'LANE', 'queue', 'lane', '--owner-confirmed'));
     const [begun, skipped] = await Promise.all([run(root, 'LANE', 'begin', '--from', 'E1', '--files', 'a.py'), run(root, 'OWNER', 'queue', 'skip', 'E1', 'owner cancelled')]);
     const text = itemText(root, 'E1'), open = fs.existsSync(path.join(root, 'task_list/open')) ? fs.readdirSync(path.join(root, 'task_list/open')) : [];
     assert.equal(skipped.code, 0, 'round ' + n);
@@ -289,9 +296,10 @@ test('only the sessions running the queue accept or reject proposals, from the m
   const root = twoItems(t);
   ok(as(root, 'RES1', 'queue', 'add', 'Idea', '--id', 'P1', '--proposed'));
   assert.match(as(root, 'RES2', 'queue', 'rank', 'P1', '0').stderr, /only a session running this queue \(task_list\/queue\/LANE: S\) accepts proposals/, 'while the queue is planned');
+  ok(as(root, 'LANE', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'LANE', 'begin', '--from', 'E1', '--files', 'a.py'));
   assert.match(as(root, 'RES2', 'queue', 'skip', 'P1', 'no').stderr, /\(task_list\/queue\/LANE: S, LANE\) rejects proposals/);
-  assert.match(ok(as(root, 'LATER', 'queue', 'lane')), /This session \(lane LATER\) runs the queue\.\nLanes: S \([^\n]+\), LANE \([^\n]+\), LATER \(/);
+  assert.match(ok(as(root, 'LATER', 'queue', 'lane', '--owner-confirmed')), /This session \(lane LATER\) runs the queue\.\nLanes: S \([^\n]+\), LANE \([^\n]+\), LATER \(/);
   assert.match(ok(as(root, 'LATER', 'queue', 'rank', 'P1', '0')), /^Accepted P1/);
 });
 
@@ -301,6 +309,7 @@ test('queue mode follows the lane and the queue: questions are allowed while bui
     { input: JSON.stringify({ cwd: root, session_id: session }), env: { ...env, ...(lane ? { HARNESS_LANE: lane } : {}) }, encoding: 'utf8', windowsHide: true }).status;
   const asLane = (session, lane, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: session, HARNESS_LANE: lane }, encoding: 'utf8', windowsHide: true });
   assert.equal(hook('queue-ask-gate.js', 'A', 'night'), 0, 'building the queue: the owner is there');
+  ok(asLane('A', 'night', 'queue', 'lane', '--owner-confirmed'));
   assert.equal(asLane('A', 'night', 'begin', '--from', 'E1', '--files', 'a.py').status, 0);
   assert.equal(hook('queue-ask-gate.js', 'A', 'night'), 2);
   assert.equal(asLane('A', 'night', 'finish', ...CHECK, ...measured(root)).status, 0);

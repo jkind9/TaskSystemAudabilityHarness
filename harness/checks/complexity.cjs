@@ -7,7 +7,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const { randomUUID } = require('node:crypto');
-const { spawnSync } = require('node:child_process');
+const { runBounded } = require('./bounded.cjs');
 const { findPython } = require('./python.cjs');
 
 const LIMIT = 10;
@@ -107,7 +107,7 @@ function pythonFunctions(files, pythonExe) {
     writer = fs.openSync(input, 'wx', 0o600);
     fs.writeFileSync(writer, JSON.stringify({ files }));
     fd = fs.openSync(input, 'r');
-    run = spawnSync(pythonExe, [path.join(__dirname, 'complexity.py')], {
+    run = runBounded(pythonExe, [path.join(__dirname, 'complexity.py')], {
       stdio: [fd, 'pipe', 'pipe'], encoding: 'utf8', windowsHide: true, maxBuffer: 32 * 1024 * 1024,
     });
   } catch (error) {
@@ -119,6 +119,8 @@ function pythonFunctions(files, pythonExe) {
       fs.unlinkSync(input);
     }
   }
+  if (run.error?.code === 'CLEANUP_FAILED') throw run.error;
+  if (run.error?.code === 'ETIMEDOUT') run.method = 'approximate (python timed out)';
   if (run.error) return { method: run.method || 'approximate (python could not start)', functions: Object.fromEntries(Object.entries(files).map(([name, source]) => [name, pythonApproximate(source)])) };
   if (run.status !== 0) return { method: 'python ast', reason: 'python could not score: ' + run.stderr.trim().split('\n').pop(), functions: {} };
   return { method: 'python ast', functions: JSON.parse(run.stdout) };
