@@ -16,9 +16,17 @@ function runBounded(exe, args, { timeout = 10000, ...options } = {}) {
 if (require.main === module) {
   const [, , limit, exe, ...args] = process.argv;
   const windows = process.platform === 'win32';
-  const child = cp.spawn(exe, args, { windowsHide: true, detached: !windows, stdio: [0, 'pipe', 'pipe'] });
-  child.stdout.pipe(process.stdout);
-  child.stderr.pipe(process.stderr);
+  // Windows AppContainer can stall creating pipes before the deadline timer starts.
+  // Its launcher already captures both streams in separate files.
+  const fs = require('node:fs');
+  const files = windows && fs.fstatSync(1).isFile() && fs.fstatSync(2).isFile();
+  const child = cp.spawn(exe, args, {
+    windowsHide: true, detached: !windows, stdio: files ? 'inherit' : [0, 'pipe', 'pipe'],
+  });
+  if (!files) {
+    child.stdout.pipe(process.stdout);
+    child.stderr.pipe(process.stderr);
+  }
   const timer = setTimeout(() => {
     process.exitCode = 124;
     if (windows) {

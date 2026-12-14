@@ -45,7 +45,13 @@ function parse(cmd, argv) {
   const a = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (cmd === "finish" && arg === "--run") { a.run = argv.slice(i + 1); break; }
+    if (cmd === "finish" && arg === "--run") {
+      a.run = argv.slice(i + 1);
+      // A test program usually ignores these, so the record would close without the worker's words.
+      const late = a.run.find(value => ["--summary", "--left", "--verdict"].includes(value));
+      if (late) die(late + " came after --run, so it would go to the check program. Put it before --run. Nothing was changed.");
+      break;
+    }
     if (FLAGS[cmd].includes(arg)) {
       const value = SWITCHES.includes(arg) || argv[++i];
       if (value === undefined || String(value).startsWith("--")) die(arg + " needs a value.");

@@ -191,6 +191,26 @@ test('a missing capture reports the cause without announcing a start', t => {
   assert.match(fs.readFileSync(path.join(root, 'task_list/.journal.log'), 'utf8'), /baseline-failed 00/);
 });
 
+test('a Windows worker can verify a command with file-backed output and no new pipes', t => {
+  const fs = require('node:fs');
+  const { runBounded } = require('../../checks/bounded.cjs');
+  const cwd = require('./queue-fixture.js').repo(t);
+  const files = ['out', 'err'].map(name => path.join(cwd, name));
+  const handles = files.map(file => fs.openSync(file, 'wx'));
+  const code = [
+    "const file = fd => require('node:fs').fstatSync(fd).isFile();",
+    "if (process.platform === 'win32' && !(file(1) && file(2))) process.exit(67);",
+    "console.log('checked'); console.error('diagnostic'); process.exitCode = 17;",
+  ].join('\n');
+  try {
+    const run = runBounded(process.execPath, ['-e', code], { cwd, stdio: ['ignore', ...handles] });
+    assert.equal(run.status, 17);
+  } finally {
+    for (const fd of handles) fs.closeSync(fd);
+  }
+  assert.deepEqual(files.map(file => fs.readFileSync(file, 'utf8').trim()), ['checked', 'diagnostic']);
+});
+
 test('a timed out analyzer and its child exit before the next score', t => {
   const root = require('./queue-fixture.js').repo(t);
   const fs = require('node:fs');
