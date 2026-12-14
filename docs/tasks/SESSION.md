@@ -31,7 +31,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 2 waiting, 27 done. So far: 27 items, 47 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 2 waiting, 28 done. So far: 28 items, 55 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -44,6 +44,7 @@ Queue: 1 ready, 0 taken, 2 waiting, 27 done. So far: 27 items, 47 min, token usa
 
 ## Done, newest first
 
+- **i05-compare Compare the implemented candidate with qualified dev**: adopted (2026-12-14 12:23, task 28, 8 min). The candidate blocked the wrong export, kept the failure in the handover, restored the coding goal in both dispatchers and enforced a requested worker label. The first run misread a numerical error. After correction all 430 checks and 21 va [Results](../../docs/tasks/checks/28.json).
 - **i04-model Route tasks and stages to an explicit model**: adopted (2026-12-14 12:14, task 27, 3 min). The four new controls failed on the earlier path and now pass. Task and stage requests persist. Conflicting labels block work. An offline preview filtered out an underqualified cheaper option and respected a pinned stage. [Results](../../docs/tasks/checks/27.json).
 - **i03-context Deliver the right guidance when work changes**: adopted (2026-12-14 12:11, task 26, 2 min). The first ordinary reminder used 188 bytes and the next used zero. The hook restored the task purpose and the exact owner request after compaction. A lost write retried and another session received nothing. [Results](../../docs/tasks/checks/26.json).
 - **i02-english Make the handover explain outcomes and limits**: adopted (2026-12-14 12:08, task 25, 1 min). Both new handover examples failed before the change. Now the worker, task and queue card keep the failed check or earlier attempt. The later pass no longer stands alone. [Results](../../docs/tasks/checks/25.json).
@@ -68,12 +69,11 @@ Queue: 1 ready, 0 taken, 2 waiting, 27 done. So far: 27 items, 47 min, token usa
 - **p06-matrix Check what each shorter version contributes**: adopted (2026-12-14 10:19, task 05, 1 min). Each change reduced returned bytes alone and in combination. The same four outcomes survived reversed order and two full failure lookups. [Results](../../docs/tasks/checks/05.json).
 - **p05-guide Load just the procedure a task needs**: adopted (2026-12-14 10:18, task 04, 1 min). The requested procedure and permanent rules reached the local reader. A moved section worked. A stale or ambiguous one stopped the lookup. [Results](../../docs/tasks/checks/04.json).
 - **p04-logs Shorten tool output and keep the full result available**: adopted (2026-12-14 10:16, task 03, 5 min). Four structured records fell from 55,434 to 1,225 bytes, or 28,324 with both failures opened. Fresh Windows reads initially failed. The corrected view passed. [Results](../../docs/tasks/checks/03.json).
-- **p03-grade Check the grader against known answers**: adopted (2026-12-14 10:11, task 02, 1 min). All 13 grading controls matched the sealed answers under both labels. A 5/5 test count left ratings at 3 and 4. Broken, missing and inaccessible proof remained distinct. [Results](../../docs/tasks/checks/02.json).
-- and 2 more: task.js queue
+- and 3 more: task.js queue
 
 ## Next
 
-1. i05-compare Compare the implemented candidate with qualified dev
+- nothing ready
 
 ## Waiting on you
 

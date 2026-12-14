@@ -1,0 +1,218 @@
+node --test --test-reporter=spec study/implemented.test.cjs
+Exit 0
+warning: in the working copy of 'a.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.py', LF will be replaced by CRLF the next time Git touches it
+{
+  "control": {
+    "revision": "88db08d860fbde9c946de42a47d8099229121fcf",
+    "instructions": 7152,
+    "codex": {
+      "bytes": 0,
+      "purpose": false,
+      "caller": false,
+      "repeat": 0,
+      "failure": false,
+      "workerSawFailure": false
+    },
+    "claude": {
+      "bytes": 0,
+      "purpose": false,
+      "caller": false,
+      "repeat": 0,
+      "failure": false,
+      "workerSawFailure": false
+    },
+    "blockedFalseSuccess": false,
+    "publishedWrongResult": true,
+    "pinAccepted": false,
+    "wrongModelBlocked": false
+  },
+  "trial": {
+    "revision": "d186b0b62c92a8d71676b1aff23904c33581a0d8",
+    "instructions": 7400,
+    "codex": {
+      "bytes": 173,
+      "purpose": true,
+      "caller": true,
+      "repeat": 0,
+      "failure": true,
+      "workerSawFailure": true
+    },
+    "claude": {
+      "bytes": 173,
+      "purpose": true,
+      "caller": true,
+      "repeat": 0,
+      "failure": true,
+      "workerSawFailure": true
+    },
+    "blockedFalseSuccess": true,
+    "publishedWrongResult": false,
+    "pinAccepted": true,
+    "wrongModelBlocked": true
+  }
+}
+✔ the product changes the real CLI and both local dispatchers on matched examples (16887.4978ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16945.7307
+node --test --test-reporter=spec study/implemented.test.cjs
+Exit 0
+{"removed":"proof","outcome":{"revision":"d186b0b62c92a8d71676b1aff23904c33581a0d8","instructions":7400,"codex":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":true,"workerSawFailure":true},"claude":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":true,"workerSawFailure":true},"blockedFalseSuccess":false,"publishedWrongResult":true,"pinAccepted":true,"wrongModelBlocked":true}}
+{"removed":"language","outcome":{"revision":"d186b0b62c92a8d71676b1aff23904c33581a0d8","instructions":7400,"codex":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":false,"workerSawFailure":false},"claude":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":false,"workerSawFailure":false},"blockedFalseSuccess":true,"publishedWrongResult":false,"pinAccepted":true,"wrongModelBlocked":true}}
+{"removed":"guidance","outcome":{"revision":"d186b0b62c92a8d71676b1aff23904c33581a0d8","instructions":7400,"codex":{"bytes":0,"purpose":false,"caller":false,"repeat":0,"failure":true,"workerSawFailure":true},"claude":{"bytes":0,"purpose":false,"caller":false,"repeat":0,"failure":true,"workerSawFailure":true},"blockedFalseSuccess":true,"publishedWrongResult":false,"pinAccepted":true,"wrongModelBlocked":true}}
+{"removed":"routing","outcome":{"revision":"d186b0b62c92a8d71676b1aff23904c33581a0d8","instructions":7152,"codex":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":true,"workerSawFailure":true},"claude":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":true,"workerSawFailure":true},"blockedFalseSuccess":true,"publishedWrongResult":false,"pinAccepted":false,"wrongModelBlocked":false}}
+{
+  "control": {
+    "revision": "88db08d860fbde9c946de42a47d8099229121fcf",
+    "instructions": 7152,
+    "codex": {
+      "bytes": 0,
+      "purpose": false,
+      "caller": false,
+      "repeat": 0,
+      "failure": false,
+      "workerSawFailure": false
+    },
+    "claude": {
+      "bytes": 0,
+      "purpose": false,
+      "caller": false,
+      "repeat": 0,
+      "failure": false,
+      "workerSawFailure": false
+    },
+    "blockedFalseSuccess": false,
+    "publishedWrongResult": true,
+    "pinAccepted": false,
+    "wrongModelBlocked": false
+  },
+  "trial": {
+    "revision": "d186b0b62c92a8d71676b1aff23904c33581a0d8",
+    "instructions": 7400,
+    "codex": {
+      "bytes": 173,
+      "purpose": true,
+      "caller": true,
+      "repeat": 0,
+      "failure": true,
+      "workerSawFailure": true
+    },
+    "claude": {
+      "bytes": 173,
+      "purpose": true,
+      "caller": true,
+      "repeat": 0,
+      "failure": true,
+      "workerSawFailure": true
+    },
+    "blockedFalseSuccess": true,
+    "publishedWrongResult": false,
+    "pinAccepted": true,
+    "wrongModelBlocked": true
+  }
+}
+✔ removing one implementation loses only its expected effect on the same cases (34751.906ms)
+✔ the product changes the real CLI and both local dispatchers on matched examples (15043.729ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49855.5204
+
+Reader at 19eab6741fd1816fb186063b26a631f9b50acb29 on all verified records from c5ab001. Plain facts and original bytes checked.
+p02-meter 3273 1036 node harness/task-system/check-output.js docs/tasks/checks/01.json 4991f09508a2bab1bb4ac7829081a1f77fcdf0d96be588c5c1ce2472742ce1d5
+p03-grade 2094 706 node harness/task-system/check-output.js docs/tasks/checks/02.json cddce6d566440aa028681cf97f8b17c6d9c0461141bb2653e1ce1c03871234f7
+p04-logs 7779 1210 node harness/task-system/check-output.js docs/tasks/checks/03.json 74324f983d94908b6c2688470d8d9f28a8778c93de68e0600804245936b292d1
+p05-guide 3274 593 node harness/task-system/check-output.js docs/tasks/checks/04.json b016c7aa98b50413f1e3a061f90e43033aa2657382f57d37bb8f2ea19b36a1be
+p06-matrix 4751 1911 node harness/task-system/check-output.js docs/tasks/checks/05.json 377abf6acd6262e9061e0b0c4d5adcb8f5f9932678ed064bd579f8986e56bea5
+p07-reuse 2959 769 node harness/task-system/check-output.js docs/tasks/checks/06.json a489ebd62f6c26392e6d0799afd917881568e82e665b99a2a74c4156360fa552
+p08-restore 4917 679 node harness/task-system/check-output.js docs/tasks/checks/07.json 57e11c73f57339b2d94089e15dbbe6fc4e8c558d812af6467cf2612fd5c7bd6a
+p14-task 3261 1141 node harness/task-system/check-output.js docs/tasks/checks/13.json dc40e9a40753452c8621fd5e7f1f75503d172d9003af4aa5cd5ded8d5e106809
+p15-stage 4603 1236 node harness/task-system/check-output.js docs/tasks/checks/14.json 9ee6281bc438f434f27e1170eb064e0cad515c2df6f1dd9fe9baf72bc1628d14
+p16-reviews 4502 3120 node harness/task-system/check-output.js docs/tasks/checks/15.json fa7eccc621fd2a48d2b9ed229224cbeb9542f2074de447d339d3eb7f69132e6f
+p17-actions 7676 5316 node harness/task-system/check-output.js docs/tasks/checks/16.json 4bfc84309e8516df59d45ddb2bbe38fef546fae8f6b383946ccacd438bffd3c1
+p19-eligibility 2587 1298 node harness/task-system/check-output.js docs/tasks/checks/18.json c5dcfa2c590f2877ddc03cc83419dedf0ebab87138093a0a1b9ff01086e5bb15
+p20-allowance 1757 630 node harness/task-system/check-output.js docs/tasks/checks/19.json 4d30bebca710893c35f848dd7be2dfc895b27426172baa7273ef0846e82ff1bb
+p23-audit 4675 1593 node harness/task-system/check-output.js docs/tasks/checks/22.json 6c9d63eed49dedd5300a0bae0c4671ef069376766f0adf589108d2615cdfb757
+{"records":14,"full":58108,"short":21238,"passed":116,"withAllReopened":79346}
+node --test --test-reporter=spec study/implemented.test.cjs
+Exit 0
+{"removed":"proof","outcome":{"revision":"cfb460260338ab017b4f682684373375433a63a2","instructions":7400,"codex":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":true,"workerSawFailure":true},"claude":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":true,"workerSawFailure":true},"blockedFalseSuccess":false,"publishedWrongResult":true,"pinAccepted":true,"wrongModelBlocked":true}}
+{"removed":"language","outcome":{"revision":"cfb460260338ab017b4f682684373375433a63a2","instructions":7400,"codex":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":false,"workerSawFailure":false},"claude":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":false,"workerSawFailure":false},"blockedFalseSuccess":true,"publishedWrongResult":false,"pinAccepted":true,"wrongModelBlocked":true}}
+{"removed":"guidance","outcome":{"revision":"cfb460260338ab017b4f682684373375433a63a2","instructions":7400,"codex":{"bytes":0,"purpose":false,"caller":false,"repeat":0,"failure":true,"workerSawFailure":true},"claude":{"bytes":0,"purpose":false,"caller":false,"repeat":0,"failure":true,"workerSawFailure":true},"blockedFalseSuccess":true,"publishedWrongResult":false,"pinAccepted":true,"wrongModelBlocked":true}}
+{"removed":"routing","outcome":{"revision":"cfb460260338ab017b4f682684373375433a63a2","instructions":7152,"codex":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":true,"workerSawFailure":true},"claude":{"bytes":173,"purpose":true,"caller":true,"repeat":0,"failure":true,"workerSawFailure":true},"blockedFalseSuccess":true,"publishedWrongResult":false,"pinAccepted":false,"wrongModelBlocked":false}}
+{
+  "control": {
+    "revision": "88db08d860fbde9c946de42a47d8099229121fcf",
+    "instructions": 7152,
+    "codex": {
+      "bytes": 0,
+      "purpose": false,
+      "caller": false,
+      "repeat": 0,
+      "failure": false,
+      "workerSawFailure": false
+    },
+    "claude": {
+      "bytes": 0,
+      "purpose": false,
+      "caller": false,
+      "repeat": 0,
+      "failure": false,
+      "workerSawFailure": false
+    },
+    "blockedFalseSuccess": false,
+    "publishedWrongResult": true,
+    "pinAccepted": false,
+    "wrongModelBlocked": false
+  },
+  "trial": {
+    "revision": "cfb460260338ab017b4f682684373375433a63a2",
+    "instructions": 7400,
+    "codex": {
+      "bytes": 173,
+      "purpose": true,
+      "caller": true,
+      "repeat": 0,
+      "failure": true,
+      "workerSawFailure": true
+    },
+    "claude": {
+      "bytes": 173,
+      "purpose": true,
+      "caller": true,
+      "repeat": 0,
+      "failure": true,
+      "workerSawFailure": true
+    },
+    "blockedFalseSuccess": true,
+    "publishedWrongResult": false,
+    "pinAccepted": true,
+    "wrongModelBlocked": true
+  }
+}
+✔ removing one implementation loses only its expected effect on the same cases (30335.7696ms)
+✔ the product changes the real CLI and both local dispatchers on matched examples (13305.4252ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43700.9027

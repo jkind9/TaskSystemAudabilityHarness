@@ -1,0 +1,696 @@
+git clone --quiet --no-local --no-checkout <study> <scratch>\repo
+
+exit 0
+git checkout --quiet --detach 88db08d860fbde9c946de42a47d8099229121fcf
+
+exit 0
+git remote remove origin
+
+exit 0
+git rev-parse HEAD:harness
+c7b2115cccfac037ed356150279a97385659296e
+
+exit 0
+git rev-parse HEAD
+88db08d860fbde9c946de42a47d8099229121fcf
+
+exit 0
+git status --porcelain
+
+exit 0
+C:\Program Files\nodejs\node.exe tools/render.cjs
+{"instructionsSha256":"431067c65a3a6a947b1f78e58617107afc904547b5b42559975e0b6799e117f9","bytes":7152,"claudeInstructionsSha256":"431067c65a3a6a947b1f78e58617107afc904547b5b42559975e0b6799e117f9","claudeBytes":7152,"agents":50}
+
+exit 0
+C:\Program Files\nodejs\node.exe --test --test-concurrency=4 --test-reporter=spec task-system/tests/test_fast_scenarios.js task-system/tests/test_board_context.js
+✔ a reader gets the state once, then only what the owner changed, once; others get nothing (1863.6054ms)
+✔ two workers each get a new steer once across separate resumptions (1931.2652ms)
+✔ a note that was not written is given again; the next one is not (834.4549ms)
+✔ change notes keep whole pending facts within 4,096 bytes and recovery keeps queue priority (5761.8407ms)
+✔ an eight-steer burst arrives whole in one note in the order the owner gave it (1638.0949ms)
+✔ a twenty-steer overflow stays pending and is delivered whole without repeats (3125.7386ms)
+✔ holds and a running-item cancellation precede a burst of steers (1785.5769ms)
+✔ long owner words retain their distinct endings and a clipped note names the full record (1071.061ms)
+✔ an unreadable board says to make no claim, once (859.7643ms)
+✔ a fresh worker checks live status when a hold is released after startup (940.9086ms)
+✔ queue help shows join, takeover, pause and release commands without creating a queue (419.6581ms)
+✔ injection off suppresses automatic queue text and preserves explicit commands and task notes (2851.4668ms)
+✔ the harness line comes on a session start and a session's first prompt, not on every prompt (842.6273ms)
+✔ critical facts return after compact, lost delivery, changed hold and cancellation (1997.2797ms)
+✔ advice, a proposed change and an old quotation give no claim or takeover rights (1758.2814ms)
+✔ a quoted comma in an owner reason does not introduce a phantom dependency (671.4366ms)
+✔ smoke coding: a failing calculation is fixed, tested and recorded (1365.1836ms)
+ℹ {"contextBytes":{"resume":104,"fresh":0},"total":104,"elapsedMs":1356}
+✔ smoke queue: hold, release, claim and finish one measured stage (2091.0485ms)
+ℹ {"contextBytes":{"fresh":171,"brief":1445,"compact":453},"total":2069,"elapsedMs":2082}
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28443.0185
+
+exit 0
+git ls-files task-system/tests/*.js scripts/hooks/tests/*.js
+scripts/hooks/tests/test_hyperparam_gate.js
+scripts/hooks/tests/test_plain_language_gate.js
+scripts/hooks/tests/test_worktree_fleet.js
+task-system/tests/queue-fixture.js
+task-system/tests/test_board_context.js
+task-system/tests/test_board_scope.js
+task-system/tests/test_close_checkpoint.js
+task-system/tests/test_delivery.js
+task-system/tests/test_dry_run.js
+task-system/tests/test_fast_scenarios.js
+task-system/tests/test_finish_inputs.js
+task-system/tests/test_followup_queue_reports.js
+task-system/tests/test_fresh_queue_session.js
+task-system/tests/test_harness_invariants.js
+task-system/tests/test_hook_scope.js
+task-system/tests/test_install_profile.js
+task-system/tests/test_install_version.js
+task-system/tests/test_instruction_load.js
+task-system/tests/test_lean_checks.js
+task-system/tests/test_lean_flow.js
+task-system/tests/test_lean_hooks.js
+task-system/tests/test_lean_nospawn.js
+task-system/tests/test_lean_owner.js
+task-system/tests/test_live_queue_regressions.js
+task-system/tests/test_machine_paths.js
+task-system/tests/test_no_git.js
+task-system/tests/test_patch_rebuild.js
+task-system/tests/test_plain_english.js
+task-system/tests/test_queue_claims.js
+task-system/tests/test_queue_flow.js
+task-system/tests/test_queue_gate_recovery.js
+task-system/tests/test_queue_hold.js
+task-system/tests/test_queue_integrity.js
+task-system/tests/test_queue_routing.js
+task-system/tests/test_report.js
+task-system/tests/test_result_capture.js
+task-system/tests/test_review_regressions.js
+task-system/tests/test_running_script_edits.js
+task-system/tests/test_sequential_queue_sessions.js
+task-system/tests/test_session_handoff.js
+task-system/tests/test_session_page_changes.js
+task-system/tests/test_shared_queue_session.js
+task-system/tests/test_size_gate_scope.js
+task-system/tests/test_stop_once.js
+task-system/tests/test_structure.js
+task-system/tests/test_transition_guards.js
+task-system/tests/test_uninstall.js
+task-system/tests/test_usage.js
+task-system/tests/test_usage_totals.js
+task-system/tests/test_verified_check.js
+
+exit 0
+C:\Program Files\nodejs\node.exe --test --test-concurrency=4 --test-reporter=spec scripts/hooks/tests/test_hyperparam_gate.js scripts/hooks/tests/test_plain_language_gate.js scripts/hooks/tests/test_worktree_fleet.js task-system/tests/queue-fixture.js task-system/tests/test_board_context.js task-system/tests/test_board_scope.js task-system/tests/test_close_checkpoint.js task-system/tests/test_delivery.js task-system/tests/test_dry_run.js task-system/tests/test_fast_scenarios.js task-system/tests/test_finish_inputs.js task-system/tests/test_followup_queue_reports.js task-system/tests/test_fresh_queue_session.js task-system/tests/test_harness_invariants.js task-system/tests/test_hook_scope.js task-system/tests/test_install_profile.js task-system/tests/test_install_version.js task-system/tests/test_instruction_load.js task-system/tests/test_lean_checks.js task-system/tests/test_lean_flow.js task-system/tests/test_lean_hooks.js task-system/tests/test_lean_nospawn.js task-system/tests/test_lean_owner.js task-system/tests/test_live_queue_regressions.js task-system/tests/test_machine_paths.js task-system/tests/test_no_git.js task-system/tests/test_patch_rebuild.js task-system/tests/test_plain_english.js task-system/tests/test_queue_claims.js task-system/tests/test_queue_flow.js task-system/tests/test_queue_gate_recovery.js task-system/tests/test_queue_hold.js task-system/tests/test_queue_integrity.js task-system/tests/test_queue_routing.js task-system/tests/test_report.js task-system/tests/test_result_capture.js task-system/tests/test_review_regressions.js task-system/tests/test_running_script_edits.js task-system/tests/test_sequential_queue_sessions.js task-system/tests/test_session_handoff.js task-system/tests/test_session_page_changes.js task-system/tests/test_shared_queue_session.js task-system/tests/test_size_gate_scope.js task-system/tests/test_stop_once.js task-system/tests/test_structure.js task-system/tests/test_transition_guards.js task-system/tests/test_uninstall.js task-system/tests/test_usage.js task-system/tests/test_usage_totals.js task-system/tests/test_verified_check.js
+ok   Write experiment entry .py without dict blocks (exit=2)
+ok   Write experiment entry .py with dict passes (exit=0)
+ok   Write same content outside an experiments dir passes (exit=0)
+ok   Write non-entry module in experiments dir passes (exit=0)
+ok   Write entry .py with escape line passes (exit=0)
+ok   Write test file in experiments dir passes (exit=0)
+ok   Write non-py passes (exit=0)
+ok   Malformed stdin fails open (exit=0)
+ok   Edit of script that already declares dict passes (exit=0)
+ok   Edit of undeclared entry script blocks (exit=2)
+ok   Edit adding the dict to an undeclared script passes (exit=0)
+ok   lint: experiment task without Hyperparameters section -> E6 error (exit=1)
+ok   lint: unstamped hyperparameter row -> E7 error (exit=1)
+ok   lint: stamped rows pass clean (exit=0)
+ok   lint: deviates row without confirmed -> E7 error (exit=1)
+ok   lint: escape line passes (exit=0)
+ok   lint: section with only placeholder row -> E6 error (exit=1)
+ok   lint: non-experiment task needs no section (exit=0)
+ALL OK
+✔ scripts\hooks\tests\test_hyperparam_gate.js (931.2767ms)
+ok   Write new .md with offender blocks (exit=2)
+ok   Write new .md clean passes (exit=0)
+ok   Edit adding offender blocks (exit=2)
+ok   Edit moving pre-existing offender passes (exit=0)
+ok   Write keeping pre-existing offender passes (exit=0)
+ok   Write adding NEW offender to legacy file blocks (exit=2)
+ok   task_list path exempt (exit=0)
+ok   .claude path exempt (exit=0)
+ok   .py file exempt (exit=0)
+ok   garbage stdin fails open (exit=0)
+ALL PASS
+✔ scripts\hooks\tests\test_plain_language_gate.js (525.6135ms)
+ok   dry run exits 0
+ok   dry run plans exactly 3 worktrees
+ok   dry run creates nothing on disk
+ok   dry run writes no manifest
+ok   up exits 0
+ok   git reports 4 worktrees (main + 3 fleet)
+ok   manifest records 3 members
+ok   manifest names are a,b,c
+ok   each member has its own branch
+ok   re-running up exits 0
+ok   re-running up creates nothing new
+ok   status exits 0 with a missing worktree directory
+ok   status names the drift
+ok   status still lists the clean members
+ok   down on a dirty worktree exits non-zero
+ok   down on a dirty worktree leaves it on disk
+ok   down explains why it refused
+ok   down --force exits 0
+ok   down --force removes the worktree
+ok   manifest drops the removed member
+ok   up refuses --count above the built-in names instead of silently making fewer
+ok   up refuses a named fleet above the hard ceiling
+ok   up refuses duplicate names
+ok   down on an unknown name exits non-zero
+ok   running outside a git repo exits non-zero
+
+All checks passed.
+✔ scripts\hooks\tests\test_worktree_fleet.js (1981.78ms)
+✔ task-system\tests\queue-fixture.js (45.105ms)
+✔ a reader gets the state once, then only what the owner changed, once; others get nothing (1934.8687ms)
+✔ two workers each get a new steer once across separate resumptions (1980.0481ms)
+✔ a note that was not written is given again; the next one is not (988.4287ms)
+✔ change notes keep whole pending facts within 4,096 bytes and recovery keeps queue priority (7289.751ms)
+✔ an eight-steer burst arrives whole in one note in the order the owner gave it (2023.8463ms)
+✔ a twenty-steer overflow stays pending and is delivered whole without repeats (3636.0812ms)
+✔ holds and a running-item cancellation precede a burst of steers (2071.4692ms)
+✔ long owner words retain their distinct endings and a clipped note names the full record (1172.5295ms)
+✔ an unreadable board says to make no claim, once (869.2905ms)
+✔ a fresh worker checks live status when a hold is released after startup (1017.0943ms)
+✔ queue help shows join, takeover, pause and release commands without creating a queue (551.8654ms)
+✔ injection off suppresses automatic queue text and preserves explicit commands and task notes (3376.7102ms)
+✔ the harness line comes on a session start and a session's first prompt, not on every prompt (1017.3795ms)
+✔ critical facts return after compact, lost delivery, changed hold and cancellation (1919.2049ms)
+✔ advice, a proposed change and an old quotation give no claim or takeover rights (1644.9285ms)
+✔ a quoted comma in an owner reason does not introduce a phantom dependency (639.6323ms)
+✔ a repository nested under a folder with a board never sees that board (183.2232ms)
+✔ a board at the repository top is still found from a subfolder (193.7646ms)
+✔ a git worktree checkout (.git is a file) also bounds the search (95.3165ms)
+✔ outside any repository the upward search still finds a board (111.6379ms)
+✔ code close refuses missing, invalid and unrelated checkpoint before moving (2378.371ms)
+✔ reachable checkpoint closes; dirty code or docs refuses even with force (3124.8807ms)
+✔ nonancestor commit cannot close (1307.8875ms)
+✔ commit closes only scoped paths including new/deleted files; unrelated dirty remains (3107.4023ms)
+✔ unrelated staged files are preserved and cause commit refusal (1475.5409ms)
+✔ commit dry-run preserves task, index, HEAD and journal (1556.8218ms)
+✔ empty files task retains existing close semantics (764.2015ms)
+✔ escaping scope and non-close commit flag refuse without mutation (1520.3899ms)
+✔ Git commit failure keeps task in original folder and does not record a false SHA (2202.0207ms)
+✔ an older ancestor cannot certify a newer scoped version (1520.2549ms)
+✔ already staged deletions are included in the source checkpoint (2649.7931ms)
+✔ worktree handoff persists both task path deletion and destination metadata (2603.0774ms)
+✔ worktree handoff failure retains folder and gives recovery guidance (2222.7416ms)
+✔ commit with clean scoped source reuses its valid checkpoint rather than making metadata-only commit (1707.31ms)
+✔ commit with no scoped source change and no checkpoint refuses before committing metadata (1274.688ms)
+✔ a merge commit carrying scoped changes is a valid checkpoint (1418.0301ms)
+✔ large glob scopes use streamed path lists within the Windows command limit (3390.4501ms)
+✔ a fresh Git repository can create its first task source checkpoint (2643.8553ms)
+✔ restored working files cannot hide uncheckpointed staged code or docs (5744.2172ms)
+✔ the first commit carries the work, explanation and one result to a new checkout (8853.1793ms)
+✔ finish preserves a staged deletion, a peer edit and an existing receipt (1498.671ms)
+✔ an explicitly ignored input cannot leak into the evidence (1139.5468ms)
+✔ dry-run move open -> pending_review (142.5ms)
+✔ real move open -> pending_review (172.8251ms)
+✔ dry-run move open -> closed (130.5677ms)
+✔ real move open -> closed (161.7831ms)
+✔ dry-run move open -> stale (98.0499ms)
+✔ real move open -> stale (141.1066ms)
+✔ dry-run move open -> archive (103.8824ms)
+✔ real move open -> archive (137.0384ms)
+✔ dry-run move pending_review -> open (96.6731ms)
+✔ real move pending_review -> open (142.3214ms)
+✔ dry-run move pending_review -> closed (128.4703ms)
+✔ real move pending_review -> closed (163.0048ms)
+✔ dry-run move pending_review -> stale (105.1443ms)
+✔ real move pending_review -> stale (134.8323ms)
+✔ dry-run move pending_review -> archive (96.0432ms)
+✔ real move pending_review -> archive (138.2704ms)
+✔ dry-run move closed -> open (100.3784ms)
+✔ real move closed -> open (139.4255ms)
+✔ dry-run move closed -> pending_review (128.6222ms)
+✔ real move closed -> pending_review (163.9023ms)
+✔ dry-run move closed -> stale (124.5375ms)
+✔ real move closed -> stale (145.7825ms)
+✔ dry-run move closed -> archive (102.2843ms)
+✔ real move closed -> archive (149.5068ms)
+✔ dry-run move stale -> open (105.2177ms)
+✔ real move stale -> open (134.3747ms)
+✔ dry-run move stale -> pending_review (132.0682ms)
+✔ real move stale -> pending_review (164.131ms)
+✔ dry-run move stale -> closed (130.8601ms)
+✔ real move stale -> closed (176.2994ms)
+✔ dry-run move stale -> archive (93.8393ms)
+✔ real move stale -> archive (141.0178ms)
+✔ dry-run move archive -> open (105.2741ms)
+✔ real move archive -> open (147.1098ms)
+✔ dry-run move archive -> pending_review (148.5329ms)
+✔ real move archive -> pending_review (177.7169ms)
+✔ dry-run move archive -> closed (135.7305ms)
+✔ real move archive -> closed (161.0842ms)
+✔ dry-run move archive -> stale (99.9551ms)
+✔ real move archive -> stale (137.5076ms)
+✔ dry-run close alias from open (124.0573ms)
+✔ dry-run close alias from pending_review (130.4243ms)
+✔ dry-run close alias from stale (151.8658ms)
+✔ dry-run close alias from archive (195.1543ms)
+✔ real close alias (181.4275ms)
+✔ forced closed preview does not write unfilled task (137.4581ms)
+✔ invalid dry-run preserves board: missing task (81.4337ms)
+✔ invalid dry-run preserves board: unknown state (81.1166ms)
+✔ invalid dry-run preserves board: same state (72.2953ms)
+✔ invalid dry-run preserves board: unfilled receipts (135.3982ms)
+✔ invalid dry-run preserves board: duplicate id (76.9903ms)
+✔ ordinary Git board preview preserves index and staged peers: move 01 pending_review --dry-run (929.3009ms)
+✔ ordinary Git board preview preserves index and staged peers: close 01 --dry-run (870.7071ms)
+✔ real Git-backed move keeps staged peer and stages task rename (972.4442ms)
+✔ fixture ignores inherited Git repository overrides (2311.6784ms)
+✔ smoke coding: a failing calculation is fixed, tested and recorded (1426.0846ms)
+ℹ {"contextBytes":{"resume":104,"fresh":0},"total":104,"elapsedMs":1415}
+✔ smoke queue: hold, release, claim and finish one measured stage (2402.0863ms)
+ℹ {"contextBytes":{"fresh":171,"brief":1445,"compact":453},"total":2069,"elapsedMs":2392}
+✔ finish traces a copy from alpha.test.js to beta.test.js (1356.2043ms)
+✔ finish traces a copy from alpha.test.js to beta.js (1107.4877ms)
+✔ finish traces a copy from alpha.js to beta.test.js (1016.3043ms)
+✔ a production match beyond three test examples still blocks (6.9821ms)
+✔ Python scores UTF-8 source through a regular input file (329.0869ms)
+✔ a missing temporary folder leaves the approximate score available (298.6692ms)
+✔ the board lists tracked and public records without piping private names to Git (493.2877ms)
+✔ duplicate refusal names matching ranges in both files (1295.3789ms)
+✔ a docstring delimiter and five Python imports pass the duplication gate (1429.4422ms)
+✔ owner-written notes inside the SESSION.md plan survive a goal edit and page refresh (636.2995ms)
+✔ correcting a note retains its place and an explicit archive keeps a receipt off the live page (977.8202ms)
+✔ the canonical plan ignores edits to a legacy GOAL file and records who issued goal commands (1068.6663ms)
+✔ an interactive lane can ask while an unattended lane keeps its question gate (1384.7193ms)
+✔ fresh startup rebuilds SESSION.md around the current plan and archives legacy plans and stage notes (1075.1853ms)
+✔ startup moves completed and skipped queue files out of the active folder and keeps dependency proofs (2751.4344ms)
+✔ a fresh session leaves another session’s claim and task intact and only an explicit resume gives its task context (903.4915ms)
+PASS  1 gate blocks blank receipt cell
+PASS  2 gate ignores (path) in prose
+PASS  3 tests floor rejects pre-session-dirty test
+PASS  4 tests floor accepts session-updated test
+PASS  5 tests floor enforces verification_test scope
+PASS  6 show refuses duplicated id
+PASS  6 start refuses duplicated id
+PASS  6 move refuses duplicated id
+PASS  7a renumber by path works
+PASS  7b show works after dedup
+PASS  7c lint 0 errors after dedup
+PASS  7d journal recorded the renumber
+PASS  8a lint flags blank closed receipt cell
+PASS  8b lint accepts blank table header row
+PASS  9 list strips inline priority comments
+PASS  10a task-gate blocks off-scope write
+PASS  10b task-gate allows in-scope write
+PASS  11a plan-lint E4 fires on missing invariants (HIGH in_progress)
+PASS  11b plan-lint E5 fires; template placeholder row does not count
+PASS  11c plan-lint W3 flags non-numeric baseline_value
+PASS  11d plan-lint W4 treats plan_reviewed null as unstamped
+PASS  11e plan-lint W2 flags vague number-free criterion
+PASS  11f plan-lint clean on a filled HIGH plan
+PASS  12a review refuses a bad verdict
+PASS  12b review stamps plan_reviewed (flat, parser-readable)
+PASS  12c journal recorded the review
+PASS  13a audit exits 0 (report, not gate)
+PASS  13b audit finds the missing declared doc
+PASS  13c audit finds the stale README task link
+PASS  13d audit does not flag the existing README link
+PASS  13e audit inventories waiver lines
+PASS  13f audit flags HIGH open task without invariants
+PASS  13g audit --json parses and counts findings
+
+33 passed, 0 failed
+✔ task-system\tests\test_harness_invariants.js (2360.0698ms)
+✔ a file in another repository is judged by that repository's active task (156.8074ms)
+✔ a file in another repository outside that repository's task is still blocked (154.9153ms)
+✔ a file outside any repository passes (99.953ms)
+✔ a file in the session repository outside its task is blocked as before (151.4979ms)
+✔ a file in the session repository inside its task passes as before (144.8905ms)
+✔ read-only shell commands that mention Markdown pass (0.8785ms)
+✔ shell writes that create loose Markdown are blocked (201.0682ms)
+✔ documentation writes outside any repository pass (74.9462ms)
+✔ shell writes to allowed documentation paths pass (0.3116ms)
+✔ a root document declared in a task's docs list may be edited (246.1384ms)
+✔ an undeclared loose document is still blocked (266.2389ms)
+✔ install hides specialist skills and commands, keeps the queue skill, stock names and the owner's overrides (596.1984ms)
+✔ agents.cjs links named agents into a project, keeps its own files and refuses unknown names (124.3365ms)
+﹣ v2 installs core, --version v1 installs v1 in place, and going back retires v1-only settings (0.7285ms) # needs the harness history with tags v1 and v2 (a clone of harness-history.bundle)
+﹣ --version refuses an unknown tag and a tracked change, and leaves the checkout alone (0.6814ms) # needs the harness history with tags v1 and v2 (a clone of harness-history.bundle)
+✔ render exposes a Claude text and a Codex text (2.9092ms)
+✔ this machine's notes come from the home's .agents/harness-local.md, and only when it exists (5.4398ms)
+✔ both texts carry core/AGENTS.md, and nothing from the v1 instructions or rules (2.0017ms)
+✔ install no longer targets ~/.claude/AGENTS.md (0.3033ms)
+✔ every web rule is limited to web files by a paths filter (4.3818ms)
+✔ the installed Claude file holds the Claude text and no duplicate AGENTS.md exists (0.3114ms)
+✔ duplicates: a 6-line block pasted twice counts once, as one block (2.6756ms)
+✔ duplicates: an added block copied from existing code counts (1.109ms)
+✔ duplicates: 5 repeated lines, blank or bracket-only lines do not count (0.292ms)
+✔ duplicates: code moved into a new function does not count; a copy left behind does (0.3655ms)
+✔ duplicates: copies are counted across the whole tree, not only the changed files (0.4102ms)
+✔ complexity: python functions get McCabe-style scores; share counts only those over 10 (348.209ms)
+✔ complexity: python source with non-ASCII text is scored (stdin read as UTF-8, not the Windows code page) (166.5523ms)
+✔ complexity: no function over 10 gives a share of 0, and no functions gives null (171.5791ms)
+✔ complexity: javascript functions are scored approximately (1.1282ms)
+✔ prose: a banned word is a hit, the same word in quotes or backticks is not (3.2883ms)
+✔ prose: contrast cliche, three same openings, one-line closer and bold labels fire (0.644ms)
+✔ prose: near misses stay quiet (0.4312ms)
+✔ python lookup: the first name that runs Python 3, else the first name (455.4995ms)
+✔ dead code: a missing tool is reported as not checked, never as zero (61.6852ms)
+✔ tests: definitions on added lines of test files, as file::name, in diff order (0.7608ms)
+✔ closure timing reports begin only after a delayed baseline (776.9232ms)
+✔ closure timing refuses adoption without a baseline and leaves the claim for retry (1258.5312ms)
+✔ unavailable dead code checks cannot report zero findings (1.38ms)
+✔ a missing capture reports the cause without announcing a start (408.6356ms)
+✔ a timed out analyzer and its child exit before the next score (2188.0725ms)
+✔ begin writes goal, plan and files in one call and makes the task active (545.8261ms)
+✔ begin refuses while another task is open, and needs --files (748.7191ms)
+✔ a lean option that lacks its value leaves the board alone (300.9618ms)
+✔ task records preserve dollar signs and template markers in arguments (858.0004ms)
+✔ finish compares with the checkout at begin: a commit during the task counts, an earlier change does not (1243.0776ms)
+✔ finish: moving a block into a new module passes; copying it from an untouched file is refused (2209.9409ms)
+✔ begin and finish keep the record list on task_list/README.md current (775.0448ms)
+✔ a hand-written board page keeps its text and line endings; the list goes under the first heading, once (1100.7362ms)
+✔ a record git ignores is neither listed nor counted on the board page (968.9328ms)
+✔ the list: open records with their session, finished newest first by journal time and capped at 25, other folders counted (81.9729ms)
+✔ finish records the check, the numbers and what is left, then moves the task to done/ (1379.7976ms)
+✔ the next begin shows what the last finished task left over (1041.0583ms)
+✔ finish refuses a new duplicate block and leaves the task open (1132.7108ms)
+✔ finish refuses a touched code file over 800 lines (1260.0677ms)
+✔ finish applies the size gate limit to Svelte files (917.5746ms)
+✔ a file already over 800 lines may be touched without growing; finish reports it and passes (1465.6853ms)
+✔ help shows the lean syntax itself, so nobody has to read lean.js (294.5683ms)
+✔ files add puts new paths under the open task, once each (603.4867ms)
+✔ files add needs an open task and a path (810.1605ms)
+✔ core/AGENTS.md names one way to widen a task, and only commands task.js has (0.9332ms)
+✔ help names files add (268.2692ms)
+✔ finish refuses a check that did not run, once, naming the command to use (4380.3511ms)
+✔ finish accepts a check that ran, or a plain statement that no test exists (2434.9031ms)
+✔ finish records the minutes since begin and the Claude tokens used in that time (1327.3018ms)
+✔ finish says plainly when no Claude tokens were found (806.1024ms)
+✔ finish needs --checked and an open task (607.1723ms)
+✔ next names the first ready item with the commands that run it, and says why the others wait (912.07ms)
+✔ begin --from takes the item; finish needs a verdict, then writes the row from the results file (2169.4682ms)
+✔ a queue item keeps the measures finish takes: cost, refusals, changes, checks and structure (1800.4754ms)
+✔ a failed run closes without a results file, and an empty queue says to stop (2103.1608ms)
+✔ next --brief carries the rules and the results it builds on; the session page follows every change (1797.9496ms)
+✔ next lists the other ready items, and next <id> names one, so a session can pass over the first (1120.8882ms)
+✔ a proposal waits until the queue session accepts it with rank or rejects it with skip; rank moves items (1757.6493ms)
+✔ with nothing ready, next says proposals wait instead of saying stop (942.2176ms)
+✔ a verdict on a task begun without --from is refused on a queue board; --item ties it to its item (1378.4331ms)
+✔ repeated options preserve checks in order and reject conflicting goals before begin (1130.8504ms)
+✔ repeated options wait for both results after A (11344.8621ms)
+✔ repeated options wait for both results after B (11452.7529ms)
+✔ stop gate: an open task gets one line naming task.js finish (460.3545ms)
+✔ stop gate: quiet with no open task, after finish, and outside a repository (962.9262ms)
+✔ session note names the open task on resume and leaves finished history on the board (1042.984ms)
+✔ session note: one line for a session outside the queue, the state in at most 1,024 bytes for its runner (746.082ms)
+✔ queue mode: a session that took an item is not asked to wait on the owner; other sessions are unchanged (2076.6501ms)
+✔ task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the default message is unchanged (568.9298ms)
+✔ task gate: under ECC_TASK_FLOW=lean a write outside the open task names task.js files add (870.9954ms)
+✔ task gate: a commit does not give the session a new free code file; another session still has one (1182.5899ms)
+✔ task gate counts code recognized by the size gate (1080.2702ms)
+✔ task gate counts a dirty Unicode path as the same file (570.9791ms)
+✔ begin run in a subfolder with its own task_list writes the board the gate reads (643.776ms)
+✔ task gate counts the destination of a staged rename once (420.9978ms)
+✔ the last commit read from .git matches git, for packed objects with deltas and for loose objects (887.291ms)
+✔ a detached HEAD and packed refs are followed (326.801ms)
+✔ the scanner, used where git cannot start, follows .gitignore like git does (332.6606ms)
+✔ with git, the working-tree file list also follows rules only git reads (core.excludesFile) (290.047ms)
+✔ line diff: added runs and removed count (0.77ms)
+✔ python complexity without python: the approximate count agrees with the exact one on plain code (398.634ms)
+✔ finish with git and python unreachable records the same files and checks as with them (2228.0988ms)
+✔ a folder the sandbox will not let us read is skipped and reported, not fatal (602.4142ms)
+✔ globMatch: ** spans folders, * stays in one, regex characters are literal, case is ignored (1.258ms)
+✔ two sessions each begin and finish their own task on one board (1542.6991ms)
+✔ begin and files add warn when another session lists the same file (692.1748ms)
+✔ finish and files add name tasks open in other sessions instead of touching them (640.3955ms)
+✔ a record without a session still belongs to every session (1134.8145ms)
+✔ adopt moves a task to a later session; the old session can no longer act on it (1186.0127ms)
+✔ adopt adds the session line to a record from before owners (661.4116ms)
+✔ adopt refuses with a missing session, an invalid task id or a task of its own still open (1200.2608ms)
+✔ a number another begin has claimed is skipped (633.1525ms)
+✔ the cost line counts every session that owned the task and no other (1493.9212ms)
+✔ task gate: another session's open task neither blocks a write nor uses up the free first file (2372.6416ms)
+✔ ownerOf reads the session line from the frontmatter only, closed or not (0.236ms)
+✔ task gate: a record longer than 2,000 characters keeps its owner and every file (1180.3639ms)
+✔ task gate: a record missing its closing frontmatter line stays its session's (771.2172ms)
+✔ task gate: after adopt the old session may not write the task's files (959.4986ms)
+✔ stop gate and session note: each session hears about its own task only (724.748ms)
+✔ a fresh brief caps old decisions on an 89-result board and points to the ledger (530.2288ms)
+✔ lane registration and full status distinguish a recent action from an undated legacy lane (669.7934ms)
+✔ begin dates a conflicting session record even when the session left it open (1077.1746ms)
+✔ begin on a released queue omits the previous task’s pause reminder (1996.845ms)
+✔ finish leaves an owner-held board README out of the commit instructions (1234.9151ms)
+✔ finish accounts for 12 newly repeated lines when only one line was added to a matching window (1567.0643ms)
+✔ finish credits a tracked STATE deletion to the session that released it (2453.815ms)
+✔ no home-folder path in core/, tools/, checks/, task-system/ or the hooks the policy runs (42.9656ms)
+✔ the pattern catches Windows, macOS and Linux homes (0.2195ms)
+✔ close works in a folder that is not a git repository and journals why (216.8105ms)
+✔ close and move work when git cannot start (590.2674ms)
+✔ a dry-run close without git changes nothing (192.6244ms)
+✔ where git works, a close with no commit receipt is still refused (651.2294ms)
+✔ curly quotes, dashes and non-breaking spaces match their plain forms (249.8956ms)
+✔ plain text still has to match: a missing line is not invented (652.1731ms)
+✔ a declared file the checker cannot rebuild is allowed and logged (721.1973ms)
+✔ an undeclared file the checker cannot rebuild is still refused by the task gate (604.62ms)
+✔ input that is not a patch at all is still refused (302.3387ms)
+✔ an ordinary record keeps the purpose and the failed check when a later check passes (1516.3767ms)
+✔ one explanation reaches both briefs, the task, the result and the archive (1620.4884ms)
+✔ old goal text works with or without an embedded explanation and a changed goal replaces stale wording (1116.8789ms)
+✔ two sessions that begin the same item at once: exactly one takes it (5300.4989ms)
+✔ a task cannot close an item another task holds (1613.3511ms)
+✔ --item claims an unclaimed item, so begin --from cannot take it afterwards (1489.7344ms)
+✔ a finish whose record cannot be saved publishes nothing, and a retry finishes it with one row (1729.3241ms)
+✔ adopt moves the item with the task but not the lanes; queue lane --replace takes an ended lane over (1241.5777ms)
+✔ queue leave removes only the leaving session; a peer keeps its lane, item and claim (1264.2677ms)
+✔ finish names this session's board files; another session's proposal and items are listed apart (1615.345ms)
+✔ a session cannot accept its own proposal; the queue session can (984.8434ms)
+✔ next --brief gives no brief while a proposal waits (857.6138ms)
+✔ a dependency can need a result or an adoption; a plain id still runs after a failure (1840.4339ms)
+✔ the vertical clock uses recorded times, including simultaneous claims, and branches keep their own handoffs and checks (473.7933ms)
+✔ history uses a ledger-only finish and a hash-matched receipt when the ledger omitted the payload (544.1062ms)
+✔ an early result cannot finish an open claim, and an empty board can render without a journal (671.8432ms)
+✔ owner-prefixed item IDs remain prerequisites beside an owner hold (964.0096ms)
+✔ an unquoted or empty owner condition fails before creating an item (788.6095ms)
+✔ moving a repeat shows its blocker; an explicit removal preserves every other wait (1242.6747ms)
+✔ a lane can repair an existing empty owner gate without releasing other items (1198.1139ms)
+✔ a fresh runner taking over the paused board can ask the owner and cannot claim pending work (1711.9706ms)
+✔ a deferred hold lets claimed work finish, survives restarts, and ends only on release (2543.6058ms)
+✔ an ordinary task still runs on a held board but cannot finish a pending queue item (1635.6105ms)
+✔ a pause can protect an empty plan before any items are added and release updates its page (922.3308ms)
+✔ a pause between finish validation and the implicit claim leaves the item and ledger untouched (1022.7312ms)
+✔ a worker asking what comes next on hold still sees its own cancellation (1369.8648ms)
+✔ an interrupted begin can finish its recorded claim after a pause (1838.1303ms)
+✔ no item starts until the owner's end goal is written; a placeholder from the form does not count (814.5572ms)
+✔ a cycle or an unknown id stops the queue, naming each, instead of telling the session to stop (1259.7718ms)
+✔ with nothing ready, next says whether the rest waits or the queue is finished; both say stop (1533.8104ms)
+✔ the current plan and change reach the page, brief and compaction note with past decisions available in the brief (2306.4906ms)
+✔ on a docs/tasks board every path the queue names is under docs/tasks (754.443ms)
+✔ finish --item cannot close an item the owner is holding, so its dependent never starts (906.3842ms)
+✔ a verdict that reports a measurement needs its results file; failed and inconclusive need the cause (1221.1593ms)
+✔ a dependent needing a result starts once the file is committed as recorded; a replaced or removed file stops it (2348.8012ms)
+✔ a CRLF results file: the row keeps the blob git commits, and the commit the work ran on as ran_at (1761.1675ms)
+✔ a results file git ignores is checked against its SHA-256 on disk (1429.8623ms)
+✔ a begin stopped after its claim: the same session retakes the item at once, another after the claim lapses (987.2446ms)
+✔ a claim with no record lapses after two minutes for every session (1135.8832ms)
+✔ a begin stopped after writing its record, before marking the item taken: that task can still finish it (1468.3936ms)
+✔ a finish whose record cannot be saved does not release the dependent (1874.0349ms)
+✔ a skip between a claim and the take wins: begin gives the item up and the reason stays (847.43ms)
+✔ a skip and a begin at the same moment, 20 times: never both reported done with the skip lost (20242.3184ms)
+✔ a cancelled running item: the holder is told by next, the page and the stop gate; the row keeps it (1809.2678ms)
+✔ only the sessions running the queue accept or reject proposals, from the moment it is built; queue lane adds one (1795.254ms)
+✔ queue mode follows the lane and the queue: questions are allowed while building and after the end, and HARNESS_LANE carries it to a new session (2782.6019ms)
+✔ two independent confirmations go to their assigned workers and release one merge (3788.4506ms)
+✔ the small research brief carries owner constraints and can run from an empty worker home (1705.6878ms)
+ℹ fixture brief bytes: full=1668 compact=738
+✔ unassigned items keep their original fields and claims; an ordinary task cannot close a routed item (989.9768ms)
+✔ dispatch checks the owner goal and prerequisites before offering a routed item (718.6019ms)
+✔ a record gives its minutes, priced tokens, duplicate blocks and structure; an older record has no price (8.2427ms)
+✔ gates: refusals of this repository only, the sessions that then began a task, reminders, and hook text size (4.5807ms)
+✔ queue: items by state, and the verdicts, cost, pace, refusals and structure change finish kept per item (11.7153ms)
+✔ the page and queue report distinguish missing prices, partial coverage and a measured zero (665.9456ms)
+✔ task.js report: finished tasks, finish refusals and structure for the repository it runs in (1041.1423ms)
+✔ learned folder and sibling shapes match only their result paths (0.8032ms)
+✔ two-hop expansion returns in-repository files and rejects linked ancestors (314.3095ms)
+✔ capture skips active, fresh and malformed result files (565.7812ms)
+✔ missing, truncated or mismatched task journal evidence fails closed (310.9544ms)
+✔ journal intervals include the entire finish second (0.3321ms)
+✔ captured unreviewed rows do not teach a new path shape (280.2328ms)
+✔ Stop hook is silent and records each eligible result only once (747.7826ms)
+✔ a queue-less git repository creates no board lock on Stop (407.5994ms)
+✔ Stop capture followed by explicit finish links the prior unreviewed row (1406.4529ms)
+✔ concurrent Stop hooks serialize capture under the board lock (526.2121ms)
+✔ a linked board or lock directory cannot receive automatic result writes (585.69ms)
+✔ Stop policy runs result capture before the lean stop gate (0.6403ms)
+✔ new HIGH --worktree cannot skip the PASS review and forced creation is journaled (414.601ms)
+✔ upgrade backs up obsolete Claude instructions before render and removes their binding (98.5033ms)
+✔ fresh style selection works and existing owner style survives installation (213.6431ms)
+✔ later installation failure restores pre-render hardlinked instruction bytes and settings (93.3095ms)
+✔ provider-specific propagation hashes differ legitimately and wrong hashes are refused (4.3508ms)
+✔ usage excludes another repository and lists unknown origins separately (96.7969ms)
+✔ shell documentation policy respects quotes and blocks combined stream redirects (524.4174ms)
+✔ quoted Windows backslashes preserve README allowance and loose-document refusal (313.9321ms)
+✔ new and start worktree activation open usage windows on the worktree board only (1390.0649ms)
+✔ literal directory copy and move targets are checked by resulting basename (566.3258ms)
+✔ Bash runs an inserted step when a live script is rewritten in place (108.0353ms)
+✔ claude refuses writes to an open Bash script until both readers exit (3125.7139ms)
+✔ codex refuses writes to an open Bash script until both readers exit (1942.4322ms)
+✔ two sequential plans share one live page, keep old receipts and run new items in rank order (9809.6509ms)
+✔ starting the planner after a finished session archives its page once before the next plan (2010.4779ms)
+✔ active task state and paired failed check appear; notifications never become intent (330.9955ms)
+✔ checks without a recorded exit remain unknown and never inherit another result (357.8819ms)
+✔ Codex direct shell call and output capture command plus actual exit code (263.4106ms)
+✔ Codex functions.exec wrapped shell call supports structured command results (314.951ms)
+✔ no task or transcript produces explicit none and no placeholders (226.813ms)
+✔ most recently moved task wins over unrelated newer file mtime (253.9455ms)
+✔ multiple active tasks report ambiguity and do not invent a selected task (247.1997ms)
+✔ repeated Stop updates generated state but preserves human notes byte for byte (721.6686ms)
+✔ legacy summaries retain the human tail during generated-block migration (275.2097ms)
+✔ Claude structured result metadata records zero but unreported success stays unknown (460.647ms)
+✔ ambiguous wrapped commands cannot claim the wrapper result as their own exit (257.3693ms)
+✔ fallback inactive task without Current state stays explicit; mixed notifications are stripped (275.9846ms)
+✔ human text containing dollar replacement tokens stays literal on repeated Stop (456.4978ms)
+✔ failed atomic replacement preserves the prior session and human notes (476.78ms)
+✔ actual Codex custom exec call and output record the observed check (256.6114ms)
+✔ real-shaped Codex record with item id and call_id pairs a *.test.js run with its exit (272.8241ms)
+✔ Claude Bash result that finished cleanly in the foreground records exit 0 (1119.4494ms)
+✔ Claude PowerShell tool calls are read as shell checks (275.8814ms)
+✔ common test-file and test-runner names count as checks; ordinary scripts do not (1592.8667ms)
+✔ owned legacy placeholder is removed so SessionStart accepts a useful handoff (263.7852ms)
+✔ actual Codex output text-item envelopes and settled values preserve observed exits (673.2447ms)
+✔ an older cached page rebuilds once even if no queue files changed (325.0179ms)
+✔ an unchanged 40 KB page needs zero page reads or writes; a one-byte correction writes one byte (25.1545ms)
+✔ the ordinary CLI gives each reader changes, keeps the goal and patches only the requested stage (2227.3305ms)
+✔ two concurrent stage updates survive in the same session page (517.8728ms)
+✔ status repairs a saved stage after an interrupted publication and observes a session plan edit (1036.9002ms)
+✔ a parent and two helpers can hold and finish separate records under one session ID (5378.0356ms)
+✔ a session can open its ordinary task and adopt another item while a helper is running (1967.3451ms)
+✔ helpers can begin and finish distinct items concurrently, with both outcomes on the board (1605.4847ms)
+✔ the write gate accepts declared files from any open record of the session (1383.9486ms)
+✔ a brief tells a refused helper what to report and names the item to finish (761.5076ms)
+✔ the session note and stop gate name all open records when work overlaps (1497.157ms)
+✔ a second helper cannot reclaim a live begin in the same session (2117.3431ms)
+✔ a shrunk oversized file may regrow up to its committed size (373.4765ms)
+✔ an oversized file may not grow past its committed size (369.1535ms)
+✔ an uncommitted oversized file may not grow at all (352.7671ms)
+✔ the shrinks escape reads this session's task while other sessions have tasks open (476.9061ms)
+✔ the splitter hint names the file's own repository task, not the session's (578.4838ms)
+✔ the refusal is one line that names the exact command (459.3114ms)
+✔ each runtime refuses once per open task, then allows every later stop and logs what was missing (2604.5527ms)
+✔ another open task gets its own reminder, and a stop with no open task starts over (1962.8602ms)
+✔ a finished task is allowed at the first stop (800.2602ms)
+✔ lengths and folders: median, 90th percentile, over 400 and 800, deepest level, fullest folder, largest file (10.1034ms)
+✔ repeated lines: a copy counts both places; editing its middle lowers the count, never raises it (6.1691ms)
+✔ imports: relative JS and Python imports that name a repository file; others are ignored (0.6013ms)
+✔ fan-in and cycles: the most imported file, and each loop of files counted once (0.1786ms)
+✔ the record line shows changes as before → after, single numbers otherwise, and parses back (8.641ms)
+✔ a past commit is read with git, code files only (580.1802ms)
+✔ a mistyped flag is refused before anything changes (61.0992ms)
+✔ closing a task with no Receipts section is refused (254.6529ms)
+✔ closing a task with no Receipts section is allowed with --force (182.9985ms)
+✔ a task with filled receipts still closes (189.2518ms)
+✔ starting a HIGH task whose plan review is null is refused (58.1212ms)
+✔ starting a HIGH task whose plan review is 2026-10-08 FAIL is refused (87.4923ms)
+✔ starting a CRITICAL task whose plan review is null is refused (61.7655ms)
+✔ an unreviewed HIGH task starts with --force and the override is journaled (80.0938ms)
+✔ a HIGH task with a PASS review starts, and a MED task needs no review (216.3642ms)
+✔ new does not auto-start an unreviewed HIGH task (75.1835ms)
+✔ uninstall puts the home back as it was, keeps the harness files it moved, and runs once (493.6054ms)
+✔ after two installs into an empty home, uninstall brings none of the harness files back (700.215ms)
+✔ uninstall uses the recorded home and refuses a different one (594.8455ms)
+✔ install replaces a dangling junction and uninstall restores it (437.2251ms)
+✔ after a failed install and a retry, uninstall restores the home from before the retry (699.2396ms)
+✔ an install into another home takes that home's machine notes, not the caller's (447.2368ms)
+✔ totals count each message once, include subagents and exclude other tasks' windows (173.1063ms)
+✔ concurrent sessions in the same window are listed separately, and --session selects one (382.9924ms)
+✔ v2 begin and finish lines make a window (187.7412ms)
+✔ a task that never started reports no windows instead of guessing (129.9017ms)
+✔ cache writes are split by lifetime and every kind is priced in input tokens (162.583ms)
+✔ the historical 88/89 overlap never appears as 888,440 unique priced tokens (549.2998ms)
+✔ queue and ordinary finishes count shared parent and subagent requests once after a retry and transcript removal (5219.408ms)
+✔ latest usage per native ID wins, independent equal prices survive, and rounding happens after the union (283.3925ms)
+✔ finish help gives the first-pass command without opening a board (431.1289ms)
+✔ one passing execution closes the repaired item and its committed evidence releases the reader (6423.3903ms)
+✔ a peer edit after the successful process exits invalidates the observed input (1312.1501ms)
+✔ a check that changes a claimed input or runs after cancellation cannot close an item (2221.9371ms)
+✔ interrupted publication recovers the original output without a second execution (2776.34ms)
+✔ an ignored verified receipt still needs a commit before handoff (3941.0965ms)
+✔ ordinary run rejects empty proof and a broken caller, then checks the delivered revision (2984.8603ms)
+✔ ordinary run rejects a discrepancy even when the process exits zero (1092.2452ms)
+✔ the finished record and both caller results travel across Windows line endings (3385.8079ms)
+✔ missing inputs or an unlisted proof script cannot certify ordinary work (1824.4285ms)
+ℹ tests 417
+ℹ suites 0
+ℹ pass 415
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 128085.9647
+
+exit 0
+C:\Program Files\nodejs\node.exe tools/validate.cjs
+{"status":"pass","checks":21,"instructionsSha256":"431067c65a3a6a947b1f78e58617107afc904547b5b42559975e0b6799e117f9","bytes":7152,"claudeInstructionsSha256":"431067c65a3a6a947b1f78e58617107afc904547b5b42559975e0b6799e117f9","claudeBytes":7152,"agents":50}
+
+exit 0
+git status --porcelain
+
+exit 0
+git clone --quiet <scratch>\repo\harness-history.bundle <scratch>\history
+
+exit 0
+git fetch --quiet --no-tags <scratch>\repo 88db08d860fbde9c946de42a47d8099229121fcf
+
+exit 0
+git commit-tree c7b2115cccfac037ed356150279a97385659296e -p HEAD -m Exact harness under test
+95048579477fc76ef07eefed703e29b601a09915
+
+exit 0
+git checkout --quiet --detach 95048579477fc76ef07eefed703e29b601a09915
+
+exit 0
+git rev-parse HEAD^{tree}
+c7b2115cccfac037ed356150279a97385659296e
+
+exit 0
+C:\Program Files\nodejs\node.exe --test --test-concurrency=4 --test-reporter=spec task-system/tests/test_install_version.js
+✔ v2 installs core, --version v1 installs v1 in place, and going back retires v1-only settings (3314.5998ms)
+✔ --version refuses an unknown tag and a tracked change, and leaves the checkout alone (2270.7353ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5723.0518
+
+exit 0
+
+{
+  "revision": "88db08d860fbde9c946de42a47d8099229121fcf",
+  "tree": "c7b2115cccfac037ed356150279a97385659296e",
+  "settings": {
+    "INSTRUCTIONS.md": "a228646c1385717ea3d6fa0be5098cf7a8ae84d9fcd7087531ff5351dd43cb76",
+    "CLAUDE.md": "a228646c1385717ea3d6fa0be5098cf7a8ae84d9fcd7087531ff5351dd43cb76",
+    "codex-hooks.json": "208102e2716703385432ad979cdaa3f9f2171d0d515ab75fb4c000746baada21",
+    "claude-hooks.json": "bbea7cc7a590fa8ed65fdafb0e5d499491ec0fef9029fd55775104616b26b4de"
+  },
+  "files": 50,
+  "smoke": {
+    "passed": 18,
+    "skipped": 0,
+    "cases": "89e86ad4f9249868b945fae40d3b157edabe2d17a2b2d896621dfa6795cc263e"
+  },
+  "main": {
+    "passed": 415,
+    "skipped": 2,
+    "cases": "998d7289787cb51ef9686d1f1aabb46c4196784c0d80ea7e37ad38cb0bf99c20"
+  },
+  "validation": 21,
+  "tagged": {
+    "passed": 2,
+    "skipped": 0,
+    "cases": "ab95224607311c9c4acc63a3fc0ee960c06f51e4e6d2bcad716dbec97d88578d"
+  }
+}
