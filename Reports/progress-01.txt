@@ -1,0 +1,536 @@
+Isolated local comparison. v22.23.5 2026-12-14T11:20:12.239Z
+
+dev .. > git clone --quiet --no-local --no-checkout <study> <scratch>\dev\repo
+
+
+exit 0
+
+dev  > git checkout --quiet --detach 88db08d860fbde9c946de42a47d8099229121fcf
+
+
+exit 0
+
+dev  > git remote remove origin
+
+
+exit 0
+
+dev  > git rev-parse HEAD
+88db08d860fbde9c946de42a47d8099229121fcf
+
+
+exit 0
+
+dev  > git rev-parse HEAD:harness
+c7b2115cccfac037ed356150279a97385659296e
+
+
+exit 0
+
+dev  > git status --porcelain
+
+
+exit 0
+
+dev harness > node tools/render.cjs
+{"instructionsSha256":"9dedb316834059f649eb2275867e13fcbfd6d4111aa6da29364d23e6a3340a07","bytes":7162,"claudeInstructionsSha256":"9dedb316834059f649eb2275867e13fcbfd6d4111aa6da29364d23e6a3340a07","claudeBytes":7162,"agents":50}
+
+
+exit 0
+
+trial .. > git clone --quiet --no-local --no-checkout <study> <scratch>\trial\repo
+
+
+exit 0
+
+trial  > git checkout --quiet --detach bea03393c745335a1a7f51b038599cbaa253ff69
+
+
+exit 0
+
+trial  > git remote remove origin
+
+
+exit 0
+
+trial  > git rev-parse HEAD
+bea03393c745335a1a7f51b038599cbaa253ff69
+
+
+exit 0
+
+trial  > git rev-parse HEAD:harness
+2545a64fe06c4ab92636d5b83978b5501272250e
+
+
+exit 0
+
+trial  > git status --porcelain
+
+
+exit 0
+
+trial harness > node tools/render.cjs
+{"instructionsSha256":"0dcfab8d5b29d5ff946308f5b510182f39b062228c8f3b675628e42100bf88dc","bytes":7164,"claudeInstructionsSha256":"0dcfab8d5b29d5ff946308f5b510182f39b062228c8f3b675628e42100bf88dc","claudeBytes":7164,"agents":50}
+
+
+exit 0
+
+dev harness > node --test --test-concurrency=2 --test-reporter=spec task-system/tests/test_fast_scenarios.js task-system/tests/test_board_context.js
+✔ a reader gets the state once, then only what the owner changed, once; others get nothing (1717.2002ms)
+✔ two workers each get a new steer once across separate resumptions (1591.2425ms)
+✔ a note that was not written is given again; the next one is not (716.468ms)
+✔ change notes keep whole pending facts within 4,096 bytes and recovery keeps queue priority (4943.7885ms)
+✔ an eight-steer burst arrives whole in one note in the order the owner gave it (1503.781ms)
+✔ a twenty-steer overflow stays pending and is delivered whole without repeats (3030.2361ms)
+✔ holds and a running-item cancellation precede a burst of steers (1659.462ms)
+✔ long owner words retain their distinct endings and a clipped note names the full record (1309.2428ms)
+✔ an unreadable board says to make no claim, once (724.3199ms)
+✔ a fresh worker checks live status when a hold is released after startup (794.8177ms)
+✔ queue help shows join, takeover, pause and release commands without creating a queue (350.5178ms)
+✔ injection off suppresses automatic queue text and preserves explicit commands and task notes (2469.1324ms)
+✔ the harness line comes on a session start and a session's first prompt, not on every prompt (763.4621ms)
+✔ critical facts return after compact, lost delivery, changed hold and cancellation (1734.8319ms)
+✔ advice, a proposed change and an old quotation give no claim or takeover rights (1584.1973ms)
+✔ a quoted comma in an owner reason does not introduce a phantom dependency (602.4596ms)
+✔ smoke coding: a failing calculation is fixed, tested and recorded (1413.4143ms)
+ℹ {"contextBytes":{"resume":104,"fresh":0},"total":104,"elapsedMs":1403}
+✔ smoke queue: hold, release, claim and finish one measured stage (1658.9102ms)
+ℹ {"contextBytes":{"fresh":171,"brief":1445,"compact":453},"total":2069,"elapsedMs":1652}
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25583.4491
+
+
+exit 0
+quick {"passed":18,"skipped":0,"cases":"89e86ad4f9249868b945fae40d3b157edabe2d17a2b2d896621dfa6795cc263e"}
+
+trial harness > node --test --test-concurrency=2 --test-reporter=spec task-system/tests/test_fast_scenarios.js task-system/tests/test_board_context.js
+✔ a reader gets the state once, then only what the owner changed, once; others get nothing (3103.9345ms)
+✔ two workers each get a new steer once across separate resumptions (1695.7402ms)
+✔ a note that was not written is given again; the next one is not (893.3051ms)
+✔ change notes keep whole pending facts within 4,096 bytes and recovery keeps queue priority (5415.3769ms)
+✔ an eight-steer burst arrives whole in one note in the order the owner gave it (1488.119ms)
+✔ a twenty-steer overflow stays pending and is delivered whole without repeats (2754.5787ms)
+✔ holds and a running-item cancellation precede a burst of steers (1597.4853ms)
+✔ long owner words retain their distinct endings and a clipped note names the full record (946.2259ms)
+✔ an unreadable board says to make no claim, once (739.1532ms)
+✔ a fresh worker checks live status when a hold is released after startup (801.7648ms)
+✔ queue help shows join, takeover, pause and release commands without creating a queue (381.7563ms)
+✔ injection off suppresses automatic queue text and preserves explicit commands and task notes (2994.2221ms)
+✔ the harness line comes on a session start and a session's first prompt, not on every prompt (2001.5533ms)
+✔ critical facts return after compact, lost delivery, changed hold and cancellation (1770.3411ms)
+✔ advice, a proposed change and an old quotation give no claim or takeover rights (1650.0748ms)
+✔ a quoted comma in an owner reason does not introduce a phantom dependency (602.0037ms)
+✔ smoke coding: a failing calculation is fixed, tested and recorded (3492.0707ms)
+ℹ {"contextBytes":{"resume":104,"fresh":0},"total":104,"elapsedMs":3484}
+✔ smoke queue: hold, release, claim and finish one measured stage (1934.3252ms)
+ℹ {"contextBytes":{"fresh":171,"brief":1445,"compact":453},"total":2069,"elapsedMs":1927}
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29024.4145
+
+
+exit 0
+quick {"passed":18,"skipped":0,"cases":"89e86ad4f9249868b945fae40d3b157edabe2d17a2b2d896621dfa6795cc263e"}
+
+trial harness > node --test --test-concurrency=2 --test-reporter=spec task-system/tests/test_verified_check.js task-system/tests/test_queue_hold.js task-system/tests/test_plain_english.js
+✔ an ordinary record keeps the purpose and the failed check when a later check passes (1169.4735ms)
+✔ one explanation reaches both briefs, the task, the result and the archive (1528.3576ms)
+✔ old goal text works with or without an embedded explanation and a changed goal replaces stale wording (1014.5946ms)
+✔ a fresh runner taking over the paused board can ask the owner and cannot claim pending work (1457.5838ms)
+✔ a deferred hold lets claimed work finish, survives restarts, and ends only on release (2231.6492ms)
+✔ an ordinary task still runs on a held board but cannot finish a pending queue item (1594.3229ms)
+✔ a pause can protect an empty plan before any items are added and release updates its page (875.873ms)
+✔ a pause between finish validation and the implicit claim leaves the item and ledger untouched (1113.0598ms)
+✔ a worker asking what comes next on hold still sees its own cancellation (1293.0333ms)
+✔ an interrupted begin can finish its recorded claim after a pause (1662.3558ms)
+✔ finish help gives the first-pass command without opening a board (462.2403ms)
+✔ one passing execution closes the repaired item and its committed evidence releases the reader (5116.3653ms)
+✔ a peer edit after the successful process exits invalidates the observed input (1174.3708ms)
+✔ a check that changes a claimed input or runs after cancellation cannot close an item (1515.8097ms)
+✔ interrupted publication recovers the original output without a second execution (2031.5408ms)
+✔ an ignored verified receipt still needs a commit before handoff (3482.1573ms)
+✔ ordinary run rejects empty proof and a broken caller, then checks the delivered revision (4209.6887ms)
+✔ ordinary run rejects a discrepancy even when the process exits zero (1110.1201ms)
+✔ the finished record and both caller results travel across Windows line endings (2847.8096ms)
+✔ missing inputs or an unlisted proof script cannot certify ordinary work (1735.7511ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27529.6651
+
+
+exit 0
+sample {"passed":20,"skipped":0,"cases":"bde7a77371d89b9f8b3e3a813fabd5c7c876a65164cb78bee84b846856767447"}
+
+dev harness > node --test --test-concurrency=2 --test-reporter=spec task-system/tests/test_verified_check.js task-system/tests/test_queue_hold.js task-system/tests/test_plain_english.js
+✔ an ordinary record keeps the purpose and the failed check when a later check passes (2060.3067ms)
+✔ one explanation reaches both briefs, the task, the result and the archive (2510.4785ms)
+✔ old goal text works with or without an embedded explanation and a changed goal replaces stale wording (1237.3156ms)
+✔ a fresh runner taking over the paused board can ask the owner and cannot claim pending work (2300.2867ms)
+✔ a deferred hold lets claimed work finish, survives restarts, and ends only on release (3620.9612ms)
+✔ an ordinary task still runs on a held board but cannot finish a pending queue item (1691.7352ms)
+✔ a pause can protect an empty plan before any items are added and release updates its page (1291.9965ms)
+✔ a pause between finish validation and the implicit claim leaves the item and ledger untouched (13301.24ms)
+✔ a worker asking what comes next on hold still sees its own cancellation (7811.1206ms)
+✔ an interrupted begin can finish its recorded claim after a pause (2118.8085ms)
+✔ finish help gives the first-pass command without opening a board (479.4056ms)
+✔ one passing execution closes the repaired item and its committed evidence releases the reader (24184.4721ms)
+✔ a peer edit after the successful process exits invalidates the observed input (1356.1684ms)
+✔ a check that changes a claimed input or runs after cancellation cannot close an item (1734.6282ms)
+✔ interrupted publication recovers the original output without a second execution (2281.5077ms)
+✔ an ignored verified receipt still needs a commit before handoff (4539.0272ms)
+✔ ordinary run rejects empty proof and a broken caller, then checks the delivered revision (2812.2622ms)
+✔ ordinary run rejects a discrepancy even when the process exits zero (1030.1582ms)
+✔ the finished record and both caller results travel across Windows line endings (3197.2994ms)
+✔ missing inputs or an unlisted proof script cannot certify ordinary work (2143.487ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49735.5988
+
+
+exit 0
+sample {"passed":20,"skipped":0,"cases":"bde7a77371d89b9f8b3e3a813fabd5c7c876a65164cb78bee84b846856767447"}
+
+dev  > git status --porcelain
+
+
+exit 0
+
+trial  > git status --porcelain
+
+
+exit 0
+Both products match on test names, counts and outcomes. No skips.
+
+study .. > git clone --quiet --no-local --no-checkout <study> <scratch>\study\repo
+
+
+exit 0
+
+study  > git checkout --quiet --detach dcbc916f581b2ce5c9d27e9972672955c813be21
+
+
+exit 0
+
+study  > git remote remove origin
+
+
+exit 0
+
+study  > git rev-parse HEAD
+dcbc916f581b2ce5c9d27e9972672955c813be21
+
+
+exit 0
+
+study  > git rev-parse HEAD:harness
+2545a64fe06c4ab92636d5b83978b5501272250e
+
+
+exit 0
+
+study  > git status --porcelain
+
+
+exit 0
+
+study harness > node tools/render.cjs
+{"instructionsSha256":"bd8d7ab5ca2732aa940368fa8b5d72bebf6d34912bcdb4f6212a0b3598922244","bytes":7164,"claudeInstructionsSha256":"bd8d7ab5ca2732aa940368fa8b5d72bebf6d34912bcdb4f6212a0b3598922244","claudeBytes":7164,"agents":50}
+
+
+exit 0
+
+study  > node --test --test-concurrency=2 --test-reporter=spec study/logs.test.cjs study/callers.test.cjs study/order.test.cjs study/handoff.test.cjs study/combine.test.cjs
+Display-only checks miss 2 of 2 defects. Testing both finds 2 of 2. Pass screen directly instead of value => screen(value).
+Proposed cue: Name affected callers. Reuse the simplest complete helper. Test the requested change and what must stay the same.
+✔ the display alone cannot distinguish a broken export from a sound repair (1.8124ms)
+fatal: unable to read tree (bea03393c745335a1a7f51b038599cbaa253ff69)
+✖ removing the only product change restores the qualified control in both label orders (4187.9997ms)
+8/8 delivered facts. Two read-only retries. One result. Review unclaimed.
+✔ a cold reader after two lost acknowledgements sees one result, a peer edit and an unclaimed review (2899.9674ms)
+{
+  name: 'missing',
+  full: 14052,
+  compact: 274,
+  validationRead: 14052,
+  elapsedMs: 58.49479999999994
+}
+{
+  name: 'other',
+  full: 13650,
+  compact: 323,
+  validationRead: 13650,
+  elapsedMs: 122.82580000000007
+}
+{
+  name: 'hold',
+  full: 13449,
+  compact: 322,
+  validationRead: 13449,
+  elapsedMs: 62.49879999999985
+}
+{
+  name: 'recovery',
+  full: 14283,
+  compact: 306,
+  validationRead: 14283,
+  elapsedMs: 63.333900000000085
+}
+{
+  full: 55434,
+  compact: 1225,
+  withBothFailuresOpened: 28324,
+  compactWithAllLogsReturned: 56659,
+  modelTokens: null
+}
+✔ both trial suites preserve the baseline checks and generated settings (8.0822ms)
+✔ the real ordinary proof can be read once committed and does not certify a later edit (2807.6548ms)
+✔ same four jobs, first discrepancy and full proof after a fresh read (448.6366ms)
+✔ changed, absent and unrecognized evidence never looks like a passing summary (447.8182ms)
+{
+  order: 'AB',
+  role: 'owner',
+  premature: 0,
+  rejectedDuringPause: 3,
+  rejectedBeforeCommit: 2,
+  claims: 1
+}
+{
+  order: 'BA',
+  role: 'owner',
+  premature: 0,
+  rejectedDuringPause: 3,
+  rejectedBeforeCommit: 2,
+  claims: 1
+}
+✔ only committed results open review in order AB (17542.4811ms)
+✔ only committed results open review in order BA (14414.6339ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36281.4517
+
+✖ failing tests:
+
+test at study\combine.test.cjs:15:1
+✖ removing the only product change restores the qualified control in both label orders (4187.9997ms)
+  Error: Command failed: git -C <scratch>\study\repeat-3MP3Km\slot-1 checkout --quiet --detach bea03393c745335a1a7f51b038599cbaa253ff69
+  fatal: unable to read tree (bea03393c745335a1a7f51b038599cbaa253ff69)
+
+      at genericNodeError (node:internal/errors:983:15)
+      at wrappedFn (node:internal/errors:537:14)
+      at checkExecSyncError (node:child_process:916:11)
+      at execFileSync (node:child_process:952:15)
+      at git (<scratch>\study\repo\study\combine.test.cjs:12:26)
+      at TestContext.<anonymous> (<scratch>\study\repo\study\combine.test.cjs:28:5)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    status: 128,
+    signal: null,
+    output: [ null, '', 'fatal: unable to read tree (bea03393c745335a1a7f51b038599cbaa253ff69)\n' ],
+    pid: 33916,
+    stdout: '',
+    stderr: 'fatal: unable to read tree (bea03393c745335a1a7f51b038599cbaa253ff69)\n'
+  }
+
+
+exit 1
+
+trial  > git rev-parse HEAD
+bea03393c745335a1a7f51b038599cbaa253ff69
+
+
+exit 0
+
+trial  > git rev-parse HEAD:harness
+2545a64fe06c4ab92636d5b83978b5501272250e
+
+
+exit 0
+
+trial  > git status --porcelain
+
+
+exit 0
+
+trial harness > node tools/render.cjs
+{"instructionsSha256":"0dcfab8d5b29d5ff946308f5b510182f39b062228c8f3b675628e42100bf88dc","bytes":7164,"claudeInstructionsSha256":"0dcfab8d5b29d5ff946308f5b510182f39b062228c8f3b675628e42100bf88dc","claudeBytes":7164,"agents":50}
+
+
+exit 0
+
+Retry after an isolated setup error. Removing origin dropped the only branch that pointed at the trial in this copy. The nested clone could not check it out. Restore the local reference in the scratch study copy. No file changes.
+
+study  > git branch -a
+* (HEAD detached at dcbc916)
+  candidate/fixed-88db08d
+
+
+exit 0
+
+study  > git branch trial/p04-logs-lf bea03393c745335a1a7f51b038599cbaa253ff69
+
+
+exit 0
+
+study  > git rev-parse trial/p04-logs-lf:harness
+2545a64fe06c4ab92636d5b83978b5501272250e
+
+
+exit 0
+
+study  > git rev-parse HEAD
+dcbc916f581b2ce5c9d27e9972672955c813be21
+
+
+exit 0
+
+study  > git rev-parse HEAD:harness
+2545a64fe06c4ab92636d5b83978b5501272250e
+
+
+exit 0
+
+study  > git status --porcelain
+
+
+exit 0
+
+study harness > node tools/render.cjs
+{"instructionsSha256":"bd8d7ab5ca2732aa940368fa8b5d72bebf6d34912bcdb4f6212a0b3598922244","bytes":7164,"claudeInstructionsSha256":"bd8d7ab5ca2732aa940368fa8b5d72bebf6d34912bcdb4f6212a0b3598922244","claudeBytes":7164,"agents":50}
+
+
+exit 0
+
+study  > node --test --test-concurrency=2 --test-reporter=spec study/logs.test.cjs study/callers.test.cjs study/order.test.cjs study/handoff.test.cjs study/combine.test.cjs
+Display-only checks miss 2 of 2 defects. Testing both finds 2 of 2. Pass screen directly instead of value => screen(value).
+Proposed cue: Name affected callers. Reuse the simplest complete helper. Test the requested change and what must stay the same.
+✔ the display alone cannot distinguish a broken export from a sound repair (1.597ms)
+Baseline, candidate, candidate, baseline. Returned bytes [ 4556, 320, 320, 4556 ]
+✔ removing the only product change restores the qualified control in both label orders (14724.2806ms)
+8/8 delivered facts. Two read-only retries. One result. Review unclaimed.
+✔ a cold reader after two lost acknowledgements sees one result, a peer edit and an unclaimed review (2804.4073ms)
+{
+  name: 'missing',
+  full: 14052,
+  compact: 274,
+  validationRead: 14052,
+  elapsedMs: 52.45609999999988
+}
+{
+  name: 'other',
+  full: 13650,
+  compact: 323,
+  validationRead: 13650,
+  elapsedMs: 52.55639999999994
+}
+{
+  name: 'hold',
+  full: 13449,
+  compact: 322,
+  validationRead: 13449,
+  elapsedMs: 49.82289999999966
+}
+{
+  name: 'recovery',
+  full: 14283,
+  compact: 306,
+  validationRead: 14283,
+  elapsedMs: 57.19560000000001
+}
+{
+  full: 55434,
+  compact: 1225,
+  withBothFailuresOpened: 28324,
+  compactWithAllLogsReturned: 56659,
+  modelTokens: null
+}
+✔ both trial suites preserve the baseline checks and generated settings (5.3298ms)
+✔ the real ordinary proof can be read once committed and does not certify a later edit (2182.1724ms)
+✔ same four jobs, first discrepancy and full proof after a fresh read (230.0755ms)
+✔ changed, absent and unrecognized evidence never looks like a passing summary (401.552ms)
+{
+  order: 'AB',
+  role: 'owner',
+  premature: 0,
+  rejectedDuringPause: 3,
+  rejectedBeforeCommit: 2,
+  claims: 1
+}
+{
+  order: 'BA',
+  role: 'owner',
+  premature: 0,
+  rejectedDuringPause: 3,
+  rejectedBeforeCommit: 2,
+  claims: 1
+}
+✔ only committed results open review in order AB (15692.1387ms)
+✔ only committed results open review in order BA (14684.6344ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36228.4979
+
+
+exit 0
+study {"passed":9,"skipped":0,"cases":"6607ca82c7ec2a7d18aebf5b84567c6a8b027f2ce91127dcece17a2ef62a79bf"}
+
+Use the trial reader on every verified receipt in the study ledger, in ledger order. Compare standard output with the original bytes. SHA-256 comes from the committed record.
+p02-meter node <trial>/harness/task-system/check-output.js docs/tasks/checks/01.json 4991f09508a2bab1bb4ac7829081a1f77fcdf0d96be588c5c1ce2472742ce1d5 bytes 3273 3273 identical
+p03-grade node <trial>/harness/task-system/check-output.js docs/tasks/checks/02.json cddce6d566440aa028681cf97f8b17c6d9c0461141bb2653e1ce1c03871234f7 bytes 2094 2094 identical
+p04-logs node <trial>/harness/task-system/check-output.js docs/tasks/checks/03.json 74324f983d94908b6c2688470d8d9f28a8778c93de68e0600804245936b292d1 bytes 7779 7779 identical
+p05-guide node <trial>/harness/task-system/check-output.js docs/tasks/checks/04.json b016c7aa98b50413f1e3a061f90e43033aa2657382f57d37bb8f2ea19b36a1be bytes 3274 3274 identical
+p06-matrix node <trial>/harness/task-system/check-output.js docs/tasks/checks/05.json 377abf6acd6262e9061e0b0c4d5adcb8f5f9932678ed064bd579f8986e56bea5 bytes 4751 4751 identical
+p07-reuse node <trial>/harness/task-system/check-output.js docs/tasks/checks/06.json a489ebd62f6c26392e6d0799afd917881568e82e665b99a2a74c4156360fa552 bytes 2959 2959 identical
+p08-restore node <trial>/harness/task-system/check-output.js docs/tasks/checks/07.json 57e11c73f57339b2d94089e15dbbe6fc4e8c558d812af6467cf2612fd5c7bd6a bytes 4917 4917 identical
+p14-task node <trial>/harness/task-system/check-output.js docs/tasks/checks/13.json dc40e9a40753452c8621fd5e7f1f75503d172d9003af4aa5cd5ded8d5e106809 bytes 3261 3261 identical
+p15-stage node <trial>/harness/task-system/check-output.js docs/tasks/checks/14.json 9ee6281bc438f434f27e1170eb064e0cad515c2df6f1dd9fe9baf72bc1628d14 bytes 4603 4603 identical
+p16-reviews node <trial>/harness/task-system/check-output.js docs/tasks/checks/15.json fa7eccc621fd2a48d2b9ed229224cbeb9542f2074de447d339d3eb7f69132e6f bytes 4502 4502 identical
+p17-actions node <trial>/harness/task-system/check-output.js docs/tasks/checks/16.json 4bfc84309e8516df59d45ddb2bbe38fef546fae8f6b383946ccacd438bffd3c1 bytes 7676 7676 identical
+p19-eligibility node <trial>/harness/task-system/check-output.js docs/tasks/checks/18.json c5dcfa2c590f2877ddc03cc83419dedf0ebab87138093a0a1b9ff01086e5bb15 bytes 2587 2587 identical
+p20-allowance node <trial>/harness/task-system/check-output.js docs/tasks/checks/19.json 4d30bebca710893c35f848dd7be2dfc895b27426172baa7273ef0846e82ff1bb bytes 1757 1757 identical
+p23-audit node <trial>/harness/task-system/check-output.js docs/tasks/checks/22.json 6c9d63eed49dedd5300a0bae0c4671ef069376766f0adf589108d2615cdfb757 bytes 4675 4675 identical
+{"records":14,"short":0,"before":58108,"after":58108}
+
+study  > git status --porcelain
+
+
+exit 0
+
+trial  > git status --porcelain
+
+
+exit 0
+Repeat of study suite passed. First attempt retained above. End 2026-12-14T11:24:08.609Z
