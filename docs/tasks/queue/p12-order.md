@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 11
 id: p12-order
 title: Respect a pause when two checks change order
-status: queued
+status: done
 rank: 12
 waits_on: p11-english:result
 adopt_if: Neither check starts under the hold. Review opens exactly once after both valid commits and permission. No dropped correction, unauthorized claim or partial edit. Retain only a demonstrated repair or fewer steps at equal coverage.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A second instruction could erase the first check. Reorder the checks during a pause and finish them in both orders. Confirm that the review waits for both.
+
+Both finish orders respected the hold and the corrected order. Failed or uncommitted checks blocked review and a second claim failed. No new gate is needed. Controlled local sessions only. No live workers or general concurrency guarantee.
 
 ## Goal
 

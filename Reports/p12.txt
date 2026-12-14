@@ -1,0 +1,89 @@
+node --test --test-concurrency=2 --test-reporter=spec study/order.test.cjs harness/task-system/tests/test_lean_flow.js harness/task-system/tests/test_queue_claims.js harness/task-system/tests/test_queue_hold.js
+Input revision 1f2efb4f550faa004a38851778cb8eaee8c22484
+Input SHA-256
+34bb352dfa2ff5158854b64626fa1c9575fa6126256b21b0fbc5f14ffa6bbbcf  study/order.test.cjs
+5db5d23297df7058f33ab5a86c61de866971945aedb7dbd11184eb3feb8caff3  harness/task-system/tests/test_lean_flow.js
+e2ad7a1e67ddc9851576511ea64505b0365c02aea05aaca5bfe54710c3bb0aae  harness/task-system/tests/test_queue_claims.js
+f769e1d12cfffd9f143ccf6ec23ea769234fe30680514c03fdab573a861e4ff4  harness/task-system/tests/test_queue_hold.js
+Exit 0
+✔ begin writes goal, plan and files in one call and makes the task active (546.116ms)
+✔ begin refuses while another task is open, and needs --files (708.9327ms)
+✔ a lean option that lacks its value leaves the board alone (263.1034ms)
+✔ task records preserve dollar signs and template markers in arguments (816.5577ms)
+✔ finish compares with the checkout at begin: a commit during the task counts, an earlier change does not (1218.5083ms)
+✔ finish: moving a block into a new module passes; copying it from an untouched file is refused (2041.4863ms)
+✔ begin and finish keep the record list on task_list/README.md current (730.4625ms)
+✔ a hand-written board page keeps its text and line endings; the list goes under the first heading, once (909.1621ms)
+✔ a record git ignores is neither listed nor counted on the board page (878.9965ms)
+✔ the list: open records with their session, finished newest first by journal time and capped at 25, other folders counted (62.9241ms)
+✔ finish records the check, the numbers and what is left, then moves the task to done/ (1093.6604ms)
+✔ the next begin shows what the last finished task left over (858.8232ms)
+✔ finish refuses a new duplicate block and leaves the task open (992.322ms)
+✔ finish refuses a touched code file over 800 lines (1064.304ms)
+✔ finish applies the size gate limit to Svelte files (597.705ms)
+✔ a file already over 800 lines may be touched without growing; finish reports it and passes (1136.348ms)
+✔ help shows the lean syntax itself, so nobody has to read lean.js (227.0099ms)
+✔ files add puts new paths under the open task, once each (430.4228ms)
+✔ files add needs an open task and a path (586.9179ms)
+✔ core/AGENTS.md names one way to widen a task, and only commands task.js has (1.8503ms)
+✔ help names files add (233.2013ms)
+✔ finish refuses a check that did not run, once, naming the command to use (3046.162ms)
+✔ finish accepts a check that ran, or a plain statement that no test exists (2110.2888ms)
+✔ finish records the minutes since begin and the Claude tokens used in that time (1123.428ms)
+✔ finish says plainly when no Claude tokens were found (709.6537ms)
+✔ finish needs --checked and an open task (520.5268ms)
+✔ next names the first ready item with the commands that run it, and says why the others wait (793.7074ms)
+✔ begin --from takes the item; finish needs a verdict, then writes the row from the results file (1773.344ms)
+✔ a queue item keeps the measures finish takes: cost, refusals, changes, checks and structure (1484.5738ms)
+✔ a failed run closes without a results file, and an empty queue says to stop (1741.9883ms)
+✔ next --brief carries the rules and the results it builds on; the session page follows every change (1590.8446ms)
+✔ next lists the other ready items, and next <id> names one, so a session can pass over the first (1018.107ms)
+✔ a proposal waits until the queue session accepts it with rank or rejects it with skip; rank moves items (1474.791ms)
+✔ with nothing ready, next says proposals wait instead of saying stop (839.299ms)
+✔ a verdict on a task begun without --from is refused on a queue board; --item ties it to its item (1190.5692ms)
+✔ repeated options preserve checks in order and reject conflicting goals before begin (1146.913ms)
+✔ repeated options wait for both results after A (8332.8452ms)
+✔ repeated options wait for both results after B (9096.3939ms)
+✔ two sessions that begin the same item at once: exactly one takes it (4547.3929ms)
+✔ a task cannot close an item another task holds (1444.2222ms)
+✔ --item claims an unclaimed item, so begin --from cannot take it afterwards (1312.0874ms)
+✔ a finish whose record cannot be saved publishes nothing, and a retry finishes it with one row (1507.4498ms)
+✔ adopt moves the item with the task but not the lanes; queue lane --replace takes an ended lane over (1062.9406ms)
+✔ queue leave removes only the leaving session; a peer keeps its lane, item and claim (1058.4919ms)
+✔ finish names this session's board files; another session's proposal and items are listed apart (1392.2159ms)
+✔ a session cannot accept its own proposal; the queue session can (766.2146ms)
+✔ next --brief gives no brief while a proposal waits (684.4374ms)
+✔ a dependency can need a result or an adoption; a plain id still runs after a failure (1502.7504ms)
+✔ a fresh runner taking over the paused board can ask the owner and cannot claim pending work (1379.6596ms)
+✔ a deferred hold lets claimed work finish, survives restarts, and ends only on release (2079.2476ms)
+✔ an ordinary task still runs on a held board but cannot finish a pending queue item (1380.916ms)
+✔ a pause can protect an empty plan before any items are added and release updates its page (761.641ms)
+✔ a pause between finish validation and the implicit claim leaves the item and ledger untouched (877.1011ms)
+✔ a worker asking what comes next on hold still sees its own cancellation (1162.2817ms)
+✔ an interrupted begin can finish its recorded claim after a pause (1509.0929ms)
+{
+  order: 'AB',
+  role: 'owner',
+  premature: 0,
+  rejectedDuringPause: 3,
+  rejectedBeforeCommit: 2,
+  claims: 1
+}
+{
+  order: 'BA',
+  role: 'owner',
+  premature: 0,
+  rejectedDuringPause: 3,
+  rejectedBeforeCommit: 2,
+  claims: 1
+}
+✔ only committed results open review in order AB (14467.3618ms)
+✔ only committed results open review in order BA (13169.1505ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53472.3176
