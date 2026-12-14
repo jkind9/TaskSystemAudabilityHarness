@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 16
 id: p17-actions
 title: Verify each finding and produce one ordered action list
-status: queued
+status: done
 rank: 17
 waits_on: p16-reviews:adopted
 adopt_if: Both real fixture defects surface. Zero unsupported blockers. Every unresolved claim stays visibly open. Every action has a source, owner and completion check. No majority vote or stale finding decides acceptance.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 Two reviewers can agree and both be wrong. Check each claim on the version they reviewed and run a separate test for errors both missed. Show the evidence and disagreements beside each action.
+
+An independent insert found a defect neither reviewer reported. A caller test settled their disagreement. Two unsupported citations remain open and two false alarms were disproved. Synthetic examples only. The ordered list is in Reports/actions.md. No actual reviewer or change was commissioned.
 
 ## Goal
 

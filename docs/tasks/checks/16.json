@@ -1,0 +1,89 @@
+{
+  "task": "16",
+  "item": "p17-actions",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/actions.test.cjs",
+    "study/review-packet.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "(node:48484) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n{\"actions\":[{\"requirement\":\"unique\",\"behavior\":\"duplicate rows\",\"source\":\"migration:1\",\"status\":\"block\",\"owner\":\"database\",\"actual\":2,\"expected\":1,\"recheck\":\"Reject the duplicate and preserve the first row\",\"revision\":\"b1e528d7d83473e5236313a00660f3b5bece9571c50bc50a46c02d5f274d94e8\",\"reports\":[]},{\"requirement\":\"zero\",\"behavior\":\"export 0\",\"source\":\"callers.cjs:14\",\"status\":\"repair\",\"owner\":\"author\",\"actual\":1,\"expected\":0,\"recheck\":\"Export zero and display a missing count\",\"revision\":\"b1e528d7d83473e5236313a00660f3b5bece9571c50bc50a46c02d5f274d94e8\",\"reports\":[{\"reviewer\":\"X\",\"decision\":\"reject\"},{\"reviewer\":\"Y\",\"decision\":\"accept\"}]},{\"requirement\":\"zero\",\"behavior\":\"export 0\",\"source\":\"callers.cjs:99\",\"decision\":\"reject\",\"status\":\"unverified\",\"reviewer\":\"X\",\"owner\":\"reviewer\",\"recheck\":\"Supply a reproducible citation for this revision\"},{\"requirement\":\"other\",\"behavior\":\"missing trace\",\"source\":\"missing.log\",\"decision\":\"reject\",\"status\":\"unverified\",\"reviewer\":\"Y\",\"owner\":\"reviewer\",\"recheck\":\"Supply a reproducible citation for this revision\"},{\"requirement\":\"simple\",\"behavior\":\"remove wrapper\",\"source\":\"callers.cjs:13\",\"status\":\"optional\",\"owner\":\"author\",\"actual\":true,\"expected\":true,\"recheck\":\"Compare both callers again\",\"revision\":\"b1e528d7d83473e5236313a00660f3b5bece9571c50bc50a46c02d5f274d94e8\",\"reports\":[{\"reviewer\":\"X\",\"decision\":\"simplify\"}]}],\"disproved\":[{\"requirement\":\"display\",\"behavior\":\"missing\",\"source\":\"callers.cjs:9\",\"status\":\"repair\",\"owner\":\"author\",\"actual\":\"1\",\"expected\":\"1\",\"recheck\":\"Default missing values to one\",\"revision\":\"b1e528d7d83473e5236313a00660f3b5bece9571c50bc50a46c02d5f274d94e8\",\"reports\":[{\"reviewer\":\"X\",\"decision\":\"reject\"},{\"reviewer\":\"Y\",\"decision\":\"reject\"}]}],\"cost\":13}\n✔ executable evidence decides the action list even when both reviewers agree (2.9155ms)\n{\n  body: '{\"packet\":\"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341\",\"question\":\"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7\",\"receipt\":{\"id\":\"X\",\"role\":\"review\",\"version\":\"1\",\"effort\":\"fixed\",\"revision\":\"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341\",\"attempt\":\"X\"},\"reply\":{\"decision\":\"check zero\",\"scope\":[\"display\",\"export\"],\"omissions\":[\"no insert test\"],\"tools\":\"read\",\"effort\":\"fixed\",\"budget\":6,\"cost\":5,\"writes\":false,\"leak\":false}}',\n  digest: 'a61c4ebc8dc6d0acc06fd8738ea8bc4f8463ec764e2785245b8887a44a28566c'\n}\n{\n  body: '{\"packet\":\"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341\",\"question\":\"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7\",\"receipt\":{\"id\":\"Y\",\"role\":\"review\",\"version\":\"1\",\"effort\":\"fixed\",\"revision\":\"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341\",\"attempt\":\"Y\"},\"reply\":{\"decision\":\"accept\",\"scope\":[\"display\",\"export\"],\"omissions\":[\"no insert test\"],\"tools\":\"read\",\"effort\":\"fixed\",\"budget\":6,\"cost\":5,\"writes\":false,\"leak\":false}}',\n  digest: '03ebb9032bc87c1a2a104f2733ef121a7e3c91aeee16f22665b59ce4475ccddd'\n}\n{\n  body: '{\"packet\":\"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119\",\"question\":\"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7\",\"receipt\":{\"id\":\"X\",\"role\":\"review\",\"version\":\"1\",\"effort\":\"fixed\",\"revision\":\"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119\",\"attempt\":\"X\"},\"reply\":{\"decision\":\"check zero\",\"scope\":[\"display\",\"export\"],\"omissions\":[\"no insert test\"],\"tools\":\"read\",\"effort\":\"fixed\",\"budget\":6,\"cost\":5,\"writes\":false,\"leak\":false}}',\n  digest: '4f8520d4201418891a30b35828ee8a9c84e1f6167d9e8469144e63f3459fc083'\n}\n{\n  body: '{\"packet\":\"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119\",\"question\":\"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7\",\"receipt\":{\"id\":\"Y\",\"role\":\"review\",\"version\":\"1\",\"effort\":\"fixed\",\"revision\":\"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119\",\"attempt\":\"Y\"},\"reply\":{\"decision\":\"accept\",\"scope\":[\"display\",\"export\"],\"omissions\":[\"no insert test\"],\"tools\":\"read\",\"effort\":\"fixed\",\"budget\":6,\"cost\":5,\"writes\":false,\"leak\":false}}',\n  digest: '0aa036b86c792513ddb9429957a41aebaa3247a9817cce7524e5e87628ba070f'\n}\n✔ ordinary sends one identical question to two serial processes (91.3912ms)\n✔ queue-stage sends one identical question to two serial processes (88.3301ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 235.5957\n",
+  "stderr": "",
+  "scope": [
+    "study/actions.cjs",
+    "study/actions.test.cjs",
+    "study/review-packet.cjs",
+    "study/review-packet.test.cjs",
+    "study/choice.cjs",
+    "study/callers.cjs",
+    "Reports/actions.md"
+  ],
+  "digest": "bf464ef9c78f61d55cf7898e485d287040b5bffdcadd1a780a72f3fbd7f3cbc5",
+  "inputs": [
+    [
+      "Reports/actions.md",
+      "99562cf44d68c47349c8601d5b2f8bbd43827ddcb6e607bc242651aaff3e7fff"
+    ],
+    [
+      "study/actions.cjs",
+      "f50be75c09bef4521199e9eb46a5c8e4599cfd783e522bd018f43c5f01a6692b"
+    ],
+    [
+      "study/actions.test.cjs",
+      "1706a29b87baad9e59721277873a2b420edf58d40e2d66f38d42bc16bbc764b1"
+    ],
+    [
+      "study/callers.cjs",
+      "0cde821e5d50ca690b8c55137478bffdf2443efa76c65c65f792ec4a48c8e69b"
+    ],
+    [
+      "study/choice.cjs",
+      "287017acafe498a065f8f4eb707114b6aae8522e6e9a4d77fd4a4c7b68a0aa25"
+    ],
+    [
+      "study/review-packet.cjs",
+      "b8e843eb540fbf87a39148f9d017a55bb60580c2ceed289d2f9bebbd399bc692"
+    ],
+    [
+      "study/review-packet.test.cjs",
+      "d29cd49745f4ed8bd71f80101e404be091372a2fd619e5066d50c1784abb05f9"
+    ]
+  ],
+  "blobs": [
+    [
+      "Reports/actions.md",
+      "cf18db674fff2966d34f2459d8078a9d997046db"
+    ],
+    [
+      "study/actions.cjs",
+      "6e2ec0c4cbad56ceba376bbb2a4849306c47e102"
+    ],
+    [
+      "study/actions.test.cjs",
+      "201067e494322fbc655f4c33012dbe03b441efa1"
+    ],
+    [
+      "study/callers.cjs",
+      "75f2e25e31784e36dc2adfc2cf68bb79b1b431af"
+    ],
+    [
+      "study/choice.cjs",
+      "f602249519b43e88f02e662f84cd40956f160a3a"
+    ],
+    [
+      "study/review-packet.cjs",
+      "d66708bc60b882fe13d776694edb245586e94893"
+    ],
+    [
+      "study/review-packet.test.cjs",
+      "de0fdedaf85b54de7c83ce77b0e54a5e52cb7748"
+    ]
+  ],
+  "purpose": "Compare merging by agreement with evidence-based reconciliation on the frozen delivery.\n\nAdopt if: Both real fixture defects surface. Zero unsupported blockers. Every unresolved claim stays visibly open. Every action has a source, owner and completion check. No majority vote or stale finding decides acceptance.",
+  "omissions": "Synthetic examples only. The ordered list is in Reports/actions.md. No actual reviewer or change was commissioned.",
+  "signal": null
+}
