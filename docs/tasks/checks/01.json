@@ -1,0 +1,71 @@
+{
+  "task": "01",
+  "item": "p02-meter",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/meter.test.cjs",
+    "harness/task-system/tests/test_usage_totals.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ the historical 88/89 overlap never appears as 888,440 unique priced tokens (354.8549ms)\n✔ queue and ordinary finishes count shared parent and subagent requests once after a retry and transcript removal (2850.518ms)\n✔ latest usage per native ID wins, independent equal prices survive, and rounding happens after the union (213.8221ms)\n{\n  reset: false,\n  total: { read: 1678689, fresh: 68, write: 0, output: 34 },\n  duplicates: 1,\n  byRole: {\n    startup: 5,\n    retrieval: 5,\n    coding: 4,\n    testing: 4,\n    retry: 4,\n    review: 4,\n    recovery: 4,\n    closure: 4\n  }\n}\n{\n  reset: true,\n  total: { read: 1678689, fresh: 68, write: 0, output: 34 },\n  duplicates: 1,\n  byRole: {\n    startup: 5,\n    retrieval: 5,\n    coding: 4,\n    testing: 4,\n    retry: 4,\n    review: 4,\n    recovery: 4,\n    closure: 4\n  }\n}\n✔ both boundaries agree with an independent per-role count over all 34 requests (2.2949ms)\n✔ unknown totals stay unknown even when the last whole segment vanishes (1.0853ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3504.9171\n",
+  "stderr": "",
+  "scope": [
+    "study/meter.cjs",
+    "study/meter.test.cjs",
+    "harness/task-system/tests/test_usage_totals.js",
+    "harness/task-system/usage-total.js",
+    "harness/task-system/usage.js"
+  ],
+  "digest": "526dc316d50fcbe6bfe253fc620179a560e9234ca03f3533d968f9f9f58dc04f",
+  "inputs": [
+    [
+      "harness/task-system/tests/test_usage_totals.js",
+      "619724102856606a7271fab5a3ab13111cb09617ff839b00310fb24815bf21c7"
+    ],
+    [
+      "harness/task-system/usage-total.js",
+      "1c79cffedbc4747c7bb4200ea667893f8e14947ff163b6636940df3cb8c7cff6"
+    ],
+    [
+      "harness/task-system/usage.js",
+      "c3ea711f5caf0766531021861826f394bb0cceae89ffb08a467beb41d38ee3ac"
+    ],
+    [
+      "study/meter.cjs",
+      "4124d5b6a3b5feb56a1201a6fb8b1df46668f95bd143bd70d1feb74b4344b056"
+    ],
+    [
+      "study/meter.test.cjs",
+      "87c0db4135c536b99e80b10aed519570a89f0b6ea4c2755f1da98c21089136f1"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/task-system/tests/test_usage_totals.js",
+      "0492591e63f93bec5cb298e165d7c7c300356ef8"
+    ],
+    [
+      "harness/task-system/usage-total.js",
+      "ea7bd24b03000a00e62a8d8821ea898d46b4c7b9"
+    ],
+    [
+      "harness/task-system/usage.js",
+      "ff680f2449cee18c719040a491c8febc4de92dfe"
+    ],
+    [
+      "study/meter.cjs",
+      "4463afad9f8d2bb393ff59ff0db65793d8816d57"
+    ],
+    [
+      "study/meter.test.cjs",
+      "903621961f2f2afc829730721a076b4e9706f7b2"
+    ]
+  ],
+  "purpose": "Test the accounting method on known streams before interpreting shorter output.\n\nAdopt if: Both complete streams recover exactly 34 requests and 1,678,689 reads in the specified fixture. Duplicates add zero. Every incomplete or ambiguous stream withholds savings.",
+  "omissions": "No real token, cost, allowance or coverage estimate follows from the replay.",
+  "signal": null
+}

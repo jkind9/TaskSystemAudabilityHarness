@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 01
 id: p02-meter
 title: Check token accounting across interruptions
-status: queued
+status: done
 rank: 2
 waits_on: p01-base:adopted
 adopt_if: Both complete streams recover exactly 34 requests and 1,678,689 reads in the specified fixture. Duplicates add zero. Every incomplete or ambiguous stream withholds savings.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A restart can hide some work or count it twice. Replay the same requests with and without a restart. Mark gaps as unknown.
+
+Both synthetic streams recover 34 requests and 1,678,689 cache reads. Using the last counter after reset misses 647,269. Eleven corruptions and an empty stream withhold totals. No real token, cost, allowance or coverage estimate follows from the replay.
 
 ## Goal
 
