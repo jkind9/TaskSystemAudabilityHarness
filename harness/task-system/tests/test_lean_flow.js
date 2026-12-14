@@ -465,7 +465,7 @@ test('next --brief carries the rules and the results it builds on; the session p
   assert.doesNotMatch(out, /\.journal\.log/, 'the journal is a local log');
   assert.equal(rows(root)[0].summary, 'Window 9 left the error at 0.31.');
   assert.match(page(), /## Now\n\n- nothing running/);
-  assert.match(page(), /- \*\*E1 Try a wider window\*\*: not-adopted \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min\)\. Window 9 left the error at 0\.31\. Results: result\.json\./);
+  assert.match(page(), /- \*\*E1 Try a wider window\*\*: not-adopted \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min\)\. Window 9 left the error at 0\.31\. \[Results\]\(\.\.\/result\.json\)\./);
   assert.match(page(), /## Next\n\n1\. E2 Confirm on the second walk/);
   assert.match(ok(cli(root, 'next', '--brief')), /Results this item builds on:\n- E1 not-adopted: Window 9 left the error at 0\.31\. \(results: result\.json\)/);
   ok(cli(root, 'queue', 'skip', 'E2', 'not needed after E1'));

@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273d4-21e6-7312-8801-9d140959a32e
+task: 02
 id: r03-english
 title: Restore In plain English on tasks and queue items
-status: queued
+status: done
 rank: 3
 waits_on: r02-arguments:adopted
 adopt_if: Exactly one populated In plain English heading follows the title on both kinds of record. A reader can find the purpose, plan, evidence and caveat without chat.

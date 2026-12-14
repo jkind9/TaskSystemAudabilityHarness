@@ -24,6 +24,7 @@
 // as text, and board-context.js tells a running worker each change once and the current state after a
 // compaction, so what the owner said in conversation reaches every worker. task_list/SESSION.md, the live session page, is rewritten from the item
 // files and results.jsonl. A board may be docs/tasks/ instead.
+const plain = require("./plain-english.js");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -175,7 +176,7 @@ function recordDirection(text, words, change) {
 
 /** Rewrites an item's fields under its lock, from the file as it is now, so no other command's change
  *  is lost. `fields` is an object, or a function of the current text returning one (null: no write). */
-function setFields(item, fields, words, change) {
+function setFields(item, fields, words, change, record) {
   return withLock(path.dirname(path.dirname(item.path)), item.id, () => {
     let text = readText(item.path);
     const set = typeof fields === "function" ? fields(text) : fields;
@@ -184,6 +185,7 @@ function setFields(item, fields, words, change) {
       const line = name + ": " + value;
       text = new RegExp("^" + name + ":.*$", "m").test(frontOf(text)) ? text.replace(new RegExp("^" + name + ":.*$", "m"), () => line) : text.replace(/^---\n/, () => "---\n" + line + "\n");
     }
+    if (record) text = plain.copyExplanation(text, record);
     fs.writeFileSync(item.path, recordDirection(text, words, change));
     return set;
   });
@@ -205,10 +207,11 @@ function add(a, { taskRoot }) {
   if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
   const active = items(taskRoot).filter(i => !i.archived);
   const rank = a.rank || String(active.length ? Math.max(...active.map(i => i.rank)) + 1 : 1);
+  const { english, goal } = plain.opening(a, title);
   const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""),
     ...route.fields(a), ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
   fs.mkdirSync(queueDir(taskRoot), { recursive: true });
-  fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), recordDirection("---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## Goal\n\n" + (a.goal || title) + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", a.steer, "Queued " + a.id), { flag: "wx" });
+  fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), recordDirection("---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## In plain English\n\n" + english + "\n\n## Goal\n\n" + goal + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", a.steer, "Queued " + a.id), { flag: "wx" });
   // The session that builds the queue runs it, so only it decides proposals (a research session
   // could accept another's proposal while the queue was being planned).
   if (!a.proposed) joinLane(taskRoot);
@@ -341,7 +344,7 @@ function next(a, { taskRoot }) {
   if (a.brief) return say(brief(taskRoot, item, a.compact));
   const others = ready.filter(i => i !== item).map(i => i.id);
   if (proposals) say(proposals + "\n\n");
-  say("Next: " + item.id + " " + item.title + (item.adoptIf ? "\nAdopt if: " + item.adoptIf : "") + "\n\nGoal: " + section(item.text, "Goal") + "\n\nPlan:\n" + section(item.text, "Plan"));
+  say("Next: " + item.id + " " + item.title + (item.adoptIf ? "\nAdopt if: " + item.adoptIf : "") + "\n\n" + plain.brief(item.text) + "\n\nPlan:\n" + section(item.text, "Plan"));
   say("\nStart it with:\n  " + TASK + " begin --from " + item.id + route.claimModel(item) + " --files <the files you will change>");
   say("When it is done (failed and inconclusive are allowed results; never write numbers you did not measure):\n  " + finishItem(item.id));
   say(codingCheck(item.id));
@@ -381,7 +384,7 @@ function brief(taskRoot, item, compact) {
     "", "The owner's end goal, which this item serves (" + boardName(taskRoot) + "/SESSION.md):", planText(goalText(taskRoot)),
     ...(change ? ["", "Latest plan change: " + change] : []),
     "", "Item " + item.id + ": " + item.title + route.suffix(item), ...(item.adoptIf ? ["Adopt if: " + item.adoptIf] : []),
-    "", "Goal: " + section(item.text, "Goal"), "", "Plan:", section(item.text, "Plan"),
+    "", plain.brief(item.text), "", "Plan:", section(item.text, "Plan"),
     ...(direction ? ["", "Latest direction for this item:", direction] : []),
     ...(rules ? ["", "Standing rules from the owner (" + boardName(taskRoot) + "/SESSION.md):", rules] : []),
     ...(decisions.length ? ["", "Decisions and open questions from earlier items, newest first:", ...decisions.slice(0, BRIEF_DECISIONS)] : []),
@@ -454,6 +457,7 @@ function refreshPage(taskRoot, inputs) {
   const results = rows(taskRoot);
   const done = results.filter(r => recent.has(r.item?.toLowerCase())).reverse();
   const archivedResults = results.filter(r => archived.has(r.item?.toLowerCase())).length;
+  const link = file => "../".repeat(boardName(taskRoot).split("/").length) + encodeURI(file).replace(/#/g, "%23");
   const when = r => [r.finished && local(r.finished), r.task && "task " + r.task, ...spentText(r.metrics)].filter(Boolean).join(", ");
   const goal = goalText(taskRoot);
   const rules = optionalText(rulesFile(taskRoot)).trim();
@@ -465,7 +469,7 @@ function refreshPage(taskRoot, inputs) {
     ...(!goal ? ["", "Set the plan with task.js queue goal before starting an item."] : []),
     ...(changes.length ? ["", "## Latest changes", "", ...changes.map(change => "- " + change)] : []),
     "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? "; cancelled by the owner: " + field(i.text, "cancelled") : "")), "- nothing running"),
-    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary : "") + (r.result?.path ? " Results: " + r.result.path + "." : "")), "- nothing yet")
+    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary.replace(/\s+/g, " ").slice(0, 240) : "") + (r.result?.path ? " [Results](" + link(r.result.path) + ")." : "")), "- nothing yet")
       + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
     "", "## Next", "", list(ready.map((i, n) => (n + 1) + ". " + i.id + " " + i.title + route.suffix(i)), "- nothing ready"),
     ...(all.some(i => i.status === "proposed") ? ["", "## Proposed, waiting for the queue session", "", all.filter(i => i.status === "proposed").map(i => "- " + i.id + " " + i.title).join("\n")] : []),
@@ -621,7 +625,7 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
     line: "- verdict: " + row.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (row.result ? "; result " + row.result.path + " sha256 " + row.result.sha256.slice(0, 12) : "; no results file") + "; row in " + boardName(taskRoot) + "/results.jsonl"
       + (row.result?.blob ? ". Commit " + row.result.path + " with the work: an item that needs this result starts once it is committed" : ""),
     files: [path.join(taskRoot, "results.jsonl"), ...(item ? [item.path] : []), ...(items(taskRoot).length ? [pageFile(taskRoot)] : [])],
-    publish() {
+    publish(record) {
       if (!earlier) withBoardLock(taskRoot, "results", () => {
         const known = rows(taskRoot);
         if (known.some(r => r.task === taskId && r.item === row.item)) return;
@@ -629,7 +633,7 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
         if (captured) row.previouslyCapturedAt = captured.finished;
         fs.appendFileSync(path.join(taskRoot, "results.jsonl"), JSON.stringify(row) + "\n");
       });
-      if (item) setFields(item, { status: "done", verdict: row.verdict, task: taskId });
+      if (item) setFields(item, { status: "done", verdict: row.verdict, task: taskId }, null, null, record);
       writePage(taskRoot);
     },
   };

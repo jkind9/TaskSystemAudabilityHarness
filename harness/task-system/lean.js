@@ -29,12 +29,13 @@ const usage = require("./usage.js");
 const { receiptFile, saveReceipt } = require("./usage-total.js");
 const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const { BLOCK, describeBlock } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
+const plain = require("./plain-english.js");
 const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
-const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief", "--compact", "--model"],
-  queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
+const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief", "--compact", "--model"],
+  queue: ["--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
 const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
@@ -58,6 +59,7 @@ function parse(cmd, argv) {
     } else if (arg.startsWith("--")) die("unknown flag " + arg + " for " + cmd + " — nothing was changed.");
     else a._.push(arg);
   }
+  if ([a.plan, a.summary, a.left].some(value => /^## In plain English\s*$/m.test(value))) die("Use --english for the explanation.");
   return a;
 }
 
@@ -66,7 +68,7 @@ function begin(a, { root, taskRoot }) {
   const item = a.from ? queue.itemToTake(taskRoot, a.from, a.model) : null;
   const title = a._[0] || item?.title;
   if (!title) die('begin needs a title:  task.js begin "<title>" --files a,b --goal "<one line>" --plan "<steps>"');
-  if (item) { a.goal = a.goal || item.goal + (item.adoptIf ? "\n\nAdopt if: " + item.adoptIf : ""); a.plan = a.plan || item.plan; }
+  const { goal, english } = plain.opening(a, title, item);
   const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
   if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const session = sessionId();
@@ -77,7 +79,8 @@ function begin(a, { root, taskRoot }) {
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 50) || "task";
     const fields = {
       ID: id, TITLE: title, CREATED: new Date().toISOString().slice(0, 10), SESSION: session,
-      FILES: files.map(f => "  - " + f).join("\n"), GOAL: a.goal || title, PLAN: a.plan || "1. " + title,
+      FILES: files.map(f => "  - " + f).join("\n"), ENGLISH: english,
+      GOAL: goal + (item?.adoptIf ? "\n\nAdopt if: " + item.adoptIf : ""), PLAN: a.plan || item?.plan || "1. " + title,
     };
     const text = readText(TEMPLATE).replace(/{{([A-Z]+)}}/g, (marker, key) => fields[key] ?? marker);
     const dest = path.join(taskRoot, "open", id + "_" + slug + ".md");
@@ -241,13 +244,14 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   if (metrics && usageReceipt) metrics.usageReceipt = usageReceipt;
   const result = itemId !== null ? queue.recordResult(a, { root, taskRoot }, t.id, titleOf(text), itemId, metrics) : null;
   if (result) checkedBody.splice(1, 0, result.line);
+  text = plain.close(text, earlier || a);
   text = replaceSection(text, "Files", files);
   text = replaceSection(text, "Checked", checkedBody.join("\n"));
   text = replaceSection(text, "Left over", a.left || "None.");
   text = text.replace(/^status:.*$/m, "status: done").replace(/\n+$/, "\n");
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, text);
-  if (result) result.publish();
+  if (result) result.publish(text);
   // A concurrent finish must see the peer either open or logged as complete.
   const entry = "finish " + t.id + " done/" + t.file;
   if (!journaled(taskRoot, entry)) journal(taskRoot, entry);

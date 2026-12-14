@@ -1,0 +1,78 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { repo, writeGoal, as, ok, measured } = require('./queue-fixture.js');
+const { section } = require('../lean-board.js');
+
+const reason = 'Reviewers can miss a "late" result, worth $& or $$.\nWait for both checks. Try each order \u2014 caf\u00e9.';
+const finding = 'The first check failed. The second passed.';
+const limit = 'Keep the review on hold until both pass.';
+function explanation(text, expected) {
+  assert.equal(text.match(/^## In plain English$/gm)?.length, 1);
+  assert.match(text, /^# Review\n\n## In plain English\n/m);
+  assert.equal(section(text, 'In plain English'), expected);
+  assert.ok(section(text, 'Goal') && section(text, 'Plan'));
+}
+
+test('an ordinary record keeps the purpose and the failed check when a later check passes', t => {
+  const root = repo(t);
+  const task = (...args) => ok(as(root, 'reader', ...args));
+  const read = dir => fs.readFileSync(path.join(root, 'task_list', dir, '00_review.md'), 'utf8');
+  assert.notEqual(as(root, 'reader', 'begin', 'Review', '--files', 'a.py', '--plan', '## In plain English\nDuplicate').status, 0);
+  task('begin', 'Review', '--files', 'a.py', '--goal', reason);
+  explanation(read('open'), reason);
+  assert.notEqual(as(root, 'reader', 'finish', '--run', 'node', '-e', 'process.exit(1)').status, 0);
+  explanation(read('open'), reason);
+  task('finish', '--checked', 'first -> failed', '--checked', 'second -> passed', '--summary', finding, '--left', limit);
+  const text = read('done');
+  explanation(text, reason + '\n\n' + finding + ' ' + limit);
+  const observations = [...section(text, 'Checked').matchAll(/-> (failed|passed)/g)].map(m => m[1]);
+  assert.deepEqual(observations, ['failed', 'passed']);
+  const supported = claim => observations.every(outcome => claim.includes(outcome));
+  assert.equal(supported('Both checks passed. The team can proceed.'), false);
+  assert.equal(supported(section(text, 'In plain English')), true);
+});
+
+test('one explanation reaches both briefs, the task, the result and the archive', t => {
+  const root = repo(t);
+  writeGoal(root);
+  const task = (...args) => ok(as(root, 'worker', ...args));
+  const read = name => fs.readFileSync(path.join(root, 'task_list', name), 'utf8');
+  task('queue', 'add', 'Review', '--id', 'r', '--goal', 'Compare the two results.', '--english', reason);
+  explanation(read('queue/r.md'), reason);
+  for (const flags of [[], ['--brief'], ['--brief', '--compact']]) {
+    assert.ok(task('next', ...flags).includes('## In plain English\n\n' + reason));
+  }
+  task('begin', '--from', 'r', '--files', 'a.py');
+  explanation(read('open/00_review.md'), reason);
+  const args = ['finish', '--item', 'r', '--checked', 'first -> failed', '--summary', finding, '--left', limit];
+  assert.notEqual(as(root, 'worker', ...args, '--verdict', 'adopted').status, 0);
+  explanation(read('queue/r.md'), reason);
+  task(...args, ...measured(root));
+  for (const name of ['done/00_review.md', 'queue/r.md']) explanation(read(name), reason + '\n\n' + finding + ' ' + limit);
+  assert.ok(read('SESSION.md').includes(finding) && read('SESSION.md').includes('[Results](../out.json)'));
+  assert.ok(!read('SESSION.md').includes(reason));
+  task('queue', 'goal', '--goal', 'New project', '--target', 'New trial', '--done', 'New observation');
+  explanation(read('queue/archive/r.md'), reason + '\n\n' + finding + ' ' + limit);
+});
+
+test('old goal text works with or without an embedded explanation and a changed goal replaces stale wording', t => {
+  const root = repo(t);
+  writeGoal(root);
+  const task = (...args) => ok(as(root, 'worker', ...args));
+  task('queue', 'add', 'Review', '--id', 'old', '--goal', 'First.\n\n## In plain English\n\n' + reason);
+  const dir = path.join(root, 'task_list');
+  const file = path.join(dir, 'queue/old.md');
+  const read = () => fs.readFileSync(file, 'utf8');
+  explanation(read(), reason);
+  fs.writeFileSync(file, read().replace(/## In plain English[\s\S]+?(?=## Goal)/, ''));
+  assert.match(task('next', '--brief'), /Goal: First\./);
+  fs.writeFileSync(file, read().replace('## Goal', () => '## In plain English\n\n' + reason + '\n\n## Goal'));
+  const changed = 'Reviewers need all three results. Try all six orders.';
+  task('begin', '--from', 'old', '--goal', changed, '--files', 'a.py');
+  explanation(fs.readFileSync(path.join(dir, 'open/00_review.md'), 'utf8'), changed);
+  task('finish', '--item', 'old', '--verdict', 'failed', '--summary', 'The third result never arrived.', '--checked', 'wait -> failed');
+  assert.match(read(), /The third result never arrived/);
+});
