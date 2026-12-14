@@ -1,0 +1,16 @@
+node --test --test-concurrency=2 --test-reporter=spec study/review-value.test.cjs
+Input revision bafcdb82d5fab45d032b596c788929bc96d71995
+Input SHA-256
+bfc0e99a59dbf29a0a3eebc7fa1f8e9249532f09d78f5142d2af67bf8e3c8e4a  study/review-value.test.cjs
+Exit 0
+First expectation missed the ordinary CSV catch. Risk routing also catches calendar carry and quota reset.
+[{"policy":"checks","cases":6,"confirmed":1,"missed":2,"falseBlocks":0,"open":1,"unsupported":0,"units":12,"delay":12,"rework":2},{"policy":"X","cases":6,"confirmed":2,"missed":1,"falseBlocks":1,"open":1,"unsupported":1,"units":42,"delay":42,"rework":2},{"policy":"Y","cases":6,"confirmed":2,"missed":1,"falseBlocks":0,"open":1,"unsupported":0,"units":42,"delay":42,"rework":1},{"policy":"both","cases":6,"confirmed":3,"missed":0,"falseBlocks":1,"open":1,"unsupported":1,"units":90,"delay":90,"rework":1},{"policy":"risk","cases":6,"confirmed":3,"missed":0,"falseBlocks":0,"open":1,"unsupported":0,"units":51,"delay":51,"rework":0},{"policy":"stronger","cases":6,"confirmed":3,"missed":0,"falseBlocks":0,"open":1,"unsupported":0,"units":90,"delay":90,"rework":0}]
+✔ six policies share a denominator, uncertainty and a 15-unit ceiling per case (1.4983ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.9417
