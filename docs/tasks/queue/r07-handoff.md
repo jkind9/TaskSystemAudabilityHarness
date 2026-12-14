@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273d4-21e6-7312-8801-9d140959a32e
+task: 06
 id: r07-handoff
 title: Check what the next worker can actually use
-status: queued
+status: done
 rank: 7
 waits_on: r06-proof:adopted
 adopt_if: A fresh reader can reconstruct delivery. No private file, overwritten peer edit, early release or duplicate result. No automatic publisher.

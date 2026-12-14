@@ -1,0 +1,48 @@
+{
+  "task": "06",
+  "item": "r07-handoff",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=4",
+    "--test-reporter=spec",
+    "harness/task-system/tests/test_queue_integrity.js",
+    "harness/task-system/tests/test_queue_gate_recovery.js",
+    "harness/task-system/tests/test_verified_check.js",
+    "harness/task-system/tests/test_delivery.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ the first commit carries the work, explanation and one result to a new checkout (7824.8862ms)\n✔ finish preserves a staged deletion, a peer edit and an existing receipt (1221.8396ms)\n✔ an explicitly ignored input cannot leak into the evidence (925.4235ms)\n✔ owner-prefixed item IDs remain prerequisites beside an owner hold (956.1771ms)\n✔ an unquoted or empty owner condition fails before creating an item (759.0861ms)\n✔ moving a repeat shows its blocker; an explicit removal preserves every other wait (1215.1834ms)\n✔ a lane can repair an existing empty owner gate without releasing other items (1152.2899ms)\n✔ no item starts until the owner's end goal is written; a placeholder from the form does not count (769.5972ms)\n✔ a cycle or an unknown id stops the queue, naming each, instead of telling the session to stop (1275.7712ms)\n✔ with nothing ready, next says whether the rest waits or the queue is finished; both say stop (1457.2128ms)\n✔ the current plan and change reach the page, brief and compaction note with past decisions available in the brief (2149.0669ms)\n✔ on a docs/tasks board every path the queue names is under docs/tasks (708.1841ms)\n✔ finish --item cannot close an item the owner is holding, so its dependent never starts (834.3589ms)\n✔ a verdict that reports a measurement needs its results file; failed and inconclusive need the cause (1083.5497ms)\n✔ a dependent needing a result starts once the file is committed as recorded; a replaced or removed file stops it (2030.1891ms)\n✔ a CRLF results file: the row keeps the blob git commits, and the commit the work ran on as ran_at (1565.1089ms)\n✔ a results file git ignores is checked against its SHA-256 on disk (1251.4573ms)\n✔ a begin stopped after its claim: the same session retakes the item at once, another after the claim lapses (906.5201ms)\n✔ a claim with no record lapses after two minutes for every session (912.484ms)\n✔ a begin stopped after writing its record, before marking the item taken: that task can still finish it (1091.9918ms)\n✔ a finish whose record cannot be saved does not release the dependent (1591.1196ms)\n✔ a skip between a claim and the take wins: begin gives the item up and the reason stays (544.1748ms)\n✔ a skip and a begin at the same moment, 20 times: never both reported done with the skip lost (14262.8762ms)\n✔ a cancelled running item: the holder is told by next, the page and the stop gate; the row keeps it (1376.548ms)\n✔ only the sessions running the queue accept or reject proposals, from the moment it is built; queue lane adds one (1270.0427ms)\n✔ queue mode follows the lane and the queue: questions are allowed while building and after the end, and HARNESS_LANE carries it to a new session (2084.7235ms)\n✔ finish help gives the first-pass command without opening a board (364.1824ms)\n✔ one passing execution closes the repaired item and its committed evidence releases the reader (4922.1223ms)\n✔ a peer edit after the successful process exits invalidates the observed input (1107.1488ms)\n✔ a check that changes a claimed input or runs after cancellation cannot close an item (1375.1198ms)\n✔ interrupted publication recovers the original output without a second execution (1990.3895ms)\n✔ an ignored verified receipt still needs a commit before handoff (3246.6118ms)\n✔ ordinary run rejects empty proof and a broken caller, then checks the delivered revision (2300.4906ms)\n✔ ordinary run rejects a discrepancy even when the process exits zero (874.1768ms)\n✔ the finished record and both caller results travel across Windows line endings (2472.3678ms)\n✔ missing inputs or an unlisted proof script cannot certify ordinary work (1741.33ms)\nℹ tests 36\nℹ suites 0\nℹ pass 36\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37247.1633\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "harness/checks/gitread.cjs",
+      "01756d913c477a7487d56d0883ce6b11a25209129cfa5a512415c8d64857c5be"
+    ],
+    [
+      "harness/task-system/queue.js",
+      "f98acad3118ad57d308675d6299f6f7574ca250bc2fe21c70e112b7e5bc0e922"
+    ],
+    [
+      "harness/task-system/tests/test_delivery.js",
+      "eefbd93cae9f20e1063d817f9b1f62a93f8d99945e26d04bd9786ba5dc6910d6"
+    ],
+    [
+      "harness/task-system/tests/test_queue_gate_recovery.js",
+      "fa655896a5b5c97c9f1defa0facd694ef549cc6d1ed288336343f24e980d87d9"
+    ],
+    [
+      "harness/task-system/tests/test_queue_integrity.js",
+      "60e58e8a0857fd88e17c1c6c6c98fe2aeb6fe1626d5df1b8c0fb233fd9ad75b2"
+    ],
+    [
+      "harness/task-system/tests/test_verified_check.js",
+      "a79ffb14ee5ba983faed0637c78b6c421eada00f101a06258f8a418ec219d29d"
+    ],
+    [
+      "harness/task-system/verified-check.js",
+      "a518f2a38dd52122f5f4341b800a4d2fb26a3c2f914e0ddc94919d2edfba2152"
+    ]
+  ]
+}

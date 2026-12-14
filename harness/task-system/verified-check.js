@@ -7,7 +7,6 @@ const { workingFiles, headFiles } = require('../checks/gitread.cjs');
 const { BOARD } = require('../checks/baseline.cjs');
 const { section, tasks, filesOf, globMatch, field, readText } = require('./lean-board.js');
 const { safePath, safeRelative } = require('./result-shapes.js');
-const { writeAtomic } = require('./session-page.js');
 
 const portable = name => name.replace(/\\/g, '/');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -54,18 +53,19 @@ function gitInputs(root, observed) {
   const ids = new Map(present.map((name, i) => [name, blobs[i]]));
   return observed.map(([name]) => [name, ids.get(name) || null]);
 }
-function committed(root, result, head) {
-  const { scope } = result.verified;
-  const matches = tree => matchesTree(result.verified, tree);
-  if (matches(head)) return true;
-  if (!result.blob) return false;
-  const [introduced] = git(root, ['log', '-1', '--format=%H', '--', result.path]);
-  if (!introduced) return false;
-  const proves = rev => {
-    const files = headFiles(root, rev).files;
-    return files.get(result.path) === result.blob && matches(files);
-  };
-  return proves(introduced) || git(root, ['rev-list', introduced + '..HEAD', '--', ...scope]).some(proves);
+function committed(root, row, head, taskRoot, card) {
+  const { verified, path: receipt } = row.result;
+  if (!matchesTree(verified, head) || digestOf(gitInputs(root, inputs(root, verified.scope))) !== verified.digest) return false;
+  const record = tasks(taskRoot).find(t => t.folder === 'done' && t.id === row.task);
+  if (!record) return false;
+  const relative = file => portable(path.relative(root, file));
+  const ledger = relative(path.join(taskRoot, 'results.jsonl'));
+  const paths = [relative(record.path), relative(card), receipt];
+  const blobs = git(root, ['hash-object', '--', ...paths]);
+  if (!paths.every((name, index) => head.get(name) === blobs[index])) return false;
+  if (!head.has(ledger) || !headFiles(root).read(ledger).split(/\r?\n/).includes(JSON.stringify(row))) return false;
+  const names = fileNames(verified.scope, () => head.keys());
+  return !git(root, ['--literal-pathspecs', 'diff', '--cached', '--name-only', 'HEAD', '--', ...names, ...paths, ledger]).length;
 }
 
 function describe(a, task, taskRoot) {
@@ -120,12 +120,14 @@ function save(file, root, data) {
   if (!safePath(root, portable(path.relative(root, path.dirname(dir))), 'directory')) throw new Error('Cannot verify the task board path.');
   fs.mkdirSync(dir, { recursive: true });
   if (!safePath(root, portable(path.relative(root, dir)), 'directory')) throw new Error('Cannot verify the evidence directory.');
-  writeAtomic(file, JSON.stringify(data, null, 2) + '\n');
+  fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', { flag: 'wx' });
 }
 
 function runCheck(root, task, argv, cwd = process.cwd(), prior, omissions) {
   const scope = scopeOf(task.text), before = inputs(root, scope);
   if (!before.some(([, digest]) => digest)) throw new Error('List the source and tests used by this check under files first.');
+  const visible = new Set(workingFiles(root));
+  if (before.some(([name, id]) => id && !visible.has(name))) throw new Error('An ignored input cannot be used for a public check.');
   const blobs = gitInputs(root, before), digest = digestOf(blobs);
   const where = portable(path.relative(root, cwd)) || '.';
   if (!field(task.text, 'item')) {

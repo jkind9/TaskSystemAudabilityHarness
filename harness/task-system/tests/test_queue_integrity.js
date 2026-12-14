@@ -171,7 +171,9 @@ test('a results file git ignores is checked against its SHA-256 on disk', t => {
   ok(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py'));
   fs.mkdirSync(path.join(root, 'runs'));
   ok(as(root, 'S', 'finish', ...CHECK, ...measured(root, 'runs/out.json')));
-  assert.equal(JSON.parse(read(root, 'task_list/results.jsonl').trim()).result.blob, null);
+  const result = JSON.parse(read(root, 'task_list/results.jsonl').trim()).result;
+  assert.equal(result.blob, null);
+  assert.equal(result.data, null);
   assert.match(ok(as(root, 'S', 'next')), /^Next: E2 /);
   fs.writeFileSync(path.join(root, 'runs/out.json'), '{"error": 99}\n');
   assert.match(as(root, 'S', 'next').stderr, /E2 needs a result from E1, but runs\/out\.json changed since finish/);

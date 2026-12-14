@@ -120,17 +120,20 @@ const heads = new Map();  // the last commit's files, read once per command
  *  after finish, and the dependent still started. */
 function proof(dep) {
   const taskRoot = path.resolve(path.dirname(dep.path), dep.archived ? "../.." : ".."), root = repoTop(taskRoot);
-  const r = rows(taskRoot).filter(x => x.item === dep.id).pop()?.result;
+  const row = rows(taskRoot).findLast(x => x.item === dep.id), r = row?.result;
   if (!r) return { why: dep.id + " recorded no results file" };
   const file = path.join(root, r.path), bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
   if (!r.blob) return { why: !bytes ? r.path + " is missing" : sha256(bytes) === r.sha256 ? "" : r.path + " changed since finish" };
   if (!heads.has(root)) { try { heads.set(root, require(GITREAD).headFiles(root).files); } catch { heads.set(root, new Map()); } }
-  if (heads.get(root).get(r.path) === r.blob) {
-    if (r.verified && !require("./verified-check.js").committed(root, r, heads.get(root))) return { why: dep.id + " needs the checked inputs committed with its evidence", pending: true };
-    return { why: "" };
-  }
   // The blob git would store: the bytes as they are, or with CRLF turned into LF (core.autocrlf).
   const asIs = bytes && [bytes, Buffer.from(bytes.toString("latin1").replace(/\r\n/g, "\n"), "latin1")].some(b => blobId(b) === r.blob);
+  if (heads.get(root).get(r.path) === r.blob) {
+    if (!asIs) return { why: r.path + (bytes ? " changed since finish" : " is missing"), pending: true };
+    if (r.verified && !require("./verified-check.js").committed(root, row, heads.get(root), taskRoot, dep.path)) {
+      return { why: dep.id + " needs the checked inputs committed with its evidence and board records", pending: true };
+    }
+    return { why: "" };
+  }
   return asIs ? { why: r.path + " is not committed yet", pending: true } : { why: r.path + (bytes ? " changed since finish" : " is missing") };
 }
 
@@ -204,6 +207,8 @@ function add(a, { taskRoot }) {
   if (find(taskRoot, a.id)) die("item " + a.id + " is already in the queue. Nothing was changed.");
   const waits = waitsOf(a["waits-on"] || "");
   if (a["waits-on"] !== undefined && (!waits.length || (a["waits-on"].match(/"/g) || []).length % 2 || a._.length > 2 || waits.some(w => /^owner\s*:?\s*$/i.test(w)))) die('Give the reason and quote the complete argument, for example --waits-on "owner: confirm the dataset".');
+  const ids = waits.filter(w => !ownerWait.test(w)).map(w => w.split(":")[0].trim().toLowerCase());
+  if (new Set(ids).size !== ids.length) die("Give one requirement for each prerequisite. Nothing was changed.");
   const odd = waits.filter(w => w && !ownerWait.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
   if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
   const active = items(taskRoot).filter(i => !i.archived);
@@ -605,6 +610,7 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
     let data = null;
     try { if (bytes.length <= 20000) data = JSON.parse(bytes.toString("utf8")); } catch { /* not JSON: path and hash only */ }
     const blob = blobFor(root, file, Boolean(a.verified));
+    if (!blob || a.verified) data = null;
     if (a.verified && !blob) throw new Error("Git could not verify the coding receipt. The item stays open.");
     result = { path: path.relative(root, file).replace(/\\/g, "/"), sha256: sha256(bytes), blob, data, ...(a.verified ? { verified: a.verified } : {}) };
   }
