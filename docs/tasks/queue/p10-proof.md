@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 09
 id: p10-proof
 title: Check that a test proves the delivered change
-status: queued
+status: done
 rank: 10
 waits_on: p09-callers:result
 adopt_if: Reject all empty, stale and failing controls. The test catches every planted fault and accepts both sound repairs. One original successful run supplies proof that a fresh reader can reproduce without extra routine steps.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A green check can test nothing or describe older files. Break the promised behaviour on purpose and see whether the check fails. Repeat the proof on a fresh copy.
+
+Both repairs passed in new checkouts. The planted defect failed, as did later edits. Verification did not rerun either successful proof. Keep the existing path. Only declared inputs and real assertions are covered. Hidden dependencies still require a separate review.
 
 ## Goal
 
