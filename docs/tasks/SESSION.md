@@ -11,7 +11,7 @@ We can test the repaired version before installation. Check the result, delivery
 
 ## Session target
 
-Run the approved offline programme in order from qualified Release 120 product 88db08d. The owner approved this base before deployment. The release hold, main and live comparisons remain separate. Check deployment against this base before any live trial.
+Implement accuracy, plain English, dynamic context and model routing in the isolated candidate. Compare the active paths with 88db08d. Preserve the previous trial and its unstarted schedule. Recheck qualification and approve a new schedule before any live trial.
 
 ## Done looks like
 
@@ -31,11 +31,12 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 2 waiting, 23 done. So far: 23 items, 39 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 6 waiting, 23 done. So far: 23 items, 39 min, token usage unmeasured.
 
 ## Latest changes
 
 - Rank p01-base at 1 and remove wait owner: approve offline work on verified deployed dev after r09 and r10
+- Queued i01-proof
 
 ## Now
 
@@ -69,7 +70,7 @@ Queue: 0 ready, 0 taken, 2 waiting, 23 done. So far: 23 items, 39 min, token usa
 
 ## Next
 
-- nothing ready
+1. i01-proof Catch false success and show the decisive check
 
 ## Waiting on you
 
@@ -78,7 +79,10 @@ Queue: 0 ready, 0 taken, 2 waiting, 23 done. So far: 23 items, 39 min, token usa
 
 ## Waiting on other items
 
-- nothing
+- i02-english Make the handover explain outcomes and limits: waits on i01-proof
+- i03-context Deliver the right guidance when work changes: waits on i02-english
+- i04-model Route tasks and stages to an explicit model: waits on i03-context
+- i05-compare Compare the implemented candidate with qualified dev: waits on i04-model
 
 ## Standing rules
 
