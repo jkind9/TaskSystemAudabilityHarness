@@ -1,0 +1,80 @@
+{
+  "task": "04",
+  "item": "p05-guide",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/guide.test.cjs",
+    "harness/task-system/tests/test_instruction_load.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ render exposes a Claude text and a Codex text (2.8519ms)\n✔ this machine's notes come from the home's .agents/harness-local.md, and only when it exists (4.626ms)\n✔ both texts carry core/AGENTS.md, and nothing from the v1 instructions or rules (1.1583ms)\n✔ install no longer targets ~/.claude/AGENTS.md (0.1784ms)\n✔ every web rule is limited to web files by a paths filter (3.3427ms)\n✔ the installed Claude file holds the Claude text and no duplicate AGENTS.md exists (0.7712ms)\n{ full: 17252, targeted: 10321, lookups: 1, retries: 0 }\n✔ the recipient gets the same permanent rules and whole current procedure with either layout (2.1441ms)\n✔ a changed helper, lost section or duplicate blocks use, while a move and quoted old text do not (0.5461ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.2964\n",
+  "stderr": "",
+  "scope": [
+    "study/guide.cjs",
+    "study/guide.test.cjs",
+    "harness/core/AGENTS.md",
+    "harness/skills/experiment-queue/SKILL.md",
+    "harness/task-system/tests/test_instruction_load.js",
+    "harness/tools/render.cjs"
+  ],
+  "digest": "0d073a08b9604cdccebebbe70907993eecd56e19a61f6a6985915e820c5af1ec",
+  "inputs": [
+    [
+      "harness/core/AGENTS.md",
+      "ae4039ad9fea03d1573998a7b61e9ed0b216cdbaa1aced8d9bace73421d44218"
+    ],
+    [
+      "harness/skills/experiment-queue/SKILL.md",
+      "771e57878bc6c366c70727dc09374950cf13d33b4f1fa1466a6758b7c7b163ff"
+    ],
+    [
+      "harness/task-system/tests/test_instruction_load.js",
+      "6ca67124b3549566b53008576baf48b1fed6045c5928a9859e39f2ae63685ca4"
+    ],
+    [
+      "harness/tools/render.cjs",
+      "00759d57334ebacf19e4cca67d1911ac63c5be7600d015cecd6f90b3422f1f2d"
+    ],
+    [
+      "study/guide.cjs",
+      "03642a97bafdda8b08932bc1fbc6bc2700a1952aab1d08b73bad8108f671c838"
+    ],
+    [
+      "study/guide.test.cjs",
+      "e955ccd6e4b96344889cf3749ec3ac813f3f3a5d6b33de3d7dfe82447281e2e1"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/core/AGENTS.md",
+      "456d85eed8dd510345df1cf61576bac6b2079b09"
+    ],
+    [
+      "harness/skills/experiment-queue/SKILL.md",
+      "f518529cc5210a540a8398592723d141eae094b1"
+    ],
+    [
+      "harness/task-system/tests/test_instruction_load.js",
+      "477a41c2a70008f3db65710017f875caebd36363"
+    ],
+    [
+      "harness/tools/render.cjs",
+      "e38a50a17924cbe7fef3e519ef18a52652c1e31b"
+    ],
+    [
+      "study/guide.cjs",
+      "777a30f0b27454f1e6963552b070d7838c69c43b"
+    ],
+    [
+      "study/guide.test.cjs",
+      "5a104c23045239e5370d58e5deef16e54b29f52d"
+    ]
+  ],
+  "purpose": "Isolate on-demand guidance using full logs on fixed dev.\n\nAdopt if: Every required fact remains reachable. All stale references resolve to the correct version or visibly block. No obsolete direction wins. Fewer bytes reach the receiver including all lookups.",
+  "omissions": "Only the local receiver was measured. Native delivery and tokens remain unknown.",
+  "signal": null
+}
