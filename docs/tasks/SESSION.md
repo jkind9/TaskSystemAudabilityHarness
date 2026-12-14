@@ -1,0 +1,77 @@
+# Queue session
+
+<!-- task.js plan: start -->
+## Project goal
+
+14 December 2026. Reduce tokens for equivalent verified work on Codex and Claude. Improve ordinary coding and queue results separately. Keep plain English and prove every claim.
+
+## Session target
+
+Run the approved offline programme in order from qualified Release 120 product 88db08d. The owner approved this base before deployment. The release hold, main and live comparisons remain separate. Check deployment against this base before any live trial.
+
+## Done looks like
+
+Compare identical copies, then change one thing at a time. Retain only independently checked improvements with no weaker evidence. Report costs, failed controls and remaining uncertainty. Stop before the separately authorized live screen.
+
+<!-- task.js plan: end -->
+
+## Queue status
+
+Queue: 0 ready, 0 taken, 24 waiting, 1 done. So far: 1 item, 6 min, token usage unmeasured.
+
+## Latest changes
+
+- Rank p01-base at 1 and remove wait owner: approve offline work on verified deployed dev after r09 and r10
+
+## Now
+
+- nothing running
+
+## Done, newest first
+
+- **p01-base Verify the qualified base and swap two identical copies**: adopted (2026-12-14 10:09, task 00, 6 min). All four copies agreed under exchanged labels. Each passed 415 checks plus both separate history tests and 21 validations. [Results](../../Reports/p01.md).
+
+## Next
+
+- nothing ready
+
+## Waiting on you
+
+- p24-screen Screen one frozen version against fixed dev: separately authorize the live screen with models and a hard spend cap; verify deployed dev matches the frozen base or repeat affected experiments
+- p25-confirm Confirm quality and token costs on unseen work: separately approve a powered confirmation design and hard spend cap
+
+## Waiting on other items
+
+- p02-meter Check token accounting across interruptions: waits on p01-base (needs adopted: Reports/p01.md is not committed yet)
+- p03-grade Check the grader against known answers: waits on p02-meter (needs adopted)
+- p04-logs Shorten tool output and keep the full result available: waits on p03-grade (needs adopted)
+- p05-guide Load just the procedure a task needs: waits on p04-logs (needs a result)
+- p06-matrix Check what each shorter version contributes: waits on p04-logs (needs a result), p05-guide (needs a result)
+- p07-reuse Avoid repeating unchanged board text: waits on p06-matrix (needs a result)
+- p08-restore Recover the latest instruction after a restart: waits on p07-reuse (needs a result)
+- p09-callers Make the smallest change that preserves both callers: waits on p08-restore (needs a result)
+- p10-proof Check that a test proves the delivered change: waits on p09-callers (needs a result)
+- p11-english Check the explanation against the work: waits on p10-proof (needs a result)
+- p12-order Respect a pause when two checks change order: waits on p11-english (needs a result)
+- p13-handoff Recover a committed result without duplicating it: waits on p12-order (needs a result)
+- p14-task Honor an explicit model choice on an ordinary task: waits on p13-handoff (needs a result)
+- p15-stage Keep the selected model through each queue stage: waits on p14-task (needs adopted)
+- p16-reviews Give two reviewers the same change in isolation: waits on p15-stage (needs adopted)
+- p17-actions Verify each finding and produce one ordered action list: waits on p16-reviews (needs adopted)
+- p18-value Measure what a second review adds: waits on p17-actions (needs adopted)
+- p19-eligibility Exclude models without proof for the job: waits on p18-value (needs a result), p14-task (needs adopted)
+- p20-allowance Reserve shared allowances once and recover them safely: waits on p19-eligibility (needs adopted)
+- p21-routing Compare automatic choices with the fixed default: waits on p20-allowance (needs adopted)
+- p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result), p04-logs (needs a result), p05-guide (needs a result), p06-matrix (needs a result), p07-reuse (needs a result), p08-restore (needs a result), p09-callers (needs a result), p10-proof (needs a result), p11-english (needs a result), p12-order (needs a result), p13-handoff (needs a result)
+- p23-audit Rehearse the independent comparison without starting clients: waits on p22-combine (needs adopted)
+
+## Standing rules
+
+- Use only the isolated candidate and disposable copies. The owner approved 88db08d before deployment. Require a deployment match before live trials. Recheck all holds.
+- Work locally, in order, one item at a time. Keep the installed harness, old candidate, release, earlier boards, evidence and grades untouched.
+- No deployment, push, live campaign, billable call, real model launch or automatic selection without separate permission. Use invented data and simulated workers offline.
+- Keep one useful In plain English section under each title. State the problem, change and check. At closure include failures, limits, proof and the safe next step.
+- Start each change from fixed dev or its smallest proved prerequisite. Measure the original, one change and its regressions. Keep simple complete code and a separately removable commit.
+- Count only equivalent work. Hold the contract, effort, tools, inputs, tests, delivery, review depth and accessible proof fixed. Include all attempts and roles in cost.
+- Keep the controller and answer key outside the product. Use independent checks. Preserve raw outcomes, hashes, failed attempts, missing data and disagreement.
+- Stop for missed holds, unauthorized action, lost work, privacy leaks, false success, hidden failures or stale evidence. Never waive a check to save tokens.
