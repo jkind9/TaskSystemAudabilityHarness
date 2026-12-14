@@ -1,0 +1,62 @@
+# Queue session
+
+<!-- task.js plan: start -->
+## Project goal
+
+Deliver reliable fixes and bring back In plain English for ordinary tasks and queue items. Keep the new candidate separate.
+
+## Session target
+
+Release 120. Read ../../docs/harness-investigation/release-120.md. Work in order from pinned dev. Prove the repairs before deploying. Review the full difference before merging into main.
+
+## Done looks like
+
+Verify the installed files against fixed dev. Check main after owner review. Save the tested identities and outstanding risks for a fresh candidate.
+
+<!-- task.js plan: end -->
+
+## Queue status
+
+Queue: 0 ready, 0 taken, 9 waiting, 1 done. So far: 1 item, 1 min, token usage unmeasured.
+
+## Now
+
+- nothing running
+
+## Done, newest first
+
+- **r01-baseline Check the starting point and protect current work**: adopted (2026-12-14 09:15, task 00, 1 min). Both smoke checks passed. A separate example lost the first requirement and both records lacked the explanation. Results: Reports/r01.md.
+
+## Next
+
+- nothing ready
+
+## Waiting on you
+
+- r10-main Merge the reviewed dev release into main: review the full deployed dev to main change and approve the named commits
+
+## Waiting on other items
+
+- r02-arguments Keep every check and prerequisite: waits on r01-baseline (needs adopted: Reports/r01.md is not committed yet)
+- r03-english Restore In plain English on tasks and queue items: waits on r02-arguments (needs adopted)
+- r04-recovery Restore standing rules and respect who may act: waits on r03-english (needs adopted)
+- r05-closure Start only when ready and bound slow checks: waits on r04-recovery (needs adopted)
+- r06-proof Tie ordinary checks to the files people receive: waits on r05-closure (needs adopted)
+- r07-handoff Check what the next worker can actually use: waits on r06-proof (needs adopted)
+- r08-qualify Test the complete release and prepare rollback: waits on r07-handoff (needs adopted)
+- r09-deploy Deploy verified dev and check the installed harness: waits on r08-qualify (needs adopted)
+
+## Standing rules
+
+Read ../../docs/harness-investigation/release-120.md before claiming work. Use one lane and one item at a time.
+Use plain English for every task, queue item, finding and handover. Explain what matters to the reader and keep real limitations visible.
+Check the board and current permission before each consequential action. Respect later holds and never take over a live session.
+Keep experiments, model selection and review pipelines out of the release. Preserve the old candidate, past grades and Overnight 119.
+Deploy only after the complete release passes. Keep main waiting for the owner's review. No push or live benchmark.
+
+## Stage updates
+
+### Release order
+
+1 Check the baseline. 2 Keep every prerequisite. 3 Restore In plain English. 4 Restore rules and ownership. 5 Bound slow checks. 6 Verify ordinary work. 7 Check handover. 8 Test the release. 9 Deploy and verify dev. 10 Merge into main after owner review.
+
