@@ -253,6 +253,11 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   if (usageReceipt) text = text.replace(/^status:/m, "usage_receipt: " + usageReceipt + "\nstatus:");
   const metrics = itemId !== null && measures(taskRoot, t.id, spent, c);
   if (metrics && usageReceipt) metrics.usageReceipt = usageReceipt;
+  const dir = path.join(taskRoot, "checks");
+  const previous = fs.existsSync(dir) ? fs.readdirSync(dir).filter(name =>
+    name.startsWith(t.id + "-") && /^\d+-[a-f0-9-]{36}\.json$/.test(name)) : [];
+  const outcome = !earlier && plain.observed(a, previous);
+  if (previous.length) checkedBody.push("- Earlier attempts in checks/: " + previous.join(", "));
   const result = itemId !== null ? queue.recordResult(a, { root, taskRoot }, t.id, titleOf(text), itemId, metrics) : null;
   if (result) checkedBody.splice(1, 0, result.line);
   text = plain.close(text, earlier || a);
@@ -270,6 +275,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   baseline.drop(root, t.id);
   const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
   say("Task " + t.id + " done: " + rel(dest));
+  if (outcome) say(outcome);
   const meterFiles = [receiptFile(taskRoot, usageReceipt)].filter(Boolean);
   if (result) {
     const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);

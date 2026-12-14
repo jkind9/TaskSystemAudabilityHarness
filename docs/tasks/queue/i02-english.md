@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 25
 id: i02-english
 title: Make the handover explain outcomes and limits
-status: queued
+status: done
 rank: 2
 waits_on: i01-proof
 adopt_if: Both modes retain the material failure, reason, limitation and next step. A successful check alone never certifies delivery.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A later success can hide an earlier failure. Carry the failed check and a safe next step into the saved explanation and the answer the worker sees.
+
+Both new handover examples failed before the change. Now the worker, task and queue card keep the failed check or earlier attempt. The later pass no longer stands alone. The tests check the facts and the section. Independent readers still need to judge clarity and reading time.
 
 ## Goal
 

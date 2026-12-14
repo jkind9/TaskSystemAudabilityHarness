@@ -1,0 +1,89 @@
+{
+  "task": "25",
+  "item": "i02-english",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=3",
+    "--test-reporter=spec",
+    "harness/task-system/tests/test_candidate_english.js",
+    "harness/task-system/tests/test_plain_english.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ without a summary a recovery keeps the failed and passing outcomes (1.864ms)\n✔ a later passing proof explains the limit and points to the earlier failed attempt (1268.1603ms)\n✔ an optimistic queue summary cannot erase the failed check from a handover (869.8205ms)\n✔ an ordinary record keeps the purpose and the failed check when a later check passes (1061.0325ms)\n✔ one explanation reaches both briefs, the task, the result and the archive (1280.0955ms)\n✔ old goal text works with or without an embedded explanation and a changed goal replaces stale wording (880.2834ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3284.6344\n",
+  "stderr": "",
+  "scope": [
+    "harness/task-system/plain-english.js",
+    "harness/task-system/lean.js",
+    "harness/task-system/tests/test_candidate_english.js",
+    "harness/task-system/tests/test_plain_english.js",
+    "harness/task-system/verified-check.js",
+    "harness/task-system/tests/queue-fixture.js",
+    "harness/task-system/check-output.js"
+  ],
+  "digest": "3e30a3d65ecc9670252b13eea5b96675773463a07d67ac2182de496a9818a51b",
+  "inputs": [
+    [
+      "harness/task-system/check-output.js",
+      "09ca43bee784762f3ad957eba7119d3f6999b8dfc8c518b31af3d07609562ade"
+    ],
+    [
+      "harness/task-system/lean.js",
+      "69176eeb3a20fbd6a96e3a52d5bf36e044ea294d4814a537e78d552f2de8c8c4"
+    ],
+    [
+      "harness/task-system/plain-english.js",
+      "f913d92c73d14ada0d0bc4f560677d2951b9597d4f05b15c872edcd796061d20"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "47c73bf48264908b0c788a878c089b44c77a7edcf2ed2fd6a842c7babc148b3e"
+    ],
+    [
+      "harness/task-system/tests/test_candidate_english.js",
+      "a016e7131bf97551bbef03e470cad72dd61e01dd6005210313dce16dda7ed700"
+    ],
+    [
+      "harness/task-system/tests/test_plain_english.js",
+      "ca6f76acf0c45d886489bceba84f239adae47237eaf38270ca993117c2ffb12a"
+    ],
+    [
+      "harness/task-system/verified-check.js",
+      "9c9e9e5491d4a82c5613239563a90c081726d967501a95d6c7ad42aadb77181a"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/task-system/check-output.js",
+      "8b1bd46f4acca23ac9d84fb381c1bf314e3b5d8d"
+    ],
+    [
+      "harness/task-system/lean.js",
+      "e23d192e4184214b879126a61c59498f261f164c"
+    ],
+    [
+      "harness/task-system/plain-english.js",
+      "e6659f71ad466ec7e0c7396a4becbecef55e9ae1"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "7a314401466b46ad46b46c37e48ed9ea3661c572"
+    ],
+    [
+      "harness/task-system/tests/test_candidate_english.js",
+      "f0b082a642b7f67342711a6e54d8bd6f21148d8e"
+    ],
+    [
+      "harness/task-system/tests/test_plain_english.js",
+      "0002a00e98c30d444ac472a840d67065e49c7869"
+    ],
+    [
+      "harness/task-system/verified-check.js",
+      "f27afa57e9a49dcfa8feb127c9eae276aab7c4f1"
+    ]
+  ],
+  "purpose": "Use observed checks in the plain explanation for both modes without inventing an outcome.\n\nAdopt if: Both modes retain the material failure, reason, limitation and next step. A successful check alone never certifies delivery.",
+  "omissions": "The tests check the facts and the section. Independent readers still need to judge clarity and reading time.",
+  "signal": null
+}

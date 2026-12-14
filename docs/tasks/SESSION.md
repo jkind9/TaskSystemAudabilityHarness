@@ -31,7 +31,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 5 waiting, 24 done. So far: 24 items, 41 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 4 waiting, 25 done. So far: 25 items, 42 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -44,6 +44,7 @@ Queue: 1 ready, 0 taken, 5 waiting, 24 done. So far: 24 items, 41 min, token usa
 
 ## Done, newest first
 
+- **i02-english Make the handover explain outcomes and limits**: adopted (2026-12-14 12:08, task 25, 1 min). Both new handover examples failed before the change. Now the worker, task and queue card keep the failed check or earlier attempt. The later pass no longer stands alone. [Results](../../docs/tasks/checks/25.json).
 - **i01-proof Catch false success and show the decisive check**: adopted (2026-12-14 12:06, task 24, 2 min). Before the change, both new controls failed. Now a broken comparison, an empty list and an all-skipped run keep the task open. Full failed checks survive with a hash. Passing Node text can be read in a shorter form. [Results](../../docs/tasks/checks/24.json).
 - **p23-audit Rehearse the independent comparison without starting clients**: adopted (2026-12-14 10:56, task 22, 3 min). Eight pairs remain unstarted. The clean grader matched both label orders and rejected a broken export and an interrupted delivery. Grader drift and a missing meter were detected. [Results](../../docs/tasks/checks/22.json).
 - **p22-combine Remove each change and keep the smallest useful set**: adopted (2026-12-14 10:53, task 21, 5 min). Removing the optional reader restored 4,556 bytes from 320 in both orders with the same proof. Both versions passed 417 checks and 21 validations. All 37 study checks passed. [Results](../../Reports/p22.md).
@@ -71,7 +72,7 @@ Queue: 1 ready, 0 taken, 5 waiting, 24 done. So far: 24 items, 41 min, token usa
 
 ## Next
 
-1. i02-english Make the handover explain outcomes and limits
+1. i03-context Deliver the right guidance when work changes
 
 ## Waiting on you
 
@@ -80,7 +81,6 @@ Queue: 1 ready, 0 taken, 5 waiting, 24 done. So far: 24 items, 41 min, token usa
 
 ## Waiting on other items
 
-- i03-context Deliver the right guidance when work changes: waits on i02-english
 - i04-model Route tasks and stages to an explicit model: waits on i03-context
 - i05-compare Compare the implemented candidate with qualified dev: waits on i04-model
 
