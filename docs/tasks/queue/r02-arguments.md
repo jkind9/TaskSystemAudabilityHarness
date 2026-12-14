@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273d4-21e6-7312-8801-9d140959a32e
+task: 01
 id: r02-arguments
 title: Keep every check and prerequisite
-status: queued
+status: done
 rank: 2
 waits_on: r01-baseline:adopted
 adopt_if: Neither order releases early. No partial change. The existing owner example survives.

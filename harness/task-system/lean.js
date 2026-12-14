@@ -48,7 +48,13 @@ function parse(cmd, argv) {
     if (FLAGS[cmd].includes(arg)) {
       const value = SWITCHES.includes(arg) || argv[++i];
       if (value === undefined || String(value).startsWith("--")) die(arg + " needs a value.");
-      a[arg.slice(2)] = value;
+      const key = arg.slice(2);
+      if (key === "checked" && !value.trim()) die(arg + " needs a value.");
+      if (key === "waits-on" && key in a && (!a[key].trim() || !value.trim())) die(arg + " needs a value.");
+      if (!(key in a)) a[key] = value;
+      else if (key === "checked") a[key] += "; " + value;
+      else if (key === "waits-on" || key === "files") a[key] += ", " + value;
+      else if (a[key] !== value) die("Conflicting values for " + arg + ". Nothing was changed.");
     } else if (arg.startsWith("--")) die("unknown flag " + arg + " for " + cmd + " — nothing was changed.");
     else a._.push(arg);
   }

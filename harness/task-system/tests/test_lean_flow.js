@@ -525,3 +525,45 @@ test('a verdict on a task begun without --from is refused on a queue board; --it
   assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^item: E1$/m);
   assert.equal(rows(root)[0].item, 'E1');
 });
+
+test('repeated options preserve checks in order and reject conflicting goals before begin', t => {
+  const root = repo(t);
+  const args = ['begin', 'Patch', '--files', 'pkg/core.py', '--goal', 'first'];
+  assert.notEqual(cli(root, ...args, '--goal', 'other').status, 0);
+  assert.ok(!fs.existsSync(path.join(root, 'task_list/open')));
+  for (const [a, b] of [['A',' '], [' ','A']]) {
+    assert.notEqual(cli(root, 'queue', 'add', 'test', '--id', 'X', '--waits-on', a, '--waits-on', b).status, 0);
+    assert.ok(!fs.existsSync(path.join(root, 'task_list/queue/X.md')));
+  }
+  assert.equal(cli(root, ...args, '--files', 'spec.py').status, 0);
+  const [file] = open(root);
+  assert.match(read(root, 'open', file), /pkg\/core.py\n  - spec.py/);
+  const a = 'node -e "print(\'x,y\')" -> failure', b = 'node --test -> passed';
+  const done = cli(root, 'finish', '--checked', a, '--checked', b);
+  assert.equal(done.status, 0, done.stderr);
+  assert.ok(read(root, 'done', file).includes(a + '; ' + b));
+});
+
+for (const [first, second] of [['A', 'B'], ['B', 'A']]) test('repeated options wait for both results after ' + first, t => {
+  const q = require('./queue-fixture.js'), root = q.repo(t);
+  q.writeGoal(root);
+  const run = (...args) => q.ok(q.as(root, 'W', ...args));
+  for (const id of ['A', 'B']) run('queue', 'add', id, '--id', id);
+  run('queue', 'add', 'Both', '--id', 'C', '--waits-on', 'A:result', '--waits-on', 'B:result');
+  assert.match(read(root, 'queue', 'C.md'), /waits_on: A:result, B:result/);
+  run('begin', '--from', first, '--files', 'a.py');
+  const flags = ['--test', '--checked', '"x, \'y\'"', '--run'];
+  run('finish', '--item', first, '--verdict', 'adopted', '--run', 'node', '-e',
+    'console.log(JSON.stringify(process.argv.slice(1)))', '--', ...flags);
+  const receipt = JSON.parse(read(root, 'checks', '00.json'));
+  assert.deepEqual(JSON.parse(receipt.stdout), flags);
+  git(root, 'add', 'task_list');
+  git(root, 'commit', '-qm', first);
+  assert.notEqual(q.as(root, 'W', 'begin', '--from', 'C', '--files', 'a.py').status, 0);
+  run('begin', '--from', second, '--files', 'a.py');
+  run('finish', '--item', second, '--checked', 'node --test -> pass', ...q.measured(root));
+  assert.notEqual(q.as(root, 'W', 'begin', '--from', 'C', '--files', 'a.py').status, 0);
+  git(root, 'add', 'task_list', 'out.json');
+  git(root, 'commit', '-qm', second);
+  run('begin', '--from', 'C', '--files', 'a.py');
+});

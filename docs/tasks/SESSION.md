@@ -17,7 +17,7 @@ Verify the installed files against fixed dev. Check main after owner review. Sav
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 9 waiting, 1 done. So far: 1 item, 1 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 8 waiting, 2 done. So far: 2 items, 2 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 0 ready, 0 taken, 9 waiting, 1 done. So far: 1 item, 1 min, token usage u
 
 ## Done, newest first
 
+- **r02-arguments Keep every check and prerequisite**: adopted (2026-12-14 09:16, task 01, 1 min). A second check used to erase the first. Both orders now wait for two committed results, and the record keeps the failed check. Results: docs/tasks/checks/01.json.
 - **r01-baseline Check the starting point and protect current work**: adopted (2026-12-14 09:15, task 00, 1 min). Both smoke checks passed. A separate example lost the first requirement and both records lacked the explanation. Results: Reports/r01.md.
 
 ## Next
@@ -37,8 +38,7 @@ Queue: 0 ready, 0 taken, 9 waiting, 1 done. So far: 1 item, 1 min, token usage u
 
 ## Waiting on other items
 
-- r02-arguments Keep every check and prerequisite: waits on r01-baseline (needs adopted: Reports/r01.md is not committed yet)
-- r03-english Restore In plain English on tasks and queue items: waits on r02-arguments (needs adopted)
+- r03-english Restore In plain English on tasks and queue items: waits on r02-arguments (needs adopted: docs/tasks/checks/01.json is not committed yet)
 - r04-recovery Restore standing rules and respect who may act: waits on r03-english (needs adopted)
 - r05-closure Start only when ready and bound slow checks: waits on r04-recovery (needs adopted)
 - r06-proof Tie ordinary checks to the files people receive: waits on r05-closure (needs adopted)
