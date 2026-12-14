@@ -31,7 +31,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 6 waiting, 23 done. So far: 23 items, 39 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 5 waiting, 24 done. So far: 24 items, 41 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -44,6 +44,7 @@ Queue: 1 ready, 0 taken, 6 waiting, 23 done. So far: 23 items, 39 min, token usa
 
 ## Done, newest first
 
+- **i01-proof Catch false success and show the decisive check**: adopted (2026-12-14 12:06, task 24, 2 min). Before the change, both new controls failed. Now a broken comparison, an empty list and an all-skipped run keep the task open. Full failed checks survive with a hash. Passing Node text can be read in a shorter form. [Results](../../docs/tasks/checks/24.json).
 - **p23-audit Rehearse the independent comparison without starting clients**: adopted (2026-12-14 10:56, task 22, 3 min). Eight pairs remain unstarted. The clean grader matched both label orders and rejected a broken export and an interrupted delivery. Grader drift and a missing meter were detected. [Results](../../docs/tasks/checks/22.json).
 - **p22-combine Remove each change and keep the smallest useful set**: adopted (2026-12-14 10:53, task 21, 5 min). Removing the optional reader restored 4,556 bytes from 320 in both orders with the same proof. Both versions passed 417 checks and 21 validations. All 37 study checks passed. [Results](../../Reports/p22.md).
 - **p21-routing Compare automatic choices with the fixed default**: measured (2026-12-14 10:47, task 20, 1 min). On three synthetic arrivals the fixed default completed one job, qualified and allowance policies two, and comparable price three. All respected the pin. [Results](../../Reports/p21.txt).
@@ -70,7 +71,7 @@ Queue: 1 ready, 0 taken, 6 waiting, 23 done. So far: 23 items, 39 min, token usa
 
 ## Next
 
-1. i01-proof Catch false success and show the decisive check
+1. i02-english Make the handover explain outcomes and limits
 
 ## Waiting on you
 
@@ -79,7 +80,6 @@ Queue: 1 ready, 0 taken, 6 waiting, 23 done. So far: 23 items, 39 min, token usa
 
 ## Waiting on other items
 
-- i02-english Make the handover explain outcomes and limits: waits on i01-proof
 - i03-context Deliver the right guidance when work changes: waits on i02-english
 - i04-model Route tasks and stages to an explicit model: waits on i03-context
 - i05-compare Compare the implemented candidate with qualified dev: waits on i04-model

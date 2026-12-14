@@ -1,0 +1,80 @@
+{
+  "task": "24",
+  "item": "i01-proof",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=3",
+    "--test-reporter=spec",
+    "harness/task-system/tests/test_candidate_proof.js",
+    "harness/task-system/tests/test_verified_check.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ a zero exit cannot hide an empty comparison or a broken caller in a queue (2748.1914ms)\n✔ Node checks retain skipped cases and diagnostics and expose a shorter record (1873.2663ms)\n✔ finish help gives the first-pass command without opening a board (357.5476ms)\n✔ one passing execution closes the repaired item and its committed evidence releases the reader (4992.3642ms)\n✔ a peer edit after the successful process exits invalidates the observed input (1287.0381ms)\n✔ a check that changes a claimed input or runs after cancellation cannot close an item (1668.1965ms)\n✔ interrupted publication recovers the original output without a second execution (2382.6652ms)\n✔ an ignored verified receipt still needs a commit before handoff (3576.064ms)\n✔ ordinary run rejects empty proof and a broken caller, then checks the delivered revision (2679.8361ms)\n✔ ordinary run rejects a discrepancy even when the process exits zero (929.2565ms)\n✔ the finished record and both caller results travel across Windows line endings (2862.0786ms)\n✔ missing inputs or an unlisted proof script cannot certify ordinary work (1770.5205ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 22586.2085\n",
+  "stderr": "",
+  "scope": [
+    "harness/task-system/verified-check.js",
+    "harness/task-system/check-output.js",
+    "harness/task-system/tests/test_candidate_proof.js",
+    "harness/task-system/tests/queue-fixture.js",
+    "harness/task-system/lean-board.js",
+    "harness/task-system/tests/test_verified_check.js"
+  ],
+  "digest": "e4dd3661dce97f721bd639d31675fa8387b53bf6c2addba2cbdc60bac04d917d",
+  "inputs": [
+    [
+      "harness/task-system/check-output.js",
+      "09ca43bee784762f3ad957eba7119d3f6999b8dfc8c518b31af3d07609562ade"
+    ],
+    [
+      "harness/task-system/lean-board.js",
+      "57650a4f468b49de5fe414fa300f342d8001ed9b74cca05beaad77bb364ece3e"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "47c73bf48264908b0c788a878c089b44c77a7edcf2ed2fd6a842c7babc148b3e"
+    ],
+    [
+      "harness/task-system/tests/test_candidate_proof.js",
+      "b9d93f954f24182b6e3e7d4abe08702e7c39dacf167c459b0f48f10a3388698b"
+    ],
+    [
+      "harness/task-system/tests/test_verified_check.js",
+      "a79ffb14ee5ba983faed0637c78b6c421eada00f101a06258f8a418ec219d29d"
+    ],
+    [
+      "harness/task-system/verified-check.js",
+      "9c9e9e5491d4a82c5613239563a90c081726d967501a95d6c7ad42aadb77181a"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/task-system/check-output.js",
+      "8b1bd46f4acca23ac9d84fb381c1bf314e3b5d8d"
+    ],
+    [
+      "harness/task-system/lean-board.js",
+      "69b260b3b7b9013a3224200fbde1b8c0b3cdf908"
+    ],
+    [
+      "harness/task-system/tests/queue-fixture.js",
+      "7a314401466b46ad46b46c37e48ed9ea3661c572"
+    ],
+    [
+      "harness/task-system/tests/test_candidate_proof.js",
+      "3386831038d0b620e2067244bba2d70099f6b73b"
+    ],
+    [
+      "harness/task-system/tests/test_verified_check.js",
+      "d7d06df80ff21625b3876b52538c905f11088ec8"
+    ],
+    [
+      "harness/task-system/verified-check.js",
+      "f27afa57e9a49dcfa8feb127c9eae276aab7c4f1"
+    ]
+  ],
+  "purpose": "Reject contradictory evidence in the actual finish path. Show what failed even in long logs.\n\nAdopt if: Both false successes stay open. A valid check closes once with an accessible record. A changed record fails.",
+  "omissions": "Only recognized check formats carry counts. A passing check covers the declared inputs. Real model savings are unknown.",
+  "signal": null
+}

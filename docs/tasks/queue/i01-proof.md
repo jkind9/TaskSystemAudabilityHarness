@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 24
 id: i01-proof
 title: Catch false success and show the decisive check
-status: queued
+status: done
 rank: 1
 waits_on: 
 adopt_if: Both false successes stay open. A valid check closes once with an accessible record. A changed record fails.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A command can exit successfully with a broken comparison. Check the recorded values and test counts. Preserve the full proof when the task stays open.
+
+Before the change, both new controls failed. Now a broken comparison, an empty list and an all-skipped run keep the task open. Full failed checks survive with a hash. Passing Node text can be read in a shorter form. Only recognized check formats carry counts. A passing check covers the declared inputs. Real model savings are unknown.
 
 ## Goal
 
