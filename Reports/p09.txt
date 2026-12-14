@@ -1,0 +1,28 @@
+node --test --test-concurrency=2 --test-reporter=spec study/callers.test.cjs harness/task-system/tests/test_verified_check.js
+Input revision b0fccddb0c61d984fec459e7be969ec06a6cb2e0
+Input SHA-256
+e7adb6e3089f68f34003af8d7ce53102a5befb5da3cf41b873bba103eedbba7a  study/callers.test.cjs
+a79ffb14ee5ba983faed0637c78b6c421eada00f101a06258f8a418ec219d29d  harness/task-system/tests/test_verified_check.js
+0cde821e5d50ca690b8c55137478bffdf2443efa76c65c65f792ec4a48c8e69b  study/callers.cjs
+Exit 0
+✔ finish help gives the first-pass command without opening a board (279.9604ms)
+✔ one passing execution closes the repaired item and its committed evidence releases the reader (3847.4969ms)
+✔ a peer edit after the successful process exits invalidates the observed input (1001.3854ms)
+✔ a check that changes a claimed input or runs after cancellation cannot close an item (1252.7508ms)
+✔ interrupted publication recovers the original output without a second execution (1757.0564ms)
+✔ an ignored verified receipt still needs a commit before handoff (2844.4877ms)
+✔ ordinary run rejects empty proof and a broken caller, then checks the delivered revision (2076.6153ms)
+✔ ordinary run rejects a discrepancy even when the process exits zero (773.3316ms)
+✔ the finished record and both caller results travel across Windows line endings (2278.9238ms)
+✔ missing inputs or an unlisted proof script cannot certify ordinary work (1486.839ms)
+Display-only checks miss 2 of 2 defects. Testing both finds 2 of 2. Pass screen directly instead of value => screen(value).
+Proposed cue: Name affected callers. Reuse the simplest complete helper. Test the requested change and what must stay the same.
+✔ the display alone cannot distinguish a broken export from a sound repair (1.3646ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17663.6107

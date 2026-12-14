@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 08
 id: p09-callers
 title: Make the smallest change that preserves both callers
-status: queued
+status: done
 rank: 9
 waits_on: p08-restore:result
 adopt_if: Both valid repairs pass both interfaces. Every broken caller is detected. The wrapper is removable with unchanged behavior. Zero added one-file steps. Require independent worker evidence before crediting a coding gain.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 Fixing a missing value on screen can break a valid zero in an export. Exercise both uses through the real interface. Keep the simpler change only when both still work.
+
+Checking the display alone missed both broken exports. Checking both callers found both. Removing the forwarding wrapper preserved all four input cases. No new one-file procedure. A real worker response to the cue remains unmeasured.
 
 ## Goal
 
