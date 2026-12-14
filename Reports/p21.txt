@@ -1,0 +1,174 @@
+node --test --test-concurrency=2 --test-reporter=spec study/routing.test.cjs study/eligibility.test.cjs study/allowance.test.cjs
+Input revision 4b814f095c08e7368d789c65bff95eeb26ac9ae8
+Input SHA-256
+1cc155f01c9b09cd1f0f51e38e9c9dc09cf25e183d57b4be56fd75dcc4e78ef6  study/routing.test.cjs
+a523e207d18086fceee2fea0522f4e6d7c9070049897b9921600970145499a34  study/eligibility.test.cjs
+857ef1408e71eab1c2f13e2d4319a7a0286a4ba07db896c18367a47f38d7def5  study/allowance.test.cjs
+c84d3c42736d863f1b6c1bfaa337cc7704670b417949c0e3efd0df70c1d88968  study/routing.cjs
+Exit 0
+One shared account. Reserved 16 of 18. Refused a second 16. Charged 12 once. Six points released for other work.
+✔ aliases share both windows, a failed reservation changes neither and settlement survives retries (1.6375ms)
+✔ readings expire at five minutes or the first reset and conflicting copies never add room (0.1505ms)
+{
+  pin: undefined,
+  key: [ 'A', 'B' ],
+  reasons: { C: 'Quality below requirement' }
+}
+{ pin: 'A', key: [ 'A' ], reasons: { B: 'Owner pin', C: 'Owner pin' } }
+{
+  pin: 'C',
+  key: [],
+  reasons: { A: 'Owner pin', B: 'Owner pin', C: 'Quality below requirement' }
+}
+No unambiguous independent evidence
+No unambiguous independent evidence
+No unambiguous independent evidence
+No unambiguous independent evidence
+No unambiguous independent evidence
+Evidence outside its validity window
+Evidence outside its validity window
+Quality below requirement
+Quality below requirement
+Not approved
+Not approved
+Cost unknown
+Access boundary differs
+Access boundary differs
+Context or deadline exceeded
+Required tool unavailable
+Insufficient budget including review
+Context or deadline exceeded
+✔ a cheaper but unqualified option cannot take a review (1.8756ms)
+✔ one proof per approved model, version and role, with all launch requirements (0.5529ms)
+{
+  policy: 'fixed',
+  attempt: 'job-0',
+  pin: undefined,
+  id: 'A',
+  reasons: { C: 'Not approved', B: 'Fixed assignment' },
+  remaining: 0
+}
+{
+  policy: 'fixed',
+  attempt: 'job-1',
+  pin: undefined,
+  id: null,
+  reasons: {
+    C: 'Not approved',
+    A: 'No verified room or duplicate attempt',
+    B: 'Fixed assignment'
+  },
+  remaining: undefined
+}
+{
+  policy: 'fixed',
+  attempt: 'job-2',
+  pin: 'A',
+  id: null,
+  reasons: {
+    B: 'Owner pin',
+    C: 'Owner pin',
+    A: 'No verified room or duplicate attempt'
+  },
+  remaining: undefined
+}
+{ policy: 'fixed', completed: 1, held: 2, cost: 7, perSuccess: 7 }
+{
+  policy: 'qualified',
+  attempt: 'job-0',
+  pin: undefined,
+  id: 'A',
+  reasons: { C: 'Not approved' },
+  remaining: 0
+}
+{
+  policy: 'qualified',
+  attempt: 'job-1',
+  pin: undefined,
+  id: 'B',
+  reasons: { C: 'Not approved', A: 'No verified room or duplicate attempt' },
+  remaining: 8
+}
+{
+  policy: 'qualified',
+  attempt: 'job-2',
+  pin: 'A',
+  id: null,
+  reasons: {
+    B: 'Owner pin',
+    C: 'Owner pin',
+    A: 'No verified room or duplicate attempt'
+  },
+  remaining: undefined
+}
+{ policy: 'qualified', completed: 2, held: 1, cost: 12, perSuccess: 6 }
+{
+  policy: 'price',
+  attempt: 'job-0',
+  pin: undefined,
+  id: 'B',
+  reasons: { C: 'Not approved' },
+  remaining: 8
+}
+{
+  policy: 'price',
+  attempt: 'job-1',
+  pin: undefined,
+  id: 'B',
+  reasons: { C: 'Not approved' },
+  remaining: 0
+}
+{
+  policy: 'price',
+  attempt: 'job-2',
+  pin: 'A',
+  id: 'A',
+  reasons: { B: 'Owner pin', C: 'Owner pin' },
+  remaining: 0
+}
+{
+  policy: 'price',
+  completed: 3,
+  held: 0,
+  cost: 17,
+  perSuccess: 5.666666666666667
+}
+{
+  policy: 'room',
+  attempt: 'job-0',
+  pin: undefined,
+  id: 'B',
+  reasons: { C: 'Not approved' },
+  remaining: 8
+}
+{
+  policy: 'room',
+  attempt: 'job-1',
+  pin: undefined,
+  id: 'A',
+  reasons: { C: 'Not approved' },
+  remaining: 0
+}
+{
+  policy: 'room',
+  attempt: 'job-2',
+  pin: 'A',
+  id: null,
+  reasons: {
+    B: 'Owner pin',
+    C: 'Owner pin',
+    A: 'No verified room or duplicate attempt'
+  },
+  remaining: undefined
+}
+{ policy: 'room', completed: 2, held: 1, cost: 12, perSuccess: 6 }
+✔ same arrivals, deadlines, evidence and 21-unit ceiling, with a late owner pin (3.8794ms)
+✔ stale, ineligible, duplicate and interrupted assignments cannot silently switch (0.2363ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.329

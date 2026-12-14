@@ -17,7 +17,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 5 waiting, 20 done. So far: 20 items, 30 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 4 waiting, 21 done. So far: 21 items, 31 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 5 waiting, 20 done. So far: 20 items, 30 min, token usa
 
 ## Done, newest first
 
+- **p21-routing Compare automatic choices with the fixed default**: measured (2026-12-14 10:47, task 20, 1 min). On three synthetic arrivals the fixed default completed one job, qualified and allowance policies two, and comparable price three. All respected the pin. [Results](../../Reports/p21.txt).
 - **p20-allowance Reserve shared allowances once and recover them safely**: adopted (2026-12-14 10:46, task 19, 1 min). One shared account reserved both windows together. A second oversized request waited. Retrying settlement charged once. Stale, future and conflicting readings held. [Results](../../docs/tasks/checks/19.json).
 - **p19-eligibility Exclude models without proof for the job**: adopted (2026-12-14 10:44, task 18, 1 min). Eligibility matched the expected sets. A cheaper model below the quality threshold never qualified. Stale evidence, access changes and unknown cost all held. [Results](../../docs/tasks/checks/18.json).
 - **p18-value Measure what a second review adds**: measured (2026-12-14 10:42, task 17, 1 min). The stronger check and two scripted reviews each caught three material defects at 90 units. The pair also produced one false block. Risk-based review tied the stronger check on catches at 51 units. [Results](../../Reports/p18.txt).
@@ -61,8 +62,7 @@ Queue: 0 ready, 0 taken, 5 waiting, 20 done. So far: 20 items, 30 min, token usa
 
 ## Waiting on other items
 
-- p21-routing Compare automatic choices with the fixed default: waits on p20-allowance (needs adopted: docs/tasks/checks/19.json is not committed yet)
-- p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result)
+- p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result: Reports/p21.txt is not committed yet)
 - p23-audit Rehearse the independent comparison without starting clients: waits on p22-combine (needs adopted)
 
 ## Standing rules

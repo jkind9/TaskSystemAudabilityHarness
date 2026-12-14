@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 20
 id: p21-routing
 title: Compare automatic choices with the fixed default
-status: queued
+status: done
 rank: 21
 waits_on: p20-allowance:adopted
 adopt_if: A policy must deliver more verified work than the fixed default at equal budget, without quality loss, higher cost per success, limit violations or pin changes. Simulation can only nominate a policy. Manual remains the default.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A different choice is useful only if it finishes more equally good work within the limits. Replay the same arrivals under each policy. Keep manual control when the evidence is weak.
+
+On three synthetic arrivals the fixed default completed one job, qualified and allowance policies two, and comparable price three. All respected the pin. Invented availability, timing, capability and prices. This nominates a policy for later tests only. Manual stays the default.
 
 ## Goal
 
