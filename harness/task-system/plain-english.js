@@ -21,7 +21,7 @@ function observed(args, previous) {
   const checks = args.checked.split(/; (?=[^;]+? -> )/).map(s => s.split(" -> "));
   const summary = args.summary?.trim();
   const facts = [];
-  const failed = /\b(fail(?:s|ed|ure)?|error|exit [1-9]\d*|cancelled)\b/i;
+  const failed = /^(?:failed\b|fail(?:ure)?(?:$|:)|error(?:$|:)|cancelled\b|exit (?:code )?[1-9]\d*\b|[1-9]\d* failed\b)/i;
   if (!args.run && (previous.length || checks.some(([, outcome]) => failed.test(outcome)))) {
     checks.forEach(([command, outcome], index) => {
       if (!outcome || (summary && (!failed.test(outcome) || summary.includes(outcome)))) return;
