@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 32 in done/):
+Finished, newest first (25 of 33 in done/):
+- [32](done/32_move_the_candidate_onto_the_corrected_release_120_.md) Move the candidate onto the corrected Release 120 build and repeat the comparison (2026-12-14 21:46)
 - [31](done/31_reproduce_and_fix_the_candidate_queue_finish_timeo.md) Reproduce and fix the candidate queue finish timeout in Windows isolation (2026-12-14 13:37)
 - [30](done/30_check_and_publish_the_live_quick_evidence_from_the.md) Check and publish the live QUICK evidence from the isolated viewer (2026-12-14 13:16)
 - [29](done/29_compare_stock_deployed_and_candidate_on_quick_and_.md) Compare stock, deployed and candidate on QUICK and check the viewer (2026-12-14 12:39)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 32 in done/):
 - [10](done/10_check_the_explanation_against_the_work.md) Check the explanation against the work (2026-12-14 10:28)
 - [09](done/09_check_that_a_test_proves_the_delivered_change.md) Check that a test proves the delivered change (2026-12-14 10:27)
 - [08](done/08_make_the_smallest_change_that_preserves_both_calle.md) Make the smallest change that preserves both callers (2026-12-14 10:25)
-- [07](done/07_recover_the_latest_instruction_after_a_restart.md) Recover the latest instruction after a restart (2026-12-14 10:22)
 
 Also on the board: 31 in queue/.
 <!-- task.js board: end -->

@@ -6,8 +6,8 @@ const path = require('node:path');
 const os = require('node:os');
 const { execFileSync, spawnSync } = require('node:child_process');
 
-const dev = '88db08d860fbde9c946de42a47d8099229121fcf';
-const product = 'cfb460260338ab017b4f682684373375433a63a2';
+const dev = '167ecf802d805b2668cf00e36b5e1ce105efb9cd';
+const product = 'b435b4863eed8e26b364c48836abb3e3a23df199';
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, windowsHide: true, encoding: 'utf8' }).trim();
 
 function compare(revision, remove) {
@@ -93,7 +93,7 @@ function compare(revision, remove) {
 }
 
 test('removing one implementation loses only its expected effect on the same cases', () => {
-  const parts = { proof: ['f71809b'], language: [product, '3d94b3b'], guidance: ['6ef47c5'], routing: ['d186b0b'] };
+  const parts = { proof: ['007aa48'], language: [product, '3cd3749'], guidance: ['3016b4b'], routing: ['4a6a464'] };
   for (const [removed, revision] of Object.entries(parts)) {
     const outcome = compare(product, revision);
     console.log(JSON.stringify({ removed, outcome }));

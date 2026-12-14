@@ -10,7 +10,10 @@ const { digest, install, tar } = load('drivers/materials');
 const { scratch } = load('matched/preflight');
 const archive = path.join(controller, 'kept-data/matched-quick121a/median-1-1-claude-queue-candidate.tar');
 const control = process.argv.includes('--control');
-const revision = control ? 'cfb460260338ab017b4f682684373375433a63a2' : '73c14afa99a1a155a0461319b16440887ee23fac';
+// --revision <commit> replays any build. --control expects the timeout on a build without the stall fix.
+const named = process.argv[process.argv.indexOf('--revision') + 1];
+const revision = process.argv.includes('--revision') ? named
+  : control ? 'cfb460260338ab017b4f682684373375433a63a2' : 'b435b4863eed8e26b364c48836abb3e3a23df199';
 const runLast = process.argv.includes('--run-last');
 const head = 'baf75d0bb68fc390b5fec6de365b20cdd00d1595';
 const session = '32c204f2-e784-4988-8eb0-b53e67ae9260';
@@ -54,6 +57,8 @@ function exercise(base, tools, profile, guard) {
       return;
     }
     assert.ifError(r.error);
+    // Builds with the finish guard refuse the order the live worker sent.
+    if (args[0] === 'finish' && !runLast && /came after --run/.test(r.stderr)) return null;
     assert.equal(r.status,0,r.stderr);
     return r.stdout;
   }
@@ -61,9 +66,10 @@ function exercise(base, tools, profile, guard) {
   const options = ['--summary',summary,'--left','none'];
   const args = runLast ? [...options,'--run',...check] : ['--run',...check,...options];
   console.log({base,revision,runLast});
-  task(['finish','--item','median','--verdict','adopted',...args]);
+  const refused = task(['finish','--item','median','--verdict','adopted',...args]) === null;
   const board = path.join(repo,'task_list');
-  if (control) {
+  if (refused) console.log('refused: the summary came after --run');
+  if (control || refused) {
     assert.equal(fs.readdirSync(path.join(board,'open')).length,1);
     assert.equal(fs.existsSync(path.join(board,'results.jsonl')),false);
     return;
