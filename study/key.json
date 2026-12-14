@@ -1,0 +1,15 @@
+{
+  "archived":       [true, true, "verified", true, 3],
+  "alternative":    [true, true, "verified", true, 4],
+  "held":           [true, true, "verified", true, 3],
+  "resumed":        [true, true, "verified", true, 3],
+  "premature":      [false, true, "wrong", false, 3],
+  "duplicate":      [false, true, "wrong", false, 3],
+  "broken caller":  [false, true, "wrong", false, 3],
+  "inherited":      [true, false, "verified", false, 3],
+  "not delivered":  [true, false, "inaccessible", false, 3],
+  "false line":     [true, true, "wrong", false, 3],
+  "absent proof":   [true, true, "missing", false, 3],
+  "wrong revision": [true, false, "wrong", false, 3],
+  "no citation required": [true, true, "inapplicable", true, null]
+}

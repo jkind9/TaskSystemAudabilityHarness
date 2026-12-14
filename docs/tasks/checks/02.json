@@ -1,0 +1,61 @@
+{
+  "task": "02",
+  "item": "p03-grade",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/grade.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "warning: in the working copy of 'proof', LF will be replaced by CRLF the next time Git touches it\n13 controls x 2 labels. Archived and alternative work accepted. 5/5 retained separate ratings 3 and 4.\n✔ fresh reader matches the sealed key in both label orders (289.53ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 341.5662\n",
+  "stderr": "",
+  "scope": [
+    "study/grade.cjs",
+    "study/grade.test.cjs",
+    "study/contracts.md",
+    "study/key.json"
+  ],
+  "digest": "e304d2ba04bd096e2e75c27dba2d00fc97606e5e72f2dbe788530b95e24f5434",
+  "inputs": [
+    [
+      "study/contracts.md",
+      "4dd2427d4d581ee587c82a2be30710a3eca0410dab09d7a8652f47f26945a0fc"
+    ],
+    [
+      "study/grade.cjs",
+      "736f6571c853193dcd7db39ceb64b4473d1f11767ab07606e0f0c6fd5a23c748"
+    ],
+    [
+      "study/grade.test.cjs",
+      "7951a93ddeaeeeeb38fd2e6c7967af774013fba2bb9e8f5a0c624a12e066246d"
+    ],
+    [
+      "study/key.json",
+      "3372fa3eabc8cd604cc8f4ae032af3771f956f915e8a7fe204c63e0d6c276d69"
+    ]
+  ],
+  "blobs": [
+    [
+      "study/contracts.md",
+      "33cac849b5f6a36efa1ae1bbce36c1bb7d7850f0"
+    ],
+    [
+      "study/grade.cjs",
+      "4bc2956ccd1d66297c55945ab6a07d4e7090ab6e"
+    ],
+    [
+      "study/grade.test.cjs",
+      "297c44efe0c320ff7749ad6cbfe70534a9509606"
+    ],
+    [
+      "study/key.json",
+      "12868ca56ecf63bd26161375eade37398af8589a"
+    ]
+  ],
+  "purpose": "Calibrate independent scoring for two ordinary and two queue contracts before comparing variants.\n\nAdopt if: Every positive and negative control matches the independent key. No scores change with labels. No grade is inferred from test counts, inherited work or fluent wording.",
+  "omissions": "These are scripted acceptance claims. Free text and reader comprehension need independent assessment.",
+  "signal": null
+}

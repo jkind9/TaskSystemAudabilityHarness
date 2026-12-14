@@ -17,7 +17,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 23 waiting, 2 done. So far: 2 items, 7 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 22 waiting, 3 done. So far: 3 items, 8 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 23 waiting, 2 done. So far: 2 items, 7 min, token usage
 
 ## Done, newest first
 
+- **p03-grade Check the grader against known answers**: adopted (2026-12-14 10:11, task 02, 1 min). All 13 grading controls matched the sealed answers under both labels. A 5/5 test count left ratings at 3 and 4. Broken, missing and inaccessible proof remained distinct. [Results](../../docs/tasks/checks/02.json).
 - **p02-meter Check token accounting across interruptions**: adopted (2026-12-14 10:10, task 01, 1 min). Both synthetic streams recover 34 requests and 1,678,689 cache reads. Using the last counter after reset misses 647,269. Eleven corruptions and an empty stream withhold totals. [Results](../../docs/tasks/checks/01.json).
 - **p01-base Verify the qualified base and swap two identical copies**: adopted (2026-12-14 10:09, task 00, 6 min). All four copies agreed under exchanged labels. Each passed 415 checks plus both separate history tests and 21 validations. [Results](../../Reports/p01.md).
 
@@ -43,8 +44,7 @@ Queue: 0 ready, 0 taken, 23 waiting, 2 done. So far: 2 items, 7 min, token usage
 
 ## Waiting on other items
 
-- p03-grade Check the grader against known answers: waits on p02-meter (needs adopted: docs/tasks/checks/01.json is not committed yet)
-- p04-logs Shorten tool output and keep the full result available: waits on p03-grade (needs adopted)
+- p04-logs Shorten tool output and keep the full result available: waits on p03-grade (needs adopted: docs/tasks/checks/02.json is not committed yet)
 - p05-guide Load just the procedure a task needs: waits on p04-logs (needs a result)
 - p06-matrix Check what each shorter version contributes: waits on p04-logs (needs a result), p05-guide (needs a result)
 - p07-reuse Avoid repeating unchanged board text: waits on p06-matrix (needs a result)

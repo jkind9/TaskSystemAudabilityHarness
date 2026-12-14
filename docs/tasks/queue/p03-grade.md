@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 02
 id: p03-grade
 title: Check the grader against known answers
-status: queued
+status: done
 rank: 3
 waits_on: p02-meter:adopted
 adopt_if: Every positive and negative control matches the independent key. No scores change with labels. No grade is inferred from test counts, inherited work or fluent wording.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A passing test count can hide a missing delivery. Check the files, what a new reader received and what that reader can prove. Give each a separate result.
+
+All 13 grading controls matched the sealed answers under both labels. A 5/5 test count left ratings at 3 and 4. Broken, missing and inaccessible proof remained distinct. These are scripted acceptance claims. Free text and reader comprehension need independent assessment.
 
 ## Goal
 
