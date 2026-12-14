@@ -57,6 +57,10 @@ Deploy only after the complete release passes. Keep main waiting for the owner's
 
 ## Stage updates
 
+### Product to deploy
+
+Deploy 167ecf802d805b2668cf00e36b5e1ce105efb9cd on branch product/120b, not 88db08d. It adds the Windows check stall fix and refuses a summary after --run. Qualification is in Reports/r08b.md. The rollback is to revert 167ecf8 first, then 88db08d.
+
 ### Release order
 
 1 Check the baseline. 2 Keep every prerequisite. 3 Restore In plain English. 4 Restore rules and ownership. 5 Bound slow checks. 6 Verify ordinary work. 7 Check handover. 8 Test the release. 9 Deploy and verify dev. 10 Merge into main after owner review.

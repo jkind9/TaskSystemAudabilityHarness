@@ -1,0 +1,1 @@
+{"name":"Product to deploy","text":"Deploy 167ecf802d805b2668cf00e36b5e1ce105efb9cd on branch product/120b, not 88db08d. It adds the Windows check stall fix and refuses a summary after --run. Qualification is in Reports/r08b.md. The rollback is to revert 167ecf8 first, then 88db08d.","at":"2026-12-14T21:42:24.683Z","session":"99136720-62fa-421b-8b25-5236405d61b1"}
