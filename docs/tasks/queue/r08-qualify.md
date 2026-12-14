@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273d4-21e6-7312-8801-9d140959a32e
+task: 07
 id: r08-qualify
 title: Test the complete release and prepare rollback
-status: queued
+status: done
 rank: 8
 waits_on: r07-handoff:adopted
 adopt_if: Full results and limitations recorded. No unresolved release blocker or unrelated file. The exact proposed change and rollback are reproducible.

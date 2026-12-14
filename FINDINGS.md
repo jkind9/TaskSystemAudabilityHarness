@@ -2,6 +2,10 @@
 
 *Updated 13 October 2026: "The lean harness as built (v2)" records what was built, with before and after examples, and what to improve and test next. Earlier the same day the resized Study 2 ran; lean meets the decision rule set before it ran (see "Resized Study 2: result"). Before that, 12 October 2026, after the Study 2 pilot: all 9 sessions run, graded and blind-reviewed. **Read "The isolation leak" below before using any harness-setup number:** four of the six pilot runs could see this study's own task board, and two of them were seriously affected. This file is the source of truth for findings and the proposed harness, and an owner-approved exception to the README-only documentation rule.*
 
+## Release 120 qualification (14 December 2026)
+
+The command dropped the first of two prerequisites. Both finish orders now wait for committed results. A separate checkout verified the new explanations and rejected stale evidence. The combined run passed 415 tests. The two skipped installer cases passed with the bundled history. See the [checks, rollback and limits](Reports/r08.md). The owner still needs to review the entire main change.
+
 ## Current dev release (27 November 2026)
 
 `dev` runs the harness code at `5ac2717` in both installed profiles. The smaller startup profile keeps the task system and queues. The new commands preserve holds and claims across restarts, and fresh workers read current status before joining. Study 7 measured lower raw token use and clearer coding handovers against the previous harness. The weekend run is the next review before merging into `main`. [Comparison](docs/current-harness-comparison.md). [Checks and limits](follow-up/study-007/README.md). [Release check](PLAN.md#weekend-release-check)

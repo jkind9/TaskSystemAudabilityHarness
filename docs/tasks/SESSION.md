@@ -17,7 +17,7 @@ Verify the installed files against fixed dev. Check main after owner review. Sav
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 3 waiting, 7 done. So far: 7 items, 14 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 2 waiting, 8 done. So far: 8 items, 21 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 0 ready, 0 taken, 3 waiting, 7 done. So far: 7 items, 14 min, token usage
 
 ## Done, newest first
 
+- **r08-qualify Test the complete release and prepare rollback**: adopted (2026-12-14 09:39, task 07, 7 min). All 417 checks passed across the clean copy and the two version tests. Reverting restored the old files and left the other edit alone. Results: Reports/r08.md.
 - **r07-handoff Check what the next worker can actually use**: adopted (2026-12-14 09:32, task 06, 2 min). A new checkout saw one result and the explanation only after the work and records were committed. Ignored inputs stayed out and a peer's changes survived. Results: docs/tasks/checks/06.json.
 - **r06-proof Tie ordinary checks to the files people receive**: adopted (2026-12-14 09:29, task 05, 2 min). A broken export lost zero even though the screen worked. Two repairs preserved both values. Empty results, a false comparison and a later edit failed verification. Results: docs/tasks/checks/05.json.
 - **r05-closure Start only when ready and bound slow checks**: adopted (2026-12-14 09:27, task 04, 2 min). The worker sees the start only after its files are recorded. A stalled analyzer and its child both exited. A retry used the published result once. Results: docs/tasks/checks/04.json.
@@ -43,8 +44,7 @@ Queue: 0 ready, 0 taken, 3 waiting, 7 done. So far: 7 items, 14 min, token usage
 
 ## Waiting on other items
 
-- r08-qualify Test the complete release and prepare rollback: waits on r07-handoff (needs adopted: docs/tasks/checks/06.json is not committed yet)
-- r09-deploy Deploy verified dev and check the installed harness: waits on r08-qualify (needs adopted)
+- r09-deploy Deploy verified dev and check the installed harness: waits on r08-qualify (needs adopted: Reports/r08.md is not committed yet)
 
 ## Standing rules
 
