@@ -17,7 +17,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 7 waiting, 18 done. So far: 18 items, 28 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 6 waiting, 19 done. So far: 19 items, 29 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 7 waiting, 18 done. So far: 18 items, 28 min, token usa
 
 ## Done, newest first
 
+- **p19-eligibility Exclude models without proof for the job**: adopted (2026-12-14 10:44, task 18, 1 min). Eligibility matched the expected sets. A cheaper model below the quality threshold never qualified. Stale evidence, access changes and unknown cost all held. [Results](../../docs/tasks/checks/18.json).
 - **p18-value Measure what a second review adds**: measured (2026-12-14 10:42, task 17, 1 min). The stronger check and two scripted reviews each caught three material defects at 90 units. The pair also produced one false block. Risk-based review tied the stronger check on catches at 51 units. [Results](../../Reports/p18.txt).
 - **p17-actions Verify each finding and produce one ordered action list**: adopted (2026-12-14 10:40, task 16, 1 min). An independent insert found a defect neither reviewer reported. A caller test settled their disagreement. Two unsupported citations remain open and two false alarms were disproved. [Results](../../docs/tasks/checks/16.json).
 - **p16-reviews Give two reviewers the same change in isolation**: adopted (2026-12-14 10:38, task 15, 1 min). Two serial processes saw identical packets. Both work modes rejected incomplete, repeated, changed and leaked reviews. [Results](../../docs/tasks/checks/15.json).
@@ -59,8 +60,7 @@ Queue: 0 ready, 0 taken, 7 waiting, 18 done. So far: 18 items, 28 min, token usa
 
 ## Waiting on other items
 
-- p19-eligibility Exclude models without proof for the job: waits on p18-value (needs a result: Reports/p18.txt is not committed yet)
-- p20-allowance Reserve shared allowances once and recover them safely: waits on p19-eligibility (needs adopted)
+- p20-allowance Reserve shared allowances once and recover them safely: waits on p19-eligibility (needs adopted: docs/tasks/checks/18.json is not committed yet)
 - p21-routing Compare automatic choices with the fixed default: waits on p20-allowance (needs adopted)
 - p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result)
 - p23-audit Rehearse the independent comparison without starting clients: waits on p22-combine (needs adopted)

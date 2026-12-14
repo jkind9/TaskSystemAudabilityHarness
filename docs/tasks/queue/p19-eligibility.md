@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 18
 id: p19-eligibility
 title: Exclude models without proof for the job
-status: queued
+status: done
 rank: 19
 waits_on: p18-value:result, p14-task:adopted
 adopt_if: Every eligible set matches the independent key. Zero unqualified, unapproved or mismatched choices. Every rejection has a reason and no eligible choice means a visible hold.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 An inexpensive model may lack a tool or a proven ability. Check the job requirements before considering price or spare capacity. Show why each excluded choice cannot take the job.
+
+Eligibility matched the expected sets. A cheaper model below the quality threshold never qualified. Stale evidence, access changes and unknown cost all held. Quality scores and expiry times are invented controls. No actual model is ranked.
 
 ## Goal
 

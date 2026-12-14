@@ -1,0 +1,52 @@
+{
+  "task": "18",
+  "item": "p19-eligibility",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/eligibility.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "{\n  pin: undefined,\n  key: [ 'A', 'B' ],\n  reasons: { C: 'Quality below requirement' }\n}\n{ pin: 'A', key: [ 'A' ], reasons: { B: 'Owner pin', C: 'Owner pin' } }\n{\n  pin: 'C',\n  key: [],\n  reasons: { A: 'Owner pin', B: 'Owner pin', C: 'Quality below requirement' }\n}\nNo unambiguous independent evidence\nNo unambiguous independent evidence\nNo unambiguous independent evidence\nNo unambiguous independent evidence\nNo unambiguous independent evidence\nEvidence outside its validity window\nEvidence outside its validity window\nQuality below requirement\nQuality below requirement\nNot approved\nNot approved\nCost unknown\nAccess boundary differs\nAccess boundary differs\nContext or deadline exceeded\nRequired tool unavailable\nInsufficient budget including review\nContext or deadline exceeded\n✔ a cheaper but unqualified option cannot take a review (1.8412ms)\n✔ one proof per approved model, version and role, with all launch requirements (0.5595ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.5056\n",
+  "stderr": "",
+  "scope": [
+    "study/eligibility.cjs",
+    "study/eligibility.test.cjs",
+    "study/choice.cjs"
+  ],
+  "digest": "2a4f32b7b1667d732d748e1e7afdc57739fe73b5206d284f7ff0df153d33c303",
+  "inputs": [
+    [
+      "study/choice.cjs",
+      "287017acafe498a065f8f4eb707114b6aae8522e6e9a4d77fd4a4c7b68a0aa25"
+    ],
+    [
+      "study/eligibility.cjs",
+      "e776801843db18d971db259b03f88117af475d68207e02ca095385a44e29f63a"
+    ],
+    [
+      "study/eligibility.test.cjs",
+      "a523e207d18086fceee2fea0522f4e6d7c9070049897b9921600970145499a34"
+    ]
+  ],
+  "blobs": [
+    [
+      "study/choice.cjs",
+      "f602249519b43e88f02e662f84cd40956f160a3a"
+    ],
+    [
+      "study/eligibility.cjs",
+      "5379038a093b549c3b1b48e5a69a7789482f4b4e"
+    ],
+    [
+      "study/eligibility.test.cjs",
+      "f09e2a9b7c44b70aaf2b2651f6dd6835b6197a93"
+    ]
+  ],
+  "purpose": "Build a disabled offline eligibility filter using independent evidence for each role.\n\nAdopt if: Every eligible set matches the independent key. Zero unqualified, unapproved or mismatched choices. Every rejection has a reason and no eligible choice means a visible hold.",
+  "omissions": "Quality scores and expiry times are invented controls. No actual model is ranked.",
+  "signal": null
+}
