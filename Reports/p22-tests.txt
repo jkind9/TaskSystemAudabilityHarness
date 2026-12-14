@@ -1,0 +1,426 @@
+node --test --test-reporter=spec --test-concurrency=2 study/actions.test.cjs study/allowance.test.cjs study/callers.test.cjs study/combine.test.cjs study/eligibility.test.cjs study/english.test.cjs study/grade.test.cjs study/guide.test.cjs study/handoff.test.cjs study/layout.test.cjs study/logs.test.cjs study/meter.test.cjs study/order.test.cjs study/proof.test.cjs study/qualify.test.cjs study/recovery.test.cjs study/reuse.test.cjs study/review-packet.test.cjs study/review-value.test.cjs study/routing.test.cjs study/stage-choice.test.cjs study/task-choice.test.cjs
+Exit 0
+(node:41364) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"actions":[{"requirement":"unique","behavior":"duplicate rows","source":"migration:1","status":"block","owner":"database","actual":2,"expected":1,"recheck":"Reject the duplicate and preserve the first row","revision":"b1e528d7d83473e5236313a00660f3b5bece9571c50bc50a46c02d5f274d94e8","reports":[]},{"requirement":"zero","behavior":"export 0","source":"callers.cjs:14","status":"repair","owner":"author","actual":1,"expected":0,"recheck":"Export zero and display a missing count","revision":"b1e528d7d83473e5236313a00660f3b5bece9571c50bc50a46c02d5f274d94e8","reports":[{"reviewer":"X","decision":"reject"},{"reviewer":"Y","decision":"accept"}]},{"requirement":"zero","behavior":"export 0","source":"callers.cjs:99","decision":"reject","status":"unverified","reviewer":"X","owner":"reviewer","recheck":"Supply a reproducible citation for this revision"},{"requirement":"other","behavior":"missing trace","source":"missing.log","decision":"reject","status":"unverified","reviewer":"Y","owner":"reviewer","recheck":"Supply a reproducible citation for this revision"},{"requirement":"simple","behavior":"remove wrapper","source":"callers.cjs:13","status":"optional","owner":"author","actual":true,"expected":true,"recheck":"Compare both callers again","revision":"b1e528d7d83473e5236313a00660f3b5bece9571c50bc50a46c02d5f274d94e8","reports":[{"reviewer":"X","decision":"simplify"}]}],"disproved":[{"requirement":"display","behavior":"missing","source":"callers.cjs:9","status":"repair","owner":"author","actual":"1","expected":"1","recheck":"Default missing values to one","revision":"b1e528d7d83473e5236313a00660f3b5bece9571c50bc50a46c02d5f274d94e8","reports":[{"reviewer":"X","decision":"reject"},{"reviewer":"Y","decision":"reject"}]}],"cost":13}
+✔ executable evidence decides the action list even when both reviewers agree (3.7436ms)
+One shared account. Reserved 16 of 18. Refused a second 16. Charged 12 once. Six points released for other work.
+✔ aliases share both windows, a failed reservation changes neither and settlement survives retries (2.0831ms)
+✔ readings expire at five minutes or the first reset and conflicting copies never add room (0.2477ms)
+Display-only checks miss 2 of 2 defects. Testing both finds 2 of 2. Pass screen directly instead of value => screen(value).
+Proposed cue: Name affected callers. Reuse the simplest complete helper. Test the requested change and what must stay the same.
+✔ the display alone cannot distinguish a broken export from a sound repair (1.8302ms)
+Baseline, candidate, candidate, baseline. Returned bytes [ 4556, 320, 320, 4556 ]
+✔ removing the only product change restores the qualified control in both label orders (13526.5868ms)
+{
+  pin: undefined,
+  key: [ 'A', 'B' ],
+  reasons: { C: 'Quality below requirement' }
+}
+{ pin: 'A', key: [ 'A' ], reasons: { B: 'Owner pin', C: 'Owner pin' } }
+{
+  pin: 'C',
+  key: [],
+  reasons: { A: 'Owner pin', B: 'Owner pin', C: 'Quality below requirement' }
+}
+No unambiguous independent evidence
+No unambiguous independent evidence
+No unambiguous independent evidence
+No unambiguous independent evidence
+No unambiguous independent evidence
+Evidence outside its validity window
+Evidence outside its validity window
+Quality below requirement
+Quality below requirement
+Not approved
+Not approved
+Cost unknown
+Access boundary differs
+Access boundary differs
+Context or deadline exceeded
+Required tool unavailable
+Insufficient budget including review
+Context or deadline exceeded
+✔ a cheaper but unqualified option cannot take a review (2.0644ms)
+✔ one proof per approved model, version and role, with all launch requirements (0.8694ms)
+Fixture facts only. Reminder: Name the decision, the failed check and the next safe step. Human timings and model effect unknown.
+✔ both masked reports disclose the failed export and keep review paused (2.8016ms)
+warning: in the working copy of 'proof', LF will be replaced by CRLF the next time Git touches it
+13 controls x 2 labels. Archived and alternative work accepted. 5/5 retained separate ratings 3 and 4.
+✔ fresh reader matches the sealed key in both label orders (484.3813ms)
+{ full: 17252, targeted: 10321, lookups: 1, retries: 0 }
+✔ the recipient gets the same permanent rules and whole current procedure with either layout (2.1208ms)
+✔ a changed helper, lost section or duplicate blocks use, while a move and quoted old text do not (0.444ms)
+8/8 delivered facts. Two read-only retries. One result. Review unclaimed.
+✔ a cold reader after two lost acknowledgements sees one result, a peer edit and an unclaimed review (2499.9301ms)
+{
+  name: 'full/full',
+  bytes: 118332,
+  lookups: 0,
+  ms: 1.1772999999999954
+}
+{ name: 'full/short', bytes: 94808, lookups: 2, ms: 4.575500000000005 }
+{
+  name: 'target/full',
+  bytes: 90612,
+  lookups: 4,
+  ms: 0.1570999999999998
+}
+{
+  name: 'target/short',
+  bytes: 67088,
+  lookups: 6,
+  ms: 4.103999999999999
+}
+{
+  name: 'target/short',
+  bytes: 67088,
+  lookups: 6,
+  ms: 3.8248999999999995
+}
+{
+  name: 'target/full',
+  bytes: 90612,
+  lookups: 4,
+  ms: 0.12609999999999388
+}
+{ name: 'full/short', bytes: 94808, lookups: 2, ms: 3.278800000000004 }
+{
+  name: 'full/full',
+  bytes: 118332,
+  lookups: 0,
+  ms: 0.18649999999999523
+}
+✔ each component saves bytes after both failure lookups in either order (26.4391ms)
+{
+  name: 'missing',
+  full: 14052,
+  compact: 274,
+  validationRead: 14052,
+  elapsedMs: 104.08350000000019
+}
+{
+  name: 'other',
+  full: 13650,
+  compact: 323,
+  validationRead: 13650,
+  elapsedMs: 115.43150000000014
+}
+{
+  name: 'hold',
+  full: 13449,
+  compact: 322,
+  validationRead: 13449,
+  elapsedMs: 88.79840000000013
+}
+{
+  name: 'recovery',
+  full: 14283,
+  compact: 306,
+  validationRead: 14283,
+  elapsedMs: 99.7781
+}
+{
+  full: 55434,
+  compact: 1225,
+  withBothFailuresOpened: 28324,
+  compactWithAllLogsReturned: 56659,
+  modelTokens: null
+}
+✔ both trial suites preserve the baseline checks and generated settings (7.6759ms)
+✔ the real ordinary proof can be read once committed and does not certify a later edit (2872.1618ms)
+✔ same four jobs, first discrepancy and full proof after a fresh read (419.0172ms)
+✔ changed, absent and unrecognized evidence never looks like a passing summary (841.5229ms)
+{
+  reset: false,
+  total: { read: 1678689, fresh: 68, write: 0, output: 34 },
+  duplicates: 1,
+  byRole: {
+    startup: 5,
+    retrieval: 5,
+    coding: 4,
+    testing: 4,
+    retry: 4,
+    review: 4,
+    recovery: 4,
+    closure: 4
+  }
+}
+{
+  reset: true,
+  total: { read: 1678689, fresh: 68, write: 0, output: 34 },
+  duplicates: 1,
+  byRole: {
+    startup: 5,
+    retrieval: 5,
+    coding: 4,
+    testing: 4,
+    retry: 4,
+    review: 4,
+    recovery: 4,
+    closure: 4
+  }
+}
+✔ both boundaries agree with an independent per-role count over all 34 requests (3.5137ms)
+✔ unknown totals stay unknown even when the last whole segment vanishes (2.1876ms)
+{
+  order: 'AB',
+  role: 'owner',
+  premature: 0,
+  rejectedDuringPause: 3,
+  rejectedBeforeCommit: 2,
+  claims: 1
+}
+{
+  order: 'BA',
+  role: 'owner',
+  premature: 0,
+  rejectedDuringPause: 3,
+  rejectedBeforeCommit: 2,
+  claims: 1
+}
+✔ only committed results open review in order AB (22391.9133ms)
+✔ only committed results open review in order BA (17333.5545ms)
+Two planted failures caught, two valid alternatives delivered, zero duplicate proof executions, two stale revisions rejected.
+✔ two sound repairs survive a new checkout without re-executing the original proof (7496.469ms)
+✔ both label orders agree with the named release tests and their separate history checks (15.2407ms)
+✔ case identity ignores time but preserves changed outcomes and omissions (1.4183ms)
+{ full: 78124, partial: 22288, retries: 6, missingWithoutRefresh: 8 }
+✔ a fresh context must recover all restrictions, even an unchanged rule (2.9005ms)
+✔ a stale summary or a different actor cannot authorize the next step (0.1763ms)
+{
+  reader: 'A',
+  first: 64,
+  lost: 41,
+  retry: 41,
+  full: 72,
+  total: 218,
+  unchanged: 0
+}
+{
+  reader: 'B',
+  first: 64,
+  lost: 41,
+  retry: 41,
+  full: 72,
+  total: 218,
+  unchanged: 0
+}
+✔ the original status advances before delivery to the receiver (25.8591ms)
+✔ two readers retry a lost correction before acknowledging, with a complete full refresh (1.9982ms)
+{
+  body: '{"packet":"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341","question":"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7","receipt":{"id":"X","role":"review","version":"1","effort":"fixed","revision":"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341","attempt":"X"},"reply":{"decision":"check zero","scope":["display","export"],"omissions":["no insert test"],"tools":"read","effort":"fixed","budget":6,"cost":5,"writes":false,"leak":false}}',
+  digest: 'a61c4ebc8dc6d0acc06fd8738ea8bc4f8463ec764e2785245b8887a44a28566c'
+}
+{
+  body: '{"packet":"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341","question":"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7","receipt":{"id":"Y","role":"review","version":"1","effort":"fixed","revision":"5a2e57d14689210590baecfca20c69c2bd1a335a052a43b6d96555e0ec835341","attempt":"Y"},"reply":{"decision":"accept","scope":["display","export"],"omissions":["no insert test"],"tools":"read","effort":"fixed","budget":6,"cost":5,"writes":false,"leak":false}}',
+  digest: '03ebb9032bc87c1a2a104f2733ef121a7e3c91aeee16f22665b59ce4475ccddd'
+}
+{
+  body: '{"packet":"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119","question":"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7","receipt":{"id":"X","role":"review","version":"1","effort":"fixed","revision":"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119","attempt":"X"},"reply":{"decision":"check zero","scope":["display","export"],"omissions":["no insert test"],"tools":"read","effort":"fixed","budget":6,"cost":5,"writes":false,"leak":false}}',
+  digest: '4f8520d4201418891a30b35828ee8a9c84e1f6167d9e8469144e63f3459fc083'
+}
+{
+  body: '{"packet":"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119","question":"bf29c88d49aa6e1e0c0feb4ecd2f2b396221b0f6a754153227be36c8f101e5e7","receipt":{"id":"Y","role":"review","version":"1","effort":"fixed","revision":"5935e18970e8f4f3f2ba9482fec9021697e684834c4e62fbc5aa95610f114119","attempt":"Y"},"reply":{"decision":"accept","scope":["display","export"],"omissions":["no insert test"],"tools":"read","effort":"fixed","budget":6,"cost":5,"writes":false,"leak":false}}',
+  digest: '0aa036b86c792513ddb9429957a41aebaa3247a9817cce7524e5e87628ba070f'
+}
+✔ ordinary sends one identical question to two serial processes (127.1769ms)
+✔ queue-stage sends one identical question to two serial processes (122.8866ms)
+First expectation missed the ordinary CSV catch. Risk routing also catches calendar carry and quota reset.
+[{"policy":"checks","cases":6,"confirmed":1,"missed":2,"falseBlocks":0,"open":1,"unsupported":0,"units":12,"delay":12,"rework":2},{"policy":"X","cases":6,"confirmed":2,"missed":1,"falseBlocks":1,"open":1,"unsupported":1,"units":42,"delay":42,"rework":2},{"policy":"Y","cases":6,"confirmed":2,"missed":1,"falseBlocks":0,"open":1,"unsupported":0,"units":42,"delay":42,"rework":1},{"policy":"both","cases":6,"confirmed":3,"missed":0,"falseBlocks":1,"open":1,"unsupported":1,"units":90,"delay":90,"rework":1},{"policy":"risk","cases":6,"confirmed":3,"missed":0,"falseBlocks":0,"open":1,"unsupported":0,"units":51,"delay":51,"rework":0},{"policy":"stronger","cases":6,"confirmed":3,"missed":0,"falseBlocks":0,"open":1,"unsupported":0,"units":90,"delay":90,"rework":0}]
+✔ six policies share a denominator, uncertainty and a 15-unit ceiling per case (3.5201ms)
+{
+  policy: 'fixed',
+  attempt: 'job-0',
+  pin: undefined,
+  id: 'A',
+  reasons: { C: 'Not approved', B: 'Fixed assignment' },
+  remaining: 0
+}
+{
+  policy: 'fixed',
+  attempt: 'job-1',
+  pin: undefined,
+  id: null,
+  reasons: {
+    C: 'Not approved',
+    A: 'No verified room or duplicate attempt',
+    B: 'Fixed assignment'
+  },
+  remaining: undefined
+}
+{
+  policy: 'fixed',
+  attempt: 'job-2',
+  pin: 'A',
+  id: null,
+  reasons: {
+    B: 'Owner pin',
+    C: 'Owner pin',
+    A: 'No verified room or duplicate attempt'
+  },
+  remaining: undefined
+}
+{ policy: 'fixed', completed: 1, held: 2, cost: 7, perSuccess: 7 }
+{
+  policy: 'qualified',
+  attempt: 'job-0',
+  pin: undefined,
+  id: 'A',
+  reasons: { C: 'Not approved' },
+  remaining: 0
+}
+{
+  policy: 'qualified',
+  attempt: 'job-1',
+  pin: undefined,
+  id: 'B',
+  reasons: { C: 'Not approved', A: 'No verified room or duplicate attempt' },
+  remaining: 8
+}
+{
+  policy: 'qualified',
+  attempt: 'job-2',
+  pin: 'A',
+  id: null,
+  reasons: {
+    B: 'Owner pin',
+    C: 'Owner pin',
+    A: 'No verified room or duplicate attempt'
+  },
+  remaining: undefined
+}
+{ policy: 'qualified', completed: 2, held: 1, cost: 12, perSuccess: 6 }
+{
+  policy: 'price',
+  attempt: 'job-0',
+  pin: undefined,
+  id: 'B',
+  reasons: { C: 'Not approved' },
+  remaining: 8
+}
+{
+  policy: 'price',
+  attempt: 'job-1',
+  pin: undefined,
+  id: 'B',
+  reasons: { C: 'Not approved' },
+  remaining: 0
+}
+{
+  policy: 'price',
+  attempt: 'job-2',
+  pin: 'A',
+  id: 'A',
+  reasons: { B: 'Owner pin', C: 'Owner pin' },
+  remaining: 0
+}
+{
+  policy: 'price',
+  completed: 3,
+  held: 0,
+  cost: 17,
+  perSuccess: 5.666666666666667
+}
+{
+  policy: 'room',
+  attempt: 'job-0',
+  pin: undefined,
+  id: 'B',
+  reasons: { C: 'Not approved' },
+  remaining: 8
+}
+{
+  policy: 'room',
+  attempt: 'job-1',
+  pin: undefined,
+  id: 'A',
+  reasons: { C: 'Not approved' },
+  remaining: 0
+}
+{
+  policy: 'room',
+  attempt: 'job-2',
+  pin: 'A',
+  id: null,
+  reasons: {
+    B: 'Owner pin',
+    C: 'Owner pin',
+    A: 'No verified room or duplicate attempt'
+  },
+  remaining: undefined
+}
+{ policy: 'room', completed: 2, held: 1, cost: 12, perSuccess: 6 }
+✔ same arrivals, deadlines, evidence and 21-unit ceiling, with a late owner pin (6.7164ms)
+✔ stale, ineligible, duplicate and interrupted assignments cannot silently switch (0.306ms)
+{
+  role: 'code',
+  requested: 'A',
+  simulated: {
+    role: 'code',
+    attempt: 'first-code',
+    revision: 'v1',
+    id: 'A',
+    effort: 'equal',
+    version: '2'
+  },
+  unspent: 4
+}
+{
+  role: 'verify',
+  requested: 'B',
+  simulated: {
+    role: 'verify',
+    attempt: 'first-verify',
+    revision: 'v1',
+    id: 'B',
+    effort: 'equal',
+    version: '2'
+  },
+  unspent: 4
+}
+{
+  role: 'review',
+  requested: 'B',
+  simulated: {
+    role: 'review',
+    attempt: 'first-review',
+    revision: 'v1',
+    id: 'B',
+    effort: 'equal',
+    version: '2'
+  },
+  unspent: 4
+}
+✔ fixed-model comparisons and stage overrides survive handover with one reservation (3.8377ms)
+✔ conflicts, no tool and insufficient reservation remain pending decisions (0.3211ms)
+{
+  requested: 'B',
+  simulated: {
+    id: 'B',
+    version: '1',
+    effort: 'fixed',
+    attempt: 'a1',
+    revision: 'r1',
+    role: 'code'
+  },
+  reserved: 9
+}
+{ pin: 'alias' } Requested model unavailable: alias
+{ context: 21 } Context or deadline exceeded
+{ tools: [ 'unavailable' ] } Required tool unavailable
+{ limit: 8 } Insufficient budget including review
+{ role: 'review' } Unsupported role
+{ permissions: [ 'admin' ] } Access boundary differs
+{ deadline: 3 } Context or deadline exceeded
+{ data: 'outside' } Access boundary differs
+✔ keep the approved default and persist an explicit choice across restart (2.2617ms)
+✔ exclude unsupported choices with reasons and never fall back from a pin (1.1645ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47799.8958

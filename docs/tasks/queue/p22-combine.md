@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 21
 id: p22-combine
 title: Remove each change and keep the smallest useful set
-status: queued
+status: done
 rank: 22
 waits_on: p21-routing:result, p04-logs:result, p05-guide:result, p06-matrix:result, p07-reuse:result, p08-restore:result, p09-callers:result, p10-proof:result, p11-english:result, p12-order:result, p13-handoff:result
 adopt_if: All required controls pass with no new failure, skip, weaker proof or lost caveat. Each retained change has a reproducible benefit that vanishes on removal. Product excludes the board, graders, answers and trials.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 Combining useful changes can hide a regression. Remove one change at a time and repeat its comparison. Leave it out if the benefit stays.
+
+Removing the optional reader restored 4,556 bytes from 320 in both orders with the same proof. Both versions passed 417 checks and 21 validations. All 37 study checks passed. Keep the one-file version for comparison only. Worker use and model tokens are unknown.
 
 ## Goal
 

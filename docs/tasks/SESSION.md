@@ -17,7 +17,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 4 waiting, 21 done. So far: 21 items, 31 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 3 waiting, 22 done. So far: 22 items, 36 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 4 waiting, 21 done. So far: 21 items, 31 min, token usa
 
 ## Done, newest first
 
+- **p22-combine Remove each change and keep the smallest useful set**: adopted (2026-12-14 10:53, task 21, 5 min). Removing the optional reader restored 4,556 bytes from 320 in both orders with the same proof. Both versions passed 417 checks and 21 validations. All 37 study checks passed. [Results](../../Reports/p22.md).
 - **p21-routing Compare automatic choices with the fixed default**: measured (2026-12-14 10:47, task 20, 1 min). On three synthetic arrivals the fixed default completed one job, qualified and allowance policies two, and comparable price three. All respected the pin. [Results](../../Reports/p21.txt).
 - **p20-allowance Reserve shared allowances once and recover them safely**: adopted (2026-12-14 10:46, task 19, 1 min). One shared account reserved both windows together. A second oversized request waited. Retrying settlement charged once. Stale, future and conflicting readings held. [Results](../../docs/tasks/checks/19.json).
 - **p19-eligibility Exclude models without proof for the job**: adopted (2026-12-14 10:44, task 18, 1 min). Eligibility matched the expected sets. A cheaper model below the quality threshold never qualified. Stale evidence, access changes and unknown cost all held. [Results](../../docs/tasks/checks/18.json).
@@ -62,8 +63,7 @@ Queue: 0 ready, 0 taken, 4 waiting, 21 done. So far: 21 items, 31 min, token usa
 
 ## Waiting on other items
 
-- p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result: Reports/p21.txt is not committed yet)
-- p23-audit Rehearse the independent comparison without starting clients: waits on p22-combine (needs adopted)
+- p23-audit Rehearse the independent comparison without starting clients: waits on p22-combine (needs adopted: Reports/p22.md is not committed yet)
 
 ## Standing rules
 
