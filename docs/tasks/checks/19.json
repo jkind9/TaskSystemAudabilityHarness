@@ -1,0 +1,43 @@
+{
+  "task": "19",
+  "item": "p20-allowance",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/allowance.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "One shared account. Reserved 16 of 18. Refused a second 16. Charged 12 once. Six points released for other work.\n✔ aliases share both windows, a failed reservation changes neither and settlement survives retries (1.356ms)\n✔ readings expire at five minutes or the first reset and conflicting copies never add room (0.1461ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.555\n",
+  "stderr": "",
+  "scope": [
+    "study/allowance.cjs",
+    "study/allowance.test.cjs"
+  ],
+  "digest": "be47d20b570b33d3683f7ad74cf90fcedcba7a92b4ad32319ff19e7d077c2fe9",
+  "inputs": [
+    [
+      "study/allowance.cjs",
+      "9dafc7f4e149f45de097feb26358cff6952dca93d4217bc489c252017e7bdb37"
+    ],
+    [
+      "study/allowance.test.cjs",
+      "857ef1408e71eab1c2f13e2d4319a7a0286a4ba07db896c18367a47f38d7def5"
+    ]
+  ],
+  "blobs": [
+    [
+      "study/allowance.cjs",
+      "9db7b7b5d6a3012252841a79d40338f0273faf32"
+    ],
+    [
+      "study/allowance.test.cjs",
+      "efbb0e3dcf40690b830fd9aebe26e62f9d89564f"
+    ]
+  ],
+  "purpose": "Test allowance accounting in simulation without reading credentials, balances or real provider data.\n\nAdopt if: Zero double spending, partial reservations, negative balances or invented tokens. All invalid readings hold. Every completed attempt reconciles once, including retries and restarts.",
+  "omissions": "A serial snapshot replay covers restarts. Durable multi-writer accounting and real allowances remain untested.",
+  "signal": null
+}

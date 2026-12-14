@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 19
 id: p20-allowance
 title: Reserve shared allowances once and recover them safely
-status: queued
+status: done
 rank: 20
 waits_on: p19-eligibility:adopted
 adopt_if: Zero double spending, partial reservations, negative balances or invented tokens. All invalid readings hold. Every completed attempt reconciles once, including retries and restarts.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 Two workers can appear to have separate budgets while sharing one account. Reserve enough for the whole job, including review. Interrupt the process and check that it charges only once.
+
+One shared account reserved both windows together. A second oversized request waited. Retrying settlement charged once. Stale, future and conflicting readings held. A serial snapshot replay covers restarts. Durable multi-writer accounting and real allowances remain untested.
 
 ## Goal
 
