@@ -78,12 +78,21 @@ function describe(a, task, taskRoot) {
   return { checked: display(a.run) + ' -> exit 0', result: path.join(taskRoot, 'checks', task.id + '.json') };
 }
 
-function assertions(output) {
-  let rows;
-  try { rows = JSON.parse(output); } catch { return null; }
-  if (!Array.isArray(rows) || !rows.length) return null;
-  return rows.every(r => typeof r?.claim === 'string' && r.claim.trim() &&
-    Object.hasOwn(r, 'expected') && require('node:util').isDeepStrictEqual(r.actual, r.expected)) ? rows : null;
+const output = require('./check-output.js');
+function assertions(text) {
+  const check = output.comparisons(text);
+  return check?.problem ? null : check?.rows;
+}
+
+function failedAttempt(root, task, data, problem) {
+  const name = task.id + '-' + require('node:crypto').randomUUID() + '.json';
+  const file = path.join(path.dirname(task.path), '..', 'checks', name);
+  save(file, root, data);
+  const text = [data.stdout, data.stderr].filter(Boolean).join('\n');
+  const details = problem || (text.length > 3000 ? text.slice(0, 1200) + '\n...\n' + text.slice(-1700) : text);
+  const reason = data.error || data.signal || 'exit ' + data.exit;
+  throw new Error('Check failed (' + reason + '). Task stays open.\n' + details.slice(0, 3020) +
+    '\nFull check: ' + portable(path.relative(root, file)) + ' sha256 ' + hash(readText(file)));
 }
 
 function verifyTask({ root, taskRoot }, id) {
@@ -153,24 +162,19 @@ function runCheck(root, task, argv, cwd = process.cwd(), prior, omissions) {
     data = { task: task.id, item, cwd: where, argv, exit: child.status, stdout: child.stdout, stderr: child.stderr,
       scope, digest, inputs: before, blobs, purpose: section(task.text, 'Goal'), omissions: omissions || 'Unspecified',
       error: child.error?.code, signal: child.signal };
-    if (!item) {
-      data.assertions = assertions(child.stdout);
-      if (child.error || child.status !== 0 || !data.assertions) {
-        const name = task.id + '-' + require('node:crypto').randomUUID() + '.json';
-        save(path.join(path.dirname(task.path), '..', 'checks', name), root, data);
-        if (!child.error && child.status === 0) throw new Error('Missing or failed assertion. Task stays open.');
-      }
-    }
-    if (child.error) throw child.error;
-    if (child.status !== 0) throw new Error('Check failed (' + (child.signal || 'exit ' + child.status) + '). Task stays open.\n' +
-      [child.stdout, child.stderr].filter(Boolean).join('\n').slice(-3000));
+    const result = output.inspect(data);
+    if (!item) data.assertions = result?.problem ? null : result?.rows;
+    const problem = result?.problem || (!item && !data.assertions && !child.status && 'Missing or failed assertion.');
+    if (child.error || child.status !== 0 || problem) failedAttempt(root, task, data, problem);
+    if (result?.counts) data.counts = result.counts;
   }
   return file => {
     if (readText(task.path) !== task.text || JSON.stringify(inputs(root, scope)) !== JSON.stringify(before) || digestOf(gitInputs(root, before)) !== digest) {
       throw new Error('The task or a claimed input changed during closure. Run the check on the new revision.');
     }
     if (!prior) save(file, root, data);
-    return { scope, digest };
+    return { scope, digest, ...(data.counts && { counts: data.counts }),
+      ...(data.assertions && { comparisons: data.assertions.length }) };
   };
 }
 
