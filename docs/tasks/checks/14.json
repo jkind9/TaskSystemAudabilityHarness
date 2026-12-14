@@ -1,0 +1,72 @@
+{
+  "task": "14",
+  "item": "p15-stage",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "--test-reporter=spec",
+    "study/stage-choice.test.cjs",
+    "harness/task-system/tests/test_queue_routing.js",
+    "harness/task-system/tests/test_queue_claims.js"
+  ],
+  "exit": 0,
+  "stdout": "✔ two sessions that begin the same item at once: exactly one takes it (5271.6991ms)\n✔ a task cannot close an item another task holds (1631.2022ms)\n✔ --item claims an unclaimed item, so begin --from cannot take it afterwards (1402.4253ms)\n✔ a finish whose record cannot be saved publishes nothing, and a retry finishes it with one row (1736.1099ms)\n✔ adopt moves the item with the task but not the lanes; queue lane --replace takes an ended lane over (1275.8118ms)\n✔ queue leave removes only the leaving session; a peer keeps its lane, item and claim (1265.2817ms)\n✔ finish names this session's board files; another session's proposal and items are listed apart (1480.7595ms)\n✔ a session cannot accept its own proposal; the queue session can (803.7453ms)\n✔ next --brief gives no brief while a proposal waits (640.9142ms)\n✔ a dependency can need a result or an adoption; a plain id still runs after a failure (1378.0834ms)\n✔ two independent confirmations go to their assigned workers and release one merge (3669.3879ms)\n✔ the small research brief carries owner constraints and can run from an empty worker home (1729.0695ms)\nℹ fixture brief bytes: full=1668 compact=785\n✔ unassigned items keep their original fields and claims; an ordinary task cannot close a routed item (991.3511ms)\n✔ dispatch checks the owner goal and prerequisites before offering a routed item (712.5108ms)\n{\n  role: 'code',\n  requested: 'A',\n  simulated: {\n    role: 'code',\n    attempt: 'first-code',\n    revision: 'v1',\n    id: 'A',\n    effort: 'equal',\n    version: '2'\n  },\n  unspent: 4\n}\n{\n  role: 'verify',\n  requested: 'B',\n  simulated: {\n    role: 'verify',\n    attempt: 'first-verify',\n    revision: 'v1',\n    id: 'B',\n    effort: 'equal',\n    version: '2'\n  },\n  unspent: 4\n}\n{\n  role: 'review',\n  requested: 'B',\n  simulated: {\n    role: 'review',\n    attempt: 'first-review',\n    revision: 'v1',\n    id: 'B',\n    effort: 'equal',\n    version: '2'\n  },\n  unspent: 4\n}\n✔ fixed-model comparisons and stage overrides survive handover with one reservation (2.9081ms)\n✔ conflicts, no tool and insufficient reservation remain pending decisions (0.2495ms)\nℹ tests 16\nℹ suites 0\nℹ pass 16\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 16969.8923\n",
+  "stderr": "",
+  "scope": [
+    "study/stage-choice.cjs",
+    "study/stage-choice.test.cjs",
+    "study/choice.cjs",
+    "harness/task-system/tests/test_queue_routing.js",
+    "harness/task-system/tests/test_queue_claims.js"
+  ],
+  "digest": "2ff915c6f62d4bdd8c063dc962cb4bd88c4c0eec2b0288457e7e41d291e20ff7",
+  "inputs": [
+    [
+      "harness/task-system/tests/test_queue_claims.js",
+      "e2ad7a1e67ddc9851576511ea64505b0365c02aea05aaca5bfe54710c3bb0aae"
+    ],
+    [
+      "harness/task-system/tests/test_queue_routing.js",
+      "83f2a87a31ef64f6c0f66b6b573f5be297b63d5076458f46531a343b312af632"
+    ],
+    [
+      "study/choice.cjs",
+      "287017acafe498a065f8f4eb707114b6aae8522e6e9a4d77fd4a4c7b68a0aa25"
+    ],
+    [
+      "study/stage-choice.cjs",
+      "dde887d2bbef3543f2771dd7abc32923e199b77d2773d86676d6318f264eb881"
+    ],
+    [
+      "study/stage-choice.test.cjs",
+      "5a42709b1da5953991f8039fb5e2d786f758873877b04128fbe115ed6bd87d4a"
+    ]
+  ],
+  "blobs": [
+    [
+      "harness/task-system/tests/test_queue_claims.js",
+      "604dfb09f1dba81eea89ad97c3166547475cb5ed"
+    ],
+    [
+      "harness/task-system/tests/test_queue_routing.js",
+      "bdc6abb40e5005ecd7b7d5d0b71869d2fc3569b1"
+    ],
+    [
+      "study/choice.cjs",
+      "f602249519b43e88f02e662f84cd40956f160a3a"
+    ],
+    [
+      "study/stage-choice.cjs",
+      "7c5b1078a66b3808ddf43297fb7d93d683ec257f"
+    ],
+    [
+      "study/stage-choice.test.cjs",
+      "d0373005bec8c39c3a83589b8ec6f98f0e37bae3"
+    ]
+  ],
+  "purpose": "Extend the checked task assignment to named stages while keeping fixed comparisons available.\n\nAdopt if: All eligible stages have exactly one matching simulated identity. Every conflict and unauthorized replacement blocks visibly. Restart preserves every assignment and reservation. Zero implicit fallback.",
+  "omissions": "Trusted serial simulations only. No host was launched or replaced.",
+  "signal": null
+}

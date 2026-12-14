@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 14
 id: p15-stage
 title: Keep the selected model through each queue stage
-status: queued
+status: done
 rank: 15
 waits_on: p14-task:adopted
 adopt_if: All eligible stages have exactly one matching simulated identity. Every conflict and unauthorized replacement blocks visibly. Restart preserves every assignment and reservation. Zero implicit fallback.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 Writing and reviewing may need different models. Keep each assignment through a restart. Let a replacement act only after an explicit handover.
+
+Three simulated roles kept their choices after restart. A handover retained the reservation and rejected the prior worker. Conflicts stopped visibly. Trusted serial simulations only. No host was launched or replaced.
 
 ## Goal
 
