@@ -17,7 +17,7 @@ Compare identical copies, then change one thing at a time. Retain only independe
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 13 waiting, 12 done. So far: 12 items, 22 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 12 waiting, 13 done. So far: 13 items, 23 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 13 waiting, 12 done. So far: 12 items, 22 min, token us
 
 ## Done, newest first
 
+- **p13-handoff Recover a committed result without duplicating it**: measured (2026-12-14 10:32, task 12, 1 min). Two local retries found one commit. A clean reader recovered eight facts. Review remained unclaimed and the peer edit and ignored file stayed out of the delivery. [Results](../../Reports/p13.txt).
 - **p12-order Respect a pause when two checks change order**: measured (2026-12-14 10:30, task 11, 2 min). Both finish orders respected the hold and the corrected order. Failed or uncommitted checks blocked review and a second claim failed. No new gate is needed. [Results](../../Reports/p12.txt).
 - **p11-english Check the explanation against the work**: inconclusive (2026-12-14 10:28, task 10, 1 min). Both sample handovers disclosed the failed export. The false success control was rejected. Existing explanations survived ordinary and queue handovers. [Results](../../Reports/p11.txt).
 - **p10-proof Check that a test proves the delivered change**: measured (2026-12-14 10:26, task 09, 1 min). Both repairs passed in new checkouts. The planted defect failed, as did later edits. Verification did not rerun either successful proof. Keep the existing path. [Results](../../Reports/p10.txt).
@@ -53,8 +54,7 @@ Queue: 0 ready, 0 taken, 13 waiting, 12 done. So far: 12 items, 22 min, token us
 
 ## Waiting on other items
 
-- p13-handoff Recover a committed result without duplicating it: waits on p12-order (needs a result: Reports/p12.txt is not committed yet)
-- p14-task Honor an explicit model choice on an ordinary task: waits on p13-handoff (needs a result)
+- p14-task Honor an explicit model choice on an ordinary task: waits on p13-handoff (needs a result: Reports/p13.txt is not committed yet)
 - p15-stage Keep the selected model through each queue stage: waits on p14-task (needs adopted)
 - p16-reviews Give two reviewers the same change in isolation: waits on p15-stage (needs adopted)
 - p17-actions Verify each finding and produce one ordered action list: waits on p16-reviews (needs adopted)
@@ -62,7 +62,7 @@ Queue: 0 ready, 0 taken, 13 waiting, 12 done. So far: 12 items, 22 min, token us
 - p19-eligibility Exclude models without proof for the job: waits on p18-value (needs a result), p14-task (needs adopted)
 - p20-allowance Reserve shared allowances once and recover them safely: waits on p19-eligibility (needs adopted)
 - p21-routing Compare automatic choices with the fixed default: waits on p20-allowance (needs adopted)
-- p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result), p12-order (needs a result: Reports/p12.txt is not committed yet), p13-handoff (needs a result)
+- p22-combine Remove each change and keep the smallest useful set: waits on p21-routing (needs a result), p13-handoff (needs a result: Reports/p13.txt is not committed yet)
 - p23-audit Rehearse the independent comparison without starting clients: waits on p22-combine (needs adopted)
 
 ## Standing rules

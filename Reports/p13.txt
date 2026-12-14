@@ -1,0 +1,41 @@
+node --test --test-concurrency=2 --test-reporter=spec study/handoff.test.cjs harness/task-system/tests/test_delivery.js harness/task-system/tests/test_session_handoff.js
+Input revision 6b1d8bbbdb8d6a05a887c96d8ed8eda77cbfb3e6
+Input SHA-256
+0070df7a46aa9bd06c06179cabb72867275a03ee1a6d66837c56e4f432a4d42d  study/handoff.test.cjs
+eefbd93cae9f20e1063d817f9b1f62a93f8d99945e26d04bd9786ba5dc6910d6  harness/task-system/tests/test_delivery.js
+206115a0e40b615a8fc4256fa201e89a06a9a296a59f8a7eb815ab86e8472c4a  harness/task-system/tests/test_session_handoff.js
+Exit 0
+✔ the first commit carries the work, explanation and one result to a new checkout (6884.463ms)
+✔ finish preserves a staged deletion, a peer edit and an existing receipt (1161.8812ms)
+✔ an explicitly ignored input cannot leak into the evidence (841.9873ms)
+✔ active task state and paired failed check appear; notifications never become intent (216.6203ms)
+✔ checks without a recorded exit remain unknown and never inherit another result (206.2089ms)
+✔ Codex direct shell call and output capture command plus actual exit code (198.7564ms)
+✔ Codex functions.exec wrapped shell call supports structured command results (195.1888ms)
+✔ no task or transcript produces explicit none and no placeholders (193.3249ms)
+✔ most recently moved task wins over unrelated newer file mtime (194.6295ms)
+✔ multiple active tasks report ambiguity and do not invent a selected task (211.5372ms)
+✔ repeated Stop updates generated state but preserves human notes byte for byte (465.294ms)
+✔ legacy summaries retain the human tail during generated-block migration (179.3157ms)
+✔ Claude structured result metadata records zero but unreported success stays unknown (350.2094ms)
+✔ ambiguous wrapped commands cannot claim the wrapper result as their own exit (182.2267ms)
+✔ fallback inactive task without Current state stays explicit; mixed notifications are stripped (189.0402ms)
+✔ human text containing dollar replacement tokens stays literal on repeated Stop (365.7412ms)
+✔ failed atomic replacement preserves the prior session and human notes (351.7753ms)
+✔ actual Codex custom exec call and output record the observed check (193.8862ms)
+✔ real-shaped Codex record with item id and call_id pairs a *.test.js run with its exit (186.0985ms)
+✔ Claude Bash result that finished cleanly in the foreground records exit 0 (859.0095ms)
+✔ Claude PowerShell tool calls are read as shell checks (272.1392ms)
+✔ common test-file and test-runner names count as checks; ordinary scripts do not (1131.6304ms)
+✔ owned legacy placeholder is removed so SessionStart accepts a useful handoff (188.4464ms)
+✔ actual Codex output text-item envelopes and settled values preserve observed exits (672.3986ms)
+8/8 delivered facts. Two read-only retries. One result. Review unclaimed.
+✔ a cold reader after two lost acknowledgements sees one result, a peer edit and an unclaimed review (1866.438ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8982.1872

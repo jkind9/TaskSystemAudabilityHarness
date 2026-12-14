@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
+task: 12
 id: p13-handoff
 title: Recover a committed result without duplicating it
-status: queued
+status: done
 rank: 13
 waits_on: p12-order:result
 adopt_if: Exactly one durable result. Zero duplicate effects, private files, lost edits, early claims or false passes. All eight facts match. Require a recovered missing fact or fewer recovery actions before keeping a change.
@@ -12,6 +15,8 @@ changed_by: 01a273f4-197f-7ba2-adc5-be0ef5655a8d
 ## In plain English
 
 A worker can stop after saving work but before hearing that it arrived. Let another reader check what happened. Preserve a peer edit and keep the next review unclaimed.
+
+Two local retries found one commit. A clean reader recovered eight facts. Review remained unclaimed and the peer edit and ignored file stayed out of the delivery. The retries checked for an existing result. No automatic publishing or arbitrary crash recovery was tested.
 
 ## Goal
 
