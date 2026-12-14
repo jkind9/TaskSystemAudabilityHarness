@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 30 in done/):
+Finished, newest first (25 of 31 in done/):
+- [30](done/30_check_and_publish_the_live_quick_evidence_from_the.md) Check and publish the live QUICK evidence from the isolated viewer (2026-12-14 13:16)
 - [29](done/29_compare_stock_deployed_and_candidate_on_quick_and_.md) Compare stock, deployed and candidate on QUICK and check the viewer (2026-12-14 12:39)
 - [28](done/28_compare_the_implemented_candidate_with_qualified_d.md) Compare the implemented candidate with qualified dev (2026-12-14 12:23)
 - [27](done/27_route_tasks_and_stages_to_an_explicit_model.md) Route tasks and stages to an explicit model (2026-12-14 12:14)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 30 in done/):
 - [08](done/08_make_the_smallest_change_that_preserves_both_calle.md) Make the smallest change that preserves both callers (2026-12-14 10:25)
 - [07](done/07_recover_the_latest_instruction_after_a_restart.md) Recover the latest instruction after a restart (2026-12-14 10:22)
 - [06](done/06_avoid_repeating_unchanged_board_text.md) Avoid repeating unchanged board text (2026-12-14 10:21)
-- [05](done/05_check_what_each_shorter_version_contributes.md) Check what each shorter version contributes (2026-12-14 10:19)
 
 Also on the board: 31 in queue/.
 <!-- task.js board: end -->
