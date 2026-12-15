@@ -57,10 +57,11 @@ test('a passing finish answers in one line with the proof path', t => {
   const closed = ok(as(root, 'W', ...check));
   assert.match(closed, /^Check passed: node verify\.cjs -> exit 0 \(kept pass, inputs unchanged\)\. Proof: task_list\/checks\/00\.json$/m);
   assert.doesNotMatch(closed, /complexity share/);
+  assert.doesNotMatch(closed, /prose patterns/);
   assert.equal(runs(root), 1);
   const receipt = JSON.parse(fs.readFileSync(path.join(root, 'task_list/checks/00.json'), 'utf8'));
   assert.deepEqual([receipt.exit, receipt.argv], [0, ['node', 'verify.cjs']]);
-  assert.match(fs.readFileSync(path.join(root, 'task_list/done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), 'utf8'), /complexity share/);
+  assert.match(fs.readFileSync(path.join(root, 'task_list/done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), 'utf8'), /prose patterns: /);
 });
 
 const commitCheck = message => ['finish', '--item', 'repair', '--verdict', 'adopted', '--commit', message, '--run', 'node', 'verify.cjs'];

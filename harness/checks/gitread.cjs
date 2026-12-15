@@ -213,4 +213,4 @@ function scannedFiles(root, tracked = new Set()) {
   return out;
 }
 
-module.exports = { gitDir, headFiles, workingFiles, scannedFiles, applyDelta, packOffset };
+module.exports = { gitDir, headFiles, workingFiles, scannedFiles, applyDelta, packOffset, rulesFrom, ignored };

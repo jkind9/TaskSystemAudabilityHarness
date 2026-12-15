@@ -37,6 +37,8 @@ For a coding task, it saves the goal, changes and test results in your repositor
 
 You need Git, Node.js (tested on 22) and Claude Code, Codex or both. On Windows, macOS or Linux, check out the revision containing this guide on the same filesystem as your home folder so the installer can create hard links. Run these commands from the top of the checkout.
 
+For an isolated coding profile on Windows, run `node tools/install.cjs --isolated` from `harness/`. Start Codex or Claude with the PowerShell launchers in `~/.agents/coding-harness/`. The ordinary assistant configuration stays separate. The standard system-wide install below remains available, explicitly as `node tools/install.cjs --system-wide`.
+
 ```sh
 cd harness
 node tools/install.cjs
@@ -75,7 +77,7 @@ An ordinary coding task starts with `begin`. When the work comes from a queue, `
 
 Open `task_list/README.md` for work in progress and the 25 most recently finished records. Ordinary `begin`, `finish` and `adopt` update the index. Older finished tasks stay in `done/`. For a real record with the plan, changed files and test results, see [Add an uninstaller](harness/task_list/done/27_add_an_uninstaller.md).
 
-**What the harness checks.** The assistant's edit tools check file ownership and block growth past 800 lines. Shell writes bypass those edit-time checks. At `finish` the harness compares the checkout with the state saved at `begin`. A new duplicate block of six or more meaningful code lines, or a code file that grew past 800 lines, keeps the task open for correction. The record also reports added tests, complexity, signs of unused code and flagged wording.
+**What the harness checks.** The assistant's edit tools check file ownership and block growth past 800 lines. Shell writes bypass those edit-time checks. At `finish` the harness compares the checkout with the state saved at `begin`. A new duplicate block of six or more meaningful code lines, or a code file that grew past 800 lines, keeps the task open for correction. Paths matched by a `.harness-ignore` file in the repository's top folder (`.gitignore` patterns; for archived or vendored code) are listed in Files but not judged. The record also reports added tests, complexity, signs of unused code and flagged wording.
 
 **If another session is involved.** When two records list the same files, agree which session edits them first. A session ending with an open task gets one reminder. Once the owner confirms that session has ended, its successor can take the open record with `adopt <task-number>`.
 

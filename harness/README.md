@@ -622,7 +622,9 @@ task-only setup would also run the core policy, because v2 no longer reads a roo
   "not X, it's Y" contrast, three sentences in a row with the same first word, a
   short closing line after a long paragraph, and bold on every list label).
   `finish` refuses only a new duplicate block or a code file over 800 lines that
-  grew; everything else is reported. The checks start no other program for
+  grew; everything else is reported. Paths matched by `.harness-ignore` in the
+  repository's top folder (`.gitignore` patterns, for archived or vendored code)
+  are listed in Files but skipped by every check (`checks/archive.cjs`). The checks start no other program for
   the comparison: inside Codex's Windows sandbox Node cannot start any program
   (git, Python and Node itself all fail with EPERM; found in the first lean
   probe, harness task 17). `checks/gitread.cjs` reads the last commit straight

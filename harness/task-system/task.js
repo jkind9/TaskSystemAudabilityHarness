@@ -903,7 +903,7 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
                                 task links, waiver inventory, constitution presence, every code file
                                 over the line limit (800; ECC_FILE_SIZE_LIMIT) and whether an open task
                                 shrinks: it; always exit 0
-  renumber <id-or-path> <new>   give a task a new unique id (the dedup tool; accepts a path for duplicated ids)
+  renumber <id-or-path> <new>   give a task a new unique id (the dedup tool; accepts a path; with done/, covers open/ and done/)
   cleanup <id> [--force]        remove a worktree + branch after its PR merged
 
   The 800-line rule: a code file may not grow past the limit (scripts/hooks/file-size-gate.js
@@ -916,7 +916,7 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
 
 function main() {
   const [cmd, ...rest] = process.argv.slice(2);
-  if (["begin", "finish", "files", "adopt", "report", "next", "queue"].includes(cmd)) return require(path.join(SCRIPT_DIR, "lean.js")).run(cmd, rest, LOC);  // lean profile
+  if (["begin", "finish", "files", "adopt", "report", "next", "queue"].includes(cmd) || (cmd === "renumber" && isDir(path.join(TASK_ROOT, "done")))) return require(path.join(SCRIPT_DIR, "lean.js")).run(cmd, rest, LOC);  // lean profile
   const a = parse(rest);
   if (a.commit && !(cmd === 'close' || (cmd === 'move' && a._[1] === 'closed'))) die('--commit is only valid for close or move closed.');
   switch (cmd) {

@@ -4,20 +4,29 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { root, render, POLICY } = require('./render.cjs');
 const { envKeysOf, retireEnv, installVersion } = require('./install-version.cjs');
-const USAGE = 'usage: node tools/install.cjs [--version <tag>] [--superpowers <release> | --without-superpowers] [--home <home> | home] [installation.json]';
+const USAGE = 'usage: node tools/install.cjs [--isolated | --system-wide] [--version <tag>] [--superpowers <release> | --without-superpowers] [--home <home> | home] [installation.json]';
 let options, positional;
 try {
   ({ values: options, positionals: positional } = require('node:util').parseArgs({
-    options: { home: { type: 'string' }, version: { type: 'string' }, superpowers: { type: 'string' }, 'without-superpowers': { type: 'boolean' } },
+    options: { home: { type: 'string' }, version: { type: 'string' }, superpowers: { type: 'string' }, 'without-superpowers': { type: 'boolean' }, isolated: { type: 'boolean' }, 'system-wide': { type: 'boolean' } },
     allowPositionals: true,
   }));
   if ([options.home, options.superpowers, options.version].includes('')) throw new Error('Expected a non-empty option value');
+  if (options.isolated && (options['system-wide'] || options.version || options.superpowers || options['without-superpowers'])) throw new Error('Incompatible isolated install arguments');
   if (positional.length > (options.home ? 1 : 2) || (options.superpowers && (options['without-superpowers'] || options.version))) {
     throw new Error('Incompatible install arguments');
   }
 } catch (error) { console.error(error.message + '\n' + USAGE); process.exit(1); }
 const version = options.version;
 const home = path.resolve(options.home || positional.shift() || require('node:os').homedir());
+if (options.isolated) {
+  if (positional.length) { console.error('Isolated installation does not accept an installation record.'); process.exit(1); }
+  const profile = path.join(home, '.agents', 'coding-harness');
+  render(home);
+  const backup = require('./coding-profile.cjs').upgrade(home, profile);
+  console.log(JSON.stringify({ installed: root, profile, mode: 'isolated', backup }));
+  process.exit(0);
+}
 const primaryRecord = path.join(root, 'installation.json');
 const primaryHome = fs.existsSync(primaryRecord) && JSON.parse(fs.readFileSync(primaryRecord, 'utf8')).home;
 const dedicated = options.home && !(primaryHome && !path.relative(primaryHome, home));

@@ -34,7 +34,7 @@ const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
 const commits = require("./finish-commit.js");
-const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task", "--commit"], files: ["--task"], adopt: [], next: ["--brief", "--compact", "--model"],
+const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task", "--commit"], files: ["--task"], adopt: [], renumber: [], next: ["--brief", "--compact", "--model"],
   queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
 const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
 
@@ -165,6 +165,12 @@ function checkedLines(checked, c) {
   const dead = c.deadCode.count === null ? "not checked (" + c.deadCode.note + ")" : c.deadCode.count + (c.deadCode.examples?.length ? " (" + c.deadCode.examples.join("; ") + ")" : "");
   const hits = c.prose.hits.map(h => h.pattern + ' "' + h.text.slice(0, 40) + '"');
   const tests = c.tests.length > 8 ? [...c.tests.slice(0, 8), "and " + (c.tests.length - 8) + " more"] : c.tests;
+  const prose = "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : "");
+  const limits = [
+    ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
+    ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
+  ];
+  if (!c.codeChanged) return ["- " + checked, "- code checks: skipped (no code file changed)", prose, ...limits];
   return [
     "- " + checked,
     "- tests the diff adds: " + (tests.join(", ") || "none"),
@@ -172,9 +178,8 @@ function checkedLines(checked, c) {
     ...(c.duplicates.testOnly ? ["- test-only duplicate blocks: " + c.duplicates.testOnly + " (" + c.duplicates.testExamples.map(describeBlock).join("; ") + ")"] : []),
     "- complexity share (functions over 10): " + share(c.complexity.after) + " (was " + share(c.complexity.before) + ")" + (c.complexity.note ? "; " + c.complexity.note : ""),
     "- dead code on added lines: " + dead,
-    "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
-    ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
-    ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
+    prose,
+    ...limits,
     ...(c.structure ? ["- " + structureLine(c.structure.before, c.structure.after, c.since)] : []),
     ...(c.structure?.after.repeatedLines > c.structure?.before.repeatedLines && !c.duplicates.count
       ? ["- repo repetition counts matching lines across the checkout. The duplicate check needs " + BLOCK + " meaningful added lines in one run."] : []),
@@ -407,6 +412,7 @@ function run(cmd, argv, board) {
     return say(CLI + ' finish --checked "<command> -> <result>" [--left <text>]\n' + finishHelp("<id>") +
       "\nFor failed or inconclusive work, use --verdict failed or --verdict inconclusive and explain why in --summary.");
   }
+  if (cmd === "renumber") return require("./renumber.js").renumber(parse(cmd, argv), board);
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();
   if (!context.enabled) return command(cmd, a, board);

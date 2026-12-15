@@ -30,7 +30,8 @@ test('this machine\'s notes come from the home\'s .agents/harness-local.md, and 
 test('both texts carry core/AGENTS.md, and nothing from the v1 instructions or rules', () => {
   const texts = render.instructionTexts();
   for (const [name, text] of Object.entries(texts)) {
-    assert.ok(text.includes(read('core/AGENTS.md')), name + ': core/AGENTS.md');
+    const core = read('core/AGENTS.md').replaceAll('$HOME/.claude/task-system/task.js', () => ROOT.replace(/\\/g, '/') + '/task-system/task.js');
+    assert.ok(text.includes(core), name + ': core/AGENTS.md');
     assert.ok(!text.includes('# Shared rules'), name);
     assert.ok(!text.includes('Task workflow (all projects)'), name);
     assert.ok(!text.includes('Everything Claude Code'), name);

@@ -4,19 +4,27 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { root, hookRevision, hash } = require('./render.cjs');
 const { editsFromPatch } = require('./patch.cjs');
+const { shellWrites } = require('./shell-writes.cjs');
 function matches(matcher, name) {
   return !matcher || matcher === '*' || new RegExp('^(?:' + matcher + ')$').test(name);
 }
+// The file as it is now: the gates judge the path, and an unchanged size never trips the size gate.
+function asWrite(input, file) {
+  return { ...input, tool_name: 'Write', tool_input: { file_path: file, content: fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '' } };
+}
 function inputsFor(input) {
   // Codex shell tools and Claude's Windows PowerShell tool get the same shell policy as Bash.
-  if (['exec_command', 'functions.exec_command', 'shell', 'shell_command', 'PowerShell'].includes(input.tool_name)) {
-    return [{ ...input, tool_name: 'Bash', tool_input: { ...input.tool_input, command: input.tool_input?.command || input.tool_input?.cmd || '' } }];
+  if (['Bash', 'exec_command', 'functions.exec_command', 'shell', 'shell_command', 'PowerShell'].includes(input.tool_name)) {
+    const command = input.tool_input?.command || input.tool_input?.cmd || '';
+    const shell = { ...input, tool_name: 'Bash', tool_input: { ...input.tool_input, command } };
+    if (input.hook_event_name !== 'PreToolUse') return [shell];
+    return [shell, ...shellWrites(command).map(file => asWrite(input, path.resolve(input.cwd, file)))];
   }
   if (input.tool_name === 'apply_patch') {
     if (input.hook_event_name === 'PostToolUse') {
       const patch = input.tool_input?.command || input.tool_input?.patch;
       const names = [...String(patch).matchAll(/^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$/gm)].map(m => path.resolve(input.cwd, m[1]));
-      return [...new Set(names)].map(file => ({ ...input, tool_name: 'Write', tool_input: { file_path: file, content: fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '' } }));
+      return [...new Set(names)].map(file => asWrite(input, file));
     }
     return editsFromPatch(input.tool_input?.command || input.tool_input?.patch, input.cwd).map(edit => ({ ...input, ...edit }));
   }
@@ -219,9 +227,10 @@ function dispatch(provider, event, input) {
   const inputs = inputsFor(input);
   const unrebuilt = inputs.filter(i => i.unrebuilt).map(i => i.tool_input.file_path);
   if (unrebuilt.length) log({ provider, event, session: input.session_id, unrebuilt, note: 'patch context not found; allowed, gates judged the path only' });
-  // Task scope must see all files in a single patch, even in an otherwise clean repo.
-  if (event === 'PreToolUse' && input.tool_name === 'apply_patch') {
-    env.ECC_PENDING_FILES = JSON.stringify(inputs.map(i => path.relative(input.cwd, i.tool_input.file_path).replace(/\\/g, '/')));
+  // Task scope must see all files in a single patch or shell command, even in an otherwise clean repo.
+  const pending = inputs.filter(i => i !== input && i.tool_input?.file_path);
+  if (event === 'PreToolUse' && (input.tool_name === 'apply_patch' || pending.length)) {
+    env.ECC_PENDING_FILES = JSON.stringify(pending.map(i => path.relative(input.cwd, i.tool_input.file_path).replace(/\\/g, '/')));
   }
   for (const item of inputs) {
     for (const hook of policy.hooks.filter(h => !h.disabled && h.event === event && matches(h.matcher, item.tool_name || '*'))) {

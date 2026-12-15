@@ -2,6 +2,16 @@
 
 *Updated 13 October 2026: "The lean harness as built (v2)" records what was built, with before and after examples, and what to improve and test next. Earlier the same day the resized Study 2 ran; lean meets the decision rule set before it ran (see "Resized Study 2: result"). Before that, 12 October 2026, after the Study 2 pilot: all 9 sessions run, graded and blind-reviewed. **Read "The isolation leak" below before using any harness-setup number:** four of the six pilot runs could see this study's own task board, and two of them were seriously affected. This file is the source of truth for findings and the proposed harness, and an owner-approved exception to the README-only documentation rule.*
 
+## Non-coding work on the noncoding-improvements branch (15 December 2026)
+
+This change was made on Torashin's `noncoding-improvements` branch and has not been measured. That branch is `origin/candidate`, plus the isolated-install profile, plus the T3 Code and Codex fixes. The change is for documents (service manuals, work instructions), research, model benchmarking and machine setup, and it leaves coding output unchanged.
+
+- **Finish output.** When a finished change touches no code file, `finish` writes one line, "code checks: skipped (no code file changed)". It no longer writes "tests the diff adds: none", "new duplicate blocks: 0", "complexity share: n/a" or the dead-code and structure lines. A reader could take "0 duplicate blocks" as evidence about a document. When any code file changes, the output is the same as before.
+- **Instructions.** `--checked` for a document, research or setup change names an evidence check: a comparison with the source, a read-back, a hash match or a reviewer pass. A path in `files:` may be a glob, such as `evals/**`. The gate already accepted globs, but sessions were not told. The four closing lines apply only when the session changed files.
+- **Evidence.** In the Local AI project, a record for a file move listed code-only measures, such as tests added from copied archive files. The check it actually relied on, a SHA-256 match, had no defined place. In a separate discussion thread about the harness, replies that only answered questions still ended with the four-line status block.
+- **Record numbers.** The merge left seven duplicated ids (73–76, 114–116), and the lean flow now has a `renumber` command that accepts done/ records. The owner's records now are 120–126, not 119–125, because 119 went to the open record for this change.
+- **Tests.** The full suite gives 455 tests: 453 pass, 0 fail and 2 skip. One new test covers a docs-only finish. Record: task 118.
+
 ## FYLD release qualification (7 December 2026)
 
 **Decision: keep deployed installed.** The repaired candidate does not meet the release rule fixed before the runs. It matched or beat deployed on research-queue control, Claude Code queue work and both ordinary-coding checks. It scored lower on the harder public coding task: a mean of 10.0 of 33 checks against 13.7 over the first three runs, and 11.6 against 15.1 over eight runs each.

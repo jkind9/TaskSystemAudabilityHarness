@@ -16,6 +16,19 @@ const run = (tool, ...args) => spawnSync(process.execPath, [path.join(COPY, 'too
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
 const profileFile = path.join(COPY, 'core/skills.json'), profile = JSON.parse(fs.readFileSync(profileFile, 'utf8'));
 
+test('isolated install leaves the ordinary assistant homes intact', () => {
+  const home = path.join(DIR, 'isolated');
+  fs.mkdirSync(path.join(home, '.codex'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.codex', 'config.toml'), 'model = "example"\n');
+  ok(run('install.cjs', '--isolated', '--home', home));
+  const coding = path.join(home, '.agents', 'coding-harness');
+  assert.equal(fs.readFileSync(path.join(home, '.codex', 'config.toml'), 'utf8'), 'model = "example"\n');
+  assert.equal(fs.existsSync(path.join(home, '.codex', 'AGENTS.md')), false);
+  assert.equal(fs.existsSync(path.join(home, '.agents', 'skills')), false);
+  assert.equal(fs.realpathSync(path.join(coding, '.codex', 'skills')), fs.realpathSync(path.join(COPY, 'skills')));
+  assert.ok(fs.existsSync(path.join(coding, '.codex', 'hooks.json')));
+});
+
 for (const provider of ['claude', 'codex']) {
   test('fresh installed ' + provider + ' CLI begins and verifies work with preserved junctions', t => {
     const home = path.join(DIR, 'cli-' + provider), work = repo(t);

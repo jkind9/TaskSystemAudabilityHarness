@@ -3,7 +3,7 @@
 // with the checkout at `task.js begin` (baseline.cjs), or with the last commit for a task begun
 // without one: the files changed, new duplicate blocks, complexity share before and after,
 // dead code on added lines, prose patterns in the task record and the docs it changed, and code
-// files over 800 lines. A copy involving production code or growth over the size limit blocks closure.
+// files over 800 lines. Paths matched by .harness-ignore (archive.cjs) are listed but not judged. A copy involving production code or growth over the size limit blocks closure.
 // The last commit is read straight from .git and the diff is computed here, because inside Codex's
 // Windows sandbox Node cannot start any other program; the git program is only a fallback reader.
 const fs = require('node:fs');
@@ -17,6 +17,7 @@ const { prosePatterns } = require('./prose.cjs');
 const { headFiles, workingFiles } = require('./gitread.cjs');
 const { textAtBegin, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
+const { archivedPaths } = require('./archive.cjs');
 const { addedTests } = require('./tests.cjs');
 const { snapshot } = require('./structure.cjs');
 const { CODE, LIMIT: LONG_FILE, countLines: lineCount } = require('../task-system/file-size.js');
@@ -48,6 +49,7 @@ const readText = file => { try { return fs.readFileSync(file, 'utf8').replace(/\
 /** Changed files outside the task board, with their text before and after and their added lines.
  *  baseline is what `begin` saved (baseline.cjs), or null to compare with the last commit. */
 function changes(root, baseline = null) {
+  const archived = archivedPaths(root);
   const head = lastCommit(root, baseline && baseline.commit);
   if (!head.ok) return head;
   const tracked = new Set(head.names);
@@ -59,12 +61,13 @@ function changes(root, baseline = null) {
     const after = readText(path.join(root, name));
     const before = textAtBegin(baseline, name, after, tracked.has(name) ? head.read(name).replace(/\r\n/g, '\n') : '');
     const existed = name in atBegin ? atBegin[name] !== null : tracked.has(name);
-    if (CODE.test(name) && existed) code.before.push({ path: name, text: before });
-    if (CODE.test(name) && now.has(name)) code.after.push({ path: name, text: after });
+    if (CODE.test(name) && existed && !archived(name)) code.before.push({ path: name, text: before });
+    if (CODE.test(name) && now.has(name) && !archived(name)) code.after.push({ path: name, text: after });
     if (before === after) continue;
-    if ((before + after).includes('\u0000')) { files.push({ path: name, before: '', after: '', addedRuns: [], addedLines: new Set(), added: 0, removed: 0 }); continue; }
+    const archive = archived(name);
+    if ((before + after).includes('\u0000')) { files.push({ path: name, archived: archive, before: '', after: '', addedRuns: [], addedLines: new Set(), added: 0, removed: 0 }); continue; }
     const diff = lineDiff(before, after);
-    files.push({ path: name, before, after, addedRuns: diff.addedRuns, addedLines: new Set(diff.addedLines), added: diff.addedLines.length, removed: diff.removed });
+    files.push({ path: name, archived: archive, before, after, addedRuns: diff.addedRuns, addedLines: new Set(diff.addedLines), added: diff.addedLines.length, removed: diff.removed });
   }
   return { ok: true, files, unreadable: present.skipped, code, since: baseline ? 'begin' : 'last commit' };
 }
@@ -77,9 +80,11 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   const record = prosePatterns(taskText);
   if (!collected.ok) return { ...result, duplicates: null, complexity: null, deadCode: null, prose: record, overLimit: [], structure: null };
   result.structure = { before: snapshot(collected.code.before), after: snapshot(collected.code.after) };
-  const files = collected.files.filter(f => !skip(f.path));
+  const listed = collected.files.filter(f => !skip(f.path));
+  const files = listed.filter(f => !f.archived);
   const code = files.filter(f => CODE.test(f.path) && f.after);
-  result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
+  result.files = listed.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
+  result.codeChanged = listed.some(f => CODE.test(f.path));
   result.tests = addedTests(files);
   // Same rule as the size gate: a file already over the limit before the task may stay or
   // shrink; only growth past max(limit, its size before) refuses.
