@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 11 waiting, 5 done. So far: 5 items, 15 min, 1,806,872 priced tokens.
+Queue: 1 ready, 0 taken, 10 waiting, 6 done. So far: 6 items, 22 min, 2,398,586 priced tokens.
 
 ## Now
 
@@ -24,6 +24,7 @@ Queue: 1 ready, 0 taken, 11 waiting, 5 done. So far: 5 items, 15 min, 1,806,872 
 
 ## Done, newest first
 
+- **cand-calls Candidate 2: fewer board commands per item**: adopted (2026-12-22 23:43, task 134, 7 min, 591,714 priced tokens). A queue of three now needs 5 board commands instead of 11, no separate git commands, and 46% less output. Every existing refusal and hold still works. Results: docs/harness-investigation/overnight-2026-12-23/cand-calls.md.
 - **cand-repairs Candidate 1: fix the known faults**: adopted (2026-12-22 23:36, task 133, 4 min, 736,400 priced tokens). The candidate copy fixes all seven logged queue faults, each with a test that failed first. The eighth failure was a test that read a setting from the session running it. Results: docs/harness-investigation/overnight-2026-12-23/cand-repairs.md.
 - **bench-coding Bench: add public coding tasks to the same runner**: adopted (2026-12-22 23:32, task 132, 6 min, 505,185 priced tokens). The runner can now give workers two coding changes in order and grade them with the unchanged public grader. A saved submission got its earlier grade exactly. Results: docs/harness-investigation/overnight-2026-12-23/bench-coding.md.
 - **bench-english Bench: score plain English with a blind reader**: adopted (2026-12-22 23:26, task 131, 2 min, 202,924 priced tokens). A blind reader can now score closing reports. Readers answered 22% of questions from our build's reports, 43% from plain Luna's, at the same length, because our closing format does not ask what was found. Results: docs/harness-investigation/overnight-2026-12-23/bench-english.md.
@@ -32,7 +33,7 @@ Queue: 1 ready, 0 taken, 11 waiting, 5 done. So far: 5 items, 15 min, 1,806,872 
 
 ## Next
 
-1. cand-calls Candidate 2: fewer board commands per item
+1. cand-text Candidate 3: shorter instructions
 
 ## Waiting on you
 
@@ -40,7 +41,6 @@ Queue: 1 ready, 0 taken, 11 waiting, 5 done. So far: 5 items, 15 min, 1,806,872 
 
 ## Waiting on other items
 
-- cand-text Candidate 3: shorter instructions: waits on cand-calls
 - screen-lean Screen: is the lean candidate cheaper without being worse?: waits on cand-text
 - cand-check Candidate 4: one independent check before closing: waits on screen-lean
 - cand-receipt Candidate 5: a receipt for comparisons: waits on cand-check

@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 134
 id: cand-calls
 title: Candidate 2: fewer board commands per item
-status: queued
+status: done
 rank: 6
 waits_on: cand-repairs
 adopt_if: A queue of three needs at most 7 board calls in rehearsal, output bytes fall by at least 40%, and the full suite passes.
