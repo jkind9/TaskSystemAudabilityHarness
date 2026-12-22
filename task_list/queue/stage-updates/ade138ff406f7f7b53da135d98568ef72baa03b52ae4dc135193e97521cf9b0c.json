@@ -1,0 +1,1 @@
+{"name":"bench-audit","text":"Correction: the wrong-number fault was first planted outside the summary and was not flagged. Planted properly it is caught; 22 of 25 altered summary numbers are caught.","at":"2026-12-22T23:24:22.465Z","session":"8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a"}

@@ -2,7 +2,9 @@
 
 **Passed.** `tools/discern/audit.cjs` reads the saved records of a queue campaign and checks them against what the worker really did.
 
-**It catches planted faults.** On copies of one real session it flagged all four: a result file changed after closing, a check that never ran, a wrong number in a summary, and wrong work closed as measured. The untouched copy raised none of the first three. Eight tests cover the same faults. The first version blamed one item for a later item's edits. Reading the logs by hand found that, and it is fixed and tested.
+**It catches planted faults.** On copies of one real session it flagged all four: a result file changed after closing, a check that never ran, a wrong number in a summary, and wrong work closed as measured. The untouched copy raised none of the first three. Eight tests cover the same faults.
+
+**Correction, made straight after this item closed.** The first try at the wrong number changed a digit outside the summary, so nothing was flagged, and this page wrongly said it was. Planted in the summary itself, the wrong number is caught. Across all 25 traceable numbers in the saved summaries, changing each by about 7% was caught 22 times. The other three matched some other number in the file by chance, so this measure misses roughly one wrong number in eight. The first version blamed one item for a later item's edits. Reading the logs by hand found that, and it is fixed and tested.
 
 **It is steady.** Our build's false successes were 3 of 9 in both saved passes.
 

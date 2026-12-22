@@ -67,3 +67,10 @@ If a service limit stops a run, note it and go on to the next item that needs no
 ## History
 
 52 archived items. 31 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+
+## Stage updates
+
+### bench-audit
+
+Correction: the wrong-number fault was first planted outside the summary and was not flagged. Planted properly it is caught; 22 of 25 altered summary numbers are caught.
+
