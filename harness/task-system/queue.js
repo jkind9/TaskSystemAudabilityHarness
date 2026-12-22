@@ -32,7 +32,7 @@ const { spawnSync } = require("child_process");
 const { readText, section, replaceSection, frontOf, field, sessionId, ownerOf, openIn, openTasks, repoTop } = require("./lean-board.js");
 const pageStore = require("./session-page.js");
 const { stateFile, readHold, setHold, holdChangedBy, whileRunning } = require("./queue-hold.js");
-const { goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
+const { ownerWait, waitsOf, openQuestions, goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
 const { itemFiles, archiveClosed, archivePlans, archiveNote } = require("./queue-archive.js");
 const { requireRunner, STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
 
@@ -46,8 +46,6 @@ const codingCheck = id => "For a coding fix, run its first full check with task.
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
 const steerFile = taskRoot => path.join(queueDir(taskRoot), "STEERS");
-const waitsOf = text => (text.match(/(?:[^",]|"[^"]*")+/g) || []).map(s => s.trim()).filter(Boolean);
-const ownerWait = /^owner(?:\s*:\s*|\s+|$)/i;
 /** The board folder as named from the repository top (locate.js finds task_list/ or docs/tasks/). */
 const boardName = taskRoot => (/[\\/]docs[\\/]tasks$/.test(taskRoot) ? "docs/tasks" : "task_list");
 const local = iso => new Date(iso).toLocaleString("sv-SE").slice(0, 16);
@@ -66,7 +64,7 @@ function items(taskRoot) {
     const waits = waitsOf(field(text, "waits_on"));
     const deps = waits.filter(w => !ownerWait.test(w)).map(w => w.split(":").map(s => s.trim()));
     return {
-      id: field(text, "id") || path.basename(file, ".md"), path: file, text, title: field(text, "title"), hold, archived,
+      id: field(text, "id") || path.basename(file, ".md"), path: file, text, title: field(text, "title"), hold, archived, current: !archived || field(text, "plan") === "open",
       status: field(text, "status") || "queued", rank: Number(field(text, "rank")) || 0, task: field(text, "task"),
       verdict: field(text, "verdict"), adoptIf: field(text, "adopt_if"),
       model: field(text, "model"), lane: field(text, "lane"),
@@ -211,7 +209,7 @@ function add(a, { taskRoot }) {
   if (new Set(ids).size !== ids.length) die("Give one requirement for each prerequisite. Nothing was changed.");
   const odd = waits.filter(w => w && !ownerWait.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
   if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
-  const active = items(taskRoot).filter(i => !i.archived);
+  const active = items(taskRoot).filter(i => i.current);
   const rank = a.rank || String(active.length ? Math.max(...active.map(i => i.rank)) + 1 : 1);
   const { english, goal } = plain.opening(a, title);
   const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""),
@@ -288,7 +286,7 @@ function proposalNote(all) {
 
 function list({ taskRoot }) {
   const all = items(taskRoot);
-  const active = all.filter(i => !i.archived);
+  const active = all.filter(i => i.current);
   const hold = readHold(taskRoot);
   if (hold) say("Queue " + hold + ".");
   if (!active.length) return say("The queue is empty. See " + boardName(taskRoot) + "/SESSION.md.");
@@ -300,7 +298,7 @@ function list({ taskRoot }) {
 function counts(all) {
   const state = i => (i.status !== "queued" ? i.status : blocker(i, all) ? "waiting" : "ready");
   const kinds = ["ready", "taken", "waiting", "done", ...(all.some(i => i.status === "proposed") ? ["proposed"] : [])];
-  return "Queue: " + kinds.map(k => all.filter(i => !i.archived && state(i) === k).length + " " + k).join(", ") + ".";
+  return "Queue: " + kinds.map(k => all.filter(i => i.current && state(i) === k).length + " " + k).join(", ") + ".";
 }
 
 function next(a, { taskRoot }) {
@@ -379,7 +377,7 @@ function steer(a, { taskRoot }) {
 function brief(taskRoot, item, compact) {
   const rules = fs.existsSync(rulesFile(taskRoot)) ? readText(rulesFile(taskRoot)).trim() : "";
   const done = rows(taskRoot);
-  const archived = new Set(items(taskRoot).filter(i => i.archived).map(i => i.id.toLowerCase()));
+  const archived = new Set(items(taskRoot).filter(i => !i.current).map(i => i.id.toLowerCase()));
   const decisions = decisionLines(done.filter(r => !archived.has(r.item?.toLowerCase())));
   const change = latestChange(taskRoot), direction = itemDirections([item]).at(-1);
   const builds = item.after.map(id => done.filter(r => r.item.toLowerCase() === id.toLowerCase()).pop()).filter(Boolean)
@@ -422,7 +420,7 @@ function startup(taskRoot, session) {
     if (all.some(i => !i.archived) && finishedPlan(all, open)) {
       archiveFinishedPlan(taskRoot, all, open, optionalText(pageFile(taskRoot)));
     } else {
-      archiveClosed(taskRoot, all, new Set(open.map(t => t.id)));
+      archiveClosed(taskRoot, all, new Set(open.map(t => t.id)), true);
       if (fs.existsSync(goalFile(taskRoot))) pageStore.archiveNotes(taskRoot, new Set([session, ...open.map(t => ownerOf(t.text))]));
     }
     pageStore.refresh(taskRoot, inputs => refreshPage(taskRoot, inputs));
@@ -453,8 +451,8 @@ function savePlan(taskRoot, values) {
 
 function refreshPage(taskRoot, inputs) {
   const all = items(taskRoot);
-  const active = all.filter(i => !i.archived);
-  const archived = new Set(all.filter(i => i.archived).map(i => i.id.toLowerCase()));
+  const active = all.filter(i => i.current);
+  const archived = new Set(all.filter(i => !i.current).map(i => i.id.toLowerCase()));
   const stages = pageStore.notes(taskRoot);
   const hold = readHold(taskRoot);
   if (!all.length && !stages.length && !goalText(taskRoot) && !hold && !fs.existsSync(pageFile(taskRoot))) return null;
@@ -468,7 +466,7 @@ function refreshPage(taskRoot, inputs) {
   const goal = goalText(taskRoot);
   const rules = optionalText(rulesFile(taskRoot)).trim();
   const changes = [...new Set([...steerLines(taskRoot), ...itemDirections(active)].map(changeText).filter(Boolean))];
-  const ready = active.filter(i => !blocker(i, all));
+  const ready = active.filter(i => !blocker(i, all)), asked = openQuestions(done, steerLines(taskRoot)).map(q => q.item + " asks: " + q.question);
   const page = [
     "# Queue session", "", ...(goal ? [planBlock(goal), ""] : []),
     "## Queue status", "", counts(all) + spentSoFar(done, taskRoot),
@@ -479,7 +477,7 @@ function refreshPage(taskRoot, inputs) {
       + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
     "", "## Next", "", list(ready.map((i, n) => (n + 1) + ". " + i.id + " " + i.title + route.suffix(i)), "- nothing ready"),
     ...(all.some(i => i.status === "proposed") ? ["", "## Proposed, waiting for the queue session", "", all.filter(i => i.status === "proposed").map(i => "- " + i.id + " " + i.title).join("\n")] : []),
-    "", "## Waiting on you", "", list([...(hold ? ["- Queue " + hold + "."] : []), ...all.filter(i => i.status === "queued" && i.owner.length).map(i => "- " + i.id + " " + i.title + ": " + i.owner.join("; "))], "- nothing"),
+    "", "## Waiting on you", "", list([...(hold ? ["- Queue " + hold + "."] : []), ...all.filter(i => i.status === "queued" && i.owner.length).map(i => "- " + i.id + " " + i.title + ": " + i.owner.join("; ")), ...asked.map(q => "- " + q)], "- nothing"),
     "", "## Waiting on other items", "", list(all.filter(i => i.status === "queued" && !i.hold && !i.owner.length && blocker(i, all)).map(i => "- " + i.id + " " + i.title + ": " + blocker(i, all)), "- nothing"),
     ...(active.some(i => i.status === "skipped") ? ["", "## Skipped", "", active.filter(i => i.status === "skipped").map(i => "- " + i.id + " " + i.title + ": " + field(i.text, "skipped_because")).join("\n")] : []),
     ...(rules ? ["", "## Standing rules", "", rules.replace(/^#{1,4} /gm, "##$&")] : []),
@@ -491,7 +489,7 @@ function refreshPage(taskRoot, inputs) {
   const live = all.filter(i => i.status === "taken"), waiting = all.filter(i => i.status === "queued" && i.owner.length);
   const view = { Queue: counts(all), Target: short(section(goalText(taskRoot), "Session target")) || "not set", Running: live.map(i => i.id + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? " cancelled" : "")).join(", ") || "none",
     Lanes: describeLanes(taskRoot),
-    "Waiting on you": [hold, ...waiting.map(i => i.id + " " + i.owner.join(", "))].filter(Boolean).join("; ") || "nothing",
+    "Waiting on you": [hold, ...waiting.map(i => i.id + " " + i.owner.join(", ")), ...asked].filter(Boolean).join("; ") || "nothing",
     Next: ready.slice(0, 3).map(i => i.id + " " + i.title + route.suffix(i)).join(", ") || "nothing ready",
     "Latest result": done.length ? short(done[0].item + " " + done[0].verdict + " " + (done[0].summary || "")) : "none",
     "Latest stage": stages.length ? short(stages[0].name + " - " + stages[0].text) : "none" };
@@ -712,7 +710,8 @@ const USAGE = [
   '        task.js queue flow         (write queue-flow.html on the board)',
   '        task.js queue status [--full]',
   '        task.js queue goal --goal <project> --target <run> --done <success>',
-  '        task.js queue note <stage> [<update>] [--replace <old text>]',
+  '        task.js queue note <stage> [<update>] [--replace <old text> | --append]',
+  '        task.js queue return <id> "<why>"   (give back an item this session claimed)',
   '        task.js queue note <stage> --archive',
 ].join("\n");
 
@@ -743,9 +742,9 @@ function run(cmd, a, board) {
       if (!stage) die("Unknown stage: " + name);
       return say(stage.text);
     }
-    pageStore.note(board.taskRoot, name, text, a.replace, sessionId() || "unknown");
+    const lost = pageStore.note(board.taskRoot, name, text, a.replace, sessionId() || "unknown", a.append);
     writePage(board.taskRoot);
-    return say("Stage saved: " + name);
+    return say("Stage saved: " + name + (lost ? ". It replaced: " + lost.replace(/\s+/g, " ").slice(0, 200) + ". To keep both, use --append." : ""));
   }
   if (a._[0] === "add") return add(a, board);
   if (a._[0] === "skip") return skip(a, board);
@@ -782,6 +781,14 @@ function leave({ taskRoot }) {
     + (held.length ? " It still holds task " + held.map(t => t.id).join(", ") + ": finish it, or a later session adopts it once the owner says this one has ended." : ""));
 }
 
+/** queue return: a claimed item waits in the queue again, with its id and rank. */
+function giveBack(taskRoot, item, taskId, why) {
+  withLock(taskRoot, item.id, () => fs.writeFileSync(item.path, replaceSection(readText(item.path), "Returned", why)));
+  setFields(item, { status: "queued", task: "", session: "" });
+  release(taskRoot, item, taskId);
+  writePage(taskRoot);
+}
+
 /** adopt: the item a task holds moves to the adopting session. The lanes stay as they are: closing an
  *  ended session's records does not make this session run the queue (Study 6: 8 of 8 closes changed LANE). */
 function reassign(taskRoot, itemId, session) {
@@ -789,4 +796,4 @@ function reassign(taskRoot, itemId, session) {
   if (item) setFields(item, { session });
 }
 
-module.exports = { run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, reassign, checkVerdict, recordResult, boardChanges, stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };
+module.exports = { run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, giveBack, reassign, checkVerdict, recordResult, boardChanges, stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };

@@ -62,7 +62,8 @@ test('startup moves completed and skipped queue files out of the active folder a
   assert.ok(read(root, 'queue/KEY.md'));
   assert.ok(read(root, 'queue/archive/OLD.md'));
   assert.match(read(root, 'results.jsonl'), /Obsolete handoff note/);
-  assert.doesNotMatch(read(root, 'SESSION.md'), /Obsolete handoff note|Complete this result/);
+  assert.doesNotMatch(read(root, 'SESSION.md'), /Obsolete handoff note/);
+  assert.match(read(root, 'SESSION.md'), /91 done/);
   assert.match(cli(root, 'fresh', 'next', 'KEY', '--brief'), /Results this item builds on:\r?\n- OLD measured:/);
 });
 

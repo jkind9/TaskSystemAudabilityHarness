@@ -132,19 +132,20 @@ function notes(root) {
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => json(path.join(dir, f))).filter(Boolean)
     .sort((a, b) => b.at.localeCompare(a.at) || a.name.localeCompare(b.name)) : [];
 }
-function note(root, name, value, oldText, session) {
-  if (!name?.trim() || /[\r\n]/.test(name) || !value?.trim()) throw new Error('Use queue note "<stage>" "<update>" [--replace "<old text>"].');
+/** Saves a stage and returns the text it replaced, or "". */
+function note(root, name, value, oldText, session, append) {
+  if (!name?.trim() || /[\r\n]/.test(name) || !value?.trim()) throw new Error('Use queue note "<stage>" "<update>" [--replace "<old text>" | --append].');
   const file = stageFile(root, name);
   return withBoardLock(root, "stage-" + digest(name), () => {
     const before = json(file);
-    let text = value;
+    let text = append && before ? before.text + "\n" + value : value;
     if (oldText !== undefined) {
       const start = before?.text.indexOf(oldText) ?? -1;
       if (!oldText || start < 0 || before.text.indexOf(oldText, start + 1) >= 0) throw new Error("The old text must match exactly once in this stage. No update was written.");
       text = before.text.slice(0, start) + value + before.text.slice(start + oldText.length);
     }
     if (before?.text !== text) save(file, { name, text, at: before?.at || new Date().toISOString(), session });
-    return file;
+    return before && oldText === undefined && !append && before.text !== text ? before.text : "";
   });
 }
 function archiveStage(root, name, liveSessions) {

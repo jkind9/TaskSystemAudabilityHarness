@@ -20,6 +20,7 @@
  * CI checkout tests the code it holds.
  */
 const { execFileSync, spawnSync } = require("child_process");
+delete process.env.ECC_TASK_FLOW;  // The session running this suite may use the lean flow, whose refusals read differently.
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");

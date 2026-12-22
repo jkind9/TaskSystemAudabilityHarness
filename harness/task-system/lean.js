@@ -35,8 +35,8 @@ const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
 const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
-  queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
-const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
+  queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane", "--append"] };
+const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive", "--append"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -280,11 +280,36 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   if (result) {
     const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);
     if (board.mine.length) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
+    const hidden = gitIgnored(root, [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]);
+    if (hidden.length) say("Git ignores " + hidden.map(rel).join(", ") + ". To save a file that others must check, commit it with git add -f.");
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
   say(checkedBody.slice(1).join("\n"));
   return Boolean(itemId);
+}
+
+function gitIgnored(root, files) {
+  const r = require("node:child_process").spawnSync("git", ["-c", "core.quotePath=false", "check-ignore", "--", ...new Set(files.map(f => path.relative(root, f)))], { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true });
+  return r.status === 0 ? r.stdout.split(/\r?\n/).filter(Boolean).map(f => path.resolve(root, f)) : [];
+}
+
+/** queue return <id> "<why>": this session gives back an item it claimed. Its record closes as returned. */
+function returnItem(a, { root, taskRoot }) {
+  const [, id, ...words] = a._, why = words.join(" ").trim();
+  if (!id || !why) die('usage:  task.js queue return <id> "<why>"');
+  const t = openIn(taskRoot, sessionId()).find(o => field(o.text, "item").toLowerCase() === id.toLowerCase());
+  if (!t) die("This session holds no open claim on " + id + ". Nothing was changed.");
+  const cancelled = queue.cancelNote(taskRoot, t.text);
+  if (cancelled) die(cancelled);
+  const item = queue.items(taskRoot).find(i => i.id.toLowerCase() === id.toLowerCase()), dest = path.join(taskRoot, "done", t.file);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, replaceSection(t.text, "Left over", "Returned to the queue: " + why).replace(/^status:.*$/m, "status: returned"));
+  queue.giveBack(taskRoot, item, t.id, why);
+  fs.unlinkSync(t.path);
+  baseline.drop(root, t.id);
+  journal(taskRoot, "return " + t.id + " item " + item.id);
+  say(item.id + " is back in the queue at rank " + item.rank + ". Its files were left as they are.");
 }
 
 // Minutes from begin to now and the Claude tokens used in that time (usage.js), measured here so
@@ -413,6 +438,7 @@ function run(cmd, argv, board) {
   }
 }
 function command(cmd, a, board) {
+  if (cmd === "queue" && a._[0] === "return") return returnItem(a, board);
   if (cmd === "next" || cmd === "queue") return queue.run(cmd, a, board);
   if (cmd === "files") return filesAdd(a, board);
   const queued = { adopt, begin, finish }[cmd](a, board);

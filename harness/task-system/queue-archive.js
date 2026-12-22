@@ -28,11 +28,15 @@ function move(file, dest) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.renameSync(file, dest);
 }
-function archiveClosed(root, all, openIds) {
+/** Moves closed items out of the active folder. While their plan runs they keep the mark that lists them on the page. */
+function archiveClosed(root, all, openIds, planOpen = false) {
   for (const item of all) {
+    if (!planOpen && item.archived && item.current) fs.writeFileSync(item.path, item.text.replace(/^plan: open\n/m, ""));
     if (item.archived || !["done", "skipped"].includes(item.status) || openIds.has(item.task)) continue;
     const dest = path.join(archivedItems(root), path.basename(item.path));
-    if (!fs.existsSync(dest)) move(item.path, dest);
+    if (fs.existsSync(dest)) continue;
+    if (planOpen) fs.writeFileSync(item.path, item.text.replace(/^---\n/, "---\nplan: open\n"));
+    move(item.path, dest);
   }
 }
 

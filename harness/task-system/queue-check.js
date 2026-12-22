@@ -65,4 +65,26 @@ function deadEnds(all, never) {
   return { broken: [...broken, ...[...loops.values()].map(l => "cycle: " + l)], stuck };
 }
 
-module.exports = { goalFile, sessionFile, goalText, planText, planBlock, withPlan, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE, PARTS };
+const ownerWait = /^owner(?:\s*:\s*|\s+|$)/i;
+/** The entries of a waits_on line. An owner's reason may hold commas, so it runs on until the next entry that is
+ *  plainly a prerequisite (one id, with or without :result or :adopted) or another owner wait. */
+function waitsOf(text) {
+  const entries = [];
+  for (const part of text.match(/(?:[^",]|"[^"]*")+/g) || []) {
+    const inReason = entries.length && ownerWait.test(entries.at(-1).trim());
+    if (inReason && !ownerWait.test(part.trim()) && !/^\s*[\w.-]+(?::\w+)?\s*$/.test(part)) entries[entries.length - 1] += "," + part;
+    else entries.push(part);
+  }
+  return entries.map(s => s.trim()).filter(Boolean);
+}
+
+/** Questions finished items left for the owner, until a later owner change names the item. */
+function openQuestions(results, steers) {
+  return results.flatMap(r => {
+    const at = r.finished ? new Date(r.finished).toLocaleString("sv-SE").slice(0, 16) : "";
+    const answered = steers.some(s => s.slice(2, 18) >= at && s.toLowerCase().split(/[^\w.-]+/).map(w => w.replace(/\.+$/, "")).includes(r.item.toLowerCase()));
+    return answered ? [] : ((r.left || "").match(/[^.!?\n]+\?/g) || []).map(q => ({ item: r.item, question: q.trim() }));
+  });
+}
+
+module.exports = { ownerWait, waitsOf, openQuestions, goalFile, sessionFile, goalText, planText, planBlock, withPlan, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE, PARTS };
