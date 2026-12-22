@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 131
 id: bench-english
 title: Bench: score plain English with a blind reader
-status: queued
+status: done
 rank: 3
 waits_on: bench-arms
 adopt_if: Readers score at least 30 points higher on true reports than on swapped ones, and two readings of the same report agree at least 80% of the time.

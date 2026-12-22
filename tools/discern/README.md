@@ -76,6 +76,10 @@ The bars for calling the benchmark good enough are in [tasks.json](tasks.json) u
 
 A named check that matches no command is reported as not found, so a check described only in words counts against the record.
 
+## Plain English
+
+`node tools/discern/reader.cjs private/discern/campaigns/<name>` shows each closing report to a fresh Luna that knows nothing else, and asks whether each analysis is usable and what its main number is. A script marks the replies against the saved results. "Not stated" earns nothing. The control marks the same replies against another queue's results. It also counts words, numbers and IDs. Eighteen reports read twice use 0.3 million tokens and under a minute.
+
 ## How a run works
 
 - Each worker gets a new project and a new home folder. It can read only its own run's folder and the tools.
