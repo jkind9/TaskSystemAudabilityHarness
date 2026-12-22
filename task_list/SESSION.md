@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 2 ready, 0 taken, 12 waiting, 3 done. So far: 3 items, 5 min, 565,287 priced tokens.
+Queue: 1 ready, 0 taken, 12 waiting, 4 done. So far: 4 items, 11 min, 1,070,472 priced tokens.
 
 ## Now
 
@@ -24,14 +24,14 @@ Queue: 2 ready, 0 taken, 12 waiting, 3 done. So far: 3 items, 5 min, 565,287 pri
 
 ## Done, newest first
 
+- **bench-coding Bench: add public coding tasks to the same runner**: adopted (2026-12-22 23:32, task 132, 6 min, 505,185 priced tokens). The runner can now give workers two coding changes in order and grade them with the unchanged public grader. A saved submission got its earlier grade exactly. Results: docs/harness-investigation/overnight-2026-12-23/bench-coding.md.
 - **bench-english Bench: score plain English with a blind reader**: adopted (2026-12-22 23:26, task 131, 2 min, 202,924 priced tokens). A blind reader can now score closing reports. Readers answered 22% of questions from our build's reports, 43% from plain Luna's, at the same length, because our closing format does not ask what was found. Results: docs/harness-investigation/overnight-2026-12-23/bench-english.md.
 - **bench-audit Bench: score auditability from saved runs**: adopted (2026-12-22 23:23, task 130, 2 min, 219,446 priced tokens). A script now scores auditability from saved runs and catches all four planted faults. On the saved runs, our build closed 6 of 18 items as good although they scored below 2, and none of its 18 records names a check beyond valid JSON. Results: docs/harness-investigation/overnight-2026-12-23/bench-audit.md.
 - **bench-arms Bench: compare three set-ups in one long run, under a token cap**: adopted (2026-12-22 23:22, task 129, 1 min, 142,917 priced tokens). One long run can now compare plain Luna, fixed dev and the candidate side by side, and a token cap stops it cleanly. Saved reports give the same numbers. Results: docs/harness-investigation/overnight-2026-12-23/bench-arms.md.
 
 ## Next
 
-1. bench-coding Bench: add public coding tasks to the same runner
-2. cand-repairs Candidate 1: fix the known faults
+1. cand-repairs Candidate 1: fix the known faults
 
 ## Waiting on you
 
@@ -47,7 +47,7 @@ Queue: 2 ready, 0 taken, 12 waiting, 3 done. So far: 3 items, 5 min, 565,287 pri
 - cand-english Candidate 6: closing reports a reader can use: waits on cand-receipt
 - cand-structure Candidate 7: simpler structure: waits on cand-english
 - screen-full Screen: do the new checks earn their tokens?: waits on cand-structure
-- screen-coding Screen: code quality on public coding tasks: waits on screen-full, bench-coding
+- screen-coding Screen: code quality on public coding tasks: waits on screen-full
 - final-long Final: candidate against fixed dev and no harness: waits on screen-coding
 - final-claude Final: the candidate also works on Claude: waits on final-long
 - morning-report Report: what improved, what did not, and what to decide: waits on final-claude

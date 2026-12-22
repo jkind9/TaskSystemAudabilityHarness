@@ -80,6 +80,20 @@ A named check that matches no command is reported as not found, so a check descr
 
 `node tools/discern/reader.cjs private/discern/campaigns/<name>` shows each closing report to a fresh Luna that knows nothing else, and asks whether each analysis is usable and what its main number is. A script marks the replies against the saved results. "Not stated" earns nothing. The control marks the same replies against another queue's results. It also counts words, numbers and IDs. Eighteen reports read twice use 0.3 million tokens and under a minute.
 
+## Coding
+
+[SlopCodeBench](https://github.com/SprocketLab/slop-code-bench) is a public benchmark where one program is changed in steps. We use the first two steps of four problems, as two items in one session, with its prompts and grader unchanged. Codex only.
+
+```sh
+node tools/discern/coding.cjs check <build>                                    # no model: does every problem lay out?
+node tools/discern/coding.cjs run --name <name> --arms stock,<old>,<new>
+node tools/discern/coding.cjs grade <name>                                     # needs Docker running; stop it again afterwards
+```
+
+The report gives official checks passed, and how many of the first change's checks still pass after the second. It also gives tangled code, repeated lines, size and tokens for the program itself, without its tests.
+
+To set up the grader, clone the runner and [its problems](https://github.com/gabeorlanski/scb-problems) into `~/scbench/runner` and `~/scbench/catalog` in WSL, at the commits in [coding_grade.py](coding_grade.py). Run `uv sync` in the runner. Then write the prompts with `coding_grade.py render <WSL path of private/discern/coding/inputs>`. The Docker image was built for the November study and is checked by its ID.
+
 ## How a run works
 
 - Each worker gets a new project and a new home folder. It can read only its own run's folder and the tools.

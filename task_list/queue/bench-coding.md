@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 132
 id: bench-coding
 title: Bench: add public coding tasks to the same runner
-status: queued
+status: done
 rank: 4
 waits_on: bench-arms
 adopt_if: The saved submission gets its recorded score, the empty one passes no more than the checks already known to accept an empty submission, and a rehearsal loads all eight checkpoints.

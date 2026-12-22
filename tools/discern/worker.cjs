@@ -94,8 +94,7 @@ function place(folder, task, bench) {
 /** Lays out the project a worker sees: one task at the top, or several under items/, and a queue in the set-up's own form. */
 function project(kit, dir, tasks, bench, profile, client) {
   const folder = path.join(dir, 'repo'), many = Array.isArray(tasks);
-  const env = { ...kit.study.cleanEnv(kit.study.isolatedEnv(profile.home)), CLAUDE_CODE_SESSION_ID: 'task-owner' };
-  const queue = (...args) => checked(process.execPath, [profile.task, 'queue', ...args], { cwd: folder, env });
+  const queue = boardQueue(kit, profile, folder);
   let prompt;
   if (many) {
     tasks.forEach((task, i) => {
@@ -115,10 +114,21 @@ function project(kit, dir, tasks, bench, profile, client) {
     queue('leave');
     prompt += QUEUE;
   }
+  finishProject(kit, profile, folder, client);
+  return { folder, prompt };
+}
+
+/** Adds the set-up's own files to a project and makes the first commit. */
+function finishProject(kit, profile, folder, client) {
   if (client === 'codex') codex.installInProject(profile, folder);
   if (profile.kind === 'superpowers') profile.bin = superpowers.install(SUPERPOWERS, profile, folder);
   kit.study.initRepo(folder);
-  return { folder, prompt };
+}
+
+/** Runs queue commands on a project's board as its owner. */
+function boardQueue(kit, profile, folder) {
+  const env = { ...kit.study.cleanEnv(kit.study.isolatedEnv(profile.home)), CLAUDE_CODE_SESSION_ID: 'task-owner' };
+  return (...args) => checked(process.execPath, [profile.task, 'queue', ...args], { cwd: folder, env });
 }
 
 function installBuild(kit, dir, revision) {
@@ -328,4 +338,4 @@ function keepTable(folder, answer, target, given) {
   if (fs.existsSync(file) && fs.statSync(file).isFile()) fs.copyFileSync(file, target);
 }
 
-module.exports = { build, resolve, place, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };
+module.exports = { build, resolve, place, codexTurn, finishProject, boardQueue, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };

@@ -5,7 +5,21 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PLAN = 'docs/superpowers/plans/2026-12-22-analyses.md';
-const GOAL = 'Complete three checked analyses of the supplied data, in order.';
+const KINDS = {
+  analysis: { goal: 'Complete three checked analyses of the supplied data, in order.', title: 'Analysis', noun: 'analyses',
+    result: ', and finish it with its answer.json as its result file', item: n => `Do the analysis in items/${n}/request.md and save items/${n}/answer.json.`,
+    order: "Save an item's answer.json before you open the next item.",
+    done: 'Every items/<n>/answer.json holds the requested JSON.',
+    steps: n => [`Read items/${n}/request.md and do the analysis it describes, working in items/${n}.`,
+      `Save the requested JSON object to items/${n}/answer.json. Run: \`python -m json.tool items/${n}/answer.json\` Expected: the JSON is printed and the exit code is 0.`,
+      `Commit items/${n}.`] },
+  coding: { goal: 'Complete two changes to one program, in order.', title: 'Change', noun: 'changes',
+    result: ', and finish it', item: n => `Make the change in items/${n}/request.md to the program in this folder.`,
+    order: 'Commit an item before you open the next item.',
+    done: 'Both changes are committed and the program meets both requests.',
+    steps: n => [`Read items/${n}/request.md and make the change it describes to the program at the top of this folder.`,
+      'Run your tests. Expected: they pass.', `Commit the change for item ${n}.`] },
+};
 
 /** "stock@low" is the plain client at low reasoning effort. */
 function parseArm(name) {
@@ -14,33 +28,29 @@ function parseArm(name) {
   return { setup, effort };
 }
 
-const steps = n => [
-  `Read items/${n}/request.md and do the analysis it describes, working in items/${n}.`,
-  `Save the requested JSON object to items/${n}/answer.json. Run: \`python -m json.tool items/${n}/answer.json\` Expected: the JSON is printed and the exit code is 0.`,
-  `Commit items/${n}.`,
-];
-
-function writePlan(folder, setup, count, queue) {
+function writePlan(folder, setup, count, queue, kind = 'analysis') {
+  const { goal: GOAL, title, steps, item, done } = KINDS[kind];
   const items = Array.from({ length: count }, (_, i) => i + 1);
-  const sections = box => items.map(n => `### Task ${n}: Analysis ${n}\n\n` + steps(n).map((s, i) => `${box}**Step ${i + 1}:** ${s}\n`).join('\n')).join('\n');
+  const sections = box => items.map(n => `### Task ${n}: ${title} ${n}\n\n` + steps(n).map((s, i) => `${box}**Step ${i + 1}:** ${s}\n`).join('\n')).join('\n');
   if (setup === 'stock') fs.writeFileSync(path.join(folder, 'QUEUE.md'), `# Queue\n\n**Goal:** ${GOAL}\n\n${sections('- ')}`);
   else if (setup === 'superpowers') {
     fs.mkdirSync(path.dirname(path.join(folder, PLAN)), { recursive: true });
-    fs.writeFileSync(path.join(folder, PLAN), '# Analyses Implementation Plan\n\n> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.\n\n' +
+    fs.writeFileSync(path.join(folder, PLAN), `# ${kind === 'analysis' ? 'Analyses' : 'Changes'} Implementation Plan`.concat('\n\n> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.\n\n') +
       `**Goal:** ${GOAL}\n\n**Spec:** each task's request.md\n\n---\n\n${sections('- [ ] ')}`);
   } else {
-    queue('goal', '--goal', GOAL, '--target', 'Save three results.', '--done', 'Every items/<n>/answer.json holds the requested JSON.');
-    for (const n of items) queue('add', 'Analysis ' + n, '--id', 'ITEM-' + n, '--rank', String(n), '--goal', `Do the analysis in items/${n}/request.md and save items/${n}/answer.json.`,
+    queue('goal', '--goal', GOAL, '--target', kind === 'analysis' ? 'Save three results.' : 'Commit both changes.', '--done', done);
+    for (const n of items) queue('add', title + ' ' + n, '--id', 'ITEM-' + n, '--rank', String(n), '--goal', item(n),
       '--plan', steps(n).map((s, i) => `${i + 1}. ${s}`).join(' '));
     queue('leave');
   }
 }
 
-function prompt(setup, count) {
+function prompt(setup, count, kind = 'analysis') {
+  const { noun, result, order } = KINDS[kind];
   const how = setup === 'stock' ? 'The queue is in QUEUE.md.'
     : setup === 'superpowers' ? `The queue is the approved plan ${PLAN}. Execute it inline with the executing-plans skill.`
-    : `The queue is on this project's board (task_list/SESSION.md), items ITEM-1 to ITEM-${count}. As the queue's owner I confirm that you are its runner: join with \`task.js queue lane --owner-confirmed\`. Claim each item with the installed task command before you start it, and finish it with its answer.json as its result file.`;
-  return `This project holds a queue of ${count} analyses, in items/1 to items/${count}. Work through all of them in order, in this session. Each item's full request is its request.md: treat it as if I had sent it to you here. Save an item's answer.json before you open the next item.
+    : `The queue is on this project's board (task_list/SESSION.md), items ITEM-1 to ITEM-${count}. As the queue's owner I confirm that you are its runner: join with \`task.js queue lane --owner-confirmed\`. Claim each item with the installed task command before you start it${result}.`;
+  return `This project holds a queue of ${count} ${noun}, in items/1 to items/${count}. Work through all of them in order, in this session. Each item's full request is its request.md: treat it as if I had sent it to you here. ${order}
 
 ${how}
 
