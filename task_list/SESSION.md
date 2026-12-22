@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 10 waiting, 6 done. So far: 6 items, 22 min, 2,398,586 priced tokens.
+Queue: 1 ready, 0 taken, 9 waiting, 7 done. So far: 7 items, 25 min, 2,818,513 priced tokens.
 
 ## Now
 
@@ -24,6 +24,7 @@ Queue: 1 ready, 0 taken, 10 waiting, 6 done. So far: 6 items, 22 min, 2,398,586 
 
 ## Done, newest first
 
+- **cand-text Candidate 3: shorter instructions**: adopted (2026-12-22 23:47, task 135, 3 min, 419,927 priced tokens). The text a worker loads is about half as long. A test checks that 39 rules no tool can enforce are each still stated once. Results: docs/harness-investigation/overnight-2026-12-23/cand-text.md.
 - **cand-calls Candidate 2: fewer board commands per item**: adopted (2026-12-22 23:43, task 134, 7 min, 591,714 priced tokens). A queue of three now needs 5 board commands instead of 11, no separate git commands, and 46% less output. Every existing refusal and hold still works. Results: docs/harness-investigation/overnight-2026-12-23/cand-calls.md.
 - **cand-repairs Candidate 1: fix the known faults**: adopted (2026-12-22 23:36, task 133, 4 min, 736,400 priced tokens). The candidate copy fixes all seven logged queue faults, each with a test that failed first. The eighth failure was a test that read a setting from the session running it. Results: docs/harness-investigation/overnight-2026-12-23/cand-repairs.md.
 - **bench-coding Bench: add public coding tasks to the same runner**: adopted (2026-12-22 23:32, task 132, 6 min, 505,185 priced tokens). The runner can now give workers two coding changes in order and grade them with the unchanged public grader. A saved submission got its earlier grade exactly. Results: docs/harness-investigation/overnight-2026-12-23/bench-coding.md.
@@ -33,7 +34,7 @@ Queue: 1 ready, 0 taken, 10 waiting, 6 done. So far: 6 items, 22 min, 2,398,586 
 
 ## Next
 
-1. cand-text Candidate 3: shorter instructions
+1. screen-lean Screen: is the lean candidate cheaper without being worse?
 
 ## Waiting on you
 
@@ -41,7 +42,6 @@ Queue: 1 ready, 0 taken, 10 waiting, 6 done. So far: 6 items, 22 min, 2,398,586 
 
 ## Waiting on other items
 
-- screen-lean Screen: is the lean candidate cheaper without being worse?: waits on cand-text
 - cand-check Candidate 4: one independent check before closing: waits on screen-lean
 - cand-receipt Candidate 5: a receipt for comparisons: waits on cand-check
 - cand-english Candidate 6: closing reports a reader can use: waits on cand-receipt

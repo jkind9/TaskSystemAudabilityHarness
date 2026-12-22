@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 135
 id: cand-text
 title: Candidate 3: shorter instructions
-status: queued
+status: done
 rank: 7
 waits_on: cand-calls
 adopt_if: Always-loaded text and the queue skill each shrink by at least 30% in bytes, no needed rule is lost, and the full suite passes.
