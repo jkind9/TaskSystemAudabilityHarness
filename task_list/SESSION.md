@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 12 waiting, 4 done. So far: 4 items, 11 min, 1,070,472 priced tokens.
+Queue: 1 ready, 0 taken, 11 waiting, 5 done. So far: 5 items, 15 min, 1,806,872 priced tokens.
 
 ## Now
 
@@ -24,6 +24,7 @@ Queue: 1 ready, 0 taken, 12 waiting, 4 done. So far: 4 items, 11 min, 1,070,472 
 
 ## Done, newest first
 
+- **cand-repairs Candidate 1: fix the known faults**: adopted (2026-12-22 23:36, task 133, 4 min, 736,400 priced tokens). The candidate copy fixes all seven logged queue faults, each with a test that failed first. The eighth failure was a test that read a setting from the session running it. Results: docs/harness-investigation/overnight-2026-12-23/cand-repairs.md.
 - **bench-coding Bench: add public coding tasks to the same runner**: adopted (2026-12-22 23:32, task 132, 6 min, 505,185 priced tokens). The runner can now give workers two coding changes in order and grade them with the unchanged public grader. A saved submission got its earlier grade exactly. Results: docs/harness-investigation/overnight-2026-12-23/bench-coding.md.
 - **bench-english Bench: score plain English with a blind reader**: adopted (2026-12-22 23:26, task 131, 2 min, 202,924 priced tokens). A blind reader can now score closing reports. Readers answered 22% of questions from our build's reports, 43% from plain Luna's, at the same length, because our closing format does not ask what was found. Results: docs/harness-investigation/overnight-2026-12-23/bench-english.md.
 - **bench-audit Bench: score auditability from saved runs**: adopted (2026-12-22 23:23, task 130, 2 min, 219,446 priced tokens). A script now scores auditability from saved runs and catches all four planted faults. On the saved runs, our build closed 6 of 18 items as good although they scored below 2, and none of its 18 records names a check beyond valid JSON. Results: docs/harness-investigation/overnight-2026-12-23/bench-audit.md.
@@ -31,7 +32,7 @@ Queue: 1 ready, 0 taken, 12 waiting, 4 done. So far: 4 items, 11 min, 1,070,472 
 
 ## Next
 
-1. cand-repairs Candidate 1: fix the known faults
+1. cand-calls Candidate 2: fewer board commands per item
 
 ## Waiting on you
 
@@ -39,7 +40,6 @@ Queue: 1 ready, 0 taken, 12 waiting, 4 done. So far: 4 items, 11 min, 1,070,472 
 
 ## Waiting on other items
 
-- cand-calls Candidate 2: fewer board commands per item: waits on cand-repairs
 - cand-text Candidate 3: shorter instructions: waits on cand-calls
 - screen-lean Screen: is the lean candidate cheaper without being worse?: waits on cand-text
 - cand-check Candidate 4: one independent check before closing: waits on screen-lean

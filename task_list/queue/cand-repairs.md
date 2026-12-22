@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 133
 id: cand-repairs
 title: Candidate 1: fix the known faults
-status: queued
+status: done
 rank: 5
 waits_on: bench-arms
 adopt_if: All eight tests fail before and pass after, and the full suite passes.
