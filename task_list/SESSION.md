@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 4 ready, 0 taken, 12 waiting, 1 done. So far: 1 item, 1 min, 142,917 priced tokens.
+Queue: 3 ready, 0 taken, 12 waiting, 2 done. So far: 2 items, 3 min, 362,363 priced tokens.
 
 ## Now
 
@@ -24,14 +24,14 @@ Queue: 4 ready, 0 taken, 12 waiting, 1 done. So far: 1 item, 1 min, 142,917 pric
 
 ## Done, newest first
 
+- **bench-audit Bench: score auditability from saved runs**: adopted (2026-12-22 23:23, task 130, 2 min, 219,446 priced tokens). A script now scores auditability from saved runs and catches all four planted faults. On the saved runs, our build closed 6 of 18 items as good although they scored below 2, and none of its 18 records names a check beyond valid JSON. Results: docs/harness-investigation/overnight-2026-12-23/bench-audit.md.
 - **bench-arms Bench: compare three set-ups in one long run, under a token cap**: adopted (2026-12-22 23:22, task 129, 1 min, 142,917 priced tokens). One long run can now compare plain Luna, fixed dev and the candidate side by side, and a token cap stops it cleanly. Saved reports give the same numbers. Results: docs/harness-investigation/overnight-2026-12-23/bench-arms.md.
 
 ## Next
 
-1. bench-audit Bench: score auditability from saved runs
-2. bench-english Bench: score plain English with a blind reader
-3. bench-coding Bench: add public coding tasks to the same runner
-4. cand-repairs Candidate 1: fix the known faults
+1. bench-english Bench: score plain English with a blind reader
+2. bench-coding Bench: add public coding tasks to the same runner
+3. cand-repairs Candidate 1: fix the known faults
 
 ## Waiting on you
 

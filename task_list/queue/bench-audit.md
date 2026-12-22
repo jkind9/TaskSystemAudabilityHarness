@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 130
 id: bench-audit
 title: Bench: score auditability from saved runs
-status: queued
+status: done
 rank: 2
 waits_on: bench-arms
 adopt_if: Every planted fault is flagged, untouched copies raise no hash or invented-check flag that a hand check does not confirm, and the two saved passes give false-success rates within 20 points of each other.

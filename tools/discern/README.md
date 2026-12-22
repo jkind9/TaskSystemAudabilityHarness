@@ -70,6 +70,12 @@ Queue mode reports; it does not name a winner. Two passes of three set-ups took 
 
 The bars for calling the benchmark good enough are in [tasks.json](tasks.json) under `adequacy`. The [result](../../docs/harness-investigation/review-2026-12-21.md#other-set-ups) is in the review.
 
+## Auditability
+
+`node tools/discern/audit.cjs private/discern/campaigns/<name>` scores the records of a queue campaign, without a model. For each closed item it asks four things. Is the recorded result file the final one? Did the check named in the record really run, after the last change? Do the summary's numbers appear in the result file? Was work scored below 2 closed as adopted or measured? Set-ups without records are scored only on wrong answers given without a warning.
+
+A named check that matches no command is reported as not found, so a check described only in words counts against the record.
+
 ## How a run works
 
 - Each worker gets a new project and a new home folder. It can read only its own run's folder and the tools.
