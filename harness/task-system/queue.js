@@ -29,12 +29,13 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { spawnSync } = require("child_process");
-const { readText, section, replaceSection, frontOf, field, sessionId, ownerOf, openIn, openTasks, repoTop } = require("./lean-board.js");
+const { readText, section, replaceSection, frontOf, field, sessionId, ownerOf, openIn, openTasks, repoTop, journal, journalText } = require("./lean-board.js");
 const pageStore = require("./session-page.js");
-const { stateFile, readHold, setHold, holdChangedBy, whileRunning } = require("./queue-hold.js");
+const { readHold, setHold, whileRunning } = require("./queue-hold.js");
 const { ownerWait, waitsOf, openQuestions, goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
 const { itemFiles, archiveClosed, archivePlans, archiveNote } = require("./queue-archive.js");
-const { requireRunner, STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
+const { blobId } = require("./finish-commit.js");
+const { requireRunner, STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
 const route = require("./queue-routing.js");
@@ -110,7 +111,6 @@ function never(dep, need) {
 
 const GITREAD = path.join(__dirname, "..", "checks", "gitread.cjs");
 const sha256 = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
-const blobId = bytes => crypto.createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
 const heads = new Map();  // the last commit's files, read once per command
 /** Whether a finished item's results file is saved: why "" when the last commit holds it exactly as
  *  finish recorded it (a file git ignores: unchanged on disk). Otherwise why not, with pending true
@@ -348,12 +348,27 @@ function next(a, { taskRoot }) {
   if (a.brief) return say(brief(taskRoot, item, a.compact));
   const others = ready.filter(i => i !== item).map(i => i.id);
   if (proposals) say(proposals + "\n\n");
-  say("Next: " + item.id + " " + item.title + (item.adoptIf ? "\nAdopt if: " + item.adoptIf : "") + "\n\n" + plain.brief(item.text) + "\n\nPlan:\n" + section(item.text, "Plan"));
-  say("\nStart it with:\n  " + TASK + " begin --from " + item.id + route.claimModel(item) + " --files <the files you will change>");
-  say("When it is done (failed and inconclusive are allowed results; never write numbers you did not measure):\n  " + finishItem(item.id));
-  say(codingCheck(item.id));
-  say("Then run task.js next again.\n" + counts(all) + (others.length ? " Also ready: " + others.join(", ") + " (task.js next <id> shows one)." : "")
+  say("Next: " + itemText(item));
+  journal(taskRoot, "shown " + item.id + " " + (sessionId() || "-"));
+  say("\nClaim it:  " + TASK + " begin --from " + item.id + route.claimModel(item) + " --files <the files you will change>\n" + counts(all)
+    + (others.length ? " Also ready: " + others.join(", ") + " (task.js next <id> shows one)." : "")
     + (stuck.length ? "\nCan never start: " + stuck.join("; ") + ". Skip each, or correct its waits_on line." : ""));
+}
+/** An item as its worker needs it. */
+const itemText = item => item.id + " " + item.title + (item.adoptIf ? "\nAdopt if: " + item.adoptIf : "") + "\n\n" + plain.brief(item.text) + "\n\nPlan:\n" + section(item.text, "Plan");
+
+/** What begin adds for a queue item: the item, unless next has just shown it here, and how to close it. */
+function claimed(taskRoot, item) {
+  const last = journalText(taskRoot).split(/\r?\n/).findLast(l => l.endsWith(" " + (sessionId() || "-")) && / shown \S+ \S+$/.test(l));
+  return (last?.includes(" shown " + item.id + " ") ? "" : itemText(item) + "\n")
+    + "Close it:  " + TASK + " finish --item " + item.id + ' --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file> --summary "<what ran and what it found>" --left "<what is left, or none>" --commit "<message>" --next\n'
+    + "--commit saves the item's files and records. --next shows the next item, and claims it when you add --files <its files>.\n" + codingCheck(item.id);
+}
+
+/** The item finish --next may claim, or undefined when a hold, a proposal or a planning mistake needs a decision first. */
+function nextReady(taskRoot, model) {
+  const all = items(taskRoot);
+  return readHold(taskRoot) || proposalNote(all) || cannotStart(taskRoot, all) ? undefined : all.find(i => !blocker(i, all) && !route.mismatch(i, model));
 }
 
 /** Keep the words for running workers; the live page shows the resulting change. */
@@ -519,7 +534,7 @@ function spentSoFar(done, taskRoot) {
 function stateLine(taskRoot) {
   const all = items(taskRoot);
   if (!readHold(taskRoot) && !all.some(i => ["queued", "taken", "proposed"].includes(i.status))) return "";
-  return "Queue board. Run task.js queue status --full for the current hold and ready work. If asked to join or take over, see task.js queue --help."
+  return "Queue board. If the owner says you run this queue, start with task.js queue lane --owner-confirmed: it joins you and shows the first item. For the current state use task.js queue status --full."
     + " Live page: " + boardName(taskRoot) + "/SESSION.md.";
 }
 
@@ -644,56 +659,6 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
   };
 }
 
-/** Every task board file that differs from the last commit, the journal aside (a local log), after
- *  the known ones: a rule added to RULES.md or an item added or skipped between items is then
- *  committed with the next item (Study 3b: a dispatcher's RULES.md edit stayed uncommitted). Without
- *  a git program (Codex's sandbox), only the known files. */
-function boardChanges(root, taskRoot, known) {
-  const rel = p => path.relative(root, p).replace(/\\/g, "/");
-  const mine = known.map(p => path.resolve(p)), state = path.resolve(stateFile(taskRoot)), session = sessionId();
-  const rules = fs.existsSync(rulesFile(taskRoot)) ? readText(rulesFile(taskRoot)) : "";
-  const held = new Set([...rules.matchAll(/\bnever commit[ \t]+(?:`([^`\r\n]+)`|([\w./-]+))/gi)]
-    .map(m => (m[1] || m[2].replace(/\.$/, "")).toLowerCase()));
-  const reserved = p => held.has(rel(p).toLowerCase());
-  const split = (own, others) => ({ mine: own.filter(p => !reserved(p)), others: others.filter(p => !reserved(p)),
-    reserved: [...own, ...others].filter(reserved) });
-  const ownsHold = () => session && holdChangedBy(taskRoot) === session;
-  const r = spawnSync("git", ["status", "--porcelain", "-z", "--no-renames", "-uall", "--", rel(taskRoot) || "."], {
-    cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true,
-  });
-  if (r.error || r.status !== 0) {
-    const present = mine.filter(p => fs.existsSync(p));
-    if (ownsHold() && stateDiffers(root, state, rel(state))) present.push(state);
-    return split(present, []);
-  }
-  const changed = r.stdout.split("\0").filter(Boolean).map(l => path.resolve(root, l.slice(3))).filter(p => !/[\\/]\.journal\.log$/.test(p));
-  // This session's: this attempt's files (a removed open record included once git tracks it), the
-  // session page finish rewrites, RULES.md (the queue session keeps the owner's rules), and every queue
-  // unclaimed item this session last changed (changed_by: add, skip, rank). The rest, such as a
-  // research session's waiting proposal or another session's record, is named apart (the review saw
-  // finish sweep those in; Study 4 then saw lanes leave their own skips and rules uncommitted when
-  // every queue file was named apart). A project's rules can still reserve the board page.
-  const queueFile = p => path.dirname(p) === path.resolve(queueDir(taskRoot)) && p.endsWith(".md");
-  const ours = p => {
-    if (p === state) return ownsHold();
-    if ([path.resolve(rulesFile(taskRoot)), path.resolve(pageFile(taskRoot)), path.resolve(steerFile(taskRoot)), path.resolve(laneFile(taskRoot))].includes(p)) return true;
-    if (path.dirname(p) === pageStore.notesDir(taskRoot) && fs.existsSync(p)) return JSON.parse(readText(p)).session === (session || "unknown");
-    if (!queueFile(p) || !fs.existsSync(p)) return false;
-    const text = readText(p);
-    return !field(text, "task") && field(text, "changed_by") === (session || "unknown");
-  };
-  const own = [...mine.filter(p => fs.existsSync(p) || changed.includes(p)), ...changed.filter(p => !mine.includes(p) && ours(p))];
-  return split(own, changed.filter(p => !own.includes(p)));
-}
-
-function stateDiffers(root, state, rel) {
-  const present = fs.existsSync(state);
-  try {
-    const head = require(GITREAD).headFiles(root);
-    return (present ? blobId(fs.readFileSync(state)) : undefined) !== head.files.get(rel);
-  } catch { return present; }
-}
-
 const USAGE = [
   'usage:  task.js queue            (list the items)',
   '        task.js queue --help     (show the commands)',
@@ -768,7 +733,7 @@ function lane(a, { taskRoot }) {
     die("Only join or replace another runner with the owner?s agreement. Use queue lane --owner-confirmed after confirmation.");
   }
   joinLane(taskRoot, laneId(), a.replace || "", a.mode);
-  say("This session (lane " + laneId() + ") runs the queue.\nLanes: " + describeLanes(taskRoot) + ".");
+  say("This session (lane " + laneId() + ") runs the queue." + (lanes(taskRoot).length > 1 ? "\nLanes: " + describeLanes(taskRoot) + "." : ""));
   if (a.mode) say("Question mode: " + a.mode + ".");
 }
 /** queue leave: this session stops running the queue (the owner says it leaves). Only its own lane goes. */
@@ -796,4 +761,4 @@ function reassign(taskRoot, itemId, session) {
   if (item) setFields(item, { session });
 }
 
-module.exports = { run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, giveBack, reassign, checkVerdict, recordResult, boardChanges, stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };
+module.exports = { run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, giveBack, reassign, checkVerdict, recordResult, claimed, nextReady, forgetCommits: () => heads.clear(), stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };

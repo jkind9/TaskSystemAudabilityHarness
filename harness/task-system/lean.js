@@ -34,12 +34,13 @@ const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
-const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
+const saveWork = require("./finish-commit.js");
+const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
   queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane", "--append"] };
-const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive", "--append"];  // flags that take no value
+const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive", "--append", "--next"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
-function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
+function say(msg) { if (msg) process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
 
 function parse(cmd, argv) {
   const a = { _: [] };
@@ -114,6 +115,7 @@ function begin(a, { root, taskRoot }) {
     die("Task " + id + " claimed but not ready. Cannot save baseline: " + e.message + ". Stop before editing.");
   }
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
+  if (item) say(queue.claimed(taskRoot, item));
   warnShared(taskRoot, id, session, files);
   const last = !item && lastDoneIn(taskRoot);
   const previous = last && readRecord(last)?.text;
@@ -234,6 +236,7 @@ function finish(a, { root, taskRoot }) {
   const checkedBody = checkedLines(shown, c);
   const spent = cost(taskRoot, t.id);
   checkedBody.splice(1, 0, spent.line);
+  if (a.files && !a.next) die("finish takes --files only with --next, for the item it claims next. Nothing was changed.");
   return withBoardLock(taskRoot, "finish-" + t.id, () => publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier));
 }
 function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier) {
@@ -278,20 +281,33 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   say("Task " + t.id + " done: " + rel(dest));
   const meterFiles = [receiptFile(taskRoot, usageReceipt)].filter(Boolean);
   if (result) {
-    const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);
-    if (board.mine.length) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
-    const hidden = gitIgnored(root, [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]);
+    const board = saveWork.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);
+    if (a.commit) say(saveWork.commit(root, a.commit, c.git ? c.files.map(f => f.path) : [], filesOf(text), [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]));
+    else if (board.mine.length) say("Commit these task board files with the work: " + board.mine.map(rel).join(", ")
+      + (a.result ? ". Commit " + rel(path.resolve(a.result)) + " too: an item that needs this result starts once it is committed" : ""));
+    const hidden = saveWork.ignored(root, [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]);
     if (hidden.length) say("Git ignores " + hidden.map(rel).join(", ") + ". To save a file that others must check, commit it with git add -f.");
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
-  say(checkedBody.slice(1).join("\n"));
+  say(result ? noteworthy(c) : checkedBody.slice(1).join("\n"));
   return Boolean(itemId);
 }
 
-function gitIgnored(root, files) {
-  const r = require("node:child_process").spawnSync("git", ["-c", "core.quotePath=false", "check-ignore", "--", ...new Set(files.map(f => path.relative(root, f)))], { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true });
-  return r.status === 0 ? r.stdout.split(/\r?\n/).filter(Boolean).map(f => path.resolve(root, f)) : [];
+/** What finish found that the worker may want to act on. The record holds every figure. */
+function noteworthy(c) {
+  if (!c.git) return "Checks not run: " + c.reason;
+  const found = [c.duplicates.count && c.duplicates.count + " duplicate blocks", c.deadCode.count && c.deadCode.count + " unused definitions",
+    c.prose.hits.length && c.prose.hits.length + " prose patterns", c.unreadable.length && "folders that could not be read: " + c.unreadable.join(", ")].filter(Boolean);
+  return found.length ? "Found: " + found.join("; ") + ". Details are in the record." : "";
+}
+
+/** finish --next: claims the next ready item when its files are given, and shows it either way. */
+function goOn(a, board) {
+  queue.forgetCommits();  // --commit has just added one
+  const item = a.files && queue.nextReady(board.taskRoot, a.model);
+  if (item) begin({ _: [], from: item.id, files: a.files, model: a.model }, board);
+  else queue.run("next", { _: [], model: a.model }, board);
 }
 
 /** queue return <id> "<why>": this session gives back an item it claimed. Its record closes as returned. */
@@ -435,6 +451,7 @@ function run(cmd, argv, board) {
   if (cmd === "queue" && a._[0] === "lane") {
     const note = context.attach(board.taskRoot, session);
     if (note.text) { say(note.text); note.commit(); }
+    if (!openIn(board.taskRoot, session).length) queue.run("next", { _: [] }, board);
   }
 }
 function command(cmd, a, board) {
@@ -442,6 +459,7 @@ function command(cmd, a, board) {
   if (cmd === "next" || cmd === "queue") return queue.run(cmd, a, board);
   if (cmd === "files") return filesAdd(a, board);
   const queued = { adopt, begin, finish }[cmd](a, board);
+  if (cmd === "finish" && a.next) goOn(a, board);
   if (queued) return;
   // The record is already saved, so a page that cannot be written must not read as a failed command.
   try { require("./board-page.js").update(board.taskRoot); }

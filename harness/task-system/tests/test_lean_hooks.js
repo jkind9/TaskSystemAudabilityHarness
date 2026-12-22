@@ -62,7 +62,7 @@ test('session note: one line for a session outside the queue, the state in at mo
   cli(root, 'queue', 'add', 'Wider window', '--id', 'E1');
   fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'Commit after each item.\n');
   const note = input => JSON.parse(hook('lean-session-note.js', root, {}, input).stdout).hookSpecificOutput.additionalContext;
-  assert.match(note({ source: 'compact' }), /^Queue board\..*task\.js queue status --full.*task\.js queue --help.*Live page: task_list\/SESSION\.md\.$/);
+  assert.match(note({ source: 'compact' }), /^Queue board\..*task\.js queue lane --owner-confirmed.*task\.js queue status --full.*Live page: task_list\/SESSION\.md\.$/);
   fs.appendFileSync(path.join(root, 'task_list/queue/LANE'), 'lean-hooks\n');
   const state = note({ source: 'compact' });
   assert.ok(Buffer.byteLength(state) <= 1024);

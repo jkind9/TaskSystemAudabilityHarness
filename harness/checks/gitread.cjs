@@ -184,7 +184,8 @@ function workingFiles(root, tracked = new Set()) {
     { cwd: root, env: { ...process.env, LC_ALL: 'C' }, encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
   if (r.error || r.status !== 0) return scannedFiles(root, tracked);
   const out = [...new Set([...r.stdout.split('\0').filter(Boolean), ...tracked])].filter(name => fs.lstatSync(path.join(root, name), { throwIfNoEntry: false })?.isFile());
-  out.skipped = [...r.stderr.matchAll(/could not open directory '(.+?)\/?'/g)].map(m => m[1]);
+  out.skipped = [...r.stderr.matchAll(/could not open directory '(.+?)\/?'/g)].map(m => m[1])
+    .filter(name => !/(?:^|\/)\.ids\/lock[.-]/.test(name));  // the board's own locks come and go while another command runs
   return out;
 }
 

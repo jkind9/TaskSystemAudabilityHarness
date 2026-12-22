@@ -131,7 +131,7 @@ test('a dependent needing a result starts once the file is committed as recorded
   ok(as(root, 'S', 'queue', 'add', 'E1', '--id', 'E1'));
   ok(as(root, 'S', 'queue', 'add', 'E2', '--id', 'E2', '--waits-on', 'E1:result'));
   ok(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py,out.json'));
-  assert.match(ok(as(root, 'S', 'finish', ...CHECK, ...measured(root))), /Commit out\.json with the work: an item that needs this result starts once it is committed/);
+  assert.match(ok(as(root, 'S', 'finish', ...CHECK, ...measured(root))), /Commit out\.json too: an item that needs this result starts once it is committed/);
   assert.match(ok(as(root, 'S', 'next')), /^No item is ready: the rest wait[\s\S]*E2: waits on E1 \(needs a result: out\.json is not committed yet\)/);
   commitAll(root, 'E1');
   assert.match(ok(as(root, 'S', 'next')), /^Next: E2 /);

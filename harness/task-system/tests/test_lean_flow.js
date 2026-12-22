@@ -379,7 +379,6 @@ test('next names the first ready item with the commands that run it, and says wh
   const out = ok(cli(root, 'next'));
   assert.match(out, /^Next: E1 Try a wider window\nAdopt if: error drops by 0\.05/);
   assert.match(out, /begin --from E1 --files/);
-  assert.match(out, /--verdict <adopted\|not-adopted\|measured\|inconclusive\|failed>/);
   assert.match(out, /Queue: 1 ready, 0 taken, 2 waiting, 0 done\./);
   assert.notEqual(cli(root, 'begin', '--from', 'E2', '--files', 'pkg/core.py').status, 0, 'E2 waits on E1');
   assert.notEqual(cli(root, 'begin', '--from', 'E3', '--files', 'pkg/core.py').status, 0, 'E3 waits on the owner');
@@ -388,7 +387,7 @@ test('next names the first ready item with the commands that run it, and says wh
 
 test('begin --from takes the item; finish needs a verdict, then writes the row from the results file', t => {
   const root = queued(t);
-  ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
+  assert.match(ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py')), /--verdict <adopted\|not-adopted\|measured\|inconclusive\|failed>/);
   const record = read(root, 'open', open(root)[0]);
   assert.match(record, /^title: Try a wider window$/m);
   assert.match(record, /^item: E1$/m);
@@ -402,7 +401,7 @@ test('begin --from takes the item; finish needs a verdict, then writes the row f
   assert.match(noVerdict.stderr, /--verdict adopted, not-adopted, measured, inconclusive, failed/);
   assert.notEqual(cli(root, 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'adopted', '--result', 'missing.json').status, 0);
   const out = ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'not-adopted', '--result', 'result.json'));
-  assert.match(out, /verdict: not-adopted \(adopt if: error drops by 0\.05\); result result\.json sha256 [0-9a-f]{12}/);
+  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /verdict: not-adopted \(adopt if: error drops by 0\.05\); result result\.json sha256 [0-9a-f]{12}/);
   assert.match(out, /Commit these task board files with the work: task_list\/done\/\S+\.md, task_list\/results\.jsonl, task_list\/queue\/E1\.md/);
   const [row] = rows(root);
   assert.equal(row.item, 'E1');
