@@ -291,10 +291,10 @@ test('files add needs an open task and a path', t => {
 
 test('core/AGENTS.md names one way to widen a task, and only commands task.js has', () => {
   const text = fs.readFileSync(path.resolve(__dirname, '..', '..', 'core', 'AGENTS.md'), 'utf8');
-  assert.match(text, /task\.js" files add /);
+  assert.match(text, /`T files add /);
   assert.doesNotMatch(text, /add the file to `files:`/);
-  const named = [...text.matchAll(/task\.js"? (\w+)/g)].map(m => m[1]);
-  assert.deepEqual([...new Set(named)].sort(), ['adopt', 'begin', 'files', 'finish', 'queue']);
+  const named = [...text.matchAll(/\bT ([a-z]+)\b/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(named)].sort(), ['adopt', 'begin', 'files', 'finish']);
 });
 
 test('help names files add', t => {
