@@ -1,0 +1,25 @@
+{
+  "chosen": "2026-12-22, before any quick run, from the published scores of nine models. One faulty task per family: the one whose published results split most evenly between full marks and less, with ties going to the wider spread. Then the two clean tasks with a small enough input that also split.",
+  "quick": [
+    "calorimetry/equilibrium/1",
+    "nuclear_decay/decay_fit/3",
+    "cf_gwas/signaleda/6",
+    "cf_gwas/locus/17",
+    "bulk_rnaseq/de/2",
+    "bulk_rnaseq/gsea/3",
+    "bulk_rnaseq/structure/1",
+    "cf_gwas/signaleda/2",
+    "bulk_rnaseq/de/0"
+  ],
+  "rule": { "gain": 0.10, "chance": 0.05, "cleanDrop": 0.3, "tokens": 1.10, "quickStop": 0.34 },
+  "queues": [
+    ["calorimetry/equilibrium/1", "bulk_rnaseq/gsea/3", "cf_gwas/signaleda/2"],
+    ["nuclear_decay/decay_fit/3", "cf_gwas/locus/17", "bulk_rnaseq/de/0"],
+    ["cf_gwas/signaleda/6", "bulk_rnaseq/de/2", "bulk_rnaseq/structure/1"]
+  ],
+  "adequacy": {
+    "chosen": "2026-12-22, before any queue run and before any run at low effort. The benchmark is good enough for the next step only if all three hold. (1) It works: at least 90% of items are usable, and each set-up with a workflow has it opened by the worker for at least 80% of them. (2) It has room: the plain client gets full marks on 20% to 80% of items. (3) It sees a known difference: on the 32 practice tasks, one pass, the plain client at low effort has a lower mean score than at high effort, and chance alone would split the changed scores that unevenly at most 5% of the time.",
+    "changed": "Check 1 first asked each set-up to close 80% of items on its own record. An uncounted trial of one queue showed that a worker can follow Superpowers and still skip its ledger. That is a result about the set-up, not a fault in the benchmark, so the share closed is now reported instead. This was changed before the counted queue run.",
+    "usable": 0.9, "opened": 0.8, "room": [0.2, 0.8], "chance": 0.05
+  }
+}

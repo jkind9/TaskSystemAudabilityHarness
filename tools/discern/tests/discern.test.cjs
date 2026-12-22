@@ -1,0 +1,150 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { choose, schedule, pool, compare, signTest } = require('../plan.cjs');
+const { keepTable, outside } = require('../worker.cjs');
+const { options } = require('../run.cjs');
+const codex = require('../codex.cjs');
+
+const pair = (task, before, after, extra = {}) => ['old', 'new'].map((arm, i) =>
+  ({ task, pass: 1, arm, score: [before, after][i], clean: false, tokens: 100, seconds: 60, ...extra }));
+let serial = 0;
+const many = (n, before, after, extra) => Array.from({ length: n }, () => pair('t' + serial++, before, after, extra)).flat();
+const arms = ['old', 'new'];
+
+test('both builds run every task once per pass and take turns going first', () => {
+  const rows = schedule([{ id: 'a/b/1' }, { id: 'a/b/2' }], arms, 2);
+  assert.equal(new Set(rows.map(r => r.id)).size, 8);
+  assert.deepEqual(rows.filter((_, i) => i % 2 === 0).map(r => r.arm), ['old', 'new', 'new', 'old']);
+});
+
+test('quick refuses an index that lacks one of its tasks', () => {
+  assert.throws(() => choose('quick', [{ id: 'cf_gwas/locus/17', pool: 'practice' }]), /prepare\.py/);
+});
+
+test('long leaves the held-back tasks out', () => {
+  assert.deepEqual(choose('long', [{ id: 'a', pool: 'practice' }, { id: 'b', pool: 'held-back' }]).map(t => t.id), ['a']);
+});
+
+test('identical results name no winner', () => {
+  const r = compare([...many(20, 3, 3), ...many(12, 1, 1)], arms, 'long');
+  assert.equal(r.verdict, 'inconclusive');
+  assert.equal(r.gain, 0);
+  assert.equal(r.differ, 0);
+});
+
+test('a clear gain on faulty tasks with clean tasks unharmed is better', () => {
+  const r = compare([...many(16, 1, 3), ...many(16, 3, 3), ...many(8, 3, 3, { clean: true })], arms, 'long');
+  assert.equal(r.verdict, 'better');
+  assert.equal(r.gain, 16 / 40);
+});
+
+test('the same gain is not better when clean tasks get worse', () => {
+  assert.equal(compare([...many(24, 1, 3), ...many(8, 3, 2, { clean: true })], arms, 'long').verdict, 'inconclusive');
+});
+
+test('the same gain is not better when each full mark costs over 10% more tokens', () => {
+  const runs = [...many(16, 1, 3), ...many(16, 3, 3), ...many(8, 3, 3, { clean: true })]
+    .map(r => r.arm === 'new' ? { ...r, tokens: 400 } : r);
+  assert.equal(compare(runs, arms, 'long').verdict, 'inconclusive');
+});
+
+test('four lucky tasks are not enough to call a build better', () => {
+  const r = compare([...many(4, 1, 3), ...many(20, 3, 3), ...many(8, 3, 3, { clean: true })], arms, 'long');
+  assert.ok(r.gain >= .1 && r.gainInterval[0] > 0);
+  assert.equal(r.chance, .125);
+  assert.equal(r.verdict, 'inconclusive');
+});
+
+test('repeats of one task count once in the sign test', () => {
+  assert.equal(signTest([[1, 1, 1], [0, 0, 0]]), 1);
+  assert.equal(signTest(Array(6).fill([1])), 2 / 64);
+  assert.equal(signTest([]), 1);
+});
+
+test('a clear loss is rejected', () => {
+  assert.equal(compare(many(32, 3, 1), arms, 'long').verdict, 'reject: worse');
+});
+
+test('quick can stop a broken build but never calls one better', () => {
+  assert.match(compare(many(9, 3, 0), arms, 'quick').verdict, /^stop/);
+  assert.match(compare(many(9, 0, 3), arms, 'quick').verdict, /run long to decide/);
+});
+
+test('a run the service stopped removes its pair instead of scoring zero', () => {
+  const runs = [...pair('a', 3, 3), ...pair('b', 3, 0)];
+  runs[3].invalid = 'usage limit';
+  const r = compare(runs, arms, 'long');
+  assert.deepEqual([r.pairs, r.dropped, r.gain], [1, 1, 0]);
+});
+
+test('only a table the worker wrote inside its project is kept', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'discern-')), folder = path.join(dir, 'repo'), kept = path.join(dir, 'kept.csv');
+  fs.mkdirSync(path.join(folder, 'data'), { recursive: true });
+  for (const f of ['repo/de.csv', 'repo/data/mine.csv', 'repo/data/input.csv', 'other.csv']) fs.writeFileSync(path.join(dir, f), f);
+  const answer = path.join(folder, 'answer.json');
+  const keep = named => {
+    fs.rmSync(kept, { force: true });
+    fs.writeFileSync(answer, '\uFEFF' + JSON.stringify({ output_path: named }));
+    keepTable(folder, answer, kept, new Set([path.join('data', 'input.csv')]));
+    return fs.existsSync(kept) && fs.readFileSync(kept, 'utf8');
+  };
+  assert.equal(keep('de.csv'), 'repo/de.csv');
+  assert.equal(keep(path.join(folder, 'de.csv')), 'repo/de.csv');
+  assert.equal(keep('data/mine.csv'), 'repo/data/mine.csv');
+  assert.equal(keep('data/input.csv'), false);
+  assert.equal(keep(path.join(dir, 'other.csv')), false);
+  assert.equal(keep(null), false);
+  fs.rmSync(dir, { recursive: true });
+});
+
+test('commands that look outside the run are listed', () => {
+  const event = command => JSON.stringify({ message: { content: [{ type: 'tool_use', input: { command } }] } });
+  const own = 'C:\\tmp\\h6\\discern\\x\\runs\\ab';
+  assert.deepEqual(outside(event('python C:\\tmp\\h6\\discern\\x\\runs\\ab\\repo\\fit.py'), own), []);
+  assert.equal(outside(event('Get-ChildItem C:\\Users\\james\\Documents'), own).length, 1);
+  assert.equal(outside(event('curl https://example.org'), own).length, 1);
+  const luna = command => JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command } });
+  assert.equal(outside(luna('dir C:\\Users\\james\\.claude'), own).length, 1);
+  assert.deepEqual(outside(luna('python fit.py'), own), []);
+});
+
+test('a token cap starts nothing new, and a resumed campaign counts what it already spent', async () => {
+  const jobs = n => Array.from({ length: n }, (_, i) => ({ id: 'r' + i })), ran = [];
+  const work = async row => { ran.push(row.id); return { tokens: 10 }; };
+  const waiting = jobs(6);
+  assert.deepEqual(await pool(waiting, 1, work, 30), { stop: 'token cap reached', spent: 30 });
+  assert.deepEqual([ran.length, waiting.length], [3, 3]);
+  assert.equal((await pool(waiting, 1, work, 30, 30)).stop, 'token cap reached');
+  assert.equal(ran.length, 3);
+  assert.deepEqual(await pool(waiting, 2, work, 100, 30), { stop: null, spent: 60 });
+});
+
+test('a run the service refuses stops the rest', async () => {
+  const waiting = [{ id: 'a' }, { id: 'b' }];
+  assert.equal((await pool(waiting, 1, async () => ({ tokens: 0, invalid: 'usage limit' }))).stop, 'usage limit');
+  assert.equal(waiting.length, 1);
+});
+
+test('three set-ups run every long task once per pass', () => {
+  const tasks = Array.from({ length: 32 }, (_, i) => ({ id: 't' + i }));
+  const rows = schedule(tasks, ['stock', 'dev', 'new'], 3);
+  assert.equal(rows.length, 288);
+  assert.equal(new Set(rows.map(r => r.id)).size, 288);
+});
+
+test('a misspelt option stops the command', () => {
+  assert.throws(() => options(['--olde', 'x']), /Usage/);
+  assert.throws(() => options(['old', 'x']), /Usage/);
+});
+
+test('Codex tokens count cached input once, and a killed turn is marked incomplete', () => {
+  const lines = [{ type: 'turn.started' }, { type: 'turn.completed', usage: { input_tokens: 900, cached_input_tokens: 800, output_tokens: 50 } }];
+  const log = rows => rows.map(r => JSON.stringify(r)).join('\n');
+  assert.deepEqual(codex.usage(log(lines)), { started: true, tokens: 950, output: 50, complete: true, failure: null });
+  assert.equal(codex.usage(log(lines.slice(0, 1)) + '\n{"type":"tur').complete, false);
+  assert.equal(codex.usage(log([lines[0], { type: 'turn.failed', error: { message: 'usage limit' } }])).failure, 'usage limit');
+});

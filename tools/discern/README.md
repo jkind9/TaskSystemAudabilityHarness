@@ -1,0 +1,109 @@
+# Comparing harness builds and other set-ups on DISCERN
+
+[DISCERN](https://arxiv.org/html/2609.33357) is a published benchmark. It gives a worker real data and a prepared analysis that may hide a fault. Some tasks are clean, so raising a false alarm loses marks. Each answer scores 0 to 3. We use its tasks, prompts and graders unchanged.
+
+This folder runs builds of our harness on the same tasks and compares them. It can also run no harness, or Superpowers, a public set of agent instructions.
+
+## Commands
+
+Run from the repository's top folder.
+
+```sh
+node tools/discern/run.cjs check                                  # no model: do tasks load, and are the answers out of reach?
+node tools/discern/run.cjs check <build>                          # no model: can this build claim and finish a queue item here?
+node tools/discern/run.cjs quick --old <build> --new <build>      # 9 tasks per build
+node tools/discern/run.cjs long  --old <build> --new <build>      # 32 tasks per build, three times each
+node tools/discern/run.cjs queue --client codex --arms stock,superpowers,<build>   # three tasks per session, in order
+node tools/discern/run.cjs report <campaign>                      # print a finished comparison again
+```
+
+A build is a commit such as `167ecf8`, `stock` for no harness, or `superpowers`. Add `@low` for low reasoning effort. Superpowers and `@low` run on Codex only. Workers use Claude Haiku 5.5 unless you add `--client codex`, which uses GPT-6 Luna. For the no-model checks write `check codex` instead. Report the two clients separately.
+
+Add `--dry` to see the plan and its size without starting it. Add `--width 2` to run fewer workers at once.
+
+| | Quick | Long |
+|---|---|---|
+| Question | Did this change break something? | Is the new build better? |
+| Tasks | 9: seven faulty, two clean | 32: 25 faulty, 7 clean, each run three times |
+| Haiku, four at once | about 28 minutes, 27 million raw tokens | about 5 hours, 290 million |
+| Luna, four at once | about 12 minutes, 5 million raw tokens | about 2 hours, 50 million |
+| Can it name a winner? | No. It can only stop a build that looks worse. | Yes, by the rule below |
+
+To compare more than two, use `long --arms stock,<old>,<new>`. The last name is judged against each of the others. `--cap 60` starts no new run once the campaign has used 60 million tokens.
+
+If a run stops early, repeat the command with `--name <campaign>`. Finished runs are kept.
+
+## Rule for long
+
+It lives in [tasks.json](tasks.json) and was set before any two different builds were compared. The new build is better only if all five hold:
+
+1. The share of tasks with full marks rises by at least 10 points.
+2. The 95% interval for that rise is above zero.
+3. Chance alone would split the changed tasks that unevenly at most 5% of the time (an exact sign test).
+4. Clean tasks lose no more than 0.3 of a point out of 3 on average.
+5. Tokens per task with full marks rise by no more than 10%.
+
+The new build is worse if the whole interval is below zero and the sign test agrees. Anything else is inconclusive.
+
+How sensitive it is, from 150 simulated comparisons per line, based on Luna's scores on 22 December:
+
+| True gain in full marks | One pass finds it | Three passes find it |
+|---:|---:|---:|
+| none | 1% false "better" | 1% false "better" |
+| 15 points | 17% | 41% |
+| 20 points | not simulated | 65% |
+| 25 points | 44% | 83% |
+
+So "inconclusive" does not mean "no gain". Five passes find a 15-point gain 66% of the time.
+
+Use Luna to decide and quick Haiku to check that the change does not break Claude. `--passes 1` gives a cheaper first look.
+
+Quick says "stop" when full marks fall by 34 points or more, which is at least four of its nine tasks.
+
+## Queue mode
+
+One worker does three tasks in order, in one session. The nine quick tasks make three such queues. The first name in `--arms` is the baseline. Every set-up gets the same three steps per task, in the form it uses: a plain list, a Superpowers plan, or items on our board. No prompt mentions faults.
+
+Queue mode reports; it does not name a winner. Two passes of three set-ups took 33 minutes, three workers at once, and 17.5 million raw tokens on Luna.
+
+**Superpowers here is not quite the original.** Its instructions are unchanged, at commit `522986d`. Its five plan helpers are Bash scripts, and Git Bash cannot start inside the sandbox, so [superpowers.cjs](superpowers.cjs) repeats what they do. A test compares its output with theirs. Helper agents are off for every set-up, so Superpowers uses its single-session path.
+
+The bars for calling the benchmark good enough are in [tasks.json](tasks.json) under `adequacy`. The [result](../../docs/harness-investigation/review-2026-12-21.md#other-set-ups) is in the review.
+
+## How a run works
+
+- Each worker gets a new project and a new home folder. It can read only its own run's folder and the tools.
+- Claude runs in its own Windows container. Every launch first tests that the answer file is blocked. Codex uses its own sandbox with a list of allowed folders. Run `check codex` before a campaign, because its launches do not repeat that test.
+- A worker's scripts have no network. The Claude client itself needs the internet, so the report also marks any command that names a web address or a folder outside the run.
+- A harness build gets the task as an item on a queue, so claiming and finishing are tested too. `stock` gets the same task without a queue.
+- Sign-in uses this PC's subscriptions. Claude's token is passed in memory and removed before any command the worker runs. Codex reads the benchmark's own profile, whose settings are left alone: each build's instructions and hooks go in the project instead.
+- A run stops after 15 minutes. Whatever answer it saved by then is graded.
+- If the service refuses a run, for example at a usage limit, its pair is left out and the campaign stops.
+- Both builds run each task side by side and take turns going first.
+- No worker starts while less than 3.5 GB of memory is free.
+
+## Setting up
+
+```sh
+uv python install 3.11
+# Copy that Python to C:\tmp\h6\discern\python and delete its Lib\EXTERNALLY-MANAGED file. Then:
+uv pip install --python C:/tmp/h6/discern/python/python.exe numpy pandas scipy statsmodels scikit-learn openpyxl pydeseq2 gseapy==1.3.2
+# For Superpowers: clone https://github.com/obra/superpowers into private/discern/setups/obra and check out 522986d.
+# Copy claude.exe 2.1.332 to C:\tmp\h6\bin, and any rg.exe to C:\tmp\h6\discern\rg.
+C:/tmp/h6/discern/python/python.exe -X utf8 tools/discern/prepare.py private/discern practice
+C:/tmp/h6/discern/python/python.exe -X utf8 tools/discern/grade.py private/discern --published
+```
+
+The last command regrades the authors' own answers. Expect 276 of 280 scores to match. Three of the others need a table the authors did not publish.
+
+Downloads, logs and reports stay in `private/discern/`, which Git ignores. Worker folders stay in `C:\tmp\h6\discern` until you delete them.
+
+## What it covers
+
+Practice subjects are calorimetry, nuclear decay, genetic association and RNA sequencing. CRISPR, enhancer activity and single-cell tasks are held back for one final comparison, so do not look at them while changing the harness.
+
+Left out: histone (21 GB of inputs), protein stability (2.5 GB of model files), the gene-variant tasks (their reader does not run on Windows and one data source is non-commercial), and one association family that needs extra software.
+
+It does not test queues longer than three items, plans that change part-way, owner holds, two workers sharing a board, how good the records are, or how clearly results are written.
+
+The RNA-sequencing prompts promise the package `gseapy`. It was missing until after the runs of 22 December, so gene-set scores from that day should not be compared with later ones.

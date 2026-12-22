@@ -3,24 +3,20 @@
 <!-- task.js plan: start -->
 ## Project goal
 
-Qualify the repaired queue harness on Luna and Haiku subscriptions.
+Build a candidate harness that beats fixed dev 167ecf8, and is no worse than no harness, on correctness, auditability, code and plain English, for fewer tokens. Owner request, 22 December 2026.
 
 ## Session target
 
-53 new serial trials across ordinary coding, public coding, research queue and handoffs.
+Overnight 22-23 December: prove the new test-bench measures, build the candidate in small measured steps on a separate copy, then compare it with fixed dev and plain Luna.
 
 ## Done looks like
 
-Commit hashed results, compare capability and tokens per model, and apply every release gate.
+Every step has a measured result against a bar set beforehand, and a morning report says adopt, reject or inconclusive. Nothing is installed.
 <!-- task.js plan: end -->
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 5 waiting, 1 done. So far: 1 item, 10 min, token usage unmeasured.
-
-## Latest changes
-
-- Ended the original qualification after seven receipts. Reserved 53 new trials for the repaired tree.
+Queue: 4 ready, 0 taken, 12 waiting, 1 done. So far: 1 item, 1 min, 142,917 priced tokens.
 
 ## Now
 
@@ -28,11 +24,14 @@ Queue: 0 ready, 0 taken, 5 waiting, 1 done. So far: 1 item, 10 min, token usage 
 
 ## Done, newest first
 
-- **r3-pin Pin the repaired candidate and the 53 trial schedule**: measured (2026-12-08 09:12, task 101, 10 min). Verified six fresh installations, identical 6219 primary instruction bytes on both repaired models, one listed skill and four hooks. The schedule has 53 fresh trials. Every paid-equivalent subscription start checks the pin and its prior receipts. Results: kept-data/2026-12-08-repaired-qualification-pin-v2.json.
+- **bench-arms Bench: compare three set-ups in one long run, under a token cap**: adopted (2026-12-22 23:22, task 129, 1 min, 142,917 priced tokens). One long run can now compare plain Luna, fixed dev and the candidate side by side, and a token cap stops it cleanly. Saved reports give the same numbers. Results: docs/harness-investigation/overnight-2026-12-23/bench-arms.md.
 
 ## Next
 
-- nothing ready
+1. bench-audit Bench: score auditability from saved runs
+2. bench-english Bench: score plain English with a blind reader
+3. bench-coding Bench: add public coding tasks to the same runner
+4. cand-repairs Candidate 1: fix the known faults
 
 ## Waiting on you
 
@@ -40,12 +39,31 @@ Queue: 0 ready, 0 taken, 5 waiting, 1 done. So far: 1 item, 10 min, token usage 
 
 ## Waiting on other items
 
-- r3-ordinary Ordinary coding on the repaired candidate: waits on r3-pin (needs a result: r3-pin's results row is not committed yet)
-- r3-public Public coding on the repaired candidate: waits on r3-pin (needs a result: r3-pin's results row is not committed yet)
-- r3-queue Research queue on the repaired candidate: waits on r3-pin (needs a result: r3-pin's results row is not committed yet)
-- r3-handoff Queue handoff on the repaired candidate: waits on r3-pin (needs a result: r3-pin's results row is not committed yet)
-- r3-decision Decide the repaired qualification: waits on r3-ordinary, r3-public, r3-queue, r3-handoff
+- cand-calls Candidate 2: fewer board commands per item: waits on cand-repairs
+- cand-text Candidate 3: shorter instructions: waits on cand-calls
+- screen-lean Screen: is the lean candidate cheaper without being worse?: waits on cand-text
+- cand-check Candidate 4: one independent check before closing: waits on screen-lean
+- cand-receipt Candidate 5: a receipt for comparisons: waits on cand-check
+- cand-english Candidate 6: closing reports a reader can use: waits on cand-receipt, bench-english
+- cand-structure Candidate 7: simpler structure: waits on cand-english
+- screen-full Screen: do the new checks earn their tokens?: waits on cand-structure
+- screen-coding Screen: code quality on public coding tasks: waits on screen-full, bench-coding
+- final-long Final: candidate against fixed dev and no harness: waits on screen-coding
+- final-claude Final: the candidate also works on Claude: waits on final-long
+- morning-report Report: what improved, what did not, and what to decide: waits on final-claude
+
+## Standing rules
+
+Workers use GPT-6 Luna or Claude Haiku 5.5 only. No Opus workers.
+Nothing is installed, pushed or merged. Build only in private/candidate-overnight, a clone of 167ecf8. Never edit the live harness folder.
+Token cap for the night: 150 million raw worker tokens. Add up the campaigns before each run and do not start one that would pass the cap.
+Each candidate step must lower tokens per item, or earn its cost on a measure named in its item. Otherwise revert it.
+Bars are set in the items before the run. Do not change a bar after seeing its result. Report misses as misses.
+Never open or run the held-back DISCERN tasks (CRISPR, enhancer activity, single cell). Do not add wording that names DISCERN's faults or answers.
+Results go in docs/harness-investigation/overnight-2026-12-23/, one file per item. Commit named files only, and leave other sessions' files alone.
+At most four workers at once, and none while less than 3.5 GB of memory is free. FYLD work comes first.
+If a service limit stops a run, note it and go on to the next item that needs no model. Resume the run later by its campaign name.
 
 ## History
 
-46 archived items. 30 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+52 archived items. 31 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
