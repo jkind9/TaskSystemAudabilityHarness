@@ -4,6 +4,7 @@ The unified qualification pin records the skills that each fresh home exposed. F
 
 | File | SHA-256 | Producing commands | Reader |
 | --- | --- | --- | --- |
+| [redesign/1-change-or-luck/results.json](redesign/1-change-or-luck/results.json) | `0f58ef79ee08cbe83b8c441e6043127d688a367be9d595ff99996124c8fa159c` | node tools/redesign/1-change-or-luck/analyze.cjs --extract | analyze.cjs and redesign topic 1 |
 | [2026-12-08-repaired-qualification-pin-v2.json](2026-12-08-repaired-qualification-pin-v2.json) | `972bd843e8b92862a6784480cfc8af4ef804864f0db1cd5ed3e2d93e9a934831` | `node follow-up/unification/measure-startup.cjs` at `ae0a674` measured six fresh installs and hashed 181 inputs. | All 53 repaired comparison starts and their scorers verify this pin. |
 | [2026-12-08-repaired-qualification-pin.json](2026-12-08-repaired-qualification-pin.json) | `af39dc78cac46f1db53fc6be12f5580ba103cfb0b69a3b499a57dfc6922bdb4c` | `node follow-up/unification/measure-startup.cjs` at `64d2926` measured six fresh installs and 181 inputs before the resume check was added. | Offline startup comparison. Zero model trials used this pin. |
 | [2026-12-07-unified-qualification-pin.json](2026-12-07-unified-qualification-pin.json) | `1e6c731ee83ca8ab28e444cc47f104f1ce5cafb910b7efe59c6d46f6590f42b1` | `node follow-up/unification/measure-startup.cjs` compared a clean checkout of `0c9b07e` and six fresh installs with Superpowers off. | The paid workload launcher verifies the harness tree and 168 input hashes before each run. The release decision reads the startup measurements. |
