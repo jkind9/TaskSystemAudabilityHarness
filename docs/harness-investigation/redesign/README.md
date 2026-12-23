@@ -9,7 +9,7 @@ Eight sessions feed this folder. Each reads up on one topic, tests small ideas o
 | # | Topic | Page | Copy to change | Status |
 |---|---|---|---|---|
 | 1 | Telling a real change from luck | [1-change-or-luck.md](1-change-or-luck.md) | `private/lab-1-luck` | Done. With 15 different tasks run once per build, the paired test found 88% of simulated 30% token savings. |
-| 2 | Plain language | `2-plain-language.md` | `private/lab-2-language` | Not started |
+| 2 | Plain language | [2-plain-language.md](2-plain-language.md) | `private/lab-2-language` | Done. Moving the decision first saved 20 to 30 words before it appeared in four reports, with reading time still unknown. |
 | 3 | Code structure and upkeep | `3-code-structure.md` | `private/lab-3-code` | Not started |
 | 4 | Long work and handover | `4-long-work.md` | `private/lab-4-long-work` | Not started |
 | 5 | Records a stranger can check | `5-checkable-records.md` | `private/lab-5-records` | Not started |
