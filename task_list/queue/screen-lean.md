@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 136
 id: screen-lean
 title: Screen: is the lean candidate cheaper without being worse?
-status: queued
+status: done
 rank: 8
 waits_on: cand-text
 adopt_if: Tokens per item are at least 15% below fixed dev, every item is closed on the board, and full marks are no more than 3 of 18 below fixed dev. This screen cannot prove better answers.

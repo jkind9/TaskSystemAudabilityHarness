@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 9 waiting, 7 done. So far: 7 items, 25 min, 2,818,513 priced tokens.
+Queue: 1 ready, 0 taken, 8 waiting, 8 done. So far: 8 items, 79 min, 3,147,517 priced tokens.
 
 ## Now
 
@@ -24,6 +24,7 @@ Queue: 1 ready, 0 taken, 9 waiting, 7 done. So far: 7 items, 25 min, 2,818,513 p
 
 ## Done, newest first
 
+- **screen-lean Screen: is the lean candidate cheaper without being worse?**: adopted (2026-12-23 00:41, task 136, 54 min, 329,004 priced tokens). The lean build used 26% fewer tokens than fixed dev, closed every item and scored 7 of 18 full marks against 6. It still costs 14% more than no harness. Results: docs/harness-investigation/overnight-2026-12-23/screen-lean.md.
 - **cand-text Candidate 3: shorter instructions**: adopted (2026-12-22 23:47, task 135, 3 min, 419,927 priced tokens). The text a worker loads is about half as long. A test checks that 39 rules no tool can enforce are each still stated once. Results: docs/harness-investigation/overnight-2026-12-23/cand-text.md.
 - **cand-calls Candidate 2: fewer board commands per item**: adopted (2026-12-22 23:43, task 134, 7 min, 591,714 priced tokens). A queue of three now needs 5 board commands instead of 11, no separate git commands, and 46% less output. Every existing refusal and hold still works. Results: docs/harness-investigation/overnight-2026-12-23/cand-calls.md.
 - **cand-repairs Candidate 1: fix the known faults**: adopted (2026-12-22 23:36, task 133, 4 min, 736,400 priced tokens). The candidate copy fixes all seven logged queue faults, each with a test that failed first. The eighth failure was a test that read a setting from the session running it. Results: docs/harness-investigation/overnight-2026-12-23/cand-repairs.md.
@@ -34,7 +35,7 @@ Queue: 1 ready, 0 taken, 9 waiting, 7 done. So far: 7 items, 25 min, 2,818,513 p
 
 ## Next
 
-1. screen-lean Screen: is the lean candidate cheaper without being worse?
+1. cand-check Candidate 4: one independent check before closing
 
 ## Waiting on you
 
@@ -42,7 +43,6 @@ Queue: 1 ready, 0 taken, 9 waiting, 7 done. So far: 7 items, 25 min, 2,818,513 p
 
 ## Waiting on other items
 
-- cand-check Candidate 4: one independent check before closing: waits on screen-lean
 - cand-receipt Candidate 5: a receipt for comparisons: waits on cand-check
 - cand-english Candidate 6: closing reports a reader can use: waits on cand-receipt
 - cand-structure Candidate 7: simpler structure: waits on cand-english
