@@ -1,0 +1,17 @@
+diff --git a/harness/task-system/add-flow.js b/harness/task-system/add-flow.js
+new file mode 100644
+index 0000000..9874397
+--- /dev/null
++++ b/harness/task-system/add-flow.js
+@@ -0,0 +1,11 @@
++"use strict";
++const fs = require("node:fs");
++const path = require("node:path");
++const { execFileSync } = require("node:child_process");
++
++const steps = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
++for (const { id, title, model, after } of steps) {
++  const args = ["queue", "add", title, "--id", id, "--model", model];
++  if (after) args.push("--waits-on", after);
++  execFileSync(process.execPath, [path.join(__dirname, "task.js"), ...args], { stdio: "inherit" });
++}

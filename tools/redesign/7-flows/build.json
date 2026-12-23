@@ -1,0 +1,4 @@
+[
+  {"id":"build","title":"Make the change","model":"luna"},
+  {"id":"check","title":"Run the tests","model":"haiku","after":"build:result"}
+]

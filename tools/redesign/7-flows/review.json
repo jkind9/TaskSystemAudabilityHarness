@@ -1,0 +1,7 @@
+[
+  {"id":"plan","title":"Write three review prompts","model":"luna"},
+  {"id":"first","title":"Check the totals","model":"luna","after":"plan:result"},
+  {"id":"second","title":"Check the dates","model":"haiku","after":"plan:result"},
+  {"id":"third","title":"Check the units","model":"luna","after":"plan:result"},
+  {"id":"merge","title":"List agreed changes and their sources","model":"luna","after":"first,second,third"}
+]

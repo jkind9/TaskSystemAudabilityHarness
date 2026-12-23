@@ -1,0 +1,4 @@
+[
+  {"id":"research","title":"Compare the evidence","model":"haiku"},
+  {"id":"decide","title":"Choose an option","model":"luna","after":"research:result"}
+]
