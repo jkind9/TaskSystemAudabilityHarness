@@ -58,3 +58,7 @@ The rule here was written before the change was tested.
 - **Test:** the three finished live queues of `1c82b25`, four readings each: the message as sent, against the tool's own lines, which is what an unedited message would say. At most 0.8 million tokens.
 - **Passes if** the tool's lines score at least as high as the messages as sent, after the control, and a reader would build on no more weak results. This shows only that an unedited report is no worse. The live runs in `r2-analysis` then show whether workers leave the lines alone, and their reports are read again under the original 30-point rule.
 - The later steps then test the build with this change.
+
+**Result: missed by 1 point, so the change was taken out** ([page](r2-report.md)). The later steps test `1c82b25`.
+
+**The reader test, set before the new queues run.** It repeats once, after `r2-analysis`, on all five live queues of `fa2be3b` and `1c82b25`, four readings each, at most 1.2 million tokens. The rule is the original one: at least 30 points apart after the control. This is the last reader test in this round, whatever it shows. The earlier miss stays on the record beside it.

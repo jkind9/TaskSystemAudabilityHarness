@@ -16,7 +16,7 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 5 waiting, 14 done. So far: 14 items, 163 min, 4,212,439 priced tokens from 13 of 14 items.
+Queue: 1 ready, 0 taken, 5 waiting, 15 done. So far: 15 items, 166 min, 4,510,537 priced tokens from 14 of 15 items.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 1 ready, 0 taken, 5 waiting, 14 done. So far: 14 items, 163 min, 4,212,43
 
 ## Done, newest first
 
+- **r2-report Round 2: keep the tool's report lines as they are**: not-adopted (2026-12-23 13:07, task 164, 3 min, 298,098 priced tokens). Missed by one point on both rules, well inside the reader's noise, so the wording change was taken out. The build is still 1c82b25. The scoring script now asks again after an empty reply. Results: docs/harness-investigation/next-version/r2-report.md.
 - **r2-reader Round 2: score the ten live reports with the model reader**: not-adopted (2026-12-23 13:04, task 163, 2 min, 241,737 priced tokens). Missed: 22 points above fa2be3b, 30 needed. One empty reading was marked as all wrong; without it the gap is 31. Plain Luna scored the same as the new build. Results: docs/harness-investigation/next-version/r2-reader.md.
 - **next-reviewer Trial: a separate reviewer on saved answers**: inconclusive (2026-12-23 13:01, task 162, 0 min). Not run: 0.3M tokens were left and its plan needs at least 1M. Results: docs/harness-investigation/next-version/next-reviewer.md.
 - **final-reader Final: score the reports and prepare the owner's six**: inconclusive (2026-12-23 13:01, task 161, 1 min, 84,892 priced tokens). The six reports for the owner are ready. The model reader did not run, because 0.3M tokens are left and it may use 0.5M. Results: docs/harness-investigation/next-version/final-reader.md.
@@ -73,7 +74,7 @@ At most four workers at once, and none while less than 3.5 GB of memory is free.
 If a service limit stops a run, note it and go on to the next item that needs no model. Resume the run later by its campaign name.
 If an item is skipped, take it out of the waits of every later item: task.js queue rank <later id> <its rank> --remove-wait "<complete wait entry>". Otherwise the queue sticks.
 Second round (items r2-*): the plan is docs/harness-investigation/next-version/round-2-plan.md. It has its own cap of 27 million raw worker and reader tokens. The 40 million cap above covers the first round only.
-In the second round the build stays 1c82b25 unless r2-reviewer is adopted. Then the reviewer is one new commit on branch next, tested before r2-coding and r2-analysis start.
+In the second round the build stays 1c82b25 unless r2-reviewer is adopted (r2-report missed its rule and was taken out). An adopted change is one commit on branch next after 1c82b25, tested before r2-coding and r2-analysis start.
 
 ## History
 

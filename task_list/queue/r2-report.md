@@ -1,7 +1,10 @@
 ---
+verdict: not-adopted
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 164
 id: r2-report
 title: Round 2: keep the tool's report lines as they are
-status: queued
+status: done
 rank: 15
 waits_on: 
 adopt_if: After the control the tool's lines score at least as high as the messages as sent, and readers would build on no more weak results. A reading that fails twice makes it inconclusive.

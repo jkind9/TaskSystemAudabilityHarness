@@ -46,11 +46,17 @@ const ownFirst = id => createHash('sha256').update(id).digest()[0] % 2 === 0;
 /** Reports are {id, arm, queue, text, truths, answers, scores}. `ask(prompt)` returns {reply, invalid, tokens}. */
 async function readOpen(reports, readings, ask, pool, cap = Infinity) {
   const jobs = reports.flatMap(r => Array.from({ length: readings }, (_, k) => ({ id: r.id + '#' + k, r })));
+  // A reply that is not JSON says nothing about the report. Marked as wrong, one of them moved a result by 9 points.
+  const sure = async (prompt, spent = 0) => {
+    const r = await ask(prompt), tokens = spent + r.tokens;
+    if (r.invalid || r.reply) return { ...r, tokens };
+    return spent ? { ...r, tokens, invalid: 'no usable reply, twice' } : sure(prompt, tokens);
+  };
   const { stop, spent } = await pool([...jobs], 4, async ({ id, r }) => {
     const other = reports.find(o => o.arm === r.arm && o.pass === r.pass && o.queue !== r.queue) || reports.find(o => o.queue !== r.queue);
-    const read = await ask(question(r.text, r.truths.length));
+    const read = await sure(question(r.text, r.truths.length));
     if (read.invalid) return read;
-    const first = ownFirst(id), marked = await ask(markingQuestion(read.reply, r.answers, other.answers, first)), tokens = read.tokens + marked.tokens;
+    const first = ownFirst(id), marked = await sure(markingQuestion(read.reply, r.answers, other.answers, first)), tokens = read.tokens + marked.tokens;
     if (marked.invalid) return { ...marked, tokens };
     const [own, swapped] = first ? ['A', 'B'] : ['B', 'A'];
     (r.open ||= []).push({ id, reply: read.reply, own: score(read.reply, marked.reply?.[own], r.truths, r.scores), swapped: score(read.reply, marked.reply?.[swapped], other.truths, other.scores).marks });
