@@ -44,7 +44,17 @@ Only seven unseen tasks remain that this PC can grade. This uses six.
 
 ## If something misses
 
-- **Reader misses:** fix the report, then replay it on saved sessions before any live run.
+- **Reader misses:** fix the report, then replay it on saved sessions before any live run. **This happened** ([page](r2-reader.md)), so step `r2-report` was added below.
 - **Reviewer passes:** build it as one change, then run steps 3 and 4 on the new build.
 - **Reviewer misses:** drop it. No reviewer goes into this version.
 - **Coding or analysis misses:** name the goal, do not recommend release, and plan a third round from what went wrong.
+
+## Added after step 1: `r2-report`
+
+The rule here was written before the change was tested.
+
+- **Change to the build:** `finish` tells the worker to send the lines as they are, and to change one only where a fact is wrong. Nothing else in the report changes.
+- **Change to the scoring script:** an empty reply is a failed reading. It is asked once more, and if it fails again the run is inconclusive.
+- **Test:** the three finished live queues of `1c82b25`, four readings each: the message as sent, against the tool's own lines, which is what an unedited message would say. At most 0.8 million tokens.
+- **Passes if** the tool's lines score at least as high as the messages as sent, after the control, and a reader would build on no more weak results. This shows only that an unedited report is no worse. The live runs in `r2-analysis` then show whether workers leave the lines alone, and their reports are read again under the original 30-point rule.
+- The later steps then test the build with this change.
