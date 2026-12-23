@@ -1,7 +1,10 @@
 ---
+verdict: inconclusive
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 160
 id: final-coding
 title: Final: two unseen coding problems, three set-ups
-status: queued
+status: done
 rank: 10
 waits_on: final-setup:adopted,final-analysis
 adopt_if: Against fa2be3b: checks passed at most 5 points lower, repeated lines and tangled code no higher, tokens at most 15 percent higher. An unfinished or ungraded run is inconclusive.
