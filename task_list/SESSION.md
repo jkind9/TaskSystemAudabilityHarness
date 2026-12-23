@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 6 waiting, 10 done. So far: 10 items, 89 min, 3,634,775 priced tokens.
+Queue: 1 ready, 0 taken, 5 waiting, 11 done. So far: 11 items, 93 min, 3,873,351 priced tokens.
 
 ## Now
 
@@ -24,6 +24,7 @@ Queue: 1 ready, 0 taken, 6 waiting, 10 done. So far: 10 items, 89 min, 3,634,775
 
 ## Done, newest first
 
+- **cand-english Candidate 6: closing reports a reader can use**: measured (2026-12-23 00:55, task 139, 4 min, 238,577 priced tokens). A report built from the records lets a reader answer 83% of basic questions, against 22% from the reports sessions wrote. It is 84% longer, so it misses the bar for fewer words. Results: docs/harness-investigation/overnight-2026-12-23/cand-english.md.
 - **cand-receipt Candidate 5: a receipt for comparisons**: adopted (2026-12-23 00:51, task 138, 3 min, 80,283 priced tokens). An item that compares two runs now records what each side used and cannot be adopted while they differ in a way nobody declared. Ordinary items gain nothing to do or read. Results: docs/harness-investigation/overnight-2026-12-23/cand-receipt.md.
 - **cand-check Candidate 4: one independent check before closing**: adopted (2026-12-23 00:48, task 137, 7 min, 406,975 priced tokens). An item can close as adopted or measured only after finish has run one check of its main result by a different route. A failed check keeps the item open and claims nothing else. Results: docs/harness-investigation/overnight-2026-12-23/cand-check.md.
 - **screen-lean Screen: is the lean candidate cheaper without being worse?**: adopted (2026-12-23 00:41, task 136, 54 min, 329,004 priced tokens). The lean build used 26% fewer tokens than fixed dev, closed every item and scored 7 of 18 full marks against 6. It still costs 14% more than no harness. Results: docs/harness-investigation/overnight-2026-12-23/screen-lean.md.
@@ -37,7 +38,7 @@ Queue: 1 ready, 0 taken, 6 waiting, 10 done. So far: 10 items, 89 min, 3,634,775
 
 ## Next
 
-1. cand-english Candidate 6: closing reports a reader can use
+1. cand-structure Candidate 7: simpler structure
 
 ## Waiting on you
 
@@ -45,7 +46,6 @@ Queue: 1 ready, 0 taken, 6 waiting, 10 done. So far: 10 items, 89 min, 3,634,775
 
 ## Waiting on other items
 
-- cand-structure Candidate 7: simpler structure: waits on cand-english
 - screen-full Screen: do the new checks earn their tokens?: waits on cand-structure
 - screen-coding Screen: code quality on public coding tasks: waits on screen-full
 - final-long Final: candidate against fixed dev and no harness: waits on screen-coding
