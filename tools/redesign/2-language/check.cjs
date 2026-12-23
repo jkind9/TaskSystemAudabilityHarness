@@ -12,6 +12,11 @@ function warnings(line) {
   }
   return hits.length;
 }
+if (process.argv[2] === '--draft') {
+  const count = warnings(fs.readFileSync(process.argv[3], 'utf8'));
+  if (count) console.log('Name the versions in words. Sentences to check:', count);
+  return;
+}
 const pair = 'abc1234 beat def5678';
 for (const line of [pair, 'Choose 122abcd or 333feed or 555abcd.']) assert.equal(warnings(line), 1);
 for (const line of ['abc1234', 'abc1234 vs abc1234', '1234567 or 7654321',
