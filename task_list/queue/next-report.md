@@ -1,7 +1,10 @@
 ---
+verdict: not-adopted
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 151
 id: next-report
 title: Change 1: a closing report built from the records
-status: queued
+status: done
 rank: 2
 waits_on: next-bench:adopted
 adopt_if: After subtracting the mismatched-report control, readers get at least 30 points more right than on the reports as sent. They are told to rely on no more weak results. Reports average 150 words or fewer. The suite passes.
