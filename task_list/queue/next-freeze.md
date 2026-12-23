@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 157
 id: next-freeze
 title: Freeze the build and check it on Claude
-status: queued
+status: done
 rank: 7
 waits_on: next-rely
 adopt_if: The suite passes, both no-model checks pass, and the Haiku session closes its item with an answer saved.
