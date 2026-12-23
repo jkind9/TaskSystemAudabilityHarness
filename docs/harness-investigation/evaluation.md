@@ -2,6 +2,8 @@
 
 [Assessment](README.md) · [What went wrong](mechanisms.md) · [Interventions 1–7](design.md) · [Chart definitions](metrics.md)
 
+**Updated 21 December.** The [latest review](review-2026-12-21.md#step-3--use-a-published-benchmark) replaces section 5 and the privately written tasks with a published benchmark. Sections 1 to 4 still apply.
+
 **Proposal only.** Keep coordination112b permanently closed at 52/76 and parallel115a closed at 1/12. No extension, parallel calibration or substitution of new scores. Serial is the default. A scripted peer in a fixture does not require simultaneous model runs. Nothing here launches or authorizes a campaign.
 
 ## 1. Establish a trustworthy measuring instrument first

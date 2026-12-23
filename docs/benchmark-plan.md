@@ -1,5 +1,7 @@
 # Benchmark overhaul and run readiness
 
+**Current plan · 22 December 2026.** FULL is replaced by [two runs on the published DISCERN benchmark](../tools/discern/README.md). **Quick** uses 9 tasks and only catches a broken build. **Long** uses 32 tasks and can name a better one. Both keep the answers out of a worker's reach. The [same-build tests](harness-investigation/review-2026-12-21.md#same-build-results) named no winner, as they should. Luna decides and Haiku checks. No Opus, and nothing installed. A [run with Superpowers and with no harness](harness-investigation/review-2026-12-21.md#other-set-ups) passed the three checks set for the benchmark, and neither workflow improved the answers. The [overnight run of 23 December](harness-investigation/overnight-2026-12-23/README.md) used it on a new candidate and was inconclusive on answers. The [plan for the next version](harness-investigation/next-version-plan.md) sets the next runs, with a cap of 40 million worker tokens. Everything below records the closed study.
+
 **13 December 2026 · Task 112.** The owner authorised a fresh opening pair and then FULL after readiness checks. Keep deployed unchanged. No promotion or stock goal trial.
 
 The owner wants problems that need coordination. FULL now targets candidate and deployed dev. Keep conventional coding separate from concurrent experiments, recovery and steering. Compare usage, delivery, controls and elapsed time within each client. Provider estimates are budget controls. They do not measure subscription quota or personal charges.

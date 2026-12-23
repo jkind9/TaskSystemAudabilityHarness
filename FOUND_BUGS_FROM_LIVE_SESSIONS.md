@@ -1,5 +1,40 @@
 # Found bugs from live sessions
 
+## 23 December 2026 · Finish checks installed packages as if the worker wrote them
+
+**Fixed in the overnight candidate `fa2be3b`, not installed.** Present in the repaired build `167ecf8` and the lean build `b05f3ad`. Installed dev `c423e6b` lists files with the same line of code, so it has the fault too; that was read, not reproduced.
+
+**Seen.** Six of eight GPT-6 Luna coding sessions created a Python environment in `.venv` without a `.gitignore` line. `finish` refused with about 1,220 new duplicate blocks, all in pip's own files. One worker was not allowed to delete the folder, so its first item never closed and its second never started.
+
+**Steps.** In a repository with no `.gitignore`, begin a task, run `python -m venv .venv`, then run `finish`.
+
+**Expected.** Leave untracked files in `.venv`, `venv` and `node_modules` out of the checks. [Evidence](docs/harness-investigation/overnight-2026-12-23/screen-coding.md)
+
+## 22 December 2026 · A refused queue claim does not say how to join
+
+**Open.** Present in the repaired build `167ecf8` and the candidate `b435b48`. Installed dev `c423e6b` does not contain this message.
+
+**Seen.** Eighteen GPT-6 Luna sessions were each told "As the queue's owner I confirm that you are its runner". Five gave up without doing the work when `begin --from ANALYSIS` answered "Only a registered runner can claim ANALYSIS. Ask the owner before joining the queue." Naming the join command in the request fixed it: the next 18 all finished.
+
+**Steps.** Add an item, run `queue leave`, then claim the item from another session.
+
+**Expected.** Keep the refusal, but name the command to use once the owner has agreed: `task.js queue lane --owner-confirmed`. [Message](harness/task-system/queue-claim.js)
+
+## 21 December 2026 · Six queue faults still open
+
+Reproduced on disposable boards with installed dev `c423e6b`, the repaired build `167ecf8` and the candidate `b435b48`. All six occur on all three. No fix has been made.
+
+| Fault | Steps | Expected |
+| --- | --- | --- |
+| Finished items vanish from the page | Finish one item of a plan, start a new session, read `SESSION.md`. It shows 0 done. | Count and list finished items until the plan closes. |
+| An owner question is hidden | Finish an item with a question in `--left`, then read the page. | Show it under Waiting on you. |
+| A comma breaks an owner wait | Add an item with `--waits-on "owner: Decide this, that. Kept at abc (one, two): choose"`. It is refused. | Treat everything after `owner:` as one value. |
+| `queue note` overwrites | Save two notes under one stage. Only the second remains and the reply is `Stage saved`. | Say that text was replaced, or offer an append option. |
+| A claim cannot be undone | Claim an item, then try to return it. There is no command. | Return it to the queue with the same ID and rank. |
+| Ignored files are not flagged | Ignore `task_list/checks/*.json`, then finish with `--run`. The commit list names the ignored receipt without a warning. | Say which files need `git add -f`, or refuse them. |
+
+An idle session counting as busy while another holds an item occurs on dev only. The repaired build fixes it. [Effect on real records](docs/harness-investigation/review-2026-12-21.md#2-traceability-has-measurable-gaps-in-real-records)
+
 ## 27 November 2026 · Delivery queue report
 
 Reproduced on disposable boards. The fixes and tests are on `fix/harness-bug-regressions`.

@@ -6,7 +6,7 @@
 
 [Read-only charts](../tools/benchmark-viewer/README.md) · [Case results](benchmarks/coordination112b/dashboard.md) · [Report](benchmarks/coordination112b/report.md) · [Scorecard](benchmarks/coordination112b/scorecard.json) · [Verify locally](benchmark-recovery.md) · [Archived evidence](../kept-data/matched-coordination112b/)
 
-Run `node tools/benchmark-viewer/serve.cjs --read-only --open` in the candidate checkout with the local evidence. **Performance** gives each workload equal weight. Expand a measure for its coverage and examples. The table below counts individual jobs and checks, so larger tasks have more weight.
+Run `node tools/benchmark-viewer/serve.cjs --read-only --open` in the candidate checkout with the local evidence. **Result** gives the verdict and the pairs to open first. **Charts** gives each workload equal weight. The table below counts individual jobs and checks, so larger tasks have more weight.
 
 ## What passed
 

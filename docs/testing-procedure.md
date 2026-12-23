@@ -2,6 +2,8 @@
 
 [Execution plan](benchmark-plan.md) · [Current evidence](benchmark-readiness.md) · [Quick comparison](#quick-comparison) · [Full review](#full-review) · [Decision rules](#decision-rules)
 
+> **22 December 2026.** **FULL is cancelled** by the owner. Use the [quick and long DISCERN runs](../tools/discern/README.md) instead. The [review](harness-investigation/review-2026-12-21.md#findings) found that FULL has too few informative pairs, announces its planted fault and reuses seen tasks. The older QUICK below only checks that an installation works. The procedure below still explains how past runs were scored.
+
 **Current comparison · [Candidate versus deployed](benchmark-dashboard.md)**. Compare tokens, elapsed time and accepted work separately for each client. The [historical stock pilot](quick108a.md) used a manual queue. It did not invoke Claude Code's `/goal`. The [proposed native comparison](#stock-claude-code-with-goal) is separate. Preserve the [frozen plan](../PLAN.md) and receipts for replay. Both commands default to offline checks.
 
 | Use | Quick comparison | Full review |

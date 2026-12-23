@@ -1,0 +1,66 @@
+# Continue on another PC
+
+**23 December 2026.** GitHub holds the code, plans, task records and harness builds. It does not hold the private evidence or older study archives, because this repository is public. Those travel in a separate folder, called the transfer folder here, that the owner copies by hand.
+
+## 1. Get the code
+
+You need Git and Node.js 22. Python 3 is optional.
+
+```sh
+git clone -b candidate https://github.com/jkind9/TaskSystemAudabilityHarness.git
+cd TaskSystemAudabilityHarness
+git config user.email <your commit address>
+```
+
+| Branch | What it is |
+| --- | --- |
+| `candidate` | Current work: plans, benchmark tools and the task board. Start here. |
+| `dev` | The harness installed on the first PC |
+| `main` | The published harness |
+| `builds/*` | Harness builds the tests compare. The clone brings them, so `tools/discern` finds a build by its commit. |
+
+The builds in the current plan are `167ecf8` (fixed dev, `builds/release/120`), `fa2be3b` (the overnight candidate, `builds/lean`) and `1c82b25` (the new version, `builds/next`).
+
+## 2. Install the harness
+
+The installed harness runs from its checkout, so give `dev` a folder of its own and keep it there.
+
+```sh
+git worktree add ../harness-live origin/dev
+cd ../harness-live/harness
+node tools/install.cjs
+node tools/validate.cjs
+```
+
+Look for `"status":"pass"`, then restart the assistant.
+
+## 3. Pick up the work
+
+1. Read the [plan for the next version](harness-investigation/next-version-plan.md) and the [second round plan](harness-investigation/next-version/round-2-plan.md).
+2. From the top of the `candidate` checkout run `node "$HOME/.claude/task-system/task.js" queue status --full`.
+3. Check the first PC has stopped. **Only one PC may run the queue.** The board cannot see a session on another machine.
+4. If an open record belongs to a session that has ended, take it over with `task.js adopt <id>`.
+
+Reading, planning, code changes and the tests below work from the clone alone.
+
+```sh
+node --test tools/discern/tests/*.test.cjs
+node --test tools/benchmark-viewer/tests/*.test.cjs
+```
+
+## 4. Restore the private parts
+
+Skip this unless you will run benchmarks or check old results. From the top of the `candidate` checkout, with `<transfer>` as the copied folder:
+
+```sh
+git fetch <transfer>/local-only.bundle "refs/archive/*:refs/archive/*" "refs/transfer/*:refs/transfer/*"
+tar -xzf <transfer>/evidence.tgz
+```
+
+- **The bundle** holds the older study archives and the parked work. Live benchmark runs need one of them, `refs/archive/2026-11-27/study6-contained-retest`.
+- **The evidence** holds the ignored parts of `kept-data/`, `docs/` and `private/discern/`. The `README.txt` beside it lists what was left out.
+- **Live runs also need** the tools under `C:\tmp\h6`, Docker, WSL and a fresh sign-in to Claude and Codex. Follow [Setting up](../tools/discern/README.md#setting-up). Sign-ins are never copied.
+
+## Before you leave a PC
+
+Finish or stop the running item, commit the board, then run `git push origin candidate`. Copy `private/discern/` again if a benchmark ran.

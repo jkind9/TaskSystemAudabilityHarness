@@ -2,6 +2,16 @@
 
 **13 December 2026 · Research and design · Keep deployed.** The frozen comparison ends at **52 of 76 cases**. The last pair is diagnostic only. There is no authorization to resume it or to reopen parallel calibration. No change to either product follows from this review.
 
+**Start here · 23 December.** The [plan for the next version](next-version-plan.md) sets the direction, the order of work and the token budget. Hold `fa2be3b` and build one more version on it: a closing report made from the records, evidence the tool writes itself, and fewer steps. The queue is on the board and waits for the owner's word to start. The plan combines [review A](review-2026-12-23.md) and [review B](review-2026-12-23-candidate-next.md).
+
+**Latest result · 23 December.** The [overnight report](overnight-2026-12-23/README.md) covers a new candidate, `fa2be3b`. It uses about a quarter fewer tokens than fixed dev. Better answers and better auditability are not shown. It is not installed.
+
+**Plan before that run · 22 December.** The [review of the harness, its tests and real use](review-2026-12-21.md) sets out board repairs, one new feature (a receipt that checks whether a comparison is fair) and a published benchmark, DISCERN, to test it. The owner cancelled FULL on 21 December. Its [quick and long replacements](../../tools/discern/README.md) were built and tested on 22 December, including [against Superpowers and no harness](review-2026-12-21.md#other-set-ups). Nothing is installed. The review replaces the order of work below.
+
+**Where things stood · end of 14 December.** [Release 120](release-120.md) passed its repair checks. Its first build stalled inside the benchmark worker, so it was corrected and requalified as build `167ecf8`. Deployment to dev and the review before main are on hold. A [new candidate](new-candidate.md) sits on that build as `b435b48`. One short live run on the earlier builds stopped after 4 of 12 cases and is closed. The benchmark controller is prepared for a fresh QUICK run and then FULL on the two corrected builds. Both wait for the owner's go-ahead. The [status, findings and remaining order](new-candidate.md#status-at-the-end-of-14-december) are on the candidate page. Nothing is installed.
+
+**Completed study.** [Overnight 119](next-stage.md) covered 15 offline tasks in an isolated copy of dev. See the [local morning report](../../private/overnight-119/Reports/morning.md) for results and limits. The same document covers the missed standing rule, case 28 restart accounting, plain English, selective context, remaining allowances and independent reviews. Its [source comparisons](next-stage.md#what-to-borrow-from-other-coding-agents) include Superpowers, Everything Claude Code, Ponytail, Aider, Deep Agents and Pi.
+
 ## Executive assessment
 
 The candidate helped some workers write better tests and publish a usable next step. The biggest failures occur **between doing the work, checking it and handing it over**. Both products can lose a check in argument parsing, accept a description that proves little, or spend the rest of a run trying to close a task. A better board cannot help a worker that never gets past the first claim. A correct result on disk can still be unavailable to the next worker. More accepted work, more passed assertions and better evidence often move in different directions.
@@ -39,6 +49,10 @@ These are testable design choices. The candidate is a source of mechanisms to ev
 | [Product changes and failure taxonomy](mechanisms.md) | Complete diff map, severity, frequency, confidence, history, field observations, competing explanations and tests. |
 | [External research](research.md) | Studies, engineering reports, documented interfaces, contrary evidence and applicability. The case sections include additional sources. |
 | [Design and ranked proposals](design.md) | Alternatives, component boundaries, examples, costs, risks and disproof tests. |
+| [Review of 21 December](review-2026-12-21.md) | Real use compared with the benchmark, open faults on three builds, and the plan for the next iteration. |
+| [Plan for the next version](next-version-plan.md) | The current direction, five changes with their rules, the final test, the budget and the queue. |
+| [Second review of 23 December](review-2026-12-23-candidate-next.md) | The candidate part by part, why records with checks still held wrong answers, and a staged test plan. |
+| [Review of 23 December](review-2026-12-23.md) | Where the candidate's tokens go, why wrong answers closed as good, what the tests can show, and the ranked proposal. |
 | [Proposed evaluation](evaluation.md) | Offline fixtures, ablations, pilot, independent grading, uncertainty, adoption and rejection criteria. |
 
 ## Evidence boundaries

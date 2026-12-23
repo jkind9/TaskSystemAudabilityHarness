@@ -16,7 +16,7 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 4 waiting, 1 done. So far: 1 item, 15 min, 184,080 priced tokens.
+Queue: 0 ready, 1 taken, 4 waiting, 1 done. So far: 1 item, 15 min, 184,080 priced tokens.
 
 ## Latest changes
 
@@ -24,7 +24,7 @@ Queue: 1 ready, 0 taken, 4 waiting, 1 done. So far: 1 item, 15 min, 184,080 pric
 
 ## Now
 
-- nothing running
+- r2-coding Round 2: finish the four coding sessions (task 166)
 
 ## Done, newest first
 
@@ -32,7 +32,7 @@ Queue: 1 ready, 0 taken, 4 waiting, 1 done. So far: 1 item, 15 min, 184,080 pric
 
 ## Next
 
-1. r2-coding Round 2: finish the four coding sessions
+- nothing ready
 
 ## Waiting on you
 

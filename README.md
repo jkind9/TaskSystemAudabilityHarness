@@ -13,7 +13,7 @@ For a coding task, it saves the goal, changes and test results in your repositor
 
 **Primary benchmark · [Current dashboard](docs/benchmark-dashboard.md)** · [Working plan](docs/benchmark-plan.md) · [Procedure](docs/testing-procedure.md) · [Results](docs/benchmark-results.json) · [Recovery](docs/benchmark-recovery.md). Keep deployed installed. The [12 December opening pair](docs/replication111a.md) and median smoke tests are historical.
 
-[Why the candidate fell short](docs/harness-investigation/README.md) reviews all 52 retained cases, checks the chart definitions and proposes separate tests for coding and queue work. The study is closed at 52/76. The [private evidence](docs/benchmark-recovery.md) remains local.
+[Why the candidate fell short](docs/harness-investigation/README.md) reviews all 52 retained cases, checks the chart definitions and proposes separate tests for coding and queue work. The [overnight study](docs/harness-investigation/next-stage.md) then ran 15 offline tasks on an isolated copy of dev. [Release 120](docs/harness-investigation/release-120.md) repairs dev and a [new candidate](docs/harness-investigation/new-candidate.md#status-at-the-end-of-14-december) builds on it. Neither is installed. The [21 December review](docs/harness-investigation/review-2026-12-21.md) compares the benchmark with real use, replaces the cancelled FULL run with a published benchmark and sets the next iteration. The [overnight report of 23 December](docs/harness-investigation/overnight-2026-12-23/README.md) gives the latest candidate result. The [plan for the next version](docs/harness-investigation/next-version-plan.md) says what is built and tested next. The study is closed at 52/76. The [private evidence](docs/benchmark-recovery.md) remains local.
 
 <details>
 <summary><strong>What you want to do</strong></summary>
@@ -44,6 +44,8 @@ node tools/validate.cjs
 ```
 
 Look for `"status":"pass"` in the validation output. Restart your assistant. Codex may ask you to review the hooks. Keep the checkout in place while it is installed. [Installation details](harness/README.md)
+
+**Moving to another PC?** See [Continue on another PC](docs/continue-on-another-pc.md).
 
 > **Running the examples.** The assistant runs task commands from the root of the project you are changing. The tables use short names such as `begin`. The shell examples use `node "$task"`. Set `$task = "$HOME/.claude/task-system/task.js"` in PowerShell or `task="$HOME/.claude/task-system/task.js"` in Bash or Zsh.
 

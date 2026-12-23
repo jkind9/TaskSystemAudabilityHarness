@@ -64,6 +64,8 @@ About 148 of 150 million worker tokens were used, all on Luna or Haiku.
 
 ## Decisions for you
 
+> The [plan for the next version](../next-version-plan.md) now settles 1, 2, 4 and 5. Decisions 3, 6 and 7 are still open.
+
 1. **What to build next.** Recommended: the candidate plus the closing report alone, tested on queues before anything else is added. About 40 million tokens for two passes of three set-ups.
 2. **Whether to finish the final run.** 62 sessions, about 24 million tokens. I would skip it if you choose the build above, because that build needs its own final run.
 3. **The `.venv` fault in installed dev.** The fix is a few lines and could go to dev by itself. I recommend it.
