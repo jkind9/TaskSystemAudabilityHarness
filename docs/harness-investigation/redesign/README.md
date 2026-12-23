@@ -13,7 +13,7 @@ Eight sessions feed this folder. Each reads up on one topic, tests small ideas o
 | 3 | Code structure and upkeep | [3-code-structure.md](3-code-structure.md) | `private/lab-3-code` | Done. A 50-line warning missed 21 of 24 functions nested more than three levels deep. |
 | 4 | Long work and handover | `4-long-work.md` | `private/lab-4-long-work` | Done. Reading SESSION.md recovered a changed instruction that the takeover reply missed. |
 | 5 | Records a stranger can check | [5-checkable-records.md](5-checkable-records.md) | `private/lab-5-records` | Done. The lab fix corrected five wrong commit links in 85 saved records and preserved all 74 correct links. |
-| 6 | A queue that changes its plan | `6-changing-queue.md` | `private/lab-6-changing-queue` | Not started |
+| 6 | A queue that changes its plan | [6-changing-queue.md](6-changing-queue.md) | `private/lab-6-changing-queue` | Done. The stricter result wait blocked all four inconclusive files but missed a conflict marked measured. |
 | 7 | Ready-made flows | `7-ready-made-flows.md` | `private/lab-7-flows` | Not started |
 | 8 | One plan | `plan.md` | none | Waits for 1 to 7 |
 
