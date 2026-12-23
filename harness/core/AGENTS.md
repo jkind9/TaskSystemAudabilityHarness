@@ -43,9 +43,9 @@ Before writing code, stop at the first answer that works:
 
 - Plain words, one idea per sentence, numbers over adjectives. No openers, closing summaries or filler.
 - Define any term you made up, the first time you use it.
-- End every session with four lines:
+- End every session with four lines. After a queue, send the report `T next` prints instead.
 
-      Changed: <what changed, in plain words>
+      Found: <the main result with its number, or what changed, and whether it can be relied on>
       Checked: <command> -> <result>
       Left over: <what is left, or none>
       Record: task_list/done/<file> and the commit ID if you committed (or "none" for a one-file change)

@@ -40,12 +40,12 @@ Say which you chose in one line.
 3. Do the work. Never write numbers you did not measure.
 4. Close it, save it and take the next one in one command:
 
-       T finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary "<what ran and what it found, including failed checks>" --left "<limits and safe next step, or none>" --commit "<message>" --next --files <the next item's files>
+       T finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary "<the main result with its number, then whether it can be relied on>" --left "<the main limit, or none>" --commit "<message>" --next --files <the next item's files>
 
    Leave out `--files` if you do not know them yet. An item that needs this result starts only once the file is committed, which `--commit` does. Failed and inconclusive items can close, with the cause in `--summary`.
 5. For a coding fix, claim its source, test and other check inputs. Let the first full check close it: `T finish --item <id> --verdict adopted --summary "<outcome>" --left "<limits>" --commit "<message>" --next --run <program> [args]`. Everything after `--run` goes to the program. `--run` replaces `--checked` and `--result`. A failure keeps the item open.
 
-Proposals from other sessions come first: accept with `T queue rank <id> <n>` or reject with `T queue skip <id> "<why>"`. When it says "No item is ready" and no proposal waits, quote that line and stop. When it says "The queue is stuck", skip or correct each item it names, then run `T next`.
+Proposals from other sessions come first: accept with `T queue rank <id> <n>` or reject with `T queue skip <id> "<why>"`. When it says "No item is ready" and no proposal waits, send the report it prints, or quote that line if it prints none, and stop. When it says "The queue is stuck", skip or correct each item it names, then run `T next`.
 
 ## 4. While it runs
 
