@@ -6,6 +6,8 @@
 
 **A particular model or worker.** `T queue add ... --model <label>` and claim with `begin --from <id> --model <label>`, or set `HARNESS_MODEL`. `--lane <worker>` gives an item to one named session. The ledger records the model asked for. Only the provider's receipt shows which one ran. Two independent items and a third with `--waits-on a:result,b:result` make a comparison.
 
+**An item that compares two runs.** Add it with `--compares <first>,<second>`. Have the run write a small file with each side's inputs, settings, dropped cases, command and exit code, and close with `--compare <file>`. `finish` lists every difference between the sides. It refuses `adopted` until you remove each one or list it as intended. If you leave the file out, `finish` prints its form.
+
 **Joining other runners.** Joining records the owner's decision. It cannot prove who is typing. Advice and proposals give no right to claim.
 
 **The session running the queue ended,** and the owner says so: `T queue lane --replace <its lane in queue/LANE> --owner-confirmed`, then `T adopt <id> --ended <that session> --owner-confirmed` for its open task. To close its records without running the queue, adopt and finish them only.

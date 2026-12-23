@@ -36,8 +36,8 @@ const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
 const saveWork = require("./finish-commit.js");
 const secondCheck = require("./second-check.js");
-const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--unchecked", "--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
-  queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane", "--append"] };
+const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--compare", "--unchecked", "--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
+  queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane", "--append", "--compares"] };
 const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive", "--append", "--next"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
@@ -212,6 +212,9 @@ function finish(a, { root, taskRoot }) {
     queue.checkVerdict(a, t.text, taskRoot, t.id);
     const wanting = secondCheck.missing(a, itemOf);
     if (wanting) die(wanting);
+    const item = queue.items(taskRoot).find(i => i.id.toLowerCase() === itemOf.toLowerCase()), names = field(item?.text || "", "compares").split(",").map(s => s.trim()).filter(Boolean);
+    if (names.length) a.comparison = require("./comparison.js").receipt(a, item.id, names, root);
+    else if (a.compare) die("--compare applies to an item added with --compares <first>,<second>.");
     if (a.run) {
       a.second = secondCheck.run(a.run, a.result, require("./verified-check.js").display);
       a.checked = [a.checked, a.second.command + " -> exit 0: " + a.second.output.replace(/\s+/g, " ").slice(-300)].filter(Boolean).join("; ");
@@ -302,6 +305,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
+  for (const line of a.comparison?.notes || []) say(line);
   say(result ? noteworthy(c) : checkedBody.slice(1).join("\n"));
   return Boolean(itemId);
 }

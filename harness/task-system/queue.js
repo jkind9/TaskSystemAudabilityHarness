@@ -207,12 +207,13 @@ function add(a, { taskRoot }) {
   if (a["waits-on"] !== undefined && (!waits.length || (a["waits-on"].match(/"/g) || []).length % 2 || a._.length > 2 || waits.some(w => /^owner\s*:?\s*$/i.test(w)))) die('Give the reason and quote the complete argument, for example --waits-on "owner: confirm the dataset".');
   const ids = waits.filter(w => !ownerWait.test(w)).map(w => w.split(":")[0].trim().toLowerCase());
   if (new Set(ids).size !== ids.length) die("Give one requirement for each prerequisite. Nothing was changed.");
+  if (a.compares !== undefined && a.compares.split(",").filter(s => s.trim()).length !== 2) die("--compares names the two sides, for example --compares old,new. Nothing was changed.");
   const odd = waits.filter(w => w && !ownerWait.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
   if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
   const active = items(taskRoot).filter(i => i.current);
   const rank = a.rank || String(active.length ? Math.max(...active.map(i => i.rank)) + 1 : 1);
   const { english, goal } = plain.opening(a, title);
-  const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""),
+  const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""), ...(a.compares ? ["compares: " + a.compares] : []),
     ...route.fields(a), ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
   fs.mkdirSync(queueDir(taskRoot), { recursive: true });
   fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), recordDirection("---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## In plain English\n\n" + english + "\n\n## Goal\n\n" + goal + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", a.steer, "Queued " + a.id), { flag: "wx" });
@@ -641,7 +642,7 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
   const cancelled = item ? field(item.text, "cancelled") : "";
   const row = earlier || { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", left: a.left || "",
     ...(item?.model ? { requestedModel: item.model } : {}), ...(item?.lane ? { assignedLane: item.lane } : {}),
-    ...(cancelled ? { cancelled } : {}), ...(a.second ? { check: a.second } : {}), ...(a.unchecked ? { unchecked: a.unchecked } : {}), result, ran_at: ranAt, finished: new Date().toISOString(), metrics };
+    ...(cancelled ? { cancelled } : {}), ...(a.second ? { check: a.second } : {}), ...(a.comparison ? { comparison: a.comparison.row } : {}), ...(a.unchecked ? { unchecked: a.unchecked } : {}), result, ran_at: ranAt, finished: new Date().toISOString(), metrics };
   return {
     line: "- verdict: " + row.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (row.result ? "; result " + row.result.path + " sha256 " + row.result.sha256.slice(0, 12) : "; no results file") + "; row in " + boardName(taskRoot) + "/results.jsonl"
       + (row.result?.blob ? ". Commit " + row.result.path + " with the work: an item that needs this result starts once it is committed" : ""),
@@ -663,7 +664,7 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
 const USAGE = [
   'usage:  task.js queue            (list the items)',
   '        task.js queue --help     (show the commands)',
-  '        task.js queue add "<title>" --id <id> [--model <label>] [--lane <worker>] [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--proposed]',
+  '        task.js queue add "<title>" --id <id> [--model <label>] [--lane <worker>] [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--compares <first>,<second>] [--proposed]',
   '        task.js next [<id>] [--model <label>] [--brief [--compact]]',
   '        task.js queue skip <id> "<why>"',
   '        task.js queue rank <id> <n> [--remove-wait "<one complete wait entry>"] [--steer "<owner words>"]',

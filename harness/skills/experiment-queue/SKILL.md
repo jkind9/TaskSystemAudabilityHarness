@@ -57,4 +57,4 @@ Proposals from other sessions come first: accept with `T queue rank <id> <n>` or
 - **A refused command:** correct it and retry once. If an item still cannot start, say which and why, and stop work on that item.
 - **You cannot do a claimed item now:** `T queue return <id> "<why>"`.
 
-Read [more.md](more.md) when you hand items to helpers, take over from an ended session, cancel a running item, assign a model or lane, keep stage notes, or propose items to a queue another session runs.
+Read [more.md](more.md) when an item compares two runs, or when you hand items to helpers, take over from an ended session, cancel a running item, assign a model or lane, keep stage notes, or propose items to a queue another session runs.
