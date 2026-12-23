@@ -1,7 +1,10 @@
 ---
+verdict: not-adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 142
 id: screen-coding
 title: Screen: code quality on public coding tasks
-status: queued
+status: done
 rank: 14
 waits_on: screen-full,bench-coding
 adopt_if: Checks passed are no more than 5 points below fixed dev, regressions do not rise, complexity share and duplicate lines do not rise, and tokens are lower.
