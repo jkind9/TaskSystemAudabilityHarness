@@ -16,7 +16,7 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 0 ready, 1 taken, 4 waiting, 1 done. So far: 1 item, 15 min, 184,080 priced tokens.
+Queue: 0 ready, 0 taken, 4 waiting, 2 done. So far: 2 items, 66 min, 1,904,559 priced tokens.
 
 ## Latest changes
 
@@ -24,10 +24,11 @@ Queue: 0 ready, 1 taken, 4 waiting, 1 done. So far: 1 item, 15 min, 184,080 pric
 
 ## Now
 
-- r2-coding Round 2: finish the four coding sessions (task 166)
+- nothing running
 
 ## Done, newest first
 
+- **r2-coding Round 2: finish the four coding sessions**: inconclusive (2026-12-23 14:13, task 166, 51 min, 1,720,479 priced tokens). All six sessions finished, but the new build's sith program could not be graded, probably because it hangs on a check. On the other problem it passed 6 of 19 checks, plain Luna 6 and fa2be3b 4. Results: docs/harness-investigation/next-version/r2-coding.md.
 - **r2-reviewer Round 2: try a separate reviewer on saved answers**: not-adopted (2026-12-23 13:23, task 165, 15 min, 184,080 priced tokens). Missed: 5 of 12 weak answers flagged, 7 needed, and 4 of 12 good ones flagged, 2 allowed. The idea is dropped and the build stays 1c82b25. Results: docs/harness-investigation/next-version/r2-reviewer.md.
 
 ## Next
