@@ -4,6 +4,7 @@ The unified qualification pin records the skills that each fresh home exposed. F
 
 | File | SHA-256 | Producing commands | Reader |
 | --- | --- | --- | --- |
+| [redesign/3-code/results.json](redesign/3-code/results.json) | `4d57e3a4597fdca02b05d61c53c033c0702a5d816f1c23055f2d139e429c6792` | python tools/redesign/3-code/measure.py (LF) | redesign/3-code-structure.md |
 | [redesign/2-language/results.txt](redesign/2-language/results.txt) | `221cf06bba49837140d901a0a7911018a0868ec533c4b9e6b381b66c3227b41d` | node tools/redesign/2-language/check.cjs --reports | redesign/2-plain-language.md |
 | [redesign/1-change-or-luck/results.json](redesign/1-change-or-luck/results.json) | `0f58ef79ee08cbe83b8c441e6043127d688a367be9d595ff99996124c8fa159c` | node tools/redesign/1-change-or-luck/analyze.cjs --extract | analyze.cjs and redesign topic 1 |
 | [2026-12-08-repaired-qualification-pin-v2.json](2026-12-08-repaired-qualification-pin-v2.json) | `972bd843e8b92862a6784480cfc8af4ef804864f0db1cd5ed3e2d93e9a934831` | `node follow-up/unification/measure-startup.cjs` at `ae0a674` measured six fresh installs and hashed 181 inputs. | All 53 repaired comparison starts and their scorers verify this pin. |
