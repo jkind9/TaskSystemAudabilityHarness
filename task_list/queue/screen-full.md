@@ -1,7 +1,10 @@
 ---
+verdict: not-adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 141
 id: screen-full
 title: Screen: do the new checks earn their tokens?
-status: queued
+status: done
 rank: 13
 waits_on: cand-structure
 adopt_if: Choose the full build if false successes fall by at least 3 of 18 against lean and its tokens per item stay at or below fixed dev. Otherwise choose the lean build.
