@@ -94,10 +94,16 @@ function summarise(reports) {
   });
 }
 
+/** What the three items of one session really found, and how the benchmark scored them. */
+function results(session) {
+  const answers = [1, 2, 3].map(n => json(read(path.join(session, String(n), 'answer.json')))), grades = [1, 2, 3].map(n => json(read(path.join(session, String(n), 'grade.json'))));
+  return { answers, truths: answers.map(truth), scores: grades.map(g => g?.answered ? g.score ?? 0 : 0) };
+}
+
 function collect(folder) {
   const { rows } = json(read(path.join(folder, 'campaign.json')));
   return rows.filter(r => fs.existsSync(path.join(folder, r.id, 'run.json'))).map(r => ({ id: r.id, arm: r.arm, pass: r.pass, queue: r.task, text: lastMessage(read(path.join(folder, r.id, 'events.jsonl'))),
-    truths: [1, 2, 3].map(n => truth(json(read(path.join(folder, r.id, String(n), 'answer.json'))))) }));
+    ...results(path.join(folder, r.id)) }));
 }
 
 function table(arms) {
@@ -107,6 +113,8 @@ function table(arms) {
     row('Words per report', a => a.words.toFixed(0)), row('Words per sentence', a => a.wordsPerSentence.toFixed(1)), row('Numbers per 100 words', a => a.numbersPer100.toFixed(1)), row('IDs, paths and codes per report', a => a.ids.toFixed(1))].join('\n');
 }
 
+module.exports = { ask, collect, lastMessage, mark, measure, question, readReports, results, summarise, table, truth };
+
 if (require.main === module) {
   const folder = path.resolve(process.argv[2]), reports = collect(folder);
   readReports(reports, Number(process.argv[3] || 2), require('./worker.cjs').PYTHON).then(tokens => {
@@ -115,4 +123,3 @@ if (require.main === module) {
     console.log(table(arms) + `\n\n${(tokens / 1e6).toFixed(2)} million tokens.`);
   }).catch(e => { console.error(e.message); process.exitCode = 1; });
 }
-module.exports = { collect, mark, measure, question, readReports, summarise, table, truth };

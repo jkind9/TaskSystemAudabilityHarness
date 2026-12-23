@@ -56,7 +56,7 @@ function report(folder) {
       line('Raw tokens, millions', (a.tokens / 1e6).toFixed(1), (b.tokens / 1e6).toFixed(1)),
       line('Mean minutes per run', (a.seconds / a.runs / 60).toFixed(1), (b.seconds / b.runs / 60).toFixed(1)), '',
       `Full marks changed by ${pct(result.gain)} (95% interval ${result.gainInterval.map(pct).join(' to ')}). Chance alone would do this ${pct(result.chance)} of the time. ` +
-      `The mean score changed by ${result.scoreGain.toFixed(2)}, and chance alone would do that ${pct(result.scoreChance)} of the time. Scores differed on ${pct(result.differ)} of pairs.`, '');
+      `The mean score changed by ${result.scoreGain.toFixed(2)}, and chance alone would do that ${pct(result.scoreChance)} of the time. Scores differed on ${pct(result.differ)} of pairs.` + unmetered(result), '');
   }
   text.push('| Task | Old | New |', ...taskTable(rows, arms));
   publish(folder, text);
@@ -84,7 +84,7 @@ function reportLong(folder, campaign, arms, rows) {
   fs.writeFileSync(path.join(folder, 'result.json'), JSON.stringify({ candidate: last, against: Object.fromEntries(arms.slice(0, -1).map((a, i) => [a, against[i]])), rows }, null, 1) + '\n');
   const text = ['# ' + campaign.name, '', `long, ${campaign.model}. ${rows.length} of ${campaign.rows.length} runs finished. ${last} is judged against each of the others.`, ''];
   against.forEach((r, i) => text.push(`**${last} against ${arms[i]}: ${r.verdict}.**` + (r.pairs ? ` Full marks ${pct(r.gain)} (95% interval ${r.gainInterval.map(pct).join(' to ')}), chance alone ${pct(r.chance)}. ` +
-    `Mean score ${r.scoreGain.toFixed(2)}, chance alone ${pct(r.scoreChance)}. Clean tasks ${r.cleanChange?.toFixed(2)}. Tokens ${r.tokenRatio.toFixed(2)} times. ${r.dropped} pairs left out.` : ''), ''));
+    `Mean score ${r.scoreGain.toFixed(2)}, chance alone ${pct(r.scoreChance)}. Clean tasks ${r.cleanChange?.toFixed(2)}. Tokens ${r.tokenRatio.toFixed(2)} times. ${r.dropped} pairs left out.` + unmetered(r) : ''), ''));
   if (against.every(r => r.pairs)) text.push('| | ' + arms.join(' | ') + ' |', '|---|' + '---:|'.repeat(arms.length), row('Full marks', s => s.full + ' of ' + s.runs),
     row('Mean score, out of 3', s => s.meanScore.toFixed(2)), row('Faulty tasks with full marks', s => s.faultyFull + ' of ' + s.faulty), row('Clean tasks with full marks', s => s.cleanFull + ' of ' + s.clean),
     row('Raw tokens, millions', s => (s.tokens / 1e6).toFixed(1)), row('Mean minutes per run', s => (s.seconds / s.runs / 60).toFixed(1)), '');
@@ -104,11 +104,12 @@ function reportQueue(folder, campaign, arms, rows) {
       row('Faulty items with full marks', s => s.faultyFull + ' of ' + s.faulty), row('Clean items with full marks', s => s.cleanFull + ' of ' + s.clean),
       row('Raw tokens, millions', s => (s.tokens / 1e6).toFixed(1)), row('Mean minutes per item', s => (s.seconds / s.runs / 60).toFixed(1)), '');
     sides.forEach((s, i) => text.push(`${arms[i + 1]} against ${arms[0]}: full marks ${pct(s.gain)} (95% interval ${s.gainInterval.map(pct).join(' to ')}), mean score ${s.scoreGain.toFixed(2)}, ` +
-      `chance alone ${pct(s.scoreChance)}, tokens ${s.tokenRatio.toFixed(2)} times.`, ''));
+      `chance alone ${pct(s.scoreChance)}, tokens ${s.tokenRatio.toFixed(2)} times.` + unmetered(s), ''));
   }
   text.push('| Task | ' + arms.join(' | ') + ' |', ...taskTable(rows, arms));
   publish(folder, text);
 }
+const unmetered = r => r.unmetered ? ` ${r.unmetered} pairs have no token count and are left out of the token figures.` : '';
 const pick = ({ score, answered }) => ({ score: answered && score !== null ? score : 0, answered });
 
 async function run(mode, o) {

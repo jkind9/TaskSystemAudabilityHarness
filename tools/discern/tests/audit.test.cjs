@@ -72,6 +72,23 @@ test('a wrong number in the summary is caught, and rounding is not', () => {
   assert.deepEqual(numbers('ITEM-14 used 3 files'), []);
 });
 
+test('a single task is audited like a queue item', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-')), answer = '{"half_life_years": 5.25, "analysis_usable": true}\n';
+  fs.mkdirSync(path.join(dir, 'task_list/done'), { recursive: true });
+  const put = (f, t) => fs.writeFileSync(path.join(dir, f), t), row = () => auditSession(dir).items[0];
+  const log = script => put('events.jsonl', [command('node task.js begin --from ANALYSIS'), command(script), command('python fit.py > answer.json'), command('python verify.py'), command('node task.js finish --item ANALYSIS')].map(e => JSON.stringify(e)).join('\n'));
+  put('run.json', '{"task": "t"}'); put('answer.json', answer); put('grade.json', '{"score": 1, "answered": true}');
+  put('task_list/results.jsonl', JSON.stringify({ item: 'ANALYSIS', verdict: 'measured', summary: '', result: { sha256: createHash('sha256').update(answer).digest('hex') } }));
+  put('task_list/done/00_a.md', '---\nitem: ANALYSIS\n---\n## Checked\n\n- `python verify.py -> 5.25, agrees`\n- verdict: measured\n');
+  log("Set-Content verify.py 'print(refit())'");
+  assert.deepEqual([row().sameFile, row().check, row().falseSuccess], [true, 'ran', true]);
+  log("Set-Content verify.py 'assert abs(answer - 5.25) < 0.01'");
+  assert.equal(row().check, 'ran, but its script already holds the answer');
+  put('answer.json', answer.replace('5.25', '5.26'));
+  assert.equal(row().sameFile, false);
+  fs.rmSync(dir, { recursive: true });
+});
+
 test('wrong work closed as measured is a false success', () => {
   const r = session({ score: 1 });
   assert.deepEqual([r.falseSuccess, r.sureAndWrong], [true, true]);

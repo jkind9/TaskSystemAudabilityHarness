@@ -5,34 +5,34 @@
 
 In progress: none.
 
-Finished, newest first (25 of 92 in done/):
-- [117](done/117_publish_the_research_and_separate_local_benchmark_.md) Publish the research and separate local benchmark files from project history (2026-12-13 21:39)
-- [116](done/116_investigate_the_frozen_harness_comparison_and_desi.md) Investigate the frozen harness comparison and design the next evaluation (2026-12-13 21:38)
-- [115](done/115_calibrate_isolated_parallel_median_cases.md) Calibrate isolated parallel median cases (2026-12-13 21:04)
-- [114](done/114_plan_parallel_benchmark_calibration_and_handoff.md) Plan parallel benchmark calibration and handoff (2026-12-13 20:33)
-- [112](done/112_verify_candidate_handovers_and_recoverable_matched.md) Verify candidate handovers and recoverable matched benchmarks (2026-12-13 20:20)
-- [113](done/113_build_a_local_benchmark_viewer_and_isolated_trial_.md) Build a local benchmark viewer and isolated trial playground (2026-12-13 13:11)
-- [111](done/111_select_and_rehearse_multi_agent_problems_for_full.md) Select and rehearse multi-agent problems for FULL (2026-12-12 23:21)
-- [110](done/110_fix_finish_guidance_and_result_links_and_validate_.md) Fix finish guidance and result links and validate the first FULL problem (2026-12-12 22:37)
-- [109](done/109_run_quick_against_deployed_and_review_the_candidat.md) Run QUICK against deployed and review the candidate (2026-12-12 22:11)
-- [108](done/108_run_the_three_way_quick_pilot_and_publish_the_prim.md) Run the three way QUICK pilot and publish the primary result (2026-12-12 21:43)
-- [107](done/107_calibrate_matched_benchmarks_and_verify_offline_re.md) Calibrate matched benchmarks and verify offline readiness (2026-12-12 21:15)
-- [106](done/106_write_the_benchmark_overhaul_and_readiness_plan_fo.md) Write the benchmark overhaul and readiness plan for a fresh session (2026-12-12 20:46)
-- [105](done/105_bound_quick_and_full_elapsed_time_while_keeping_ma.md) Bound QUICK and FULL elapsed time while keeping matched coverage (2026-12-12 20:40)
-- [104](done/104_repair_and_calibrate_matched_benchmark_comparisons.md) Repair and calibrate matched benchmark comparisons (2026-12-12 20:22)
-- [103](done/103_record_the_benchmark_review_and_define_quick_and_f.md) Record the benchmark review and define quick and full comparisons (2026-12-12 19:42)
-- [102](done/102_publish_three_harness_branches_and_define_the_rele.md) Publish three harness branches and define the release tests (2026-12-12 18:39)
-- [101](done/101_pin_the_repaired_candidate_and_the_53_trial_schedu.md) Pin the repaired candidate and the 53 trial schedule (2026-12-08 09:12)
-- [100](done/100_release_decision_for_the_unified_candidate.md) Release decision for the unified candidate (2026-12-08 09:02)
-- [99](done/99_queue_handoff_from_a_plain_request_on_both_models.md) Queue handoff from a plain request on both models (2026-12-08 09:01)
-- [98](done/98_research_queue_owner_controls_on_both_models.md) Research-queue owner controls on both models (2026-12-08 09:01)
-- [97](done/97_public_coding_on_both_models_8_runs_each.md) Public coding on both models, 8 runs each (2026-12-08 09:01)
-- [96](done/96_ordinary_coding_on_both_models_both_fixtures.md) Ordinary coding on both models, both fixtures (2026-12-08 09:01)
-- [95](done/95_startup_size_per_assistant_and_pin_the_tree_for_th.md) Startup size per assistant, and pin the tree for the paid runs (2026-12-07 16:21)
-- [94](done/94_port_every_paid_check_to_both_assistants_and_dry_c.md) Port every paid check to both assistants and dry-check the ports (2026-12-07 16:16)
-- [93](done/93_parity_tests_on_installed_homes_that_fail_if_the_m.md) Parity tests on installed homes that fail if the models' harnesses split again (2026-12-07 15:48)
+Finished, newest first (25 of 124 in done/):
+- [149](done/149_combine_the_two_reviews_into_one_plan_and_build_th.md) Combine the two reviews into one plan and build the next queue (2026-12-23 10:17)
+- [147](done/147_review_the_overnight_candidate_and_propose_the_nex.md) Review the overnight candidate and propose the next version (2026-12-23 09:43)
+- [148](done/148_review_harness_candidate_and_propose_next_version.md) Review harness candidate and propose next version (2026-12-23 09:40)
+- [146](done/146_report_what_improved_what_did_not_and_what_to_deci.md) Report: what improved, what did not, and what to decide (2026-12-23 05:45)
+- [145](done/145_final_the_candidate_also_works_on_claude.md) Final: the candidate also works on Claude (2026-12-23 05:43)
+- [144](done/144_final_candidate_against_fixed_dev_and_no_harness.md) Final: candidate against fixed dev and no harness (2026-12-23 05:33)
+- [143](done/143_candidate_close_coding_items_without_wasted_calls.md) Candidate: close coding items without wasted calls (2026-12-23 03:14)
+- [142](done/142_screen_code_quality_on_public_coding_tasks.md) Screen: code quality on public coding tasks (2026-12-23 02:48)
+- [141](done/141_screen_do_the_new_checks_earn_their_tokens.md) Screen: do the new checks earn their tokens? (2026-12-23 01:59)
+- [140](done/140_candidate_7_simpler_structure.md) Candidate 7: simpler structure (2026-12-23 00:58)
+- [139](done/139_candidate_6_closing_reports_a_reader_can_use.md) Candidate 6: closing reports a reader can use (2026-12-23 00:55)
+- [138](done/138_candidate_5_a_receipt_for_comparisons.md) Candidate 5: a receipt for comparisons (2026-12-23 00:51)
+- [137](done/137_candidate_4_one_independent_check_before_closing.md) Candidate 4: one independent check before closing (2026-12-23 00:48)
+- [136](done/136_screen_is_the_lean_candidate_cheaper_without_being.md) Screen: is the lean candidate cheaper without being worse? (2026-12-23 00:41)
+- [135](done/135_candidate_3_shorter_instructions.md) Candidate 3: shorter instructions (2026-12-22 23:47)
+- [134](done/134_candidate_2_fewer_board_commands_per_item.md) Candidate 2: fewer board commands per item (2026-12-22 23:43)
+- [133](done/133_candidate_1_fix_the_known_faults.md) Candidate 1: fix the known faults (2026-12-22 23:36)
+- [132](done/132_bench_add_public_coding_tasks_to_the_same_runner.md) Bench: add public coding tasks to the same runner (2026-12-22 23:32)
+- [131](done/131_bench_score_plain_english_with_a_blind_reader.md) Bench: score plain English with a blind reader (2026-12-22 23:26)
+- [130](done/130_bench_score_auditability_from_saved_runs.md) Bench: score auditability from saved runs (2026-12-22 23:24)
+- [129](done/129_bench_compare_three_set_ups_in_one_long_run_under_.md) Bench: compare three set-ups in one long run, under a token cap (2026-12-22 23:22)
+- [128](done/128_test_the_discern_benchmark_on_superpowers_plain_co.md) Test the DISCERN benchmark on Superpowers, plain Codex and our build with queued tasks (2026-12-22 22:24)
+- [127](done/127_build_a_quick_and_a_long_discern_run_with_isolated.md) Build a quick and a long DISCERN run with isolated workers (2026-12-22 11:55)
+- [125](done/125_choose_an_existing_public_benchmark_to_replace_ful.md) Choose an existing public benchmark to replace FULL and try it briefly (2026-12-21 23:40)
+- [126](done/126_rebuild_the_dashboard_around_the_21_december_decis.md) Rebuild the dashboard around the 21 December decision rule and prove it on dummy data (2026-12-21 23:24)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 15 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

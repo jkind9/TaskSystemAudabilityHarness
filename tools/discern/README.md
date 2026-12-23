@@ -33,6 +33,8 @@ To compare more than two, use `long --arms stock,<old>,<new>`. The last name is 
 
 The estimate printed at the start is too low for our builds. On 23 December a single Luna session used 0.20 million tokens for plain Luna, 0.48 for fixed dev and 0.37 for the candidate. Set the cap from those figures, or the second pass may not finish.
 
+A Codex session stopped by the clock reports no tokens. Its pair is left out of the token figures, and the report says so.
+
 If a run stops early, repeat the command with `--name <campaign>`. Finished runs are kept.
 
 ## Rule for long
@@ -74,15 +76,17 @@ The bars for calling the benchmark good enough are in [tasks.json](tasks.json) u
 
 ## Auditability
 
-`node tools/discern/audit.cjs private/discern/campaigns/<name>` scores the records of a queue campaign, without a model. For each closed item it asks four things. Is the recorded result file the final one? Did the check named in the record really run, after the last change? Do the summary's numbers appear in the result file? Was work scored below 2 closed as adopted or measured? Set-ups without records are scored only on wrong answers given without a warning.
+`node tools/discern/audit.cjs private/discern/campaigns/<name>` scores the records of a queue, quick or long campaign, without a model. For each closed item it asks four things. Is the recorded result file the final one? Did the check named in the record really run, after the last change? Do the summary's numbers appear in the result file? Was work scored below 2 closed as adopted or measured? Set-ups without records are scored only on wrong answers given without a warning.
 
 A named check that matches no command is reported as not found, so a check described only in words counts against the record.
 
-The script reads queue runs only. On a `quick` or `long` run it reports "no record".
+A check whose script already holds the answer's main number does not count as meaningful. That script either wrote the answer or compares it with itself.
 
 ## Plain English
 
 `node tools/discern/reader.cjs private/discern/campaigns/<name>` shows each closing report to a fresh Luna that knows nothing else, and asks whether each analysis is usable and what its main number is. A script marks the replies against the saved results. "Not stated" earns nothing. The control marks the same replies against another queue's results. It also counts words, numbers and IDs. Eighteen reports read twice use 0.3 million tokens and under a minute.
+
+`node tools/discern/reader-open.cjs private/discern/campaigns/<name> 2 0.5` asks open questions instead, reading each report twice and starting nothing new after 0.5 million tokens. The reader says what was learned, what could make it wrong and what to do next, and whether to build on it. A second Luna marks those answers against the saved results and against another queue's results, without knowing which is which. The table also counts weak results (below 2) that the reader would build on. The older questions repeat our report's own headings, so use the open ones to compare builds.
 
 ## Coding
 

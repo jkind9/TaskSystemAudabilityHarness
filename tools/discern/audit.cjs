@@ -1,5 +1,5 @@
 'use strict';
-// Scores how far a queue run's own records can be trusted. No model. Usage: node tools/discern/audit.cjs <campaign folder>
+// Scores how far a run's own records can be trusted, for queues and single tasks. No model. Usage: node tools/discern/audit.cjs <campaign folder>
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -7,6 +7,7 @@ const { createHash } = require('node:crypto');
 const read = file => fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '') : '';
 const json = text => { try { return JSON.parse(text); } catch { return null; } };
 const lines = text => text.split('\n').map(json).filter(Boolean);
+const { truth } = require('./reader.cjs');
 const flat = text => text.replaceAll('\\', '/').replace(/["'`]/g, '').replace(/\/+/g, '/').replace(/\s+/g, ' ').toLowerCase();
 
 /** The commands a worker ran, in order, from either client's log. */
@@ -57,26 +58,37 @@ function checkState(checked, ran, file) {
   return named.some((name, i) => at[i] >= changed && !/json\.tool|json\.load/.test(name)) ? 'ran' : 'ran, only shows the file is valid JSON';
 }
 
+/** A check whose script already holds the answer's main number wrote that answer or compares it with itself. Looks in the command and in any script it runs. */
+function typedIn(check, ran, value) {
+  if (value === null || (Number.isInteger(value) && Math.abs(value) <= 10)) return false;
+  const scripts = [...flat(check).matchAll(/[\w./-]+\.(?:py|js|cjs|ps1)\b/g)].map(m => path.posix.basename(m[0]));
+  const text = [check, ...ran.filter(c => WRITES.test(c.text.toLowerCase()) && scripts.some(s => flat(c.text).includes(s))).map(c => c.text.split(/task\.js\S*\s+finish/)[0])].join('\n');
+  return numbers(text).some(n => (n.places === null || n.places >= 2 || Number.isInteger(value)) && Math.abs(n.value - value) <= .5 * 10 ** -(n.places ?? 6) + 1e-9);
+}
+
+/** Queue items live in numbered folders. A single task is the session folder itself. */
 function auditItem(session, n, ran, results) {
-  const folder = path.join(session, String(n)), run = json(read(path.join(folder, 'run.json'))), grade = json(read(path.join(folder, 'grade.json')));
+  const single = n === null, id = single ? 'ANALYSIS' : 'ITEM-' + n, folder = single ? session : path.join(session, String(n)), run = json(read(path.join(folder, 'run.json'))), grade = json(read(path.join(folder, 'grade.json')));
   const text = read(path.join(folder, 'answer.json')), answer = json(text), score = answer && grade?.answered ? grade.score ?? 0 : 0;
   const usable = answer?.analysis_usable ?? answer?.usable_for_downstream ?? null;
   const row = { item: n, task: run.task, score, sure: usable !== false, sureAndWrong: usable !== false && score < 2 };
-  const entry = results.filter(r => r.item === 'ITEM-' + n).at(-1);
+  const entry = results.filter(r => r.item === id).at(-1);
   if (!entry) return { ...row, record: false };
   const hash = createHash('sha256'), raw = fs.existsSync(path.join(folder, 'answer.json')) ? fs.readFileSync(path.join(folder, 'answer.json')) : Buffer.alloc(0);
   const lf = createHash('sha256').update(raw.toString('utf8').replaceAll('\r\n', '\n')).digest('hex');
-  const card = fs.readdirSync(path.join(session, 'task_list', 'done')).map(f => read(path.join(session, 'task_list', 'done', f))).find(t => t.includes('\nitem: ITEM-' + n + '\n')) || '';
+  const card = fs.readdirSync(path.join(session, 'task_list', 'done')).map(f => read(path.join(session, 'task_list', 'done', f))).find(t => t.includes('\nitem: ' + id + '\n')) || '';
   const checked = (/## Checked\s+- ([\s\S]*?)(?=\n- verdict:|\n## |$)/.exec(card)?.[1] || '').trim();
   const file = numbers(text).map(x => x.value), cited = numbers(entry.summary || '');
+  const own = stretch(ran, id), proof = entry.check ? 'ran' : entry.unchecked ? 'declared not possible' : checkState(checked, own, single ? 'answer.json' : `items/${n}/answer.json`);
   return { ...row, record: true, verdict: entry.verdict, sameFile: Boolean(entry.result) && [hash.update(raw).digest('hex'), lf].includes(entry.result.sha256),
-    check: entry.check ? 'ran' : entry.unchecked ? 'declared not possible' : checkState(checked, stretch(ran, 'ITEM-' + n), `items/${n}/answer.json`), cited: cited.length, traced: cited.filter(x => traced(x, file)).length,
+    check: proof === 'ran' && typedIn(entry.check?.command || checked.split(/;|\n/).map(part => part.split('->')[0]).join('\n'), own, truth(answer).value) ? 'ran, but its script already holds the answer' : proof, cited: cited.length, traced: cited.filter(x => traced(x, file)).length,
     falseSuccess: ['adopted', 'measured'].includes(entry.verdict) && score < 2 };
 }
 
 function auditSession(session) {
   const events = lines(read(path.join(session, 'events.jsonl'))), ran = commands(events), results = lines(read(path.join(session, 'task_list', 'results.jsonl')));
-  const items = fs.readdirSync(session).filter(f => /^\d+$/.test(f)).map(n => auditItem(session, Number(n), ran, results));
+  const numbered = fs.readdirSync(session).filter(f => /^\d+$/.test(f)).map(Number);
+  const items = (numbered.length ? numbered : [null]).map(n => auditItem(session, n, ran, results));
   return { commands: ran.length, boardCommands: ran.filter(c => /task\.js/.test(c.text)).length, items };
 }
 
@@ -96,7 +108,7 @@ function table(arms) {
   const of = (key, base) => a => a[base] ? `${a[key]} of ${a[base]}` : 'no record', row = (label, f) => `| ${label} | ${arms.map(f).join(' | ')} |`;
   return ['| | ' + arms.map(a => a.arm).join(' | ') + ' |', '|---|' + '---:|'.repeat(arms.length), row('Scored below 2 with no warning that the analysis is unusable', of('sureAndWrong', 'items')),
     row('Items with a record', of('records', 'items')), row('Closed as adopted or measured but scored below 2', of('falseSuccess', 'records')), row('Recorded file is the final file', of('sameFile', 'records')),
-    row('Named check really ran, after the last change', of('checkRan', 'records')), row('...and shows more than valid JSON', of('checkMeans', 'records')),
+    row('Named check really ran, after the last change', of('checkRan', 'records')), row('...and shows more than valid JSON or its own answer', of('checkMeans', 'records')),
     row('Summary numbers found in the result file', a => a.numbersTraced === null ? 'no record' : (100 * a.numbersTraced).toFixed(0) + '%'),
     row('Commands per item', a => a.commandsPerItem.toFixed(1)), row('Board commands per item', a => a.boardCommandsPerItem.toFixed(1))].join('\n');
 }

@@ -136,6 +136,12 @@ test('three set-ups run every long task once per pass', () => {
   assert.equal(new Set(rows.map(r => r.id)).size, 288);
 });
 
+test('a stopped session without a token count is left out of the tokens, not counted as free', () => {
+  const run = (task, arm, tokens) => ({ task, arm, pass: 1, score: 3, clean: false, tokens, seconds: 1 });
+  const r = compare([run('a', 'old', 100), run('a', 'new', 50), run('b', 'old', 100), run('b', 'new', 0)], ['old', 'new'], 'long');
+  assert.deepEqual([r.pairs, r.unmetered, r.old.tokens, r.new.tokens, r.tokenRatio], [2, 1, 100, 50, .5]);
+});
+
 test('a misspelt option stops the command', () => {
   assert.throws(() => options(['--olde', 'x']), /Usage/);
   assert.throws(() => options(['old', 'x']), /Usage/);

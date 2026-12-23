@@ -33,3 +33,24 @@ test('the control marks a reading against a different queue', () => {
   const [r] = summarise([report('q1', 2), report('q2', 9)]);
   assert.deepEqual([r.right, r.swapped], [1, .5]);
 });
+
+const open = require('../reader-open.cjs');
+const { pool } = require('../plan.cjs');
+
+test('the open question avoids our report headings', () => {
+  assert.doesNotMatch(open.question('REPORT', 3), /usable|rel(?:y|ied)|limit|found|verdict/i);
+});
+
+test('open marks follow the marker, the control uses the other queue, and a weak result built on is counted', async () => {
+  const report = (queue, usable, scores) => ({ id: queue, arm: 'a', pass: 1, queue, text: queue, answers: [{ name: queue, trajectory: 'SECRET' }], truths: [truth({ analysis_usable: usable })], scores });
+  const reports = [report('q1', true, [1]), report('q2', false, [3])];
+  await open.readOpen(reports, 2, async prompt => {
+    if (prompt.includes('<message>')) return { tokens: 1, reply: { 1: { learned: prompt.includes('q1') ? 'q1' : 'q2', build_on: 'yes' } } };
+    assert.doesNotMatch(prompt, /SECRET/);
+    const said = /learned: "(q\d)"/.exec(prompt)[1], [a, b] = prompt.split('<set B>');
+    return { tokens: 1, reply: { A: { 1: { finding: a.split('<set A>')[1].includes(said), limit: false } }, B: { 1: { finding: b.includes(said), limit: false } } } };
+  }, pool);
+  const [r] = open.summarise(reports);
+  assert.deepEqual([r.finding, r.limit, r.buildOn, r.weak, r.misled, r.readings], [1, 0, .5, 2, 2, 4]);
+  assert.ok(r.right > r.swapped);
+});

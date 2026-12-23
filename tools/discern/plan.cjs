@@ -64,14 +64,16 @@ function compare(runs, [oldArm, newArm], mode) {
   }
   const whole = [...pairs.values()].filter(p => [p[oldArm], p[newArm]].every(r => r && !r.invalid));
   const full = run => Number(run.score >= 3);
+  // A stopped Codex session reports no usage. Counting it as free would flatter its build.
+  const counted = p => p[oldArm].tokens > 0 && p[newArm].tokens > 0;
   const side = arm => {
     const rows = whole.map(p => p[arm]), clean = rows.filter(r => r.clean), faulty = rows.filter(r => !r.clean);
-    const tokens = rows.reduce((n, r) => n + r.tokens, 0), good = rows.filter(full).length;
+    const metered = whole.filter(counted).map(p => p[arm]), tokens = metered.reduce((n, r) => n + r.tokens, 0), good = rows.filter(full).length, paid = metered.filter(full).length;
     return { runs: rows.length, full: good, meanScore: rows.length ? mean(rows.map(r => r.score)) : null,
       cleanFull: clean.filter(full).length, clean: clean.length, faultyFull: faulty.filter(full).length, faulty: faulty.length,
-      tokens, tokensPerFull: good ? Math.round(tokens / good) : null, seconds: rows.reduce((n, r) => n + r.seconds, 0) };
+      tokens, tokensPerFull: paid ? Math.round(tokens / paid) : null, seconds: rows.reduce((n, r) => n + r.seconds, 0) };
   };
-  const result = { old: side(oldArm), new: side(newArm), pairs: whole.length, dropped: pairs.size - whole.length };
+  const result = { old: side(oldArm), new: side(newArm), pairs: whole.length, dropped: pairs.size - whole.length, unmetered: whole.filter(p => !counted(p)).length };
   if (!whole.length) return { ...result, verdict: 'no complete pairs' };
   const groups = (pick, keep = () => true) => {
     const tasks = new Map();
