@@ -35,7 +35,8 @@ const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
 const saveWork = require("./finish-commit.js");
-const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
+const secondCheck = require("./second-check.js");
+const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--unchecked", "--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
   queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane", "--append"] };
 const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive", "--append", "--next"];  // flags that take no value
 
@@ -49,7 +50,7 @@ function parse(cmd, argv) {
     if (cmd === "finish" && arg === "--run") {
       a.run = argv.slice(i + 1);
       // A test program usually ignores these, so the record would close without the worker's words.
-      const late = a.run.find(value => ["--summary", "--left", "--verdict"].includes(value));
+      const late = a.run.find(value => ["--summary", "--left", "--verdict", "--commit"].includes(value));
       if (late) die(late + " came after --run, so it would go to the check program. Put it before --run. Nothing was changed.");
       break;
     }
@@ -204,7 +205,19 @@ function finish(a, { root, taskRoot }) {
   const session = sessionId();
   const t = selectedTask(a, openIn(taskRoot, session), true);
   if (!t) die("no open task to finish in this session (begin one with: task.js begin \"<title>\" --files a,b)." + elsewhereNote(taskRoot, session));
-  const verifier = a.run && require("./verified-check.js");
+  if (a.files && !a.next) die("finish takes --files only with --next, for the item it claims next. Nothing was changed.");
+  // With --result, --run checks a finished measurement. Without it, the check is itself the evidence for a coding fix.
+  const itemOf = field(t.text, "item") || a.item, second = Boolean(itemOf && a.result);
+  if (second) {
+    queue.checkVerdict(a, t.text, taskRoot, t.id);
+    const wanting = secondCheck.missing(a, itemOf);
+    if (wanting) die(wanting);
+    if (a.run) {
+      a.second = secondCheck.run(a.run, a.result, require("./verified-check.js").display);
+      a.checked = [a.checked, a.second.command + " -> exit 0: " + a.second.output.replace(/\s+/g, " ").slice(-300)].filter(Boolean).join("; ");
+    } else if (a.unchecked) a.checked = [a.checked, "no test exists: " + a.unchecked].filter(Boolean).join("; ");
+  }
+  const verifier = a.run && !second && require("./verified-check.js");
   if (verifier) Object.assign(a, verifier.describe(a, t, taskRoot));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
   const named = namesACheck(a.checked);
@@ -236,7 +249,6 @@ function finish(a, { root, taskRoot }) {
   const checkedBody = checkedLines(shown, c);
   const spent = cost(taskRoot, t.id);
   checkedBody.splice(1, 0, spent.line);
-  if (a.files && !a.next) die("finish takes --files only with --next, for the item it claims next. Nothing was changed.");
   return withBoardLock(taskRoot, "finish-" + t.id, () => publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier));
 }
 function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier) {

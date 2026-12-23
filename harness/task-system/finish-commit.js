@@ -57,7 +57,7 @@ function boardChanges(root, taskRoot, known) {
     if (ownsHold() && stateDiffers(root, state, rel(state))) present.push(state);
     return split(present, []);
   }
-  const changed = r.stdout.split("\0").filter(Boolean).map(l => path.resolve(root, l.slice(3))).filter(p => !/[\\/]\.journal\.log$/.test(p));
+  const changed = r.stdout.split("\0").filter(Boolean).map(l => path.resolve(root, l.slice(3))).filter(p => !/[\\/]\.journal\.log$|[\\/]\.ids[\\/]/.test(p));
   // This session's: this attempt's files (a removed open record included once git tracks it), the
   // session page finish rewrites, RULES.md (the queue session keeps the owner's rules), and every queue
   // unclaimed item this session last changed (changed_by: add, skip, rank). The rest, such as a

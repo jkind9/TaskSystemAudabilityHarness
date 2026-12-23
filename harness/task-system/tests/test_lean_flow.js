@@ -519,7 +519,7 @@ test('a verdict on a task begun without --from is refused on a queue board; --it
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /no queue item, so --verdict would close none \(its title names E1\)\. Add --item <id>/);
   fs.writeFileSync(path.join(root, 'result.json'), '{"error": 0.2}');
-  ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'adopted', '--result', 'result.json', '--item', 'E1'));
+  ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'adopted', '--result', 'result.json', '--unchecked', 'a test fixture', '--item', 'E1'));
   assert.match(item(root, 'E1'), /^status: done$/m);
   assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^item: E1$/m);
   assert.equal(rows(root)[0].item, 'E1');

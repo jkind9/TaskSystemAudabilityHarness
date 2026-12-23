@@ -174,4 +174,4 @@ function runCheck(root, task, argv, cwd = process.cwd(), prior, omissions) {
   };
 }
 
-module.exports = { describe, runCheck, committed, delivered, verifyTask };
+module.exports = { display, describe, runCheck, committed, delivered, verifyTask };

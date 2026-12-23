@@ -361,7 +361,8 @@ const itemText = item => item.id + " " + item.title + (item.adoptIf ? "\nAdopt i
 function claimed(taskRoot, item) {
   const last = journalText(taskRoot).split(/\r?\n/).findLast(l => l.endsWith(" " + (sessionId() || "-")) && / shown \S+ \S+$/.test(l));
   return (last?.includes(" shown " + item.id + " ") ? "" : itemText(item) + "\n")
-    + "Close it:  " + TASK + " finish --item " + item.id + ' --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file> --summary "<what ran and what it found>" --left "<what is left, or none>" --commit "<message>" --next\n'
+    + "Close it:  " + TASK + " finish --item " + item.id + ' --verdict <' + VERDICTS.join("|") + '> --result <results file> --summary "<what ran and what it found>" --left "<what is left, or none>" --commit "<message>" --next --run <program> <check script>\n'
+    + "--run checks the main result by a different route: the script recomputes it another way or compares it with an independent source, prints both values and exits 1 if they disagree. Nothing closes if it fails. Put --run last.\n"
     + "--commit saves the item's files and records. --next shows the next item, and claims it when you add --files <its files>.\n" + codingCheck(item.id);
 }
 
@@ -488,7 +489,7 @@ function refreshPage(taskRoot, inputs) {
     ...(!goal ? ["", "Set the plan with task.js queue goal before starting an item."] : []),
     ...(changes.length ? ["", "## Latest changes", "", ...changes.map(change => "- " + change)] : []),
     "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? "; cancelled by the owner: " + field(i.text, "cancelled") : "")), "- nothing running"),
-    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary.replace(/\s+/g, " ").slice(0, 240) : "") + (r.result?.path ? " [Results](" + link(r.result.path) + ")." : "")), "- nothing yet")
+    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + (r.unchecked ? ", not checked by a second route" : "") + "." + (r.summary ? " " + r.summary.replace(/\s+/g, " ").slice(0, 240) : "") + (r.result?.path ? " [Results](" + link(r.result.path) + ")." : "")), "- nothing yet")
       + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
     "", "## Next", "", list(ready.map((i, n) => (n + 1) + ". " + i.id + " " + i.title + route.suffix(i)), "- nothing ready"),
     ...(all.some(i => i.status === "proposed") ? ["", "## Proposed, waiting for the queue session", "", all.filter(i => i.status === "proposed").map(i => "- " + i.id + " " + i.title).join("\n")] : []),
@@ -640,7 +641,7 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
   const cancelled = item ? field(item.text, "cancelled") : "";
   const row = earlier || { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", left: a.left || "",
     ...(item?.model ? { requestedModel: item.model } : {}), ...(item?.lane ? { assignedLane: item.lane } : {}),
-    ...(cancelled ? { cancelled } : {}), result, ran_at: ranAt, finished: new Date().toISOString(), metrics };
+    ...(cancelled ? { cancelled } : {}), ...(a.second ? { check: a.second } : {}), ...(a.unchecked ? { unchecked: a.unchecked } : {}), result, ran_at: ranAt, finished: new Date().toISOString(), metrics };
   return {
     line: "- verdict: " + row.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (row.result ? "; result " + row.result.path + " sha256 " + row.result.sha256.slice(0, 12) : "; no results file") + "; row in " + boardName(taskRoot) + "/results.jsonl"
       + (row.result?.blob ? ". Commit " + row.result.path + " with the work: an item that needs this result starts once it is committed" : ""),

@@ -22,7 +22,7 @@ const RULES = [
   ['plain words', CORE, /Plain words, one idea per sentence/], ['define terms', CORE, /Define any term you made up/], ['closing lines', CORE, /End every session with/],
   ['queue or task', QUEUE, /Say which you chose/], ['owner starts the run', QUEUE, /Start when the owner has authorized the run/], ['only measured numbers', QUEUE, /Never write numbers you did not measure/],
   ['runner needs the owner', QUEUE, /when the owner says you run the queue/], ['record the owner\'s words', QUEUE, /--steer "<owner's words>"/], ['committed results', QUEUE, /starts only once the file is committed/],
-  ['stop when finished', QUEUE, /quote that line and stop/], ['repair a stuck queue', QUEUE, /skip or correct each item it names/], ['answer, then carry on', QUEUE, /answer in a few lines, then carry on/],
+  ['stop when finished', QUEUE, /quote that line and stop/], ['a second route', QUEUE, /Check the main result by a different route/], ['repair a stuck queue', QUEUE, /skip or correct each item it names/], ['answer, then carry on', QUEUE, /answer in a few lines, then carry on/],
   ['decide alone', QUEUE, /decide open questions yourself/], ['one retry', QUEUE, /correct it and retry once/],
   ['helpers wait', MORE, /waits for its own `begin --from` before writing/], ['advice is not a claim', MORE, /give no right to claim/], ['cancelled work', MORE, /Stop the job, then finish it `inconclusive`/],
   ['named files', MORE, /Add named files only/], ['a proposer does not run', MORE, /Do not run experiments, take items or commit/],
