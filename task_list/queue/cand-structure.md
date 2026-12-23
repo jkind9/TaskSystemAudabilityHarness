@@ -1,7 +1,10 @@
 ---
+verdict: not-adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 140
 id: cand-structure
 title: Candidate 7: simpler structure
-status: queued
+status: done
 rank: 12
 waits_on: cand-english
 adopt_if: Task-system production lines are no higher than at 167ecf8 with the new features in, complexity share and import cycles do not rise, and the full suite and rehearsal output are unchanged.

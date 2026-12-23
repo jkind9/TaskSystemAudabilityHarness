@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 5 waiting, 11 done. So far: 11 items, 93 min, 3,873,351 priced tokens.
+Queue: 1 ready, 0 taken, 4 waiting, 12 done. So far: 12 items, 96 min, 4,303,994 priced tokens.
 
 ## Now
 
@@ -24,6 +24,7 @@ Queue: 1 ready, 0 taken, 5 waiting, 11 done. So far: 11 items, 93 min, 3,873,351
 
 ## Done, newest first
 
+- **cand-structure Candidate 7: simpler structure**: not-adopted (2026-12-23 00:58, task 140, 3 min, 430,643 priced tokens). Shared helpers are now defined once, but the task system is still 266 lines larger than fixed dev, so the no-growth bar is missed. The tidy-up is kept because behaviour is identical. Results: docs/harness-investigation/overnight-2026-12-23/cand-structure.md.
 - **cand-english Candidate 6: closing reports a reader can use**: measured (2026-12-23 00:55, task 139, 4 min, 238,577 priced tokens). A report built from the records lets a reader answer 83% of basic questions, against 22% from the reports sessions wrote. It is 84% longer, so it misses the bar for fewer words. Results: docs/harness-investigation/overnight-2026-12-23/cand-english.md.
 - **cand-receipt Candidate 5: a receipt for comparisons**: adopted (2026-12-23 00:51, task 138, 3 min, 80,283 priced tokens). An item that compares two runs now records what each side used and cannot be adopted while they differ in a way nobody declared. Ordinary items gain nothing to do or read. Results: docs/harness-investigation/overnight-2026-12-23/cand-receipt.md.
 - **cand-check Candidate 4: one independent check before closing**: adopted (2026-12-23 00:48, task 137, 7 min, 406,975 priced tokens). An item can close as adopted or measured only after finish has run one check of its main result by a different route. A failed check keeps the item open and claims nothing else. Results: docs/harness-investigation/overnight-2026-12-23/cand-check.md.
@@ -38,7 +39,7 @@ Queue: 1 ready, 0 taken, 5 waiting, 11 done. So far: 11 items, 93 min, 3,873,351
 
 ## Next
 
-1. cand-structure Candidate 7: simpler structure
+1. screen-full Screen: do the new checks earn their tokens?
 
 ## Waiting on you
 
@@ -46,7 +47,6 @@ Queue: 1 ready, 0 taken, 5 waiting, 11 done. So far: 11 items, 93 min, 3,873,351
 
 ## Waiting on other items
 
-- screen-full Screen: do the new checks earn their tokens?: waits on cand-structure
 - screen-coding Screen: code quality on public coding tasks: waits on screen-full
 - final-long Final: candidate against fixed dev and no harness: waits on screen-coding
 - final-claude Final: the candidate also works on Claude: waits on final-long
