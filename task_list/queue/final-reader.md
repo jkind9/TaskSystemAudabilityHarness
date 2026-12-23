@@ -1,7 +1,10 @@
 ---
+verdict: inconclusive
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 161
 id: final-reader
 title: Final: score the reports and prepare the owner's six
-status: queued
+status: done
 rank: 11
 waits_on: final-analysis:result
 adopt_if: After subtracting the control, next scores at least 30 points above fa2be3b with the open reader.
