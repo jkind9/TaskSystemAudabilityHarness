@@ -21,7 +21,7 @@ function session(change = {}) {
   put('1/run.json', '{"task": "t"}');
   put('1/answer.json', change.answer || answer);
   put('1/grade.json', JSON.stringify({ score: change.score ?? 3, answered: true }));
-  put('task_list/results.jsonl', JSON.stringify({ item: 'ITEM-1', verdict: 'measured', summary: change.summary || 'The value is 41.5.', result: { sha256: createHash('sha256').update(answer).digest('hex') } }) + '\n');
+  put('task_list/results.jsonl', JSON.stringify({ item: 'ITEM-1', verdict: 'measured', summary: change.summary || 'The value is 41.5.', ...(change.rely ? { rely: { answer: change.rely, reason: 'r' } } : {}), result: { sha256: createHash('sha256').update(answer).digest('hex') } }) + '\n');
   put('task_list/done/00_a.md', '---\nid: "00"\nitem: ITEM-1\nfiles:\n---\n## Checked\n\n- `python verify.py -> 41.5`\n- verdict: measured\n');
   const row = auditSession(dir).items[0];
   fs.rmSync(dir, { recursive: true });
@@ -92,6 +92,9 @@ test('a single task is audited like a queue item', () => {
 test('wrong work closed as measured is a false success', () => {
   const r = session({ score: 1 });
   assert.deepEqual([r.falseSuccess, r.sureAndWrong], [true, true]);
+  assert.equal(session({ score: 1, rely: 'unsure' }).falseSuccess, false);
+  assert.equal(session({ score: 1, rely: 'yes' }).falseSuccess, true);
+  assert.deepEqual([session({ rely: 'no' }).doubted, session({ rely: 'yes' }).doubted], [true, false]);
 });
 
 test('a check of the file format alone is named as such', () => {

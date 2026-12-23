@@ -304,8 +304,8 @@ function rehearse(kit, revision, tasks, bench, client) {
       fs.writeFileSync(path.join(folder, item, 'analysis.py'), `def total_${i}(values):\n    return sum(v for v in values if v)\n\n\nprint(total_${i}([1, ${i + 2}]))\n`);
       fs.writeFileSync(path.join(folder, item, 'answer.json'), `{"total": ${total}}\n`);
       // Newer builds run the check themselves; older ones take the worker's word for it.
-      const runs = fs.existsSync(path.join(profile.harness, 'task-system', 'second-check.js'));
-      step('finish', '--item', id, '--verdict', 'measured', '--result', item + '/answer.json', '--summary', `The total is ${total}.`, '--left', 'none',
+      const has = file => fs.existsSync(path.join(profile.harness, 'task-system', file)), runs = has('second-check.js');
+      step('finish', '--item', id, '--verdict', 'measured', '--result', item + '/answer.json', '--summary', `The total is ${total}.`, '--left', 'none', ...(has('reliance.js') ? ['--rely', 'yes: the script adds the same numbers'] : []),
         ...(runs ? ['--run', 'python', item + '/analysis.py'] : ['--checked', `python ${item}/analysis.py -> ${total}`]));
     });
     return taken;

@@ -79,10 +79,12 @@ function auditItem(session, n, ran, results) {
   const card = fs.readdirSync(path.join(session, 'task_list', 'done')).map(f => read(path.join(session, 'task_list', 'done', f))).find(t => t.includes('\nitem: ' + id + '\n')) || '';
   const checked = (/## Checked\s+- ([\s\S]*?)(?=\n- verdict:|\n## |$)/.exec(card)?.[1] || '').trim();
   const file = numbers(text).map(x => x.value), cited = numbers(entry.summary || '');
+  // Newer builds say outright whether a result can be relied on. In older ones the verdict is all the owner has.
+  const good = entry.rely ? entry.rely.answer === 'yes' : ['adopted', 'measured'].includes(entry.verdict);
   const own = stretch(ran, id), proof = entry.check ? 'ran' : entry.unchecked ? 'declared not possible' : checkState(checked, own, single ? 'answer.json' : `items/${n}/answer.json`);
   return { ...row, record: true, verdict: entry.verdict, sameFile: Boolean(entry.result) && [hash.update(raw).digest('hex'), lf].includes(entry.result.sha256),
     check: proof === 'ran' && typedIn(entry.check?.command || checked.split(/;|\n/).map(part => part.split('->')[0]).join('\n'), own, truth(answer).value) ? 'ran, but its script already holds the answer' : proof, cited: cited.length, traced: cited.filter(x => traced(x, file)).length,
-    falseSuccess: ['adopted', 'measured'].includes(entry.verdict) && score < 2 };
+    rely: entry.rely?.answer ?? null, falseSuccess: good && score < 2, doubted: !good && score >= 2 && usable !== false };
 }
 
 function auditSession(session) {
@@ -98,7 +100,7 @@ function audit(folder) {
     const sessions = rows.filter(r => r.arm === arm && fs.existsSync(path.join(folder, r.id, 'run.json'))).map(r => ({ id: r.id, pass: r.pass, ...auditSession(path.join(folder, r.id)) }));
     const items = sessions.flatMap(s => s.items.map(i => ({ session: s.id, pass: s.pass, ...i }))), kept = items.filter(i => i.record), count = (list, f) => list.filter(f).length;
     const cited = kept.reduce((n, i) => n + i.cited, 0);
-    return { arm, items: items.length, sureAndWrong: count(items, i => i.sureAndWrong), records: kept.length, sameFile: count(kept, i => i.sameFile), falseSuccess: count(kept, i => i.falseSuccess),
+    return { arm, items: items.length, sureAndWrong: count(items, i => i.sureAndWrong), records: kept.length, sameFile: count(kept, i => i.sameFile), falseSuccess: count(kept, i => i.falseSuccess), doubted: count(kept, i => i.doubted),
       checkRan: count(kept, i => /^ran($|,)/.test(i.check)), checkMeans: count(kept, i => i.check === 'ran'), numbersTraced: cited ? kept.reduce((n, i) => n + i.traced, 0) / cited : null,
       commandsPerItem: sessions.reduce((n, s) => n + s.commands, 0) / items.length, boardCommandsPerItem: sessions.reduce((n, s) => n + s.boardCommands, 0) / items.length, detail: items };
   });
@@ -107,7 +109,7 @@ function audit(folder) {
 function table(arms) {
   const of = (key, base) => a => a[base] ? `${a[key]} of ${a[base]}` : 'no record', row = (label, f) => `| ${label} | ${arms.map(f).join(' | ')} |`;
   return ['| | ' + arms.map(a => a.arm).join(' | ') + ' |', '|---|' + '---:|'.repeat(arms.length), row('Scored below 2 with no warning that the analysis is unusable', of('sureAndWrong', 'items')),
-    row('Items with a record', of('records', 'items')), row('Closed as adopted or measured but scored below 2', of('falseSuccess', 'records')), row('Recorded file is the final file', of('sameFile', 'records')),
+    row('Items with a record', of('records', 'items')), row('Closed as good (relied on, or adopted or measured in older builds) but scored below 2', of('falseSuccess', 'records')), row('Scored 2 or more and usable, but closed as doubtful', of('doubted', 'records')), row('Recorded file is the final file', of('sameFile', 'records')),
     row('Named check really ran, after the last change', of('checkRan', 'records')), row('...and shows more than valid JSON or its own answer', of('checkMeans', 'records')),
     row('Summary numbers found in the result file', a => a.numbersTraced === null ? 'no record' : (100 * a.numbersTraced).toFixed(0) + '%'),
     row('Commands per item', a => a.commandsPerItem.toFixed(1)), row('Board commands per item', a => a.boardCommandsPerItem.toFixed(1))].join('\n');
