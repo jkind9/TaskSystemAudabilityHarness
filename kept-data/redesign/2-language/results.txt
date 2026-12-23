@@ -1,0 +1,12 @@
+Planted 2/2, false alarms 0/6
+159 formatted 0 raw 0
+160 formatted 0 raw 0
+161 formatted 0 raw 0
+162 formatted 0 raw 0
+163 formatted 0 raw 1
+164 formatted 0 raw 0
+165 formatted 0 raw 0
+159 1 to 6 words before decision 20 to 0
+163 7 to 2 words before decision 25 to 0
+164 4 to 5 words before decision 30 to 0
+165 3 to 8 words before decision 30 to 0
