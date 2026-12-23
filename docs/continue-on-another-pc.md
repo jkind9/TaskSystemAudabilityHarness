@@ -37,7 +37,7 @@ Look for `"status":"pass"`, then restart the assistant.
 
 ## 3. Pick up the work
 
-1. Read the [plan for the next version](harness-investigation/next-version-plan.md) and the [second round plan](harness-investigation/next-version/round-2-plan.md).
+1. Read [where the redesign stands](harness-investigation/redesign/README.md). It is the current work and has a prompt to paste. The earlier [plan for the next version](harness-investigation/next-version-plan.md) and [second round plan](harness-investigation/next-version/round-2-plan.md) are paused.
 2. From the top of the `candidate` checkout run `node "$HOME/.claude/task-system/task.js" queue status --full`.
 3. Check the first PC has stopped. **Only one PC may run the queue.** The board cannot see a session on another machine.
 4. Put the older studies where the tools look for them. The first line is needed for live `tools/discern` runs, the other two for `follow-up/fyld-queue`.

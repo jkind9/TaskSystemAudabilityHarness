@@ -21,7 +21,7 @@ All copies start at harness commit `1c82b25`, which is branch `builds/next` on G
 
 ## Carry on from here
 
-**23 December 2026.** All eight pages are done. Next comes the owner's review of [plan.md](plan.md), then the build. Nothing has been built or installed.
+**23 December 2026.** All eight pages are done. The owner has answered the plan's open questions, at the end of [plan.md](plan.md). Next comes a short walk through the plan with the owner, then the build. Nothing has been built or installed.
 
 - **The four patches work together.** Applied to a clean `1c82b25`, they passed the full harness tests: 448 passed, 0 failed, 2 skipped.
 - **Mostly script tests.** Only topic 7 ran new model workers, on one document. No person has timed the reports. Nothing here shows that code is easier to maintain, that fresh sessions save tokens, or that agents choose well after an unclear result.
@@ -41,7 +41,7 @@ node tools/redesign/run-harness-tests.cjs private/redesign-build
 Prompt to paste into the first session there:
 
 ```text
-Read docs/harness-investigation/redesign/README.md and plan.md in this checkout, then the pages the plan links. Go through the plan with me before building: explain it in plain words, challenge weak evidence, and ask me only the decisions that change the design. Then turn the agreed plan into a queue of small steps, each with one test and a way back. Work on a separate copy of the harness, commit each step, and push to GitHub. Do not install anything until I say so.
+Read docs/harness-investigation/redesign/README.md and plan.md in this checkout, then the pages the plan links. Go through the plan with me before building: explain it in plain words, challenge weak evidence, and follow my decisions at the end of plan.md. Ask me only what they leave open. Then turn the agreed plan into a queue of small steps. Build in self-contained bricks with shallow, readable code. Give each step a way back, and a test only where it protects something real. Work on a separate copy of the harness, commit each step, and push to GitHub. Do not install anything until I say so.
 ```
 
 ## Prompts to paste

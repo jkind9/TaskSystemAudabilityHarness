@@ -5,7 +5,7 @@ Fix broken evidence links first. Keep the board for work someone must check or r
 | Decision | Parts and reason |
 |---|---|
 | Keep | Preserve claims, order, owner directions, holds, budgets, history and checks for handover. Keep hooks for file scope and size, questions, board updates, result capture and one reminder. Protect running scripts. |
-| Change | Give both clients one guide and shared checks. Preserve personal settings on upgrade and removal. Keep blocking new six-line production copies and growth past 800 lines. Report test copies. |
+| Change | Give both clients one guide and shared checks. Preserve personal settings on upgrade and removal. Warn about files past 800 lines and copied production code. Do not block either. |
 | Move out | Offer diagrams, usage totals, project checks, worktree tools, dead-code and prose scans, release tools and benchmarks separately. Routine tasks need none of them. |
 | Drop | Remove bundled skills, agents, commands, spare hooks, rules and styles. Fold queue guidance into help. Retire night-shift, its guides, [eight old commands](../next-version/next-retire.md) and the old review, close and cleanup paths. |
 
@@ -35,13 +35,13 @@ Under `task-system/`, give each file one job. `task.js` reads commands. `board.j
 
 ## What must keep working
 
-Start with 53 `task-system/tests/test_*.js` files and three in `scripts/hooks/tests/` at `1c82b25`. Keep all cases except those below, especially `lean_*`, `finish_inputs`, `verified_check`, `evidence`, `closing_report`, `queue_*`, `live_queue_regressions`, `overnight_*`, session, lock and installation tests.
+Choose from the 53 `task-system/tests/test_*.js` files and three in `scripts/hooks/tests/` at `1c82b25`. Keep a case only if it protects behaviour someone relies on or a fault that really happened. Drop repeats. Look first at `lean_*`, `finish_inputs`, `verified_check`, `evidence`, `closing_report`, `queue_*`, `live_queue_regressions`, `overnight_*`, session, lock and installation tests.
 
 Retire old command and worktree cases, bundled catalogue checks in `install_profile` and the old prose gate. Move fleet, hyperparameter and diagram tests with their tools. First carry scope, staged changes, failed commits, bad flags, missing Git and owner settings from `board_scope`, `dry_run`, `close_checkpoint`, `no_git`, `transition_guards` and `review_regressions` to the surviving commands.
 
 ## Order of work
 
-The [four patches](patches/) for the scan, citation, hold and flow loader passed `git apply --cached --check` together against a temporary index of `1c82b25`. Separate files, no combined test run. Adapt paths after moves. The loader preserves waits. Use plain waits only where failure is safe.
+The [four patches](patches/) for the scan, citation, hold and flow loader passed `git apply --cached --check` together against a temporary index of `1c82b25`. Together they passed the full tests (448 passed, 0 failed, 2 skipped). Adapt paths after moves. The loader preserves waits. Use plain waits only where failure is safe.
 
 Work on a copy. Commit each change separately. Revert that commit on any miss. Repeat fixed checks three times. [For comparisons](1-change-or-luck.md), set a worthwhile gain and spending limit first. Randomise order on matched tasks. Five independent pairs cannot settle a win even if unanimous. Treat cost and model scores as clues. Scripts establish what ran and which file survived. They cannot certify the answer. Faster reading, cheaper restarts and easier upkeep remain unproved.
 
@@ -56,8 +56,16 @@ Work on a copy. Commit each change separately. Revert that commit on any miss. R
 | 7. Load flows | Interrupt loading, resume by ID and fail review two. Require review three, a visible gap and each agreed action exactly once. |
 | 8. Move boards last | Pause writers. Import a copy. Require identical IDs, history, claims, drafts, holds, proofs and next item. On any difference reopen the untouched original. |
 
-## Decisions for you
+## What the owner decided
 
-- How much may one follow-up cost? Which agreed actions may run unattended?
-- Should crossing 800 lines become a warning? Only function length was tested.
-- Which request summaries may go into public records, and which models may review them?
+23 December 2026. Where these differ from anything above, follow these.
+
+- **Spending.** The queue may spend what it judges essential, including on follow-up checks. There is no fixed limit per check. It records why each one was needed and what it cost.
+- **Work allowed while the owner is away.** Research, tests in the experiment folders, documentation and visualisations. Anything else waits for the owner, such as installing or merging.
+- **Bricks.** Build in small, self-contained pieces, like Lego. A brick does one job, takes only the inputs it needs, has its own settings, and can be swapped without changing what surrounds it. New bricks come from experiments that worked. The experiment folder keeps the record.
+- **File size.** Warn at 800 lines. Do not block.
+- **Code comes first.** Simple, easy to read, shallow and easy to maintain matters more than any check.
+- **No unnecessary tests, assertions or checks.** Keep one only if it protects behaviour someone relies on or a fault that really happened.
+- **Public records.** The owner's requests may appear in full. Passwords and sign-in tokens never do.
+
+**How I read two points.** Copied production code should also warn instead of block, because nobody has measured a benefit from blocking. The old tests are a list to choose from, not a set to carry over whole. Change either if the owner disagrees.
