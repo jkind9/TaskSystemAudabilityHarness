@@ -4,7 +4,7 @@
 
 ## 1. Get the code
 
-You need Git and Node.js 22. Python 3 is optional.
+You need Git and Node.js 22. Python 3 is optional. On Windows, run every command here in PowerShell. In Git Bash the archive test and the unpacking step fail, because its `tar` reads `C:` as a server name.
 
 ```sh
 git clone -b candidate https://github.com/jkind9/TaskSystemAudabilityHarness.git
@@ -43,10 +43,12 @@ Look for `"status":"pass"`, then restart the assistant.
 
 Reading, planning, code changes and the tests below work from the clone alone.
 
-```sh
-node --test tools/discern/tests/*.test.cjs
-node --test tools/benchmark-viewer/tests/*.test.cjs
+```powershell
+node --test (Get-ChildItem tools/discern/tests/*.test.cjs).FullName
+node --test (Get-ChildItem tools/benchmark-viewer/tests/*.test.cjs).FullName
 ```
+
+Expect no failures. One of the 53 `tools/discern` tests is skipped until Superpowers is downloaded.
 
 ## 4. Restore the private parts
 
@@ -55,12 +57,16 @@ Skip this unless you will run benchmarks or check old results. From the top of t
 ```sh
 git fetch <transfer>/local-only.bundle "refs/archive/*:refs/archive/*" "refs/transfer/*:refs/transfer/*"
 tar -xzf <transfer>/evidence.tgz
+cp <transfer>/kept-data-MANIFEST.md kept-data/MANIFEST.md
+git update-index --skip-worktree kept-data/MANIFEST.md
+node tools/audit-matched.cjs coordination112b
 ```
 
+- **The manifest** also lists the private evidence. The `skip-worktree` line stops Git from committing those extra lines. The audit on the last line proves the evidence arrived whole.
 - **The bundle** holds the older study archives and the parked work. Live benchmark runs need one of them, `refs/archive/2026-11-27/study6-contained-retest`.
 - **The evidence** holds the ignored parts of `kept-data/`, `docs/` and `private/discern/`. The `README.txt` beside it lists what was left out.
 - **Live runs also need** the tools under `C:\tmp\h6`, Docker, WSL and a fresh sign-in to Claude and Codex. Follow [Setting up](../tools/discern/README.md#setting-up). Sign-ins are never copied.
 
 ## Before you leave a PC
 
-Finish or stop the running item, commit the board, then run `git push origin candidate`. Copy `private/discern/` again if a benchmark ran.
+Finish or stop the running item, commit the board, then run `git push origin candidate`. Copy `private/discern/` and `kept-data/MANIFEST.md` again if a benchmark ran.
