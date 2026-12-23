@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 146
 id: morning-report
 title: Report: what improved, what did not, and what to decide
-status: queued
+status: done
 rank: 17
 waits_on: final-claude
 adopt_if: 

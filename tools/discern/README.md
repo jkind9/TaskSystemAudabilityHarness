@@ -31,6 +31,8 @@ Add `--dry` to see the plan and its size without starting it. Add `--width 2` to
 
 To compare more than two, use `long --arms stock,<old>,<new>`. The last name is judged against each of the others. `--cap 60` starts no new run once the campaign has used 60 million tokens.
 
+The estimate printed at the start is too low for our builds. On 23 December a single Luna session used 0.20 million tokens for plain Luna, 0.48 for fixed dev and 0.37 for the candidate. Set the cap from those figures, or the second pass may not finish.
+
 If a run stops early, repeat the command with `--name <campaign>`. Finished runs are kept.
 
 ## Rule for long
@@ -76,6 +78,8 @@ The bars for calling the benchmark good enough are in [tasks.json](tasks.json) u
 
 A named check that matches no command is reported as not found, so a check described only in words counts against the record.
 
+The script reads queue runs only. On a `quick` or `long` run it reports "no record".
+
 ## Plain English
 
 `node tools/discern/reader.cjs private/discern/campaigns/<name>` shows each closing report to a fresh Luna that knows nothing else, and asks whether each analysis is usable and what its main number is. A script marks the replies against the saved results. "Not stated" earns nothing. The control marks the same replies against another queue's results. It also counts words, numbers and IDs. Eighteen reports read twice use 0.3 million tokens and under a minute.
@@ -89,6 +93,8 @@ node tools/discern/coding.cjs check <build>                                    #
 node tools/discern/coding.cjs run --name <name> --arms stock,<old>,<new>
 node tools/discern/coding.cjs grade <name>                                     # needs Docker running; stop it again afterwards
 ```
+
+Docker answers Windows a few seconds before Ubuntu can use it. If grading fails at once on `docker image inspect`, wait and repeat it. A program that hangs is reported as `grader timeout` after 6 minutes.
 
 The report gives official checks passed, and how many of the first change's checks still pass after the second. It also gives tangled code, repeated lines, size and tokens for the program itself, without its tests.
 

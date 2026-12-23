@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 0 waiting, 17 done. So far: 17 items, 381 min, 5,822,072 priced tokens.
+Queue: 0 ready, 0 taken, 0 waiting, 18 done. So far: 18 items, 382 min, 5,968,097 priced tokens.
 
 ## Now
 
@@ -24,6 +24,7 @@ Queue: 1 ready, 0 taken, 0 waiting, 17 done. So far: 17 items, 381 min, 5,822,07
 
 ## Done, newest first
 
+- **morning-report Report: what improved, what did not, and what to decide**: measured (2026-12-23 05:45, task 146, 1 min, 146,024 priced tokens). The candidate uses about a quarter fewer tokens than fixed dev, with no shown gain in answers, auditability or clarity. Plain Luna gives similar answers for 56% of its tokens on single tasks. Recommended: do not release it, and test lean plus the closing report next. Results: docs/harness-investigation/overnight-2026-12-23/README.md.
 - **final-claude Final: the candidate also works on Claude**: inconclusive (2026-12-23 05:43, task 145, 10 min, 139,253 priced tokens). The candidate closed its one Haiku item with no refusals, scored 3 of 3 like fixed dev, and used 0.86 against 1.26 million tokens. The planned nine-item comparison did not fit under the token cap. Results: docs/harness-investigation/overnight-2026-12-23/final-claude.md.
 - **final-long Final: candidate against fixed dev and no harness**: inconclusive (2026-12-23 05:33, task 144, 139 min, 517,851 priced tokens). The candidate used 23% fewer tokens than fixed dev. Its 20 of 43 full marks against 16 could be chance, 22%. Against plain Luna it is level on answers and costs 1.8 times the tokens. False successes did not fall. Results: docs/harness-investigation/overnight-2026-12-23/final-long.md.
 - **cand-close Candidate: close coding items without wasted calls**: adopted (2026-12-23 03:14, task 143, 26 min, 306,254 priced tokens). Build fa2be3b fixes both faults the coding screen exposed. It used 0.50 million tokens per item against 1.19 for the first lean build, and passed 78% of checks against 67% for fixed dev. It goes to the final run. Results: docs/harness-investigation/overnight-2026-12-23/cand-close.md.
@@ -44,7 +45,7 @@ Queue: 1 ready, 0 taken, 0 waiting, 17 done. So far: 17 items, 381 min, 5,822,07
 
 ## Next
 
-1. morning-report Report: what improved, what did not, and what to decide
+- nothing ready
 
 ## Waiting on you
 
