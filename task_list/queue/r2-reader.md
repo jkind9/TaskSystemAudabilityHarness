@@ -1,7 +1,10 @@
 ---
+verdict: not-adopted
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 163
 id: r2-reader
 title: Round 2: score the ten live reports with the model reader
-status: queued
+status: done
 rank: 15
 waits_on: 
 adopt_if: After subtracting the control, 1c82b25 scores at least 30 points above fa2be3b.

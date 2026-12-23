@@ -7,7 +7,7 @@ Make the harness worth using for work the owner leaves running: records that say
 
 ## Session target
 
-Build next on top of fa2be3b in five separate changes, then test it once on unseen work, within 40 million worker tokens. Plan: docs/harness-investigation/next-version-plan.md
+Second round: finish the reader, coding and analysis tests that ran out of tokens, and try a separate reviewer. Limit 27 million tokens.
 
 ## Done looks like
 
@@ -16,7 +16,7 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 2 waiting, 13 done. So far: 13 items, 161 min, 3,970,702 priced tokens from 12 of 13 items.
+Queue: 1 ready, 0 taken, 5 waiting, 14 done. So far: 14 items, 163 min, 4,212,439 priced tokens from 13 of 14 items.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 2 waiting, 13 done. So far: 13 items, 161 min, 3,970,70
 
 ## Done, newest first
 
+- **r2-reader Round 2: score the ten live reports with the model reader**: not-adopted (2026-12-23 13:04, task 163, 2 min, 241,737 priced tokens). Missed: 22 points above fa2be3b, 30 needed. One empty reading was marked as all wrong; without it the gap is 31. Plain Luna scored the same as the new build. Results: docs/harness-investigation/next-version/r2-reader.md.
 - **next-reviewer Trial: a separate reviewer on saved answers**: inconclusive (2026-12-23 13:01, task 162, 0 min). Not run: 0.3M tokens were left and its plan needs at least 1M. Results: docs/harness-investigation/next-version/next-reviewer.md.
 - **final-reader Final: score the reports and prepare the owner's six**: inconclusive (2026-12-23 13:01, task 161, 1 min, 84,892 priced tokens). The six reports for the owner are ready. The model reader did not run, because 0.3M tokens are left and it may use 0.5M. Results: docs/harness-investigation/next-version/final-reader.md.
 - **final-coding Final: two unseen coding problems, three set-ups**: inconclusive (2026-12-23 13:00, task 160, 33 min, 565,156 priced tokens). The run reached its token limit after two of six sessions, so the new build was never tested on code. One fa2be3b session alone used 4.74M tokens. Results: docs/harness-investigation/next-version/final-coding.md.
@@ -45,7 +46,7 @@ Queue: 0 ready, 0 taken, 2 waiting, 13 done. So far: 13 items, 161 min, 3,970,70
 
 ## Next
 
-- nothing ready
+1. r2-reviewer Round 2: try a separate reviewer on saved answers
 
 ## Waiting on you
 
@@ -54,6 +55,9 @@ Queue: 0 ready, 0 taken, 2 waiting, 13 done. So far: 13 items, 161 min, 3,970,70
 ## Waiting on other items
 
 - next-decision Decision: adopt, reject or inconclusive: waits on final-owner-read
+- r2-coding Round 2: finish the four coding sessions: waits on r2-reviewer
+- r2-analysis Round 2: two more queues of unseen analysis: waits on r2-coding
+- r2-decision Round 2: decision: waits on r2-reviewer, r2-coding, r2-analysis
 
 ## Standing rules
 
@@ -68,6 +72,8 @@ Results go in docs/harness-investigation/next-version/, one page per item, in pl
 At most four workers at once, and none while less than 3.5 GB of memory is free. FYLD work comes first.
 If a service limit stops a run, note it and go on to the next item that needs no model. Resume the run later by its campaign name.
 If an item is skipped, take it out of the waits of every later item: task.js queue rank <later id> <its rank> --remove-wait "<complete wait entry>". Otherwise the queue sticks.
+Second round (items r2-*): the plan is docs/harness-investigation/next-version/round-2-plan.md. It has its own cap of 27 million raw worker and reader tokens. The 40 million cap above covers the first round only.
+In the second round the build stays 1c82b25 unless r2-reviewer is adopted. Then the reviewer is one new commit on branch next, tested before r2-coding and r2-analysis start.
 
 ## History
 
