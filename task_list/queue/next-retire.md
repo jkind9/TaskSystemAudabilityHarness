@@ -1,7 +1,10 @@
 ---
+verdict: not-adopted
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 155
 id: next-retire
 title: Change 4: remove old commands that no board uses
-status: queued
+status: done
 rank: 5
 waits_on: next-steps
 adopt_if: No removed command is in use, the suite passes, and the task system without tests is under 4,668 lines. A command still in use stays, and the page says so.
