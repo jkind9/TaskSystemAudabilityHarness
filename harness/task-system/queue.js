@@ -538,7 +538,8 @@ function spentSoFar(done, taskRoot) {
 function stateLine(taskRoot) {
   const all = items(taskRoot);
   if (!readHold(taskRoot) && !all.some(i => ["queued", "taken", "proposed"].includes(i.status))) return "";
-  return "Queue board. If the owner says you run this queue, start with task.js queue lane --owner-confirmed: it joins you and shows the first item. For the current state use task.js queue status --full."
+  const first = all.find(i => !blocker(i, all));
+  return "Queue board. If the owner says you run this queue, start with task.js begin --from " + (first?.id || "<id>") + " --files <files> --owner-confirmed: it joins you and shows the item. For the current state use task.js queue status --full."
     + " Live page: " + boardName(taskRoot) + "/SESSION.md.";
 }
 
@@ -556,7 +557,7 @@ function inQueue(taskRoot, session) {
 const AWAY = "Queue mode: the owner is away, so a question stops the queue until they return. Do not ask: decide it yourself (the safer choice when unsure) and write the question and your choice in finish --left.";
 
 /** begin --from: the item to take, refused unless it is ready. */
-function itemToTake(taskRoot, id, model) {
+function itemToTake(taskRoot, id, model, ownerConfirmed) {
   const all = items(taskRoot);
   const item = all.find(i => i.id.toLowerCase() === String(id).toLowerCase());
   if (!item) die("no item " + id + " in the queue. Run task.js next to see what is ready. Nothing was changed.");
@@ -564,6 +565,7 @@ function itemToTake(taskRoot, id, model) {
   if (why) die("item " + item.id + " cannot start: " + why + ". Run task.js next to see what is ready. Nothing was changed.");
   const stop = cannotStart(taskRoot, all);
   if (stop) die(stop + "\nNothing was changed.");
+  if (ownerConfirmed && !lanes(taskRoot).includes(laneId())) joinLane(taskRoot);
   requireRunner(taskRoot, item);
   return { ...item, goal: section(item.text, "Goal"), plan: section(item.text, "Plan") };
 }

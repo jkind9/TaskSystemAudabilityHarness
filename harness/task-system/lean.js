@@ -35,7 +35,7 @@ const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
 const saveWork = require("./finish-commit.js");
-const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
+const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model", "--owner-confirmed"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
   queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane", "--append"] };
 const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive", "--append", "--next"];  // flags that take no value
 
@@ -72,11 +72,12 @@ function parse(cmd, argv) {
 
 function begin(a, { root, taskRoot }) {
   if (a.model && !a.from) die("--model belongs to a queue claim. Supply --from <item>.");
-  const item = a.from ? queue.itemToTake(taskRoot, a.from, a.model) : null;
+  const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
+  if (a.from && !files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
+  const item = a.from ? queue.itemToTake(taskRoot, a.from, a.model, a["owner-confirmed"]) : null;
   const title = a._[0] || item?.title;
   if (!title) die('begin needs a title:  task.js begin "<title>" --files a,b --goal "<one line>" --plan "<steps>"');
   const { goal, english } = plain.opening(a, title, item);
-  const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
   if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const session = sessionId();
   const start = () => {

@@ -170,7 +170,7 @@ test('a fresh worker checks live status when a hold is released after startup', 
   ok(as(root, 'owner', 'queue', 'pause', 'Await owner review'));
   ok(as(root, 'owner', 'queue', 'add', 'Wider window', '--id', 'E1'));
   const note = hookNote(root, 'fresh', 'SessionStart');
-  assert.match(note, /task\.js queue lane --owner-confirmed.*task\.js queue status --full/);
+  assert.match(note, /task\.js begin --from \S+ --files <[^>]+> --owner-confirmed.*task\.js queue status --full/);
   assert.doesNotMatch(note, /Await owner review|Next ready:/);
   assert.match(ok(as(root, 'fresh', 'queue', 'status', '--full')), /Await owner review/);
   ok(as(root, 'owner', 'queue', 'release'));

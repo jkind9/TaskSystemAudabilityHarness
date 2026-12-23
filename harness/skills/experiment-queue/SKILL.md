@@ -35,8 +35,8 @@ Say which you chose in one line.
 
 ## 3. Run it
 
-1. `T queue lane --owner-confirmed` joins you as the runner, when the owner says you run the queue. It shows the first item. If you built the queue you are its runner already: use `T next`.
-2. `T begin --from <id> --files <files you will change>`. Wait for the claim.
+1. `T begin --from <id> --files <files you will change> --owner-confirmed` joins you as the runner, when the owner says you run the queue. It claims the item and shows it. If you built the queue you are its runner already: leave out `--owner-confirmed`. `T next` shows what is ready.
+2. Wait for the claim.
 3. Do the work. Never write numbers you did not measure.
 4. Close it, save it and take the next one in one command:
 

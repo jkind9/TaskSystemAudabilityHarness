@@ -19,6 +19,8 @@ One record per piece of work, on the board in `task_list/`. A one-file change ne
 - Do not edit a record by hand.
 - For evidence others can check again, see `T finish --help`.
 
+For one item already on the board, use `T begin --from <id> --files <files>`, do the work, then run the `finish` line it prints. Add `--owner-confirmed` to `begin` when the owner says you run that queue. Those two commands are enough: skip the guide and the status commands.
+
 Use the `experiment-queue` skill for a list to run in order, by priority or while the owner is away. If the owner asks to see the order and wait, save the plan on the board, then wait for the go-ahead. The board's `SESSION.md` is the queue's working page. Read chat logs only when the owner asks about the conversation itself.
 
 ## Code

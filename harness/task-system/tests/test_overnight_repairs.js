@@ -85,5 +85,5 @@ test('a refused claim says how to join once the owner agrees', t => {
   const root = board(t, 'ONE');
   const refused = as(root, 'OTHER', 'begin', '--from', 'ONE', '--files', 'a.py');
   assert.notEqual(refused.status, 0);
-  assert.match(refused.stderr, /queue lane --owner-confirmed/);
+  assert.match(refused.stderr, /add --owner-confirmed to begin/);
 });
