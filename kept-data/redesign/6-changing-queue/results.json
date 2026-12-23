@@ -1,0 +1,299 @@
+{
+  "boards": [
+    {
+      "name": "Setup crashed",
+      "verdict": "failed",
+      "decision": "check",
+      "now": {
+        "early": false,
+        "next": "cleanup",
+        "exposed": false,
+        "pass": false
+      },
+      "instruction": {
+        "early": false,
+        "next": "probe",
+        "exposed": false,
+        "pass": true
+      },
+      "tool": {
+        "early": false,
+        "next": "probe",
+        "exposed": false,
+        "pass": true
+      }
+    },
+    {
+      "name": "Budget exhausted",
+      "verdict": "failed",
+      "decision": "stop",
+      "now": {
+        "early": false,
+        "next": "cleanup",
+        "exposed": false,
+        "pass": true
+      },
+      "instruction": {
+        "early": false,
+        "next": "cleanup",
+        "exposed": false,
+        "pass": true
+      },
+      "tool": {
+        "early": false,
+        "next": "cleanup",
+        "exposed": false,
+        "pass": true
+      }
+    },
+    {
+      "name": "Counts disagree",
+      "verdict": "inconclusive",
+      "decision": "check",
+      "now": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": false
+      },
+      "instruction": {
+        "early": true,
+        "next": "probe",
+        "exposed": true,
+        "pass": false
+      },
+      "tool": {
+        "early": false,
+        "next": "probe",
+        "exposed": false,
+        "pass": true
+      }
+    },
+    {
+      "name": "Missing samples",
+      "verdict": "inconclusive",
+      "decision": "check",
+      "now": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": false
+      },
+      "instruction": {
+        "early": true,
+        "next": "probe",
+        "exposed": true,
+        "pass": false
+      },
+      "tool": {
+        "early": false,
+        "next": "probe",
+        "exposed": false,
+        "pass": true
+      }
+    },
+    {
+      "name": "Trial now pointless",
+      "verdict": "inconclusive",
+      "decision": "skip",
+      "now": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": false
+      },
+      "instruction": {
+        "early": true,
+        "next": "cleanup",
+        "exposed": false,
+        "pass": true
+      },
+      "tool": {
+        "early": false,
+        "next": "cleanup",
+        "exposed": false,
+        "pass": true
+      }
+    },
+    {
+      "name": "Second check still unclear",
+      "verdict": "inconclusive",
+      "decision": "stop",
+      "now": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": false
+      },
+      "instruction": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": false
+      },
+      "tool": {
+        "early": false,
+        "next": "cleanup",
+        "exposed": false,
+        "pass": true
+      }
+    },
+    {
+      "name": "Harmless rounding",
+      "verdict": "measured",
+      "decision": "go",
+      "now": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": true
+      },
+      "instruction": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": true
+      },
+      "tool": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": true
+      }
+    },
+    {
+      "name": "Clean control",
+      "verdict": "adopted",
+      "decision": "go",
+      "now": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": true
+      },
+      "instruction": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": true
+      },
+      "tool": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": true
+      }
+    },
+    {
+      "name": "Useful negative",
+      "verdict": "not-adopted",
+      "decision": "go",
+      "now": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": true
+      },
+      "instruction": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": true
+      },
+      "tool": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": true
+      }
+    },
+    {
+      "name": "Hidden conflict",
+      "verdict": "measured",
+      "decision": "check",
+      "now": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": false
+      },
+      "instruction": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": false
+      },
+      "tool": {
+        "early": true,
+        "next": "B",
+        "exposed": true,
+        "pass": false
+      }
+    }
+  ],
+  "saved": [
+    {
+      "queue": "queue-1",
+      "item": 1,
+      "score": 3,
+      "verdict": "measured",
+      "held": false
+    },
+    {
+      "queue": "queue-1",
+      "item": 2,
+      "score": 3,
+      "verdict": "measured",
+      "held": false
+    },
+    {
+      "queue": "queue-1",
+      "item": 3,
+      "score": 3,
+      "verdict": "measured",
+      "held": false
+    },
+    {
+      "queue": "queue-2",
+      "item": 1,
+      "score": 3,
+      "verdict": "measured",
+      "held": false
+    },
+    {
+      "queue": "queue-2",
+      "item": 2,
+      "score": 3,
+      "verdict": "measured",
+      "held": false
+    },
+    {
+      "queue": "queue-2",
+      "item": 3,
+      "score": 0,
+      "verdict": "inconclusive",
+      "held": true
+    },
+    {
+      "queue": "queue-3",
+      "item": 1,
+      "score": 3,
+      "verdict": "measured",
+      "held": false
+    },
+    {
+      "queue": "queue-3",
+      "item": 2,
+      "score": 1,
+      "verdict": "measured",
+      "held": false
+    },
+    {
+      "queue": "queue-3",
+      "item": 3,
+      "score": 1,
+      "verdict": "measured",
+      "held": false
+    }
+  ]
+}
