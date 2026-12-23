@@ -215,7 +215,7 @@ function finish(a, { root, taskRoot }) {
       '  node "$HOME/.claude/task-system/task.js" finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
       'or, if this change has nothing to test:  --checked "no test exists: <why>"');
   }
-  const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
+  const shown = "`" + a.checked + "`" + (named ? (a.run ? " (run by finish)" : " (reported by the worker)") : " (no check named; accepted after one refusal)");
   let text = t.text;
   const earlier = verifier && queue.rows(taskRoot).find(r => r.task === t.id && r.item === field(t.text, "item"));
   const itemId = queue.checkVerdict(a, text, taskRoot, t.id, Boolean(verifier && !earlier));

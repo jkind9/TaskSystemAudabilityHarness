@@ -76,6 +76,7 @@ test('installed packages are left out while untracked, with git or without it, a
   const root = repo(t);
   write(root, 'a.py', 'a\n'); write(root, 'node_modules/kept.js', 'x\n'); git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
   write(root, 'b.py', 'b\n'); write(root, '.venv/Lib/pip.py', 'p\n'); write(root, 'app/node_modules/pkg.js', 'p\n'); write(root, 'node_modules/new.js', 'p\n');
+  write(root, 'app/__pycache__/b.pyc', 'p\n'); write(root, 'app/Microsoft/Windows/PowerShell/ModuleAnalysisCache', 'p\n');
   const tracked = new Set(['a.py', 'node_modules/kept.js']);
   for (const list of [workingFiles, scannedFiles]) assert.deepEqual([...list(root, tracked)].sort(), ['a.py', 'b.py', 'node_modules/kept.js'], list.name);
 });

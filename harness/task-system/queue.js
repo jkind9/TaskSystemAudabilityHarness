@@ -35,6 +35,7 @@ const { readHold, setHold, whileRunning } = require("./queue-hold.js");
 const { ownerWait, waitsOf, openQuestions, goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
 const { itemFiles, archiveClosed, archivePlans, archiveNote } = require("./queue-archive.js");
 const { blobId } = require("./finish-commit.js");
+const evidence = require("./evidence.js");
 const { requireRunner, STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
@@ -491,7 +492,7 @@ function refreshPage(taskRoot, inputs) {
     ...(!goal ? ["", "Set the plan with task.js queue goal before starting an item."] : []),
     ...(changes.length ? ["", "## Latest changes", "", ...changes.map(change => "- " + change)] : []),
     "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? "; cancelled by the owner: " + field(i.text, "cancelled") : "")), "- nothing running"),
-    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary.replace(/\s+/g, " ").slice(0, 240) : "") + (r.result?.path ? " [Results](" + link(r.result.path) + ")." : "")), "- nothing yet")
+    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary.replace(/\s+/g, " ").slice(0, 240) : "") + (r.result?.path ? " [Results](" + link(r.result.path) + "), " + evidence.checkedBy(r) + "." : "") + (" " + evidence.fault(repoTop(taskRoot), results, r)).trimEnd()), "- nothing yet")
       + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
     "", "## Next", "", list(ready.map((i, n) => (n + 1) + ". " + i.id + " " + i.title + route.suffix(i)), "- nothing ready"),
     ...(all.some(i => i.status === "proposed") ? ["", "## Proposed, waiting for the queue session", "", all.filter(i => i.status === "proposed").map(i => "- " + i.id + " " + i.title).join("\n")] : []),
