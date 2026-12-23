@@ -1,6 +1,6 @@
 # Continue on another PC
 
-**23 December 2026.** GitHub holds the code, plans, task records and harness builds. It does not hold the private evidence or older study archives, because this repository is public. Those travel in a separate folder, called the transfer folder here, that the owner copies by hand.
+**23 December 2026.** GitHub holds the code, plans, task records and harness builds. It also holds the three older study histories that current tools read. It does not hold the raw benchmark evidence or superseded drafts, because this repository is public. Those travel in a separate folder, called the transfer folder here, that the owner copies by hand.
 
 ## 1. Get the code
 
@@ -17,6 +17,7 @@ git config user.email <your commit address>
 | `candidate` | Current work: plans, benchmark tools and the task board. Start here. |
 | `dev` | The harness installed on the first PC |
 | `main` | The published harness |
+| `archive/*` | Three older study histories that current tools read. See step 3. |
 | `builds/*` | Harness builds the tests compare. The clone brings them, so `tools/discern` finds a build by its commit. |
 
 The builds in the current plan are `167ecf8` (fixed dev, `builds/release/120`), `fa2be3b` (the overnight candidate, `builds/lean`) and `1c82b25` (the new version, `builds/next`).
@@ -39,7 +40,15 @@ Look for `"status":"pass"`, then restart the assistant.
 1. Read the [plan for the next version](harness-investigation/next-version-plan.md) and the [second round plan](harness-investigation/next-version/round-2-plan.md).
 2. From the top of the `candidate` checkout run `node "$HOME/.claude/task-system/task.js" queue status --full`.
 3. Check the first PC has stopped. **Only one PC may run the queue.** The board cannot see a session on another machine.
-4. If an open record belongs to a session that has ended, take it over with `task.js adopt <id>`.
+4. Put the older studies where the tools look for them. The first line is needed for live `tools/discern` runs, the other two for `follow-up/fyld-queue`.
+
+   ```sh
+   git update-ref refs/archive/2026-11-27/study6-contained-retest origin/archive/study6-contained-retest
+   git worktree add --detach private/claude-day-benchmark origin/archive/claude-day-benchmark
+   git worktree add --detach private/fyld-variants origin/archive/fyld-variants
+   ```
+
+5. If an open record belongs to a session that has ended, take it over with `task.js adopt <id>`.
 
 Reading, planning, code changes and the tests below work from the clone alone.
 
@@ -63,7 +72,7 @@ node tools/audit-matched.cjs coordination112b
 ```
 
 - **The manifest** also lists the private evidence. The `skip-worktree` line stops Git from committing those extra lines. The audit on the last line proves the evidence arrived whole.
-- **The bundle** holds the older study archives and the parked work. Live benchmark runs need one of them, `refs/archive/2026-11-27/study6-contained-retest`.
+- **The bundle** holds superseded drafts, old stashes and parked work. Nothing current reads them.
 - **The evidence** holds the ignored parts of `kept-data/`, `docs/` and `private/discern/`. The `README.txt` beside it lists what was left out.
 - **Live runs also need** the tools under `C:\tmp\h6`, Docker, WSL and a fresh sign-in to Claude and Codex. Follow [Setting up](../tools/discern/README.md#setting-up). Sign-ins are never copied.
 
