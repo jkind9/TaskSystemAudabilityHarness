@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 138
 id: cand-receipt
 title: Candidate 5: a receipt for comparisons
-status: queued
+status: done
 rank: 10
 waits_on: cand-check
 adopt_if: Tests catch a changed input, a changed setting, a dropped item and an ignored file; ordinary items gain no command and no output.
