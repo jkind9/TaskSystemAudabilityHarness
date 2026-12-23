@@ -36,13 +36,12 @@ Queue: 0 ready, 1 taken, 4 waiting, 1 done. So far: 1 item, 15 min, 184,080 pric
 
 ## Waiting on you
 
+- Queue paused: Owner, 23 December: change focus now from correctness to language, code style, long term orchestration and auditability. The running coding test may finish; r2-analysis does not start..
 - final-owner-read The owner reads six reports: read the six reports in docs/harness-investigation/next-version/owner-reading.md and write your answers there
 
 ## Waiting on other items
 
-- next-decision Decision: adopt, reject or inconclusive: waits on final-owner-read
-- r2-analysis Round 2: two more queues of unseen analysis: waits on r2-coding
-- r2-decision Round 2: decision: waits on r2-coding, r2-analysis
+- nothing
 
 ## Standing rules
 

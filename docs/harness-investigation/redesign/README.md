@@ -17,7 +17,32 @@ Eight sessions feed this folder. Each reads up on one topic, tests small ideas o
 | 7 | Ready-made flows | [7-ready-made-flows.md](7-ready-made-flows.md) | `private/lab-7-flows` | Done. The queue ran two agreed actions after one review failed, and voting lost 13 of 27 correct findings on one table. |
 | 8 | One plan | [plan.md](plan.md) | none | Done. The four patches fit together, and the plan starts by fixing five wrong commit links before changing how the queue handles unclear results. |
 
-All copies start at harness commit `1c82b25`. They are on this PC only, so a change worth keeping is saved in `patches/`.
+All copies start at harness commit `1c82b25`, which is branch `builds/next` on GitHub. The copies themselves stay on the first PC. Every change worth keeping is in [patches/](patches/).
+
+## Carry on from here
+
+**23 December 2026.** All eight pages are done. Next comes the owner's review of [plan.md](plan.md), then the build. Nothing has been built or installed.
+
+- **The four patches work together.** Applied to a clean `1c82b25`, they passed the full harness tests: 448 passed, 0 failed, 2 skipped.
+- **Mostly script tests.** Only topic 7 ran new model workers, on one document. No person has timed the reports. Nothing here shows that code is easier to maintain, that fresh sessions save tokens, or that agents choose well after an unclear result.
+- **The main queue is paused** on the owner's words. Leave it paused while the redesign goes on.
+
+On another PC, follow steps 1 to 3 of [Continue on another PC](../../continue-on-another-pc.md). Then make a working copy of the build and apply the patches, from the top of the checkout:
+
+```sh
+git clone --branch builds/next https://github.com/jkind9/TaskSystemAudabilityHarness.git private/redesign-build
+cd private/redesign-build
+git switch -c redesign
+git apply ../../docs/harness-investigation/redesign/patches/3-scan.patch ../../docs/harness-investigation/redesign/patches/5-receipt.patch ../../docs/harness-investigation/redesign/patches/6-hold.patch ../../docs/harness-investigation/redesign/patches/7-add-flow.patch
+cd ../..
+node tools/redesign/run-harness-tests.cjs private/redesign-build
+```
+
+Prompt to paste into the first session there:
+
+```text
+Read docs/harness-investigation/redesign/README.md and plan.md in this checkout, then the pages the plan links. Go through the plan with me before building: explain it in plain words, challenge weak evidence, and ask me only the decisions that change the design. Then turn the agreed plan into a queue of small steps, each with one test and a way back. Work on a separate copy of the harness, commit each step, and push to GitHub. Do not install anything until I say so.
+```
 
 ## Prompts to paste
 

@@ -1,7 +1,9 @@
 ---
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 166
 id: r2-coding
 title: Round 2: finish the four coding sessions
-status: queued
+status: taken
 rank: 17
 waits_on: r2-reviewer
 adopt_if: Against fa2be3b: checks passed at most 5 points lower, repeated lines and tangled code no higher, tokens at most 15 percent higher. An unfinished or ungraded run is inconclusive.
