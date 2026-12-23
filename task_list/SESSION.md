@@ -16,7 +16,7 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 2 waiting, 12 done. So far: 12 items, 161 min, 3,970,702 priced tokens.
+Queue: 0 ready, 0 taken, 2 waiting, 13 done. So far: 13 items, 161 min, 3,970,702 priced tokens from 12 of 13 items.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 1 ready, 0 taken, 2 waiting, 12 done. So far: 12 items, 161 min, 3,970,70
 
 ## Done, newest first
 
+- **next-reviewer Trial: a separate reviewer on saved answers**: inconclusive (2026-12-23 13:01, task 162, 0 min). Not run: 0.3M tokens were left and its plan needs at least 1M. Results: docs/harness-investigation/next-version/next-reviewer.md.
 - **final-reader Final: score the reports and prepare the owner's six**: inconclusive (2026-12-23 13:01, task 161, 1 min, 84,892 priced tokens). The six reports for the owner are ready. The model reader did not run, because 0.3M tokens are left and it may use 0.5M. Results: docs/harness-investigation/next-version/final-reader.md.
 - **final-coding Final: two unseen coding problems, three set-ups**: inconclusive (2026-12-23 13:00, task 160, 33 min, 565,156 priced tokens). The run reached its token limit after two of six sessions, so the new build was never tested on code. One fa2be3b session alone used 4.74M tokens. Results: docs/harness-investigation/next-version/final-coding.md.
 - **final-analysis Final: three queues of unseen analysis, four set-ups**: inconclusive (2026-12-23 12:27, task 159, 71 min, 392,819 priced tokens). The run stopped at its token limit with 10 of 12 sessions done, so it is inconclusive by its rule. The comparison with fa2be3b did finish and met every limit, with tokens 14.2% higher against 15% allowed. Results: docs/harness-investigation/next-version/final-analysis.md.
@@ -44,7 +45,7 @@ Queue: 1 ready, 0 taken, 2 waiting, 12 done. So far: 12 items, 161 min, 3,970,70
 
 ## Next
 
-1. next-reviewer Trial: a separate reviewer on saved answers
+- nothing ready
 
 ## Waiting on you
 
@@ -52,7 +53,7 @@ Queue: 1 ready, 0 taken, 2 waiting, 12 done. So far: 12 items, 161 min, 3,970,70
 
 ## Waiting on other items
 
-- next-decision Decision: adopt, reject or inconclusive: waits on final-owner-read, next-reviewer
+- next-decision Decision: adopt, reject or inconclusive: waits on final-owner-read
 
 ## Standing rules
 

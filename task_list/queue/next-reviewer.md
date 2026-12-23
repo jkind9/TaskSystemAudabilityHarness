@@ -1,7 +1,10 @@
 ---
+verdict: inconclusive
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 162
 id: next-reviewer
 title: Trial: a separate reviewer on saved answers
-status: queued
+status: done
 rank: 13
 waits_on: final-coding,final-reader
 adopt_if: It flags at least 7 of the 12 weak answers and at most 2 of the 12 good ones. Adopted means worth building later. Otherwise drop the idea.
