@@ -6,7 +6,15 @@
 In progress:
 - [166](open/166_round_2_finish_the_four_coding_sessions.md) Round 2: finish the four coding sessions (session c5624bcd, begun 2026-12-23 13:23)
 
-Finished, newest first (25 of 141 in done/):
+Finished, newest first (25 of 149 in done/):
+- [175](done/175_plan_the_smaller_harness_from_redesign_topics_1_to.md) Plan the smaller harness from redesign topics 1 to 7 (2026-12-23 14:04)
+- [174](done/174_research_redesign_topic_7_ready_made_flows.md) Research redesign topic 7 ready-made flows (2026-12-23 14:03)
+- [172](done/172_research_redesign_topic_6_changing_the_queue.md) Research redesign topic 6 changing the queue (2026-12-23 14:01)
+- [173](done/173_research_redesign_topic_5_checkable_records.md) Research redesign topic 5 checkable records (2026-12-23 14:00)
+- [171](done/171_research_redesign_topic_4_long_work.md) Research redesign topic 4 long work (2026-12-23 14:00)
+- [170](done/170_research_redesign_topic_3_code_structure.md) Research redesign topic 3 code structure (2026-12-23 13:58)
+- [168](done/168_research_redesign_topic_2_plain_language.md) Research redesign topic 2: plain language (2026-12-23 13:58)
+- [169](done/169_research_harness_redesign_topic_1.md) Research harness redesign topic 1 (2026-12-23 13:57)
 - [167](done/167_prepare_the_harness_redesign_research.md) Prepare the harness redesign research (2026-12-23 13:51)
 - [165](done/165_round_2_try_a_separate_reviewer_on_saved_answers.md) Round 2: try a separate reviewer on saved answers (2026-12-23 13:23)
 - [164](done/164_round_2_keep_the_tool_s_report_lines_as_they_are.md) Round 2: keep the tool's report lines as they are (2026-12-23 13:07)
@@ -24,14 +32,6 @@ Finished, newest first (25 of 141 in done/):
 - [152](done/152_change_1_attempt_2_the_report_warns_but_never_vouc.md) Change 1, attempt 2: the report warns but never vouches (2026-12-23 10:34)
 - [151](done/151_change_1_a_closing_report_built_from_the_records.md) Change 1: a closing report built from the records (2026-12-23 10:30)
 - [150](done/150_bench_ask_open_questions_audit_single_tasks_and_co.md) Bench: ask open questions, audit single tasks and count timed-out sessions (2026-12-23 10:21)
-- [149](done/149_combine_the_two_reviews_into_one_plan_and_build_th.md) Combine the two reviews into one plan and build the next queue (2026-12-23 10:17)
-- [147](done/147_review_the_overnight_candidate_and_propose_the_nex.md) Review the overnight candidate and propose the next version (2026-12-23 09:43)
-- [148](done/148_review_harness_candidate_and_propose_next_version.md) Review harness candidate and propose next version (2026-12-23 09:40)
-- [146](done/146_report_what_improved_what_did_not_and_what_to_deci.md) Report: what improved, what did not, and what to decide (2026-12-23 05:45)
-- [145](done/145_final_the_candidate_also_works_on_claude.md) Final: the candidate also works on Claude (2026-12-23 05:43)
-- [144](done/144_final_candidate_against_fixed_dev_and_no_harness.md) Final: candidate against fixed dev and no harness (2026-12-23 05:33)
-- [143](done/143_candidate_close_coding_items_without_wasted_calls.md) Candidate: close coding items without wasted calls (2026-12-23 03:14)
-- [142](done/142_screen_code_quality_on_public_coding_tasks.md) Screen: code quality on public coding tasks (2026-12-23 02:48)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->
