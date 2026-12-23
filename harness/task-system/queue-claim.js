@@ -12,10 +12,9 @@
 //   controller gives every session it starts one lane name, else the session id.
 const fs = require("fs");
 const path = require("path");
-const { tasks, sessionId, sessionActivity, journal, journalText } = require("./lean-board.js");
+const { die, tasks, sessionId, sessionActivity, journal, journalText } = require("./lean-board.js");
 
 const STALE_MS = 2 * 60 * 1000, LOCK_STALE_MS = 30 * 1000;
-function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 const idsDir = taskRoot => path.join(taskRoot, ".ids");
 const claimDir = (taskRoot, id) => path.join(idsDir(taskRoot), "item-" + id.toLowerCase());
 

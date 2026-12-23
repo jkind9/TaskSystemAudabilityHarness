@@ -66,11 +66,11 @@ function receiptsUnfilled(text) {
 }
 const DEFAULT_BASE = "main";
 
-function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
-function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
 
 // the project + its task folder; never a board above the repository's top folder (locate.js)
 const { locate } = require(path.join(SCRIPT_DIR, "locate.js"));
+const { die, say } = require(path.join(SCRIPT_DIR, "lean-board.js"));
+const { listKey } = SIZE;
 function isDir(p) { try { return fs.statSync(p).isDirectory(); } catch { return false; } }
 function isFile(p) { try { return fs.statSync(p).isFile(); } catch { return false; } }
 
@@ -99,25 +99,6 @@ function frontmatter(text) {
   return fm;
 }
 // list-valued key (files:/docs:), block or inline form, stripping inline " # comments".
-function listKey(text, key) {
-  const head = text.slice(0, 4000).split("\n");
-  const reBlock = new RegExp("^\\s*" + key + ":\\s*$");
-  const reInline = new RegExp("^\\s*" + key + ":\\s*\\[(.*)\\]\\s*$");
-  let i = head.findIndex((l) => reBlock.test(l) || reInline.test(l));
-  if (i === -1) return [];
-  const inline = head[i].match(reInline);
-  const strip = (s) => String(s).replace(/\s+#.*$/, "").trim().replace(/^["']|["']$/g, "").trim();
-  if (inline) return inline[1].split(",").map(strip).filter(Boolean);
-  const out = [];
-  for (let j = i + 1; j < head.length; j++) {
-    if (/^\s*---\s*$/.test(head[j])) break;
-    const m = head[j].match(/^\s*-\s*(.+?)\s*$/);
-    if (m) { const v = strip(m[1]); if (v) out.push(v); continue; }
-    if (/^\s*$/.test(head[j])) continue;
-    if (/^\S/.test(head[j]) || /^\s*\w[\w-]*:/.test(head[j])) break;
-  }
-  return out;
-}
 
 // task enumeration
 function* taskFiles() {

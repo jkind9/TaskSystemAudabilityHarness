@@ -27,9 +27,8 @@
 const plain = require("./plain-english.js");
 const fs = require("fs");
 const path = require("path");
-const crypto = require("crypto");
 const { spawnSync } = require("child_process");
-const { readText, section, replaceSection, frontOf, field, sessionId, ownerOf, openIn, openTasks, repoTop, journal, journalText } = require("./lean-board.js");
+const { die, say, sha256, GITREAD, boardName, queueDir, readText, section, replaceSection, frontOf, field, sessionId, ownerOf, openIn, openTasks, repoTop, journal, journalText } = require("./lean-board.js");
 const pageStore = require("./session-page.js");
 const { readHold, setHold, whileRunning } = require("./queue-hold.js");
 const { ownerWait, waitsOf, openQuestions, goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
@@ -44,19 +43,14 @@ const TASK = 'node "$HOME/.claude/task-system/task.js"';
 const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
 const finishItem = id => FINISH + " --item " + id;
 const codingCheck = id => "For a coding fix, run its first full check with task.js finish --item " + id + " --verdict adopted --run <program> [args].";
-const queueDir = taskRoot => path.join(taskRoot, "queue");
 const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
 const steerFile = taskRoot => path.join(queueDir(taskRoot), "STEERS");
-/** The board folder as named from the repository top (locate.js finds task_list/ or docs/tasks/). */
-const boardName = taskRoot => (/[\\/]docs[\\/]tasks$/.test(taskRoot) ? "docs/tasks" : "task_list");
 const local = iso => new Date(iso).toLocaleString("sv-SE").slice(0, 16);
 function rows(taskRoot) {
   try { return fs.readFileSync(path.join(taskRoot, "results.jsonl"), "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)); }
   catch (e) { if (e.code === "ENOENT") return []; throw e; }
 }
 
-function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
-function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
 
 /** Every item, in rank order (then id), with its parsed fields. */
 function items(taskRoot) {
@@ -109,8 +103,6 @@ function never(dep, need) {
   return p.pending ? "" : p.why;
 }
 
-const GITREAD = path.join(__dirname, "..", "checks", "gitread.cjs");
-const sha256 = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const heads = new Map();  // the last commit's files, read once per command
 /** Whether a finished item's results file is saved: why "" when the last commit holds it exactly as
  *  finish recorded it (a file git ignores: unchanged on disk). Otherwise why not, with pending true

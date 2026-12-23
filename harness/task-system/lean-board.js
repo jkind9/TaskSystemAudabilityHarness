@@ -9,6 +9,15 @@ const fs = require("fs");
 const path = require("path");
 const { locate } = require("./locate.js");
 
+// Shared by every command: how it speaks, and where things are.
+function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
+function say(msg) { if (msg) process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
+const sha256 = bytes => require("crypto").createHash("sha256").update(bytes).digest("hex");
+const GITREAD = path.join(__dirname, "..", "checks", "gitread.cjs");
+/** The board folder as named from the repository top (locate.js finds task_list/ or docs/tasks/). */
+const boardName = taskRoot => (/[\\/]docs[\\/]tasks$/.test(taskRoot) ? "docs/tasks" : "task_list");
+const queueDir = taskRoot => path.join(taskRoot, "queue");
+
 const readText = p => fs.readFileSync(p, "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
 const section = (text, name) => (text.match(new RegExp("^## " + name + "[ \\t]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))", "m")) || [])[1]?.trim() || "";
 /** The text with section `name` holding `body`, appended at the end when it has no such section. */
@@ -93,5 +102,5 @@ function globMatch(glob, file) {
 /** A test for paths listed only by other records. */
 const claimedElsewhere = (theirs, mine) => file => theirs.some(g => globMatch(g, file)) && !mine.some(g => globMatch(g, file));
 
-module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
+module.exports = { die, say, sha256, GITREAD, boardName, queueDir, readText, section, replaceSection, title, FILES_BLOCK, filesOf, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
   boardOf, openHere, openElsewhere, lastDone, globMatch, claimedElsewhere, repoTop };

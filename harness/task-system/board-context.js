@@ -11,7 +11,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { readText, section, field, openIn } = require("./lean-board.js");
+const { boardName, readText, section, field, openIn } = require("./lean-board.js");
 const { goalText, PARTS } = require("./queue-check.js");
 const { lanes, laneId } = require("./queue-claim.js");
 const { readHold } = require("./queue-hold.js");
@@ -22,7 +22,6 @@ const route = require("./queue-routing.js");
 const enabled = process.env.HARNESS_BOARD_CONTEXT !== "off";
 const LIMIT = 1024, CHANGE_LIMIT = 4096, LINE = 280;
 const bytes = s => Buffer.byteLength(s, "utf8");
-const boardName = taskRoot => (/[\\/]docs[\\/]tasks$/.test(taskRoot) ? "docs/tasks" : "task_list");
 const cursorFile = (taskRoot, session) => path.join(taskRoot, ".ids", "session-owner-" + crypto.createHash("sha256").update(session).digest("hex").slice(0, 32) + ".json");
 const live = all => all.some(i => ["queued", "taken", "proposed"].includes(i.status));
 function cut(text, limit) {

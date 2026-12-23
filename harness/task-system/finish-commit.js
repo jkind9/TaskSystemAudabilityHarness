@@ -4,14 +4,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
-const { globMatch, readText, field, sessionId } = require("./lean-board.js");
+const { GITREAD, queueDir, globMatch, readText, field, sessionId } = require("./lean-board.js");
 const { stateFile, holdChangedBy } = require("./queue-hold.js");
 const { laneFile } = require("./queue-claim.js");
 const { sessionFile: pageFile } = require("./queue-check.js");
 const { notesDir } = require("./session-page.js");
 
-const GITREAD = path.join(__dirname, "..", "checks", "gitread.cjs");
-const queueDir = taskRoot => path.join(taskRoot, "queue");
 const blobId = bytes => crypto.createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
 
 const git = (root, ...args) => spawnSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true });

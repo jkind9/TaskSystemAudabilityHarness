@@ -3,12 +3,12 @@
 // be missing, stale or failed; in 54 saved records before this, two named a check of anything but the file format.
 const fs = require("node:fs");
 const path = require("node:path");
-const { createHash } = require("node:crypto");
+const { sha256 } = require("./lean-board.js");
 const { runBounded } = require("../checks/bounded.cjs");
 
 const NEEDS = ["adopted", "measured"];
 const FORMAT_ONLY = /\bjson\.tool\b|^\S*(?:echo|cat|type)\b/i;
-const hash = file => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+const hash = file => sha256(fs.readFileSync(file));
 const HOW = "Check its main result by a different route: recompute it another way from the raw inputs, or compare it with an independent source or a known value. "
   + "Put that in a script that prints both values and exits 1 if they disagree. Then end the same finish command with --run <program> <script>.";
 

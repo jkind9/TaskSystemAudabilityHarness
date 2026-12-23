@@ -1,9 +1,8 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
-const { readText } = require("./lean-board.js");
+const { queueDir, readText } = require("./lean-board.js");
 
-const queueDir = root => path.join(root, "queue");
 const archivedItems = root => path.join(queueDir(root), "archive");
 const archivedPlans = root => path.join(root, "archive", "queue-plans");
 function names(dir) {

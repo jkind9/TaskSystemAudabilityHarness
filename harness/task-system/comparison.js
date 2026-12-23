@@ -4,12 +4,11 @@
 // and will not record the result as adopted while a difference is undeclared. Ordinary items never reach this code.
 const fs = require("node:fs");
 const path = require("node:path");
-const { createHash } = require("node:crypto");
+const { sha256: sha } = require("./lean-board.js");
 const { ignored } = require("./finish-commit.js");
 
 const FORM = '{"sides": {"<first>": {"inputs": ["<file>"], "settings": {"<name>": <value>}, "dropped": ["<case id>"], "command": "<command>", "exit": 0}, "<second>": {...}}, '
   + '"intended": ["settings.<name>"], "numbers": {"<number in the summary>": "<field in the result file, such as new.error>"}}';
-const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const at = (value, field) => field.split(".").reduce((v, key) => (v === null || v === undefined ? undefined : v[key]), value);
 
