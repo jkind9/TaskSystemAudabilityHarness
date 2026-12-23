@@ -1,7 +1,10 @@
 ---
+verdict: inconclusive
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 144
 id: final-long
 title: Final: candidate against fixed dev and no harness
-status: queued
+status: done
 rank: 15
 waits_on: screen-coding
 adopt_if: The rule already in tasks.json, against fixed dev. Against plain Luna the candidate must also not be worse. Anything else is inconclusive.
