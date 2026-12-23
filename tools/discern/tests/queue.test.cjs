@@ -40,6 +40,8 @@ test('every set-up is given the same steps, and no prompt hints at faults', () =
   assert.deepEqual(steps(fs.readFileSync(path.join(dir, PLAN), 'utf8')), plain);
   assert.deepEqual(steps(added.join('\n')), plain);
   for (const setup of ['stock', 'superpowers', 'harness']) assert.doesNotMatch(prompt(setup, 3), /fault|wrong|error|check the/i);
+  assert.match(prompt('harness', 3), /queue lane --owner-confirmed`\. Claim/);
+  assert.match(prompt('harness', 3, 'analysis', 'begin'), /begin --from <id>` before you start it, and add `--owner-confirmed` to the first, and finish it with/);
   fs.rmSync(dir, { recursive: true });
 });
 

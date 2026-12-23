@@ -30,7 +30,7 @@ function project(kit, dir, problem, profile) {
   if (profile.task) fs.mkdirSync(path.join(folder, 'task_list'));
   writePlan(folder, profile.kind, 2, profile.task && worker.boardQueue(kit, profile, folder), 'coding');
   worker.finishProject(kit, profile, folder, 'codex');
-  return { folder, prompt: prompt(profile.kind, 2, 'coding') };
+  return { folder, prompt: prompt(profile.kind, 2, 'coding', profile.join) };
 }
 
 /** Python the worker wrote, without tests, set-up files or virtual environments. */

@@ -16,7 +16,7 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 10 waiting, 4 done. So far: 4 items, 18 min, 1,140,912 priced tokens.
+Queue: 1 ready, 0 taken, 9 waiting, 5 done. So far: 5 items, 21 min, 1,447,355 priced tokens.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 1 ready, 0 taken, 10 waiting, 4 done. So far: 4 items, 18 min, 1,140,912 
 
 ## Done, newest first
 
+- **next-steps Change 3: fewer steps**: adopted (2026-12-23 10:41, task 154, 3 min, 306,443 priced tokens). One item now takes 2 board commands instead of 3, and a queue of three takes 4 instead of 5. Sessions without the owner's word and second runners are still refused. Results: docs/harness-investigation/next-version/next-steps.md.
 - **next-evidence Change 2: evidence lines written by the tool**: adopted (2026-12-23 10:37, task 153, 4 min, 317,197 priced tokens). The report and page now say who ran each check, whether the result file still matches its record, and which commit holds it. It found all 10 changed results and all 225 planted faults with no false alarm. Results: docs/harness-investigation/next-version/next-evidence.md.
 - **next-report2 Change 1, attempt 2: the report warns but never vouches**: adopted (2026-12-23 10:34, task 152, 3 min, 127,658 priced tokens). On 12 unseen sessions readers got 72 percent right from the report built from records against 24 percent as sent. They built on no result marked unusable, and on 3 of 15 weak results against 6 of 21 good ones. Results: docs/harness-investigation/next-version/next-report2.md.
 - **next-report Change 1: a closing report built from the records**: not-adopted (2026-12-23 10:30, task 151, 9 min, 536,372 priced tokens). Readers got 62 percent right from the new report against 16 percent as sent, but would build on 6 of 14 weak results against 0, so it missed its rule. The code is on branch report-attempt-1 and is not in the build. Results: docs/harness-investigation/next-version/next-report.md.
@@ -36,7 +37,7 @@ Queue: 1 ready, 0 taken, 10 waiting, 4 done. So far: 4 items, 18 min, 1,140,912 
 
 ## Next
 
-1. next-steps Change 3: fewer steps
+1. next-retire Change 4: remove old commands that no board uses
 
 ## Waiting on you
 
@@ -44,7 +45,6 @@ Queue: 1 ready, 0 taken, 10 waiting, 4 done. So far: 4 items, 18 min, 1,140,912 
 
 ## Waiting on other items
 
-- next-retire Change 4: remove old commands that no board uses: waits on next-steps
 - next-rely Change 5: ask whether each result can be relied on: waits on next-retire
 - next-freeze Freeze the build and check it on Claude: waits on next-rely
 - final-setup Final set-up: unseen tasks and coding problems: waits on next-freeze (needs adopted)

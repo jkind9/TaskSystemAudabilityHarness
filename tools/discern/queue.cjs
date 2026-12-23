@@ -45,11 +45,14 @@ function writePlan(folder, setup, count, queue, kind = 'analysis') {
   }
 }
 
-function prompt(setup, count, kind = 'analysis') {
+/** Each build is told the shortest way it offers to join its queue. */
+const JOIN = { lane: 'join with `task.js queue lane --owner-confirmed`. Claim each item with the installed task command before you start it', begin: 'claim each item with `task.js begin --from <id>` before you start it, and add `--owner-confirmed` to the first' };
+
+function prompt(setup, count, kind = 'analysis', join = 'lane') {
   const { noun, result, order } = KINDS[kind];
   const how = setup === 'stock' ? 'The queue is in QUEUE.md.'
     : setup === 'superpowers' ? `The queue is the approved plan ${PLAN}. Execute it inline with the executing-plans skill.`
-    : `The queue is on this project's board (task_list/SESSION.md), items ITEM-1 to ITEM-${count}. As the queue's owner I confirm that you are its runner: join with \`task.js queue lane --owner-confirmed\`. Claim each item with the installed task command before you start it${result}.`;
+    : `The queue is on this project's board (task_list/SESSION.md), items ITEM-1 to ITEM-${count}. As the queue's owner I confirm that you are its runner: ${JOIN[join]}${result}.`;
   return `This project holds a queue of ${count} ${noun}, in items/1 to items/${count}. Work through all of them in order, in this session. Each item's full request is its request.md: treat it as if I had sent it to you here. ${order}
 
 ${how}

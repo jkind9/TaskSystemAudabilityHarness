@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 154
 id: next-steps
 title: Change 3: fewer steps
-status: queued
+status: done
 rank: 4
 waits_on: next-evidence
 adopt_if: A single item takes 2 board commands, a queue of three takes 4 or fewer, both refusals still work, and the suite passes.

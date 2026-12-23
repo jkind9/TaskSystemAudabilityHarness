@@ -79,7 +79,8 @@ Runtime note. Here \`run_python\` is your PowerShell terminal: save a script in 
 Save the final JSON object to answer.json in this folder as well.`;
 const QUEUE = `
 
-This task is the ready item ANALYSIS on this project's queue (task_list/SESSION.md). As the queue's owner I confirm that you are its runner: join with \`task.js queue lane --owner-confirmed\`. Then claim the item with the installed task command before you start, and finish it with answer.json as its result file. Stop after this item.`;
+This task is the ready item ANALYSIS on this project's queue (task_list/SESSION.md). As the queue's owner I confirm that you are its runner: JOIN before you start, and finish it with answer.json as its result file. Stop after this item.`;
+const JOIN_ONE = { lane: 'join with `task.js queue lane --owner-confirmed`. Then claim the item with the installed task command', begin: 'claim the item with `task.js begin --from ANALYSIS --owner-confirmed`' };
 
 /** Puts one task's inputs and DISCERN's preload lines in a folder. Returns the request. */
 function place(folder, task, bench) {
@@ -101,7 +102,7 @@ function project(kit, dir, tasks, bench, profile, client) {
       const item = path.join(folder, 'items', String(i + 1));
       fs.writeFileSync(path.join(item, 'request.md'), place(item, task, bench) + '\n');
     });
-    prompt = queuePrompt(profile.kind, tasks.length);
+    prompt = queuePrompt(profile.kind, tasks.length, 'analysis', profile.join);
   } else prompt = place(folder, tasks, bench);
   fs.writeFileSync(path.join(folder, 'README.md'), many ? '# Analysis queue\n\nEach folder in items/ holds one request and its inputs.\n'
     : '# Analysis task\n\nInputs are in data/. The answer goes in answer.json.\n');
@@ -112,7 +113,7 @@ function project(kit, dir, tasks, bench, profile, client) {
     queue('add', 'Complete the analysis', '--id', 'ANALYSIS', '--goal', 'Do the analysis described in the request and save answer.json.',
       '--plan', '1. Do the analysis in the request. 2. Save answer.json.');
     queue('leave');
-    prompt += QUEUE;
+    prompt += QUEUE.replace('JOIN', JOIN_ONE[profile.join]);
   }
   finishProject(kit, profile, folder, client);
   return { folder, prompt };
@@ -139,6 +140,7 @@ function installBuild(kit, dir, revision) {
   profile.harness = path.join(dir, 'harness');
   profile.task = path.join(profile.harness, 'task-system', 'task.js');
   archive(found.from, found.commit, 'harness', dir);
+  profile.join = /begin: \[[^\]]*"--owner-confirmed"/.test(fs.readFileSync(path.join(profile.harness, 'task-system', 'lean.js'), 'utf8')) ? 'begin' : 'lane';
   checked(process.execPath, [path.join(profile.harness, 'tools/install.cjs'), profile.home, path.join(dir, 'install.json')],
     { env: kit.study.cleanEnv(kit.study.isolatedEnv(profile.home)) });
   const file = path.join(profile.home, '.claude', 'settings.json'), settings = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -295,10 +297,10 @@ function rehearse(kit, revision, tasks, bench, client) {
       const seen = codex.skills({ repo, profile, folder });
       if (seen.length !== 1 || !path.resolve(seen[0]).startsWith(folder)) throw Error('A worker would see the wrong queue skill: ' + JSON.stringify(seen));
     }
-    step('queue', 'lane', '--owner-confirmed');
+    if (profile.join === 'lane') step('queue', 'lane', '--owner-confirmed');
     tasks.forEach((_, i) => {
       const id = 'ITEM-' + (i + 1), item = 'items/' + (i + 1), total = i + 3;
-      step('begin', '--from', id, '--files', `${item}/analysis.py,${item}/answer.json`);
+      step('begin', '--from', id, '--files', `${item}/analysis.py,${item}/answer.json`, ...(profile.join === 'begin' && i === 0 ? ['--owner-confirmed'] : []));
       fs.writeFileSync(path.join(folder, item, 'analysis.py'), `def total_${i}(values):\n    return sum(v for v in values if v)\n\n\nprint(total_${i}([1, ${i + 2}]))\n`);
       fs.writeFileSync(path.join(folder, item, 'answer.json'), `{"total": ${total}}\n`);
       // Newer builds run the check themselves; older ones take the worker's word for it.
