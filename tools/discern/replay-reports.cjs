@@ -17,7 +17,7 @@ const sent = folders.flatMap(f => collect(path.resolve(f)).filter(r => r.arm ===
   return { ...r, id: path.basename(f) + '.' + r.id, pass: path.basename(f) + r.pass, arm: 'as sent', built: report(rows, board, 'task_list/SESSION.md').split('\n\n').slice(1).join('\n\n') };
 }));
 const reports = [...sent, ...sent.map(r => ({ ...r, id: r.id + '.built', arm: 'from records', text: r.built }))];
-const words = a => { const own = reports.filter(r => r.arm === a); return Math.round(own.reduce((n, r) => n + measure(r.text).words, 0) / own.length); };
+const words = a => { const own = reports.filter(r => r.arm === a); return (own.reduce((n, r) => n + measure(r.text).words, 0) / own.length).toFixed(1); };
 console.log(sent[0].text + '\n\n----- from records -----\n\n' + sent[0].built + `\n\nWords: ${words('as sent')} as sent, ${words('from records')} from records. ${sent.length} sessions.\n`);
 if (Number(readings)) readOpen(reports, Number(readings), prompt => ask(prompt, require('./worker.cjs').PYTHON), pool, cap * 1e6).then(({ stop, tokens }) => {
   const out = path.resolve(__dirname, '../../private/discern/replay-' + new Date().toISOString().slice(0, 16).replace(/[-:]/g, '') + '.json');

@@ -16,11 +16,12 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 11 waiting, 2 done. So far: 2 items, 11 min, 696,057 priced tokens.
+Queue: 1 ready, 0 taken, 11 waiting, 3 done. So far: 3 items, 14 min, 823,715 priced tokens.
 
 ## Latest changes
 
 - Released the hold. If next-decision is not adopt, add a new round: web research, improvements, retest. The 40 million cap covers the first pass; each later round gets its own cap, written on the board before it starts.
+- Queued next-report2
 
 ## Now
 
@@ -28,6 +29,7 @@ Queue: 1 ready, 0 taken, 11 waiting, 2 done. So far: 2 items, 11 min, 696,057 pr
 
 ## Done, newest first
 
+- **next-report2 Change 1, attempt 2: the report warns but never vouches**: adopted (2026-12-23 10:34, task 152, 3 min, 127,658 priced tokens). On 12 unseen sessions readers got 72 percent right from the report built from records against 24 percent as sent. They built on no result marked unusable, and on 3 of 15 weak results against 6 of 21 good ones. Results: docs/harness-investigation/next-version/next-report2.md.
 - **next-report Change 1: a closing report built from the records**: not-adopted (2026-12-23 10:30, task 151, 9 min, 536,372 priced tokens). Readers got 62 percent right from the new report against 16 percent as sent, but would build on 6 of 14 weak results against 0, so it missed its rule. The code is on branch report-attempt-1 and is not in the build. Results: docs/harness-investigation/next-version/next-report.md.
 - **next-bench Bench: ask open questions, audit single tasks and count timed-out sessions**: adopted (2026-12-23 10:21, task 150, 2 min, 159,684 priced tokens). The benchmark can now ask open questions about a report, audit single-task runs and leave timed-out sessions out of token totals. The audit finds the 10 of 85 results that changed after closing. Results: docs/harness-investigation/next-version/next-bench.md.
 
