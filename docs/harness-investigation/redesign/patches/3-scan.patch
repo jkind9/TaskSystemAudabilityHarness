@@ -1,0 +1,25 @@
+diff --git a/harness/task-system/file-size.js b/harness/task-system/file-size.js
+index 5879046..9bdd6e7 100644
+--- a/harness/task-system/file-size.js
++++ b/harness/task-system/file-size.js
+@@ -101,14 +101,15 @@ function oversizedFiles(root) {
+     let entries = [];
+     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+     for (const e of entries) {
++      if (e.isDirectory() && (SKIP_DIRS.has(e.name) || e.name.endsWith(".egg-info") || e.name.startsWith("."))) continue;
+       if (e.isDirectory()) {
+-        if (SKIP_DIRS.has(e.name) || e.name.endsWith(".egg-info") || (e.name.startsWith(".") && e.name !== ".")) continue;
+         walk(path.join(dir, e.name));
+-      } else if (e.isFile() && isCode(e.name)) {
+-        const full = path.join(dir, e.name);
+-        const n = linesOnDisk(full);
+-        if (n > LIMIT) out.push({ path: path.relative(root, full).replace(/\\/g, "/"), lines: n });
++        continue;
+       }
++      if (!e.isFile() || !isCode(e.name)) continue;
++      const full = path.join(dir, e.name);
++      const n = linesOnDisk(full);
++      if (n > LIMIT) out.push({ path: path.relative(root, full).replace(/\\/g, "/"), lines: n });
+     }
+   };
+   walk(root);
