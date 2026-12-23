@@ -35,7 +35,7 @@ const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
 const saveWork = require("./finish-commit.js");
-const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model", "--owner-confirmed"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
+const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model", "--owner-confirmed"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--rely", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
   queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane", "--append"] };
 const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive", "--append", "--next"];  // flags that take no value
 
@@ -442,7 +442,7 @@ function run(cmd, argv, board) {
     return say(require("./queue-flow.js").write(board));
   }
   if (cmd === "finish" && argv.length === 2 && argv[0] === "--verify") return say(require("./verified-check.js").verifyTask(board, argv[1]));
-  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nOrdinary proof: task.js finish --run node check.cjs (print a nonempty JSON array of claim, actual and expected). After committing, task.js finish --verify <id> checks delivery.\nCoding item: task.js finish --item <id> --verdict adopted --summary <outcome> --left <limits> --commit <message> --next --run <program> [args]\n  --run comes last: it runs the check, saves its output as the result and closes the item. It replaces --checked and --result.\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
+  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nOrdinary proof: task.js finish --run node check.cjs (print a nonempty JSON array of claim, actual and expected). After committing, task.js finish --verify <id> checks delivery.\nCoding item: task.js finish --item <id> --verdict adopted --summary <outcome> --left <limits> --commit <message> --next --run <program> [args]\n  --run comes last: it runs the check, saves its output as the result and closes the item. It replaces --checked and --result.\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --rely "<yes|no|unsure>: <reason>" --result <file> --summary <outcome>\n  Add --verdict <adopted|not-adopted> when the item has an adoption rule, or --verdict <inconclusive|failed> alone when the run gave no result.');
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();
   if (!context.enabled) return command(cmd, a, board);

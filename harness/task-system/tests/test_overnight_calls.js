@@ -16,7 +16,7 @@ function board(t, items) {
   return root;
 }
 const write = (root, name) => fs.writeFileSync(path.join(root, name), '{"value": 1}\n');
-const close = (root, id, ...more) => as(root, 'S', 'finish', '--item', id, '--checked', 'node check -> 1', '--verdict', 'measured', '--result', id + '.json', '--summary', id + ' is 1.', '--left', 'none', ...more);
+const close = (root, id, ...more) => as(root, 'S', 'finish', '--item', id, '--checked', 'node check -> 1', '--verdict', 'measured', '--rely', 'yes: checked', '--result', id + '.json', '--summary', id + ' is 1.', '--left', 'none', ...more);
 const dirty = root => git(root, 'status', '--porcelain').stdout.split('\n').filter(l => l && !/\.ids\/|\.journal|LANE|queue\/THREE|SESSION|open\//.test(l));
 
 test('three items, the later ones waiting on committed results, take five commands and leave nothing to commit', t => {

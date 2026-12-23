@@ -12,8 +12,8 @@ test('the end of a queue gives a report of what was found, for this plan only', 
   assert.doesNotMatch(run('ONE', '--summary', 'The half-life is 5.24 years and can be relied on', '--left', 'One detector; go on. More.', '--commit', 'one'), /closing message/);
   const saved = git(root, 'rev-parse', '--short', 'HEAD').stdout.trim();
   const out = run('TWO', '--summary', 'No effect was found.', '--left', 'none');
-  assert.ok(out.includes('- Work ONE (measured, self-checked): The half-life is 5.24 years and can be relied on. Saved: error 2. Limit: One detector. [' + saved + ']\n'
-    + '- Work TWO (measured, self-checked): No effect was found. Saved: error 2. [not committed]\nRecords: task_list/SESSION.md'), out);
+  assert.ok(out.includes('- Work ONE (self-checked): The half-life is 5.24 years and can be relied on. Saved: error 2. Rely on it: yes, the check agrees. Limit: One detector. [' + saved + ']\n'
+    + '- Work TWO (self-checked): No effect was found. Saved: error 2. Rely on it: yes, the check agrees. [not committed]\nRecords: task_list/SESSION.md'), out);
   ok(as(root, 'S', 'queue', 'goal', '--goal', 'next', '--target', 'next', '--done', 'next'));
   ok(as(root, 'S', 'queue', 'add', 'Work THREE', '--id', 'THREE'));
   assert.doesNotMatch(run('THREE', '--summary', 'Three is 3.'), /Work ONE/);

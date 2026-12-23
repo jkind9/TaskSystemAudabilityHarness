@@ -42,7 +42,7 @@ function writeGoal(root, board = 'task_list') {
 /** finish flags for a measured run: writes `file` in `root` as the run's results file. */
 function measured(root, file = 'out.json', data = { error: 2 }) {
   fs.writeFileSync(path.join(root, file), JSON.stringify(data) + '\n');
-  return ['--verdict', 'measured', '--result', file];
+  return ['--verdict', 'measured', '--rely', 'yes: the check agrees', '--result', file];
 }
 
 module.exports = { HARNESS, CLI, env, as, ok, git, repo, writeGoal, measured };

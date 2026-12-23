@@ -153,7 +153,7 @@ test('a CRLF results file: the row keeps the blob git commits, and the commit th
   const base = git(root, 'rev-parse', 'HEAD').stdout.trim();
   ok(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py,out.json'));
   fs.writeFileSync(path.join(root, 'out.json'), '{\r\n  "error": 2\r\n}\r\n');
-  ok(as(root, 'S', 'finish', ...CHECK, '--verdict', 'measured', '--result', 'out.json'));
+  ok(as(root, 'S', 'finish', ...CHECK, '--verdict', 'measured', '--rely', 'yes: checked', '--result', 'out.json'));
   commitAll(root, 'E1');
   const row = JSON.parse(read(root, 'task_list/results.jsonl').trim());
   assert.equal(row.ran_at, base);

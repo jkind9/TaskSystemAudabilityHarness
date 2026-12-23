@@ -387,7 +387,7 @@ test('next names the first ready item with the commands that run it, and says wh
 
 test('begin --from takes the item; finish needs a verdict, then writes the row from the results file', t => {
   const root = queued(t);
-  assert.match(ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py')), /--verdict <adopted\|not-adopted\|measured\|inconclusive\|failed>/);
+  assert.match(ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py')), /--verdict <adopted\|not-adopted\|inconclusive\|failed> --rely/);
   const record = read(root, 'open', open(root)[0]);
   assert.match(record, /^title: Try a wider window$/m);
   assert.match(record, /^item: E1$/m);
@@ -452,7 +452,7 @@ test('next --brief carries the rules and the results it builds on; the session p
   assert.match(first, /Item E1: Try a wider window\nAdopt if: error drops by 0\.05/);
   assert.match(first, /Standing rules from the owner \(task_list\/SESSION\.md\):\nEnd every README with "Reviewed: no"\./);
   assert.match(first, /Never start a background job/);
-  assert.match(first, /--summary "<two or three plain sentences/);
+  assert.match(first, /--summary "<the main result with its number/);
   ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
   const page = () => fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
   assert.match(page(), /## Now\n\n- E1 Try a wider window \(task 00\)/);
@@ -519,7 +519,7 @@ test('a verdict on a task begun without --from is refused on a queue board; --it
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /no queue item, so --verdict would close none \(its title names E1\)\. Add --item <id>/);
   fs.writeFileSync(path.join(root, 'result.json'), '{"error": 0.2}');
-  ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'adopted', '--result', 'result.json', '--item', 'E1'));
+  ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'adopted', '--rely', 'yes: checked', '--result', 'result.json', '--item', 'E1'));
   assert.match(item(root, 'E1'), /^status: done$/m);
   assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^item: E1$/m);
   assert.equal(rows(root)[0].item, 'E1');

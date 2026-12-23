@@ -40,9 +40,11 @@ Say which you chose in one line.
 3. Do the work. Never write numbers you did not measure.
 4. Close it, save it and take the next one in one command:
 
-       T finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary "<the main result with its number, then whether it can be relied on>" --left "<the main limit, or none>" --commit "<message>" --next --files <the next item's files>
+       T finish --item <id> --checked "<command> -> <result>" --rely "<yes|no|unsure>: <reason>" --result <file> --summary "<the main result with its number>" --left "<the main limit, or none>" --commit "<message>" --next --files <the next item's files>
 
-   Leave out `--files` if you do not know them yet. An item that needs this result starts only once the file is committed, which `--commit` does. Failed and inconclusive items can close, with the cause in `--summary`.
+   `--rely` says whether the owner can act on the main result as it stands. If two ways of getting the main number disagree and you cannot show which is right, it is not yes. A known limit that does not change the main result is still yes. Add `--verdict <adopted|not-adopted>` when the item has an adoption rule.
+
+   Leave out `--files` if you do not know them yet. An item that needs this result starts only once the file is committed, which `--commit` does. A run that gave no result closes with `--verdict failed` or `inconclusive` and the cause in `--summary`.
 5. For a coding fix, claim its source, test and other check inputs. Let the first full check close it: `T finish --item <id> --verdict adopted --summary "<outcome>" --left "<limits>" --commit "<message>" --next --run <program> [args]`. Everything after `--run` goes to the program. `--run` replaces `--checked` and `--result`. A failure keeps the item open.
 
 Proposals from other sessions come first: accept with `T queue rank <id> <n>` or reject with `T queue skip <id> "<why>"`. When it says "No item is ready" and no proposal waits, send the report it prints, or quote that line if it prints none, and stop. When it says "The queue is stuck", skip or correct each item it names, then run `T next`.

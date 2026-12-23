@@ -164,7 +164,7 @@ test('Stop capture followed by explicit finish links the prior unreviewed row', 
   writeGoal(root);
   ok(as(root, 'worker', 'queue', 'add', 'Explicit result finish', '--id', 'E2'));
   ok(as(root, 'worker', 'begin', '--from', 'E2', '--files', 'a.py,measurements/new.result.json'));
-  ok(as(root, 'worker', 'finish', '--checked', 'node run -> measured values', '--left', 'none', '--verdict', 'measured',
+  ok(as(root, 'worker', 'finish', '--checked', 'node run -> measured values', '--left', 'none', '--verdict', 'measured', '--rely', 'yes: checked',
     '--result', 'measurements/new.result.json', '--summary', 'Measured the result file.'));
   const rows = fs.readFileSync(ledger, 'utf8').trim().split('\n').map(line => JSON.parse(line));
   const captured = rows.filter(row => row.captured && row.result.path === 'measurements/new.result.json');

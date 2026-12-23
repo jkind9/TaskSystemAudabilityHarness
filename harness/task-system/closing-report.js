@@ -3,6 +3,7 @@
 // and commits and left out what was found.
 const { repoTop } = require("./lean-board.js");
 const { checkedBy, fault, savedIn } = require("./evidence.js");
+const reliance = require("./reliance.js");
 
 const MOST = 10, FIGURES = 4;
 const sentence = text => { const t = String(text || "").replace(/\s+/g, " ").trim(); return !t || /[.!?]$/.test(t) ? t : t + "."; };
@@ -23,8 +24,10 @@ const mainLimit = left => sentence(String(left).split(/;|(?<=[a-z0-9)][.])\s+(?=
 
 function report(rows, taskRoot, page) {
   const root = repoTop(taskRoot);
-  const lines = rows.slice(-MOST).map(r => "- " + r.title + " (" + r.verdict + ", " + checkedBy(r) + "): " + (sentence(r.summary) || "no summary.") + figures(r.result?.data, r.summary)
-    + (!r.left || /^none\.?$/i.test(r.left.trim()) ? "" : " Limit: " + mainLimit(r.left)) + " " + (fault(root, rows, r) + " [" + (savedIn(root, taskRoot, r) || "not committed") + "]").trim());
+  const lines = rows.slice(-MOST).map(r => "- " + r.title + " (" + (r.rely && r.verdict === "measured" ? "" : r.verdict + ", ") + checkedBy(r) + "): " + (sentence(r.summary) || "no summary.") + figures(r.result?.data, r.summary)
+    + (r.rely ? " " + reliance.line(r) : "")
+    // The reason for a no or an unsure is the main limit already.
+    + ((r.rely && r.rely.answer !== "yes") || !r.left || /^none\.?$/i.test(r.left.trim()) ? "" : " Limit: " + mainLimit(r.left)) + " " + (fault(root, rows, r) + " [" + (savedIn(root, taskRoot, r) || "not committed") + "]").trim());
   if (!lines.length) return "";
   return "Send this as your closing message. Correct anything that is wrong:\n\n" + lines.join("\n")
     + (rows.length > MOST ? "\n- " + (rows.length - MOST) + " earlier items are on the page." : "") + "\nRecords: " + page;

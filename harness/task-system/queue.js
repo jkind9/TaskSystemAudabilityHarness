@@ -36,13 +36,14 @@ const { ownerWait, waitsOf, openQuestions, goalFile, sessionFile: pageFile, goal
 const { itemFiles, archiveClosed, archivePlans, archiveNote } = require("./queue-archive.js");
 const { blobId } = require("./finish-commit.js");
 const evidence = require("./evidence.js");
+const reliance = require("./reliance.js");
 const { requireRunner, STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
 const route = require("./queue-routing.js");
 const BRIEF_DECISIONS = 10;
 const TASK = 'node "$HOME/.claude/task-system/task.js"';
-const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
+const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> ' + reliance.FLAG + ' --summary "<the main result with its number>" --left "<what is left, or none>"';
 const finishItem = id => FINISH + " --item " + id;
 const codingCheck = id => "For a coding fix, run its first full check with task.js finish --item " + id + " --verdict adopted --run <program> [args].";
 const queueDir = taskRoot => path.join(taskRoot, "queue");
@@ -365,7 +366,7 @@ const itemText = item => item.id + " " + item.title + (item.adoptIf ? "\nAdopt i
 function claimed(taskRoot, item) {
   const last = journalText(taskRoot).split(/\r?\n/).findLast(l => l.endsWith(" " + (sessionId() || "-")) && / shown \S+ \S+$/.test(l));
   return (last?.includes(" shown " + item.id + " ") ? "" : itemText(item) + "\n")
-    + "Close it:  " + TASK + " finish --item " + item.id + ' --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file> --summary "<the main result with its number, then whether it can be relied on>" --left "<the main limit, or none>" --commit "<message>" --next\n'
+    + "Close it:  " + TASK + " finish --item " + item.id + ' --checked "<command> -> <result>" ' + reliance.closing(item) + ' --result <results file> --summary "<the main result with its number>" --left "<the main limit, or none>" --commit "<message>" --next\n' + reliance.RULE + (item.adoptIf ? "" : " For a run that gave no result use --verdict failed instead.") + "\n"
     + "--commit saves the item's files and records. --next shows the next item, and claims it when you add --files <its files>.\n" + codingCheck(item.id);
 }
 
@@ -400,7 +401,7 @@ function brief(taskRoot, item, compact) {
   const decisions = decisionLines(done.filter(r => !archived.has(r.item?.toLowerCase())));
   const change = latestChange(taskRoot), direction = itemDirections([item]).at(-1);
   const builds = item.after.map(id => done.filter(r => r.item.toLowerCase() === id.toLowerCase()).pop()).filter(Boolean)
-    .map(r => "- " + r.item + " " + r.verdict + ": " + (r.summary || JSON.stringify(r.result?.data ?? null).slice(0, 300)) + (r.result?.path ? " (results: " + r.result.path + ")" : ""));
+    .map(r => "- " + r.item + " " + r.verdict + ": " + (r.summary || JSON.stringify(r.result?.data ?? null).slice(0, 300)) + (r.rely ? " " + reliance.line(r) : "") + (r.result?.path ? " (results: " + r.result.path + ")" : ""));
   if (compact) return route.compact(item, goalText(taskRoot), rules, steerLines(taskRoot).at(-1), direction, builds);
   return [
     "You are doing one queue item in this folder. Finish it this turn.",
@@ -492,7 +493,7 @@ function refreshPage(taskRoot, inputs) {
     ...(!goal ? ["", "Set the plan with task.js queue goal before starting an item."] : []),
     ...(changes.length ? ["", "## Latest changes", "", ...changes.map(change => "- " + change)] : []),
     "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? "; cancelled by the owner: " + field(i.text, "cancelled") : "")), "- nothing running"),
-    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary.replace(/\s+/g, " ").slice(0, 240) : "") + (r.result?.path ? " [Results](" + link(r.result.path) + "), " + evidence.checkedBy(r) + "." : "") + (" " + evidence.fault(repoTop(taskRoot), results, r)).trimEnd()), "- nothing yet")
+    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary.replace(/\s+/g, " ").slice(0, 240) : "") + (r.rely ? " " + reliance.line(r) : "") + (r.result?.path ? " [Results](" + link(r.result.path) + "), " + evidence.checkedBy(r) + "." : "") + (" " + evidence.fault(repoTop(taskRoot), results, r)).trimEnd()), "- nothing yet")
       + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
     "", "## Next", "", list(ready.map((i, n) => (n + 1) + ". " + i.id + " " + i.title + route.suffix(i)), "- nothing ready"),
     ...(all.some(i => i.status === "proposed") ? ["", "## Proposed, waiting for the queue session", "", all.filter(i => i.status === "proposed").map(i => "- " + i.id + " " + i.title).join("\n")] : []),
@@ -587,6 +588,9 @@ function take(item, taskId, taskRoot) {
  *  stay queued (Study 3b: a Haiku worker began with a title instead of --from, and its item never
  *  closed). --item <id> ties the task to its item at finish. */
 function checkVerdict(a, record, taskRoot, taskId, pendingCheck = false) {
+  const corrected = check => { try { return check(a); } catch (e) { return die(e.message); } };
+  const rely = corrected(reliance.read);
+  if (rely && !a.verdict) a.verdict = "measured";
   const linked = field(record, "item");
   if (linked && a.item && linked.toLowerCase() !== a.item.toLowerCase()) die("Task " + taskId + " holds item " + linked + ". Nothing was changed.");
   const itemId = linked || a.item || "";
@@ -609,6 +613,7 @@ function checkVerdict(a, record, taskRoot, taskId, pendingCheck = false) {
     die("This task has no queue item, so --verdict would close none" + (named ? " (its title names " + named.id + ")" : "") + ". Add --item <id> for the item it ran, or leave --verdict out if it ran none.");
   }
   if (!VERDICTS.includes(a.verdict)) die("finish needs --verdict " + VERDICTS.join(", ") + (itemId ? " for queue item " + itemId : "") + ". failed and inconclusive are allowed; never write numbers you did not measure.");
+  corrected(reliance.required);
   // A verdict that reports a measurement names the file holding it; one that reports no measurement
   // says why. The audit adopted an item with neither, and its dependent started.
   if (!["failed", "inconclusive"].includes(a.verdict) && !a.result) die("--verdict " + a.verdict + " needs --result <the results file the run wrote>: an item that builds on this one reads it. A run with no results file finishes failed or inconclusive, with the cause in --summary. To close a coding item on its test, end the command with --run <program> [args] in place of --checked. Nothing was changed.");
@@ -644,11 +649,11 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
   // One row per task: a retried finish keeps the row its first attempt wrote.
   const earlier = rows(taskRoot).find(r => r.task === taskId && r.item === (itemId || ""));
   const cancelled = item ? field(item.text, "cancelled") : "";
-  const row = earlier || { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", left: a.left || "",
+  const row = earlier || { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", left: a.left || "", ...(a.rely ? { rely: reliance.read(a) } : {}),
     ...(item?.model ? { requestedModel: item.model } : {}), ...(item?.lane ? { assignedLane: item.lane } : {}),
     ...(cancelled ? { cancelled } : {}), result, ran_at: ranAt, finished: new Date().toISOString(), metrics };
   return {
-    line: "- verdict: " + row.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (row.result ? "; result " + row.result.path + " sha256 " + row.result.sha256.slice(0, 12) : "; no results file") + "; row in " + boardName(taskRoot) + "/results.jsonl"
+    line: (row.rely ? "- " + reliance.line(row) + "\n" : "") + "- verdict: " + row.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (row.result ? "; result " + row.result.path + " sha256 " + row.result.sha256.slice(0, 12) : "; no results file") + "; row in " + boardName(taskRoot) + "/results.jsonl"
       + (row.result?.blob ? ". Commit " + row.result.path + " with the work: an item that needs this result starts once it is committed" : ""),
     files: [path.join(taskRoot, "results.jsonl"), ...(item ? [item.path] : []), ...(items(taskRoot).length ? [pageFile(taskRoot)] : [])],
     publish(record) {
