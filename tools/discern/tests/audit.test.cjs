@@ -51,6 +51,20 @@ test('a later item writing its own answer.json does not count against this one',
   assert.equal(session({ events: [command('node task.js begin --from ITEM-1'), command('python verify.py'), command(FINISH), ...later] }).check, 'ran');
 });
 
+test('a check finish ran itself counts, and one declared impossible does not', () => {
+  const row = more => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-'));
+    for (const d of ['1', 'task_list/done']) fs.mkdirSync(path.join(dir, d), { recursive: true });
+    for (const [f, t] of [['events.jsonl', ''], ['1/run.json', '{"task":"t"}'], ['1/answer.json', '{}'], ['1/grade.json', '{"score":3,"answered":true}']]) fs.writeFileSync(path.join(dir, f), t);
+    fs.writeFileSync(path.join(dir, 'task_list/results.jsonl'), JSON.stringify({ item: 'ITEM-1', verdict: 'measured', summary: '', ...more }));
+    const r = auditSession(dir).items[0];
+    fs.rmSync(dir, { recursive: true });
+    return r.check;
+  };
+  assert.equal(row({ check: { command: 'python check.py', exit: 0, output: '1 and 1' } }), 'ran');
+  assert.equal(row({ unchecked: 'one recording' }), 'declared not possible');
+});
+
 test('a wrong number in the summary is caught, and rounding is not', () => {
   assert.equal(session({ summary: 'The value is 48.7.' }).traced, 0);
   assert.equal(traced(numbers('about 0.42')[0], [0.4153]), true);

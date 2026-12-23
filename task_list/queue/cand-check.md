@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 137
 id: cand-check
 title: Candidate 4: one independent check before closing
-status: queued
+status: done
 rank: 9
 waits_on: screen-lean
 adopt_if: Tests pass for a missing, stale and disagreeing check, coding items need no extra step, and rehearsal adds at most one command per item.

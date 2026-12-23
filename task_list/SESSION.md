@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 8 waiting, 8 done. So far: 8 items, 79 min, 3,147,517 priced tokens.
+Queue: 1 ready, 0 taken, 7 waiting, 9 done. So far: 9 items, 86 min, 3,554,492 priced tokens.
 
 ## Now
 
@@ -24,6 +24,7 @@ Queue: 1 ready, 0 taken, 8 waiting, 8 done. So far: 8 items, 79 min, 3,147,517 p
 
 ## Done, newest first
 
+- **cand-check Candidate 4: one independent check before closing**: adopted (2026-12-23 00:48, task 137, 7 min, 406,975 priced tokens). An item can close as adopted or measured only after finish has run one check of its main result by a different route. A failed check keeps the item open and claims nothing else. Results: docs/harness-investigation/overnight-2026-12-23/cand-check.md.
 - **screen-lean Screen: is the lean candidate cheaper without being worse?**: adopted (2026-12-23 00:41, task 136, 54 min, 329,004 priced tokens). The lean build used 26% fewer tokens than fixed dev, closed every item and scored 7 of 18 full marks against 6. It still costs 14% more than no harness. Results: docs/harness-investigation/overnight-2026-12-23/screen-lean.md.
 - **cand-text Candidate 3: shorter instructions**: adopted (2026-12-22 23:47, task 135, 3 min, 419,927 priced tokens). The text a worker loads is about half as long. A test checks that 39 rules no tool can enforce are each still stated once. Results: docs/harness-investigation/overnight-2026-12-23/cand-text.md.
 - **cand-calls Candidate 2: fewer board commands per item**: adopted (2026-12-22 23:43, task 134, 7 min, 591,714 priced tokens). A queue of three now needs 5 board commands instead of 11, no separate git commands, and 46% less output. Every existing refusal and hold still works. Results: docs/harness-investigation/overnight-2026-12-23/cand-calls.md.
@@ -35,7 +36,7 @@ Queue: 1 ready, 0 taken, 8 waiting, 8 done. So far: 8 items, 79 min, 3,147,517 p
 
 ## Next
 
-1. cand-check Candidate 4: one independent check before closing
+1. cand-receipt Candidate 5: a receipt for comparisons
 
 ## Waiting on you
 
@@ -43,7 +44,6 @@ Queue: 1 ready, 0 taken, 8 waiting, 8 done. So far: 8 items, 79 min, 3,147,517 p
 
 ## Waiting on other items
 
-- cand-receipt Candidate 5: a receipt for comparisons: waits on cand-check
 - cand-english Candidate 6: closing reports a reader can use: waits on cand-receipt
 - cand-structure Candidate 7: simpler structure: waits on cand-english
 - screen-full Screen: do the new checks earn their tokens?: waits on cand-structure

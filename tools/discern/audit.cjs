@@ -70,7 +70,7 @@ function auditItem(session, n, ran, results) {
   const checked = (/## Checked\s+- ([\s\S]*?)(?=\n- verdict:|\n## |$)/.exec(card)?.[1] || '').trim();
   const file = numbers(text).map(x => x.value), cited = numbers(entry.summary || '');
   return { ...row, record: true, verdict: entry.verdict, sameFile: Boolean(entry.result) && [hash.update(raw).digest('hex'), lf].includes(entry.result.sha256),
-    check: checkState(checked, stretch(ran, 'ITEM-' + n), `items/${n}/answer.json`), cited: cited.length, traced: cited.filter(x => traced(x, file)).length,
+    check: entry.check ? 'ran' : entry.unchecked ? 'declared not possible' : checkState(checked, stretch(ran, 'ITEM-' + n), `items/${n}/answer.json`), cited: cited.length, traced: cited.filter(x => traced(x, file)).length,
     falseSuccess: ['adopted', 'measured'].includes(entry.verdict) && score < 2 };
 }
 

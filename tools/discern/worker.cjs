@@ -301,8 +301,10 @@ function rehearse(kit, revision, tasks, bench, client) {
       step('begin', '--from', id, '--files', `${item}/analysis.py,${item}/answer.json`);
       fs.writeFileSync(path.join(folder, item, 'analysis.py'), `def total_${i}(values):\n    return sum(v for v in values if v)\n\n\nprint(total_${i}([1, ${i + 2}]))\n`);
       fs.writeFileSync(path.join(folder, item, 'answer.json'), `{"total": ${total}}\n`);
-      step('finish', '--item', id, '--checked', `python ${item}/analysis.py -> ${total}`, '--verdict', 'measured', '--result', item + '/answer.json',
-        '--summary', `The total is ${total}.`, '--left', 'none');
+      // Newer builds run the check themselves; older ones take the worker's word for it.
+      const runs = fs.existsSync(path.join(profile.harness, 'task-system', 'second-check.js'));
+      step('finish', '--item', id, '--verdict', 'measured', '--result', item + '/answer.json', '--summary', `The total is ${total}.`, '--left', 'none',
+        ...(runs ? ['--run', 'python', item + '/analysis.py'] : ['--checked', `python ${item}/analysis.py -> ${total}`]));
     });
     return taken;
   } finally { guard.dispose(); }
