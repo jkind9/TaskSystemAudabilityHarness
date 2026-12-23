@@ -43,7 +43,8 @@ function underLock(taskRoot, name, label, fn) {
   fs.mkdirSync(idsDir(taskRoot), { recursive: true });
   for (let tries = 0; ; tries++) {
     try { fs.mkdirSync(lock); break; } catch (e) {
-      if (e.code !== "EEXIST") throw e;
+      // Windows answers EPERM while the last holder's folder is still being deleted. That passes in moments; a real refusal does not.
+      if (e.code !== "EEXIST" && !(e.code === "EPERM" && tries < 50)) throw e;
       try { if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) fs.rmdirSync(lock); } catch { /* released meanwhile */ }
       if (tries > 500) throw new Error(label + " stayed locked by another task.js command for 10 seconds. Run the command again.");
       pause(20);
