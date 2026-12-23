@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 153
 id: next-evidence
 title: Change 2: evidence lines written by the tool
-status: queued
+status: done
 rank: 3
 waits_on: next-report
 adopt_if: It finds all 10 changed results and every planted fault, with no false alarm on the other 75. An unchanged item gains only its label. The suite passes.

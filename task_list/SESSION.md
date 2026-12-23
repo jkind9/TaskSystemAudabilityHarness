@@ -16,7 +16,7 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 11 waiting, 3 done. So far: 3 items, 14 min, 823,715 priced tokens.
+Queue: 1 ready, 0 taken, 10 waiting, 4 done. So far: 4 items, 18 min, 1,140,912 priced tokens.
 
 ## Latest changes
 
@@ -29,13 +29,14 @@ Queue: 1 ready, 0 taken, 11 waiting, 3 done. So far: 3 items, 14 min, 823,715 pr
 
 ## Done, newest first
 
+- **next-evidence Change 2: evidence lines written by the tool**: adopted (2026-12-23 10:37, task 153, 4 min, 317,197 priced tokens). The report and page now say who ran each check, whether the result file still matches its record, and which commit holds it. It found all 10 changed results and all 225 planted faults with no false alarm. Results: docs/harness-investigation/next-version/next-evidence.md.
 - **next-report2 Change 1, attempt 2: the report warns but never vouches**: adopted (2026-12-23 10:34, task 152, 3 min, 127,658 priced tokens). On 12 unseen sessions readers got 72 percent right from the report built from records against 24 percent as sent. They built on no result marked unusable, and on 3 of 15 weak results against 6 of 21 good ones. Results: docs/harness-investigation/next-version/next-report2.md.
 - **next-report Change 1: a closing report built from the records**: not-adopted (2026-12-23 10:30, task 151, 9 min, 536,372 priced tokens). Readers got 62 percent right from the new report against 16 percent as sent, but would build on 6 of 14 weak results against 0, so it missed its rule. The code is on branch report-attempt-1 and is not in the build. Results: docs/harness-investigation/next-version/next-report.md.
 - **next-bench Bench: ask open questions, audit single tasks and count timed-out sessions**: adopted (2026-12-23 10:21, task 150, 2 min, 159,684 priced tokens). The benchmark can now ask open questions about a report, audit single-task runs and leave timed-out sessions out of token totals. The audit finds the 10 of 85 results that changed after closing. Results: docs/harness-investigation/next-version/next-bench.md.
 
 ## Next
 
-1. next-evidence Change 2: evidence lines written by the tool
+1. next-steps Change 3: fewer steps
 
 ## Waiting on you
 
@@ -43,7 +44,6 @@ Queue: 1 ready, 0 taken, 11 waiting, 3 done. So far: 3 items, 14 min, 823,715 pr
 
 ## Waiting on other items
 
-- next-steps Change 3: fewer steps: waits on next-evidence
 - next-retire Change 4: remove old commands that no board uses: waits on next-steps
 - next-rely Change 5: ask whether each result can be relied on: waits on next-retire
 - next-freeze Freeze the build and check it on Claude: waits on next-rely
