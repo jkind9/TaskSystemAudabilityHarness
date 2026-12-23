@@ -1,7 +1,10 @@
 ---
+verdict: inconclusive
+session: 8c586c1e-ffd7-4921-bfd5-ca614ebb4d8a
+task: 145
 id: final-claude
 title: Final: the candidate also works on Claude
-status: queued
+status: done
 rank: 16
 waits_on: final-long
 adopt_if: Every item is closed on the board, no refusal loops, tokens per item are below fixed dev, and full marks are no more than 3 of 9 lower.
