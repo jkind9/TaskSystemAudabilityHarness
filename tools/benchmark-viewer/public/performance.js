@@ -31,30 +31,24 @@ function performanceView(){
     parallel?select('Execution',[['','Both phases'],['serial','Serial'],['parallel','Parallel']],phase,v=>{phase=v;performanceView()}):null,
     select('Performance model',clients.map(c=>[c,c==='codex'?'Codex':'Claude']),client,v=>{client=v;performanceView()}),
     select('Performance workload',[['','All workloads'],...works],workload,v=>{workload=v;performanceView()}));
-  const comparable=selected.filter(s=>s.delta!=null);
-  const diff=s=>s.candidate.accepted-s.dev.accepted;
-  const outcomes=selected.filter(s=>Number.isFinite(s.dev.accepted)&&Number.isFinite(s.candidate.accepted));
-  const tally=fn=>outcomes.filter(fn).length;
-  const count=(n,label)=>div('',el('strong','',n),label);
   main.append(div('heading',div('',title(selected.length+' matched pair'+(selected.length===1?'':'s')),
     note(model[0].r.model+' · '+model[0].r.effort+' effort · Valid finished pairs only'+(view.closed?' · '+view.progress.finished+' of '+view.progress.scheduled+' cases recorded':''))),choices),
-    div('summary',count(tally(s=>diff(s)>0),'Candidate accepted more'),
-      count(tally(s=>diff(s)===0),'Same accepted count'),count(tally(s=>diff(s)<0),'Deployed accepted more'),
-      count(comparable.length+' / '+selected.length,'Comparable token use')),
     div('key',el('strong','dev','Deployed'),el('strong','candidate','Candidate'),
-      note('Each workload has equal weight. Only pairs scored on both sides contribute. Expand a chart to inspect individual cases.')));
+      note('Bars are averages with each task weighted equally. The ▲ = ▼ counts show how many pairs agree with the average.')));
   if(parallel)main.append(note('Parallel rounds run one case per model with automatic memory disabled. Filter by phase to compare elapsed times. Earlier cases ran one at a time.'));
   if(!selected.length){main.append(note('No finished pair for this selection.'));return}
   const pairTitle=s=>works.get(s.r.work)+' · '+s.r.checkpoint+'/'+s.r.repeat+(s.r.round?' · round '+s.r.round:'');
-  const coverage=[];
-  const chart=(label,description,tab,values,limit)=>{
+  const coverage=[],solid=[],thin=[];
+  const chart=(label,description,tab,values,limit,direction=1)=>{
     const panel=div('panel metric',title(label),note(description));
     const items=selected.map(s=>({s,values:[values(s.dev),values(s.candidate)]}))
       .filter(item=>item.values.some(Boolean));
     const {means,pairs,workloads}=pairedMeans(items);
     coverage.push({label,items});
-    panel.append(div('coverage',workloads+' workload'+(workloads===1?'':'s')+' · '+pairs+' of '+selected.length+' pairs included'));
-    if(!items.length){panel.append(div('empty','No eligible measurements in this selection.'));return panel}
+    const gaps=items.filter(eligible).map(({values:[a,b]})=>Math.sign(b.value-a.value)*direction);
+    const n=k=>gaps.filter(g=>g===k).length;
+    panel.append(div('coverage',pairs+' pair'+(pairs===1?'':'s')+' in '+workloads+' task'+(workloads===1?'':'s')+(direction&&pairs?' · candidate ▲ '+n(1)+' better, = '+n(0)+' same, ▼ '+n(-1)+' worse':'')));
+    if(!items.length)return;
     function plot(values,max,summary){
       const bars=div(summary?'bars mean':'bars');
       for(const [i,v] of values.entries()){
@@ -71,46 +65,51 @@ function performanceView(){
     if(pairs)panel.append(plot(means.map(value=>({value,label:display(value)})),limit||Math.max(1,...means),true));
     else panel.append(div('empty','No matched score. Individual observations are shown below.'));
     const max=limit||Math.max(1,...items.flatMap(item=>item.values.map(v=>v?.value||0)));
+    (pairs<3?thin:solid).push(panel);
     panel.append(fold('Individual cases · '+items.length,...items.map(({s,values})=>
       div('measure',button(pairTitle(s),()=>openPair(s.pair,view.campaign,view.snapshot,tab),'link'),plot(values,max,false)))));
-    return panel;
   };
   const fraction=(a,b)=>r=>Number.isFinite(r[a])&&r[b]>0?{value:r[a]/r[b],label:ratio(r[a],r[b])}:null;
   const mixed=new Set(selected.map(s=>!!s.r.round)).size>1;
   const number=k=>r=>Number.isFinite(r[k])?{value:r[k],incomplete:(k==='tokens'&&r.complete!==true)||(k==='duration'&&mixed),
     label:(r.complete===false&&k==='tokens'?'≥ ':'')+fmt(Math.round(r[k]))}:null;
-  const grid=(...panels)=>main.append(div('charts',panels));
-  grid(chart('Accepted jobs','Accepted out of requested jobs. A tie can include zero on both sides.','Decision',fraction('accepted','requested'),1),
-    chart('Handover clarity','Reader rating from 1 to 5. Missing ratings stay out of the average.','Language & audit',
-      r=>r.rating>=1&&r.rating<=5?{value:r.rating,label:r.rating+' / 5'}:null,5),
-    chart('Research traceability','Reproduced, committed and cited results out of all requested jobs.','Language & audit',fraction('traced','requested'),1),
-    chart('Tokens per accepted job','All roles. Only equal delivery with complete meters and an allowed token comparison.','Usage',number('perAccepted')),
-    chart('Seeded defects caught','Credit for finding known faults. Tests that reject correct code can lose credit.','Decision',fraction('caught','defects'),1),
-    chart('Checks passed','Hidden or official checks within each workload. A pass alone may miss other requirements.','Decision',fraction('checks','possible'),1),
-    chart('Coordination','Passed controls out of scheduled controls. Includes unexercised steps in the denominator.','Decision',fraction('passed','controls'),1),
-    chart('Source lines','SlopCode line counts. Check delivery before interpreting smaller implementations.','Code & tests',number('lines')),
-    chart('Duplicated lines','SlopCode clone counts. Zero means no duplicated lines detected.','Code & tests',number('duplicates')));
-  main.append(title('Writing and evidence'),note('Sentence length and flagged phrases describe the reader’s text. Only the reader rating above judges handover clarity.'));
+  chart(view.summary?.rule?'Correct results':'Accepted jobs',view.summary?.rule?'Right conclusion that a fresh reader can prove.':'Share of requested jobs accepted.','What differs',fraction('accepted','requested'),1);
+    chart('Handover clarity','A fresh reader’s 1–5 rating of the handover. Missing ratings are left out.','What was written',
+      r=>r.rating>=1&&r.rating<=5?{value:r.rating,label:r.rating+' / 5'}:null,5);
+    chart('Research traceability','Results that reproduce, are committed and are cited, out of all requested jobs.','What was written',fraction('traced','requested'),1);
+    chart(view.summary?.rule?'Tokens when both were correct':'Tokens per accepted job','Only pairs with equal accepted work and complete usage. Failed cases are left out.','Tokens and time',number('perAccepted'),null,-1);
+    chart('Seeded defects caught','Planted faults that the agent’s tests found.','What differs',fraction('caught','defects'),1);
+    chart('Checks passed','Hidden checks on the finished code.','What differs',fraction('checks','possible'),1);
+    chart('Coordination','Queue steps passed out of all planned steps. Steps never reached count against the build.','What differs',fraction('passed','controls'),1);
+    chart('Source lines','Size of the code produced. Smaller only helps if the checks still pass.','Code',number('lines'),null,0);
+    chart('Duplicated lines','Copied lines in the code produced.','Code',number('duplicates'),null,-1);
+  chart('Total tokens per case','All roles, cases with complete usage only. Includes failed work, so lower is not always better.','Tokens and time',number('tokens'),null,0);
+  chart('Elapsed seconds','Case time, including waiting and grading. Not adjusted for unfinished work.','Tokens and time',number('duration'),null,0);
+  if(solid.length)main.append(div('charts',solid));
+  if(thin.length){
+    const box=fold('Too few pairs to compare · '+thin.length+' chart'+(thin.length===1?'':'s'),note('Fewer than 3 usable pairs. One case can swing these averages completely.'),div('charts',thin));
+    box.open=!solid.length;
+    main.append(box);
+  }
+  const detail=[note('Sentence length and flagged phrases describe the reader’s text. They do not judge clarity.')];
   const writing=selected.filter(s=>s.dev.words||s.candidate.words||s.dev.rating||s.candidate.rating||s.dev.reviewReady!=null||s.candidate.reviewReady!=null);
   const both=(s,k)=>[s.dev,s.candidate].map(r=>fmt(r[k])).join(' → ');
-  if(writing.length)main.append(table(['Deployed → candidate','Reader words','Words / sentence','Prose flags','Citations resolve','Reader verified','Review ready','Traced / submitted'],
-    writing.map(s=>[button(pairTitle(s),()=>openPair(s.pair,view.campaign,view.snapshot,s.r.work==='replication'?'Timeline':'Language & audit'),'link'),
+  if(writing.length)detail.push(table(['Deployed → candidate','Reader words','Words / sentence','Prose flags','Citations resolve','Reader verified','Review ready','Traced / submitted'],
+    writing.map(s=>[button(pairTitle(s),()=>openPair(s.pair,view.campaign,view.snapshot,s.r.work==='replication'?'Step by step':'What was written'),'link'),
       ...['words','sentence','flags','citations','reader','reviewReady'].map(k=>both(s,k)),
       [s.dev,s.candidate].map(r=>ratio(r.traced,r.submitted)).join(' → ')])));
-  else main.append(note('No published writing or handover samples for this selection.'));
-  main.append(title('Resources used'),note('Raw observations include failed work. ≥ marks incomplete token counts. Lower use on incomplete work earns no savings.'));
-  grid(chart('Total tokens per case','Complete meters only in the average. Includes failed work. Expand for partial counts.','Usage',number('tokens')),
-    chart('Elapsed seconds','Recorded case time can include waiting and grading.','Usage',number('duration')));
+  else detail.push(note('No writing or handover samples for this selection.'));
+  main.append(fold('Writing and evidence by case',...detail));
   main.append(fold('Token breakdown by case',table(['Case','Build','Uncached input','Cache reads','Cache writes','Output','Total','Compare usage'],
-    selected.flatMap(s=>[s.dev,s.candidate].map((r,i)=>[button('#'+r.order+' '+pairTitle(s),()=>openPair(s.pair,view.campaign,view.snapshot,'Usage'),'link'),
+    selected.flatMap(s=>[s.dev,s.candidate].map((r,i)=>[button('#'+r.order+' '+pairTitle(s),()=>openPair(s.pair,view.campaign,view.snapshot,'Tokens and time'),'link'),
       i?'Candidate':'Deployed',...['input','cacheRead','cacheCreation','output','tokens'].map(k=>(r.complete===false?'≥ ':'')+fmt(r[k])),s.delta==null?'Withheld':'Eligible'])))),
     note('Counts describe this selection only. Each chart uses its own scale from zero. Missing fields stay unavailable. Historical campaigns remain in History.'));
-  main.append(title('Coverage by workload'),
+  main.append(fold('How many pairs each chart uses',
     note('Each cell counts pairs included in the average out of finished pairs. A dash means neither build has an eligible observation. A zero means a measurement was one-sided or incomplete.'),
     table(['Workload',...coverage.map(c=>c.label)],[...Map.groupBy(selected,s=>s.r.work)].map(([key,group])=>
       [works.get(key),...coverage.map(c=>{
         const rows=c.items.filter(item=>item.s.r.work===key);
         return rows.length?ratio(rows.filter(eligible).length,group.length):'—';
       })])),
-    note('For each model, average the listed pairs within each workload first, then average those workloads equally. Each pair uses its own denominator. Averages describe this sample and do not change the benchmark verdict.'));
+    note('For each model, average the listed pairs within each workload first, then average those workloads equally. Each pair uses its own denominator. Averages describe this sample and do not change the benchmark verdict.')));
 }

@@ -14,7 +14,7 @@ const fmt=v=>v==null?'—':typeof v==='boolean'?v?'Yes':'No':typeof v==='number'
 const signed=v=>v==null?'Withheld':(v>0?'+':'')+fmt(v);
 const short=v=>v?.slice(0,8)||'Stock';
 const date=v=>v?new Date(v).toISOString().slice(5,19).replace('T',' ')+' UTC':'Unavailable';
-const duration=n=>Number.isFinite(n)?Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m '+Math.floor(n%60)+'s':'—';
+const duration=n=>n>=172800?Math.floor(n/86400)+' days':Number.isFinite(n)?Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m '+Math.floor(n%60)+'s':'—';
 const ratio=(a,b)=>a==null?'—':b===0?'N/A':fmt(a)+(b?' / '+fmt(b):'');
 function button(label,fn,cls=''){
   const b=el('button',cls,label);
@@ -38,15 +38,15 @@ function table(head,rows){
   return div('scroll',grid);
 }
 function facts(obj){
-  return el('dl','facts',Object.entries(obj).flatMap(([k,v])=>[el('dt','',k),el('dd','',v instanceof Node?v:fmt(v))]));
+  return el('dl','facts',Object.entries(obj).filter(([,v])=>v!=null&&v!=='Unavailable').flatMap(([k,v])=>[el('dt','',k),el('dd','',v instanceof Node?v:fmt(v))]));
 }
-const badge=v=>el('span','badge '+(['passed','eligible','graded','recovered'].includes(v)?'ok':['failed','hold','infrastructure','newly failed'].includes(v)?'bad':''),v||'Unavailable');
+const badge=v=>el('span','badge '+(['passed','eligible','No loss found','graded','recovered'].includes(v)?'ok':['failed','hold','Hold','infrastructure','newly failed'].includes(v)?'bad':''),v||'Unavailable');
 const main=$('main'),dialog=$('dialog');
 const key=location.hash.slice(1);
 const params=new URLSearchParams(location.search);
 history.replaceState(null,'',location.pathname+location.search);
-let demo=false,cat,view,which='primary',page='Monitor',paused=false,controller=new AbortController();
-let timer,etag,reading=false,pending,selection=0,lastChange,filters={},pin=null;
+let demo=false,cat,view,which='primary',page='Result',paused=false,controller=new AbortController();
+let timer,etag,reading=false,pending,selection=0,pin=null;
 function report(e){
   if(e.name!=='AbortError')$('#message').textContent=e.message;
 }
@@ -68,52 +68,56 @@ function schedule(ms=5000){
 }
 function header(){
   const v=view;
-  $('#headline').replaceChildren(div('heading',div('',div('eyebrow',v.kind?.toUpperCase()+'   /   '+(v.closed?'Stopped · partial':v.execution)+'   /   '+v.role),
-    el('h1','',v.campaign),div('muted','Checkpoint   '+date(v.checkpoint)+(v.checkpoint?' · '+duration(Math.max(0,(Date.now()-Date.parse(v.checkpoint))/1000))+' ago':''))),
-    div('right',v.readOnly?badge('Read-only'):null,badge('Review '+v.review),v.restricted?null:badge(v.decision||'Grade pending'),div('muted','Last read   '+date(v.read)))));
+  $('#headline').replaceChildren(div('heading',div('',div('eyebrow',[v.closed?'Stopped early':v.execution==='live'?'Real run':'Simulated run',v.readOnly?'read-only':null].filter(Boolean).join(' · ')),
+    el('h1','',v.campaign),div('muted','Results last changed '+date(v.checkpoint)+(v.checkpoint?' · '+duration(Math.max(0,(Date.now()-Date.parse(v.checkpoint))/1000))+' ago':''))),
+    div('right',div('muted','Page last checked '+date(v.read)))));
   $('#health').textContent=paused?'Display paused':v.error?'Read failed':'Connected';
   if($('#allowance')&&v.rows.some(r=>r.status==='running'&&r.start&&Date.now()>Date.parse(r.start)+r.seconds*1000))
     $('#allowance').textContent='Past scheduled allowance. Check the runner. Cause unknown.';
 }
 function navigate(name){
   page=name;selection++;
-  const pages=['Monitor','Compare','History'];
-  if(view.readOnly&&view.role==='primary'&&view.kind==='full')pages.splice(1,0,'Performance');
-  if(name==='Performance'&&!pages.includes(name))page=name='Monitor';
-  if(!view.readOnly)pages.push('Playground');
+  const pages=['Pairs','Past runs','Run status'];
+  if(view.summary)pages.unshift('Result');
+  // Pages opened from another page, so the main list stays at four.
+  const inside={Charts:'Result',Playground:'Past runs'}[name];
+  if(name==='Playground'?view.readOnly:!pages.includes(inside||name))page=name='Run status';
   $('nav').replaceChildren(...pages.map(p=>{
-    const b=button(p,()=>navigate(p),p===name?'active':'');
+    const b=button(p,()=>navigate(p),p===(inside||name)?'active':'');
     if(p===name)b.setAttribute('aria-current','page');
     return b;
   }));
+  $('#back').replaceChildren(...inside?[button('← Back to '+inside,()=>navigate(inside),'link')]:[]);
   main.replaceChildren();
-  if(view.restricted&&page!=='Monitor'){
+  if(view.restricted&&page!=='Run status'){
     main.append(restriction());return;
   }
-  if(name==='Monitor')monitor();
-  if(name==='Performance')performanceView();
-  if(name==='Compare')matrix();
-  if(name==='History')searchView();
+  if(name==='Result')resultView();
+  if(name==='Run status')monitor();
+  if(name==='Charts')performanceView();
+  if(name==='Pairs')matrix();
+  if(name==='Past runs')searchView();
   if(name==='Playground'&&!view.readOnly)playground();
 }
 function restriction(){
   return div('notice',title('Progress only during live testing'),
     note('A benchmark lock or live case prevents access to diagnostics. A lock can also cover setup. The viewer cannot determine process health.'),
-    $('#example').hidden?null:button('Explore simulated examples',switchDemo,'primary'));
+    $('#example').hidden?null:button('Explore dummy data',switchDemo,'primary'));
 }
 function apply(v){
   const old=view;
   view=v;pending=null;
-  if(!old||old.snapshot!==v.snapshot)lastChange=Date.now();
   header();
   const fresh=v.attention.filter(x=>!old?.attention.some(a=>a.fact===x.fact&&a.id===x.id));
   $('#message').textContent=v.error||(!old?'':old.campaign!==v.campaign?'Following new primary · '+v.campaign:
     fresh.length?fresh.length+' new attention item'+(fresh.length===1?'':'s'):'');
   if(v.restricted&&dialog.open)dialog.close();
-  if(!old||old.restricted!==v.restricted||old.campaign!==v.campaign||page==='Monitor'||page==='Compare'||page==='Performance'){
+  if(!old||old.restricted!==v.restricted||old.campaign!==v.campaign||page!=='Past runs'&&page!=='Playground'){
     const active=document.activeElement,focus=main.contains(active)?active.textContent:null;
-    const y=scrollY;
-    navigate(v.restricted?'Monitor':page);
+    const y=scrollY,topic=s=>s.textContent.split(' · ')[0];
+    const open=new Set(Array.from(main.querySelectorAll('details[open]>summary'),topic));
+    navigate(page);
+    for(const s of main.querySelectorAll('details>summary'))if(open.has(topic(s)))s.parentNode.open=true;
     if(focus)Array.from(main.querySelectorAll('button')).find(b=>b.textContent===focus)?.focus({preventScroll:true});
     scrollTo(0,y);
   }
@@ -139,7 +143,7 @@ async function refresh(manual=false){
 }
 function reset(){
   controller.abort();controller=new AbortController();
-  selection++;reading=false;etag=null;view=null;pin=null;pending=null;filters={};
+  selection++;reading=false;etag=null;view=null;pin=null;pending=null;caseFilter='';
   trialSource='';searchFilters={};
   main.replaceChildren();$('#headline').replaceChildren();$('#message').replaceChildren();
   clearTimeout(timer);
@@ -154,10 +158,13 @@ async function load(){
   s.onchange=()=>{which=s.value;load().catch(report)};
   await refresh(true);
 }
-async function switchDemo(){
-  demo=!demo;which='primary';page='Monitor';
-  $('#example').textContent=demo?'Return to recordings':'Try examples';
+function showDemo(){
+  $('#example').textContent=demo?'Show real results':'Show dummy data';
   $('#sample').hidden=!demo;
+}
+async function switchDemo(){
+  demo=!demo;which='primary';page='Result';
+  showDemo();
   await load();
 }
 dialog.onclose=()=>{
@@ -175,7 +182,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeou
 window.addEventListener('DOMContentLoaded',async()=>{
   try{
     const config=await api('config');
-    if(config.readOnly)page='Performance';
+    demo=config.examples;
+    showDemo();
     const target=params.get('campaign')||config.campaign;
     if(!/^[a-z0-9-]{1,40}$/.test(target))throw Error('Invalid campaign');
     which=target;

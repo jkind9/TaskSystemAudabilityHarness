@@ -3,27 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Benchmark observatory</title>
+<title>Harness benchmark</title>
 <link rel="stylesheet" href="/style.css">
+<script defer src="/names.js"></script>
 <script defer src="/app.js"></script>
 <script defer src="/views.js"></script>
 <script defer src="/performance.js"></script>
+<script defer src="/overview.js"></script>
 <script defer src="/inspect.js"></script>
 <script defer src="/plan.js"></script>
 <script defer src="/lab.js"></script>
 </head>
 <body>
 <header><div class="bar">
-<strong class="brand"><svg viewBox="0 0 30 30" width="29" height="29" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M2 24V12h6v12m4 0V4h6v20m4 0v-8h6v8"/></svg> Benchmark observatory</strong>
+<strong class="brand"><svg viewBox="0 0 30 30" width="29" height="29" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M2 24V12h6v12m4 0V4h6v20m4 0v-8h6v8"/></svg> Harness benchmark</strong>
 <select id="campaign" aria-label="Campaign"></select>
 <button hidden id="example">Try examples</button>
 <span id="health">Connecting</span><button id="pause">Pause display</button><button id="refresh">Refresh now</button>
 </div></header>
-<div id="sample" hidden>Simulated examples · No recorded observations in this view</div>
+<div id="sample" hidden>Dummy data · These results are invented</div>
 <div class="frame">
 <div id="headline"></div>
 <nav aria-label="Workspace"></nav>
 <div role="status" id="message"></div>
+<div id="back"></div>
 <main id="main"></main>
 </div>
 <dialog id="inspector" aria-label="Evidence comparison"></dialog>

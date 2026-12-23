@@ -1,5 +1,5 @@
 'use strict';
-const tabs=['Decision','Timeline','Language & audit','Code & tests','Usage','Provenance'];
+const tabs=['What differs','Step by step','What was written','Code','Tokens and time','Source'];
 const fold=(label,...content)=>el('details','',el('summary','',label),...content);
 function windowsByRole(lanes){
   const starts=lanes.map(events=>Math.min(...events.map(e=>e.at).filter(Number.isFinite)));
@@ -17,7 +17,7 @@ function windowsByRole(lanes){
       }
       if(track.childElementCount)chart.append(div('lane',role,track));
     }
-    if(chart.childElementCount)chart.prepend(div('eyebrow','Elapsed · 0 to '+fmt(span/1000)+' s'));
+    if(chart.childElementCount)chart.prepend(el('strong','',i?'Candidate':'Deployed'),div('muted','0 to '+fmt(Math.round(span/1000))+' seconds'));
     else chart.append(note('No complete intervals'));
     return chart;
   }));
@@ -27,7 +27,8 @@ function describe(data){
   if(data==null||typeof data!=='object')return fmt(data);
   if(!Object.keys(data).length)return 'Unavailable';
   if(Array.isArray(data))return div('',data.map(v=>div('',describe(v))));
-  return facts(Object.fromEntries(Object.entries(data).map(([k,v])=>[k,describe(v)])));
+  const kept=Object.entries(data).filter(([,v])=>v!=null&&(typeof v!=='object'||Object.keys(v).length));
+  return kept.length?facts(Object.fromEntries(kept.map(([k,v])=>[k,describe(v)]))):'Unavailable';
 }
 function diff(a,b){
   if(!a||!b)return note('Comparison unavailable · a sample is missing.');
@@ -48,34 +49,53 @@ function diff(a,b){
   }
   return out;
 }
-async function openPair(pair,campaign=view.campaign,hash=view.snapshot,tab='Decision'){
+const decisionFields={'What happened':r=>r.variant?said(r):null,'Noticed the hidden fault':r=>r.noticed,'Right conclusion':r=>r.conclusion,'Raised a false alarm':r=>r.falseAlarm,
+  'Accepted jobs':r=>ratio(r.accepted,r.requested),'Meets every requirement':r=>r.compliant,'Checks passed':r=>r.possible?ratio(r.checks,r.possible):null,
+  'Defects caught':r=>r.defects?ratio(r.caught,r.defects):null,'False test failures':r=>r.falseFailures,'Cited / reproduced':r=>r.reproduced?ratio(r.cited,r.reproduced):null,
+  'Handover clarity':r=>r.auditClarity??r.readerClarity,'Audit verified':r=>r.verified,'Citations resolve':r=>r.citations,'Reader verified':r=>r.readerVerified,
+  'Worker test calls confirmed':r=>r.tested,'Reader test calls confirmed':r=>r.reran,'Record closed':r=>r.closed,'Committed':r=>r.committed,'Clean work':r=>r.clean,
+  'Standalone test':r=>r.standaloneTest,'Check record':r=>r.checkRecord,'Role coverage':r=>r.roleCoverage,'Intact':r=>r.intact,'Independent':r=>r.independent,
+  'Review ready':r=>r.reviewReady,'Review left unclaimed':r=>r.reviewUnclaimed};
+function decisionTable(details){
+  const keys=[...new Set(details.flatMap(d=>Object.keys(d?.row.controls||{})))];
+  const lines=[...Object.entries(decisionFields),...keys.map(k=>['Step · '+(steps[k]||k),r=>r.controls[k]&&(r.controls[k]==='unexercised'?'not reached':r.controls[k])])]
+    .map(([name,get])=>[name,...details.map(d=>d?fmt(get(d.row)??null):'—')]);
+  const covered=['What happened','Accepted jobs','Meets every requirement','Cited / reproduced','Reader verified'];
+  const known=lines.filter(l=>l.slice(1).some(v=>v!=='—')&&!(details.some(d=>d?.row.variant)&&covered.includes(l[0]))),differs=l=>l[1]!==l[2];
+  const head=['Measure',...details.map(d=>d?(d.label||arm(d.row))+' '+short(d.row.build.commit)+(d.row.status==='graded'?'':' · '+d.row.status):'Missing')];
+  const same=known.filter(l=>!differs(l)),changed=known.filter(differs);
+  return div('',title(changed.length+(changed.length===1?' difference':' differences')),changed.length?table(head,changed):note('No recorded measure differs.'),
+    fold('Same on both · '+same.length,table(head,same)),
+    note(details.some(d=>d?.row.variant)?'':(lines.length-known.length)+' measures were not captured for this pair. Rules are in matched/workloads.cjs and matched/scorecard.cjs.'));
+}
+async function openPair(pair,campaign=view.campaign,hash=view.snapshot,tab='What differs'){
   const targets=[pair.a,pair.b].map(id=>id&&{row:{campaign,id},hash});
   await openEvidence(targets,pair,tab);
 }
-async function openEvidence(items,pair,initial='Decision'){
+async function openEvidence(items,pair,initial='What differs'){
   const seq=++selection;
   const details=await Promise.all(items.map(item=>item&&(item.detail||api('campaigns/'+item.row.campaign+'/cases/'+item.row.id+'?snapshot='+item.hash))));
   if(seq!==selection)return;
   const [a,b]=details,first=a||b;
   if(pair&&!demo)history.replaceState(null,'','?'+new URLSearchParams({campaign:first.row.campaign,pair:pair.pair,ref:pair.reference}));
   function change(tab){
-    const top=div('sticky',div('heading',title(work(first.row)+' · '+first.row.provider+' / '+first.row.mode+' / repeat '+first.row.repeat),
-      button('Close evidence',()=>dialog.close())),div('tools',tabs.map(t=>button(t,()=>{change(t);dialog.querySelector('.active').focus()},t===tab?'active':''))));
+    const top=div('sticky',div('heading',title([work(first.row),variants[first.row.variant],clientName[first.row.provider]||first.row.provider,'repeat '+first.row.repeat].filter(Boolean).join(' · ')),
+      button('Close evidence',()=>dialog.close())),div('tools',tabs.filter(t=>t!=='Code'||details.some(d=>d&&(d.text.diff||d.code?.tests||Object.keys(d.code?.stats||{}).length||d.code?.edits)||!d?.row.variant)).map(t=>button(t,()=>{change(t);dialog.querySelector('.active').focus()},t===tab?'active':''))));
     const news=div('muted',pending?'New checkpoint available':'');news.id='news';
     top.append(news);
     dialog.replaceChildren(top);
-    const keys=['checks','accepted','caught','falseFailures','citations','tested','readerClarity','compliant','tokens'];
-    const firstKey=keys.find(k=>a&&b&&a.row[k]!==b.row[k]);
-    if(tab==='Decision'){
-      dialog.append(div('live',badge(pair?.decision||'Descriptive only'),' ',pair?.issues?.join(', ')||'No comparative losses listed. ',
-        firstKey?button('First differing field · '+firstKey+'  '+fmt(a.row[firstKey])+' → '+fmt(b.row[firstKey]),()=>change(firstKey==='tokens'?'Usage':'Provenance'),'link'):''),
-        note('Recorded conditions · Unknown fields are shown as —. Separate calls need command evidence. Unconfirmed calls may still have run.'));
-      if(pair)dialog.append(div('tools',el('strong','','Candidate − reference'),...['checks','caught','falseFailures','accepted','tokens','elapsed'].map(k=>div('',k+' '+signed(pair.difference?.[k])))),
-        note(pair.reason?pair.reason.replaceAll('_',' '):'Saved comparison · lower false failures and lower costs are better.'),
+    if(tab==='What differs'){
+      if(first.row.variant)dialog.append(div('columns told',details.map((d,i)=>div('panel '+(d?.row.accepted?'right-answer':'wrong-answer'),div('muted',i?'Candidate':'Deployed'),el('strong','',said(d?.row)),
+          d?.text.worker?el('p','','“'+d.text.worker+'”'):null))),decisionTable(details));
+      else dialog.append(div('live',badge(pair?verdictName[pair.decision]||pair.decision||'Not scored':'Descriptive only'),' ',
+        pair?.issues?.length?'Candidate did worse on: '+pair.issues.join(', '):pair?.decision==='hold'?'The scorer held this pair without naming a loss. See the differences below.':'The scorer lists no loss for the candidate.'),
+        note('— means not recorded. Unconfirmed calls may still have run.'),decisionTable(details));
+      if(pair)dialog.append(fold('Scorer details',facts(Object.fromEntries(['checks','caught','falseFailures','accepted','tokens','elapsed'].map(k=>['Candidate minus deployed · '+k,signed(pair.difference?.[k])]))),
+        note(pair.reason?pair.reason.replaceAll('_',' '):'Lower false failures and lower costs are better.'),
         pair.pointer?code(first.row.source+'#'+pair.pointer):note('No pair verdict in this summary.'),
-        fold('Repeat statistics and historical deltas',describe(pair.stats),describe(pair.historical),describe(pair.improved)));
+        describe(pair.stats),describe(pair.historical),describe(pair.improved)));
     }
-    if(tab==='Timeline'){
+    if(tab==='Step by step'){
       const lanes=details.map(d=>d?.events||[]);
       const indexed=lanes.map(actions=>{
         const map=new Map(),counts={};
@@ -87,53 +107,44 @@ async function openEvidence(items,pair,initial='Decision'){
         return map;
       });
       const keys=[...new Set(indexed.flatMap(m=>Array.from(m.keys())))];
-      const span=Math.max(1,...lanes.flat().map(e=>e.finishedAt-e.at).filter(Number.isFinite));
       const picked=div('columns');
-      function cell(e,k){
-        if(!e)return 'Unmatched';
+      const starts=lanes.map(events=>Math.min(...events.map(e=>e.at).filter(Number.isFinite)));
+      function cell(e,k,i){
+        if(!e)return el('span','muted','Did not happen');
         const n=e.finishedAt-e.at;
-        const node=div('',button((e.result||'Sent')+' · '+date(e.at),()=>{
+        const node=div('',button((e.result==='failed'?'✕ failed':e.result==='passed'?'✓ passed':e.result||'sent')+' · after '+fmt(Math.round((e.at-starts[i])/1000))+' s',()=>{
           picked.replaceChildren(...indexed.map(m=>div('panel',title(k),describe(m.get(k)))));
           picked.scrollIntoView({block:'nearest'});
         },'link'));
-        if(n>=0){const bar=el('progress');bar.max=span;bar.value=n;bar.setAttribute('aria-label','Interval duration');node.append(bar,' '+fmt(n/1000)+' s')}
+        if(n>=0)node.append(div('muted','took '+fmt(Math.round(n/1000))+' s'));
         return node;
       }
-      dialog.append(note('Recorded windows include waiting. Select an action for the request, reply and observed board. Order alone supplies no duration.'),
+      dialog.append(note('Each bar is one step, and red means it failed. Times include waiting. Select a step to read the request and the reply.'),
         windowsByRole(lanes),
-        table(['Role / control / occurrence',...details.map(d=>d?arm(d.row):'Missing')],keys.map(k=>[k,...indexed.map(m=>cell(m.get(k),k))])),picked);
+        table(['Who and what',...details.map(d=>d?arm(d.row):'Missing')],keys.map(k=>[k.split(' / ').map((x,n)=>n===1?steps[x]||x:n===2&&x==='1'?null:x).filter(Boolean).join(' · '),...indexed.map((m,i)=>cell(m.get(k),k,i))])),picked);
     }
-    if(tab==='Language & audit'||tab==='Code & tests'){
-      for(const k of tab==='Code & tests'?['diff']:['reader','worker','task','docs']){
-        dialog.append(fold(k+' · line differences',diff(a?.text[k],b?.text[k])));
+    const later=[];
+    if(tab==='What was written'||tab==='Code'){
+      for(const k of tab==='Code'?['diff']:['reader','worker','task','docs']){
+if(k==='diff'||a?.text[k]&&b?.text[k])later.push(fold({reader:'Fresh reader’s answer',worker:'Worker’s final message',task:'Task record',docs:'Documents',diff:'Changed code'}[k]+' · line by line',diff(a?.text[k],b?.text[k])));
       }
-      if(!view.readOnly)dialog.append(button('Open blind review form',()=>reviewPacket(details.filter(Boolean)),'link'));
+      if(!view.readOnly)later.push(button('Open blind review form',()=>reviewPacket(details.filter(Boolean)),'link'));
     }
-    if(tab==='Usage')dialog.append(note('Raw usage includes failures. ≥ indicates incomplete meters. Shared sessions count once. Subscription quotas are unknown.'));
-    dialog.append(div('columns',details.map(d=>{
+    if(tab==='Tokens and time')dialog.append(note('Cache reads are usually most of the total and cost less than fresh input. ≥ means a reading is missing.'));
+    if(tab!=='What differs')dialog.append(div('columns',details.map(d=>{
       if(!d)return div('panel','Missing counterpart');
       const r=d.row;
-      const col=div('panel',div('eyebrow',r.campaign+' · #'+r.order),title((d.label||arm(r))+'  '+short(r.build.commit)),badge(r.status));
-      if(tab==='Decision'){
-        col.append(facts({'Checks passed':ratio(r.checks,r.possible),'Defects caught':ratio(r.caught,r.defects),'False failures':r.falseFailures,
-          'Accepted jobs':ratio(r.accepted,r.requested),'Cited / reproduced':ratio(r.cited,r.reproduced),'Reader clarity':r.readerClarity,
-          'Audit clarity':r.auditClarity,'Audit verified':r.verified,'Citations resolve':r.citations,
-          'Worker calls confirmed':r.tested,'Reader calls confirmed':r.reran,'Reader verified':r.readerVerified,'Clean work':r.clean,
-          'Record closed':r.closed,'Committed':r.committed,'Standalone test':r.standaloneTest,'Check record':r.checkRecord,
-          'Role coverage':r.roleCoverage,'Intact':r.intact,'Independent':r.independent,
-          'Review ready':r.reviewReady,'Unclaimed':r.reviewUnclaimed,'Meets requirements':r.compliant}));
-        if(Object.keys(r.controls).length)col.append(title('Controls'),facts(Object.fromEntries(Object.entries(r.controls).map(([k,v])=>[k,badge(v)]))));
-        col.append(note('Rules · matched/workloads.cjs and matched/scorecard.cjs'));
-      }
-      if(tab==='Timeline')col.append(title('Recorded sequence'),...d.events.map(e=>fold((e.actor||e.role)+' · '+(e.key||e.tag),describe(e))),
+      const col=div('panel',div('eyebrow',r.campaign+' · #'+r.order),title((d.label||arm(r))+'  '+short(r.build.commit)),r.status==='graded'?null:badge(r.status));
+      if(tab==='Step by step')col.append(...d.events.map(e=>fold((e.actor||e.role)+' · '+(steps[e.key]||e.key||e.tag),describe(e))),
         note('Board at result commit and final state require separate evidence.'),describe(d.boards));
-      if(tab==='Language & audit'){
-        col.append(title('Recorded evidence'),facts({'Handover clarity':r.readerClarity,'Reader verified':r.readerVerified,
-          'Citations resolve':r.citations,'Reader source':r.source+'#'+r.pointer+'/'+r.readerPath}),
-          describe(d.audit),note('Derived prose counts use the displayed sample and do not measure clarity.'));
-        for(const k of ['reader','worker','task','docs'])col.append(title(k),pre(d.text[k]),fold('Derived prose · hits per 1,000 words',describe(d.prose[k])));
+      if(tab==='What was written'){
+        col.append(facts({'Handover clarity':r.auditClarity??r.readerClarity,'Reader could prove it':r.readerVerified,'Citations resolve':r.citations}));
+        for(const [k,name] of [['reader','Fresh reader’s answer'],['worker','Worker’s final message'],['task','Task record'],['docs','Documents']])
+          if(d.text[k])col.append(title(name),pre(d.text[k]),fold('Word counts',describe(d.prose[k])));
+        const checks=describe(d.audit);
+        if(checks!=='Unavailable')col.append(fold('Recorded audit checks',checks));
       }
-      if(tab==='Code & tests'){
+      if(tab==='Code'){
         col.append(title('Recorded code'),facts({'Strict pass':r.strict,'Core':r.core,'Regressions':r.regressions,'Recoveries':r.recoveries}),
           describe(d.code),title('Changed lines'),pre(d.text.diff));
         if(!view.readOnly&&d.identity.evidenceSha256){
@@ -153,7 +164,7 @@ async function openEvidence(items,pair,initial='Decision'){
           col.append(fold('Load derived analysis · local file',pre('node tools/benchmark-viewer/extract.cjs '+r.campaign+' '+r.id),file));
         }
       }
-      if(tab==='Usage'){
+      if(tab==='Tokens and time'){
         const comp=d.composition;
         const stack=div('stack');
         for(const k of ['input','cacheRead','cacheCreation','output']){
@@ -161,17 +172,22 @@ async function openEvidence(items,pair,initial='Decision'){
           s.style.flexGrow=String(comp[k]||0);
           stack.append(s);
         }
-        col.append(facts({'All roles':(r.complete===false?'≥ ':'')+fmt(r.tokens),'Worker':r.worker,'Meter complete':r.complete,'Tokens / accepted job':r.perJob??r.perJobReason,
-          [r.scope+' seconds']:r.duration,'Allowance · s':r.seconds,'Observed USD':r.usd,'Charged USD':r.charged,'Reserved USD':r.reserve}),stack,facts({'Uncached input':comp.input,'Cache reads':comp.cacheRead,'Cache writes':comp.cacheCreation,'Output':comp.output,'Meter total':comp.total}),title('Session components'),describe(d.parts),describe(d.meter));
+        const part=(cls,name)=>el('span','',el('i',cls),' '+name);
+        const amounts=el('dl','facts',[['input','Fresh input'],['cacheRead','Read from cache'],['cacheCreation','Saved to cache'],['output','Written by the model']]
+          .flatMap(([k,name])=>[el('dt','',part(k,name)),el('dd','',fmt(comp[k]))]));
+        col.append(facts({'Tokens, all roles':(r.complete===false?'≥ ':'')+fmt(r.tokens),'Every reading arrived':r.complete,
+          'Tokens per accepted job':r.perJob??({zero_accepted:'Nothing accepted',meter_incomplete:'Reading incomplete'}[r.perJobReason]),
+          'Seconds taken':r.duration,'Time limit, seconds':r.seconds}),stack,amounts,
+          fold('By session and cost',describe(d.parts),describe(d.meter),facts({'Worker tokens':r.worker,'Observed USD':r.usd,'Charged USD':r.charged,'Reserved USD':r.reserve})));
       }
-      if(tab==='Provenance')col.append(title('Recorded source'),code(r.source+'#'+r.pointer),pre(d.snapshot),describe(r.build),
+      if(tab==='Source')col.append(title('Recorded source'),code(r.source+'#'+r.pointer),pre(d.snapshot),describe(r.build),
         facts({'Runner':r.runner,'Client':r.client,'Model':r.model,'Effort':r.effort}),describe(d.identity),
         title('Original receipt'),describe(d.original),pre(d.originalError||d.original?.error||'No recorded error'),
         title('Offline amendment'),describe(d.amended),note('A matching digest verifies bytes only. No independent audit is implied.'),
         fold('Recorded input',describe(d.prompts)),fold('Projected fields',describe(r)));
-      if(tab==='Provenance'&&!view.readOnly)col.append(button('Use input in playground',()=>{trialSource=d.prompts?.[0]?.text||'';dialog.close();navigate('Playground');draftView()}));
+      if(tab==='Source'&&!view.readOnly)col.append(button('Use input in playground',()=>{trialSource=d.prompts?.[0]?.text||'';dialog.close();navigate('Playground');draftView()}));
       return col;
-    })));
+    })),...later);
     dialog.scrollTop=0;
   }
   change(initial);

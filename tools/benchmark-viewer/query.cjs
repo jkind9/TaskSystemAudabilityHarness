@@ -2,6 +2,7 @@
 const {parseArgs}=require('node:util');
 const {catalog,root,check}=require('./catalog.cjs');
 const {snapshot,inspect}=require('./snapshot.cjs');
+const {text:report}=require('./summary.cjs');
 const fields=['provider','model','mode','work','checkpoint','repeat','arm','status','tree','case'];
 const numeric=['accepted','requested','tokens','checks','caught','falseFailures','readerClarity','duration'];
 const presets=['reader-short','citations','partial','wording','restart','unmatched'];
@@ -72,8 +73,14 @@ function query(base,options={},readOnly=false){
 if(require.main===module){
   try{
     const args=Object.fromEntries([...fields,'campaign','versions','field','op','value','text','preset','limit','offset'].map(k=>[k,{type:'string'}]));
-    const {values:{json,attention,examples,...options}}=parseArgs({options:{...args,json:{type:'boolean'},attention:{type:'boolean'},examples:{type:'boolean'}}});
-    const base=examples?require('./tests/fixture.cjs').fixture().base:root;
+    const {values:{json,summary,attention,examples,...options}}=parseArgs({options:{...args,json:{type:'boolean'},summary:{type:'boolean'},attention:{type:'boolean'},examples:{type:'boolean'}}});
+    const base=examples?require('./demo.cjs').demo().base:root;
+    if(summary){
+      const v=snapshot(base,options.campaign);
+      check(!v.restricted,'Progress only during live testing');
+      console.log(json?JSON.stringify(v.summary):report(v.summary));
+      return;
+    }
     const result=query(base,{...options,attention});
     if(examples)result.execution='simulated';
     if(options.case&&result.matches?.length===1){

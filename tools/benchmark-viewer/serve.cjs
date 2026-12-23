@@ -5,10 +5,13 @@ const {parseArgs}=require('node:util');
 const {root,catalog,bytes,check,sha,guarded}=require('./catalog.cjs');
 const {snapshot,inspect}=require('./snapshot.cjs');
 const {query}=require('./query.cjs');
+const {text:report}=require('./summary.cjs');
 const assets={'/':'index.html','/app.js':'app.js','/views.js':'views.js','/inspect.js':'inspect.js','/lab.js':'lab.js','/style.css':'style.css'};
 const mime={html:'text/html',js:'text/javascript',css:'text/css'};
 assets['/plan.js']='plan.js';
 assets['/performance.js']='performance.js';
+assets['/overview.js']='overview.js';
+assets['/names.js']='names.js';
 function inventory(base,readOnly){
   const cat=catalog(base);
   const trees=new Map();
@@ -19,6 +22,8 @@ function inventory(base,readOnly){
       c.execution=v.execution;
       c.detail=v.restricted?'progress only':c.legacy?'summary':'scorecard';
       c.pin=v.pin;
+      c.started=v.clock.startedAt;
+      c.results=v.summary?.models.map(m=>({provider:m.provider,pairs:m.pairs,requested:m.builds[0].requested,dev:m.builds[0].accepted,candidate:m.builds[1].accepted}));
       c.caveat=v.error||v.stop;
       for(const r of v.rows){
         if(!r.build)continue;
@@ -53,7 +58,8 @@ function api(base,route,url,req,res,readOnly){
   const [,name,,id]=match;
   if(id)return inspect(base,name,id,params.snapshot,readOnly);
   const v=snapshot(base,name,params.refresh==='1',readOnly);
-  const etag='"'+sha(JSON.stringify([v.campaign,v.snapshot,v.lock,v.role,v.review,v.error,v.restricted,v.readOnly,v.closed,v.checkpoint]))+'"';
+  if(v.summary)v.summary.text=report(v.summary);
+  const etag='"'+sha(JSON.stringify([v.campaign,v.snapshot,v.lock,v.role,v.review,v.error,v.restricted,v.readOnly,v.closed,v.checkpoint,v.summary?.field]))+'"';
   res.setHeader('ETag',etag);
   if(req.headers['if-none-match']===etag&&!v.error){res.writeHead(304);res.end();return}
   return v;
@@ -61,7 +67,7 @@ function api(base,route,url,req,res,readOnly){
 function create({base=root,campaign='primary',examples=false,readOnly=false}={}){
   check(!examples||!readOnly,'Choose either recordings or examples');
   const token=randomBytes(32).toString('hex');
-  const demo=examples?require('./tests/fixture.cjs').fixture().base:null;
+  const demo=examples?require('./demo.cjs').demo(Date.now()).base:null;
   const server=http.createServer((req,res)=>{
     res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
     res.setHeader('Referrer-Policy','no-referrer');

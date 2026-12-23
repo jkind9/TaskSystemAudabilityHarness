@@ -13,7 +13,7 @@ function input(label,value,type='text'){
   const n=el('input');n.type=type;n.value=value;n.setAttribute('aria-label',label);return n;
 }
 function playground(){
-  main.replaceChildren(title('Exploratory trials'),div('tools',button('Search recorded runs',()=>navigate('History'),'primary'),
+  main.replaceChildren(title('Exploratory trials'),div('tools',button('Search recorded runs',()=>navigate('Past runs'),'primary'),
     button('Prepare new trial',draftView)),note('Start with saved evidence. Previewing a draft makes no model calls. Simulations run separately from official benchmarks.'),
     title('Reopen simulated results'),note('Choose report.json from an exploratory run.'));
   const file=input('Simulation report','','file');

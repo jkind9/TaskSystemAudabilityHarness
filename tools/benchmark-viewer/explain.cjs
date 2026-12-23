@@ -27,7 +27,7 @@ function explain(meta,r={},legacy,waiting){
   const complete=r.meterComplete??r.complete??r.usage?.complete;
   const reader=r.reader??r.data?.reader;
   const controls=Object.fromEntries(Object.entries(r.controls||{}).filter(([k,v])=>/^\w+$/.test(k)&&['passed','failed','unexercised'].includes(v)));
-  return {...meta,status,finished,controls,tokens,complete,legacy,
+  return {...meta,...pick(r,'conclusion noticed falseAlarm breach'),status,finished,controls,tokens,complete,legacy,
     tokenPath:r.usage?.total!=null?'usage/total':r.tokens?.total!=null?'tokens/total':'tokens',
     caughtPath:r.defectsCaught!=null?'defectsCaught':'caught',
     ...pick(r,'valid compliant accepted requested completed reproduced cited checks possible falseFailures core strict regressions recoveries tested reran closed clean committed standaloneTest checkRecord intact roleCoverage independent reviewReady reviewUnclaimed stuck controllerInterrupted regraded finishedAt charged usd worker'),
@@ -144,7 +144,8 @@ function samples(rows,pairs,card){
     const controls=Object.values(r.controls);
     const values={...pick(r,'order checks possible requested accepted tokens reviewReady reviewUnclaimed citations complete duration'),
       ...pick(raw.meter?.tokens,'input cacheRead cacheCreation output'),
-      perAccepted:comparable?r.perJob:null,rating:r.readerClarity??raw.grade?.readerClarity,
+      perAccepted:comparable?r.perJob:null,// The structured rating comes first. The loose reader field once read "5/5 tests" as a rating.
+      rating:r.auditClarity??r.readerClarity??raw.grade?.readerClarity,
       reader:r.readerVerified??raw.grade?.readerVerified,flags:text?.hits,
       traced:raw.grade?.evidence?.allThree,submitted:raw.grade?.evidence?.of,
       caught:r.caught,defects:r.defects,

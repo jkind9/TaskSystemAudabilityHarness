@@ -1,71 +1,49 @@
 'use strict';
-const labels={ordinary75:'Three repairs',replication:'Two sites',interactive:'Steering',maintenance:'Maintenance',median:'Median'};
-const work=r=>labels[r.work]||r.work;
+const work=r=>names[r.work]||r.work;
 const arm=r=>r.arm==='candidate'?'Candidate':r.arm==='stock'?'Stock':'Deployed';
 const row=id=>id&&view.rows.find(r=>r.id===id);
-function examples(v){
-  const cards=div('examples');
-  function show(item,tabs,measures){
-    if(!item)return;
-    const {dev:a,candidate:b}=item;
-    const r=v.rows.find(r=>r.order===a.order);
-    const pair=v.pairs.find(p=>p.a===r.id);
-    const metrics=Object.fromEntries(measures.map(([label,k])=>[label,fmt(a[k])+' → '+fmt(b[k])]));
-    const links=tabs.map(tab=>button(tab+' ↗',()=>openPair(pair,v.campaign,v.snapshot,tab),'link'));
-    cards.append(div('panel',div('eyebrow',r.provider+' · #'+a.order+' / #'+b.order),
-      title(work(r).replaceAll('_',' ')),facts(metrics),div('tools',links)));
-  }
-  const data=v.samples||[];
-  show(data.find(s=>s.dev.words&&s.candidate.words&&s.dev.citations!=null),['Language & audit'],
-    [['Reader words','words'],['Words per sentence','sentence'],['Citations resolve','citations'],['Defects caught','caught']]);
-  const code=data.find(s=>s.delta!=null&&s.dev.lines&&s.candidate.lines);
-  show(code,['Code & tests','Usage'],[['Lines','lines'],['Duplicated','duplicates'],['Checks passed','checks'],['Total tokens','tokens']]);
-  show(data.find(s=>v.rows[s.dev.order-1].work==='research'&&s.dev.accepted>s.candidate.accepted),['Decision'],
-    [['Jobs requested','requested'],['Accepted jobs','accepted'],['Controls passed','passed'],['Meter complete','complete']]);
-  show(data.find(s=>s.dev.reviewReady!==s.candidate.reviewReady&&s.dev.passed===s.dev.controls&&s.candidate.passed===s.candidate.controls),['Timeline'],
-    [['Controls passed','passed'],['Review ready','reviewReady'],['Left unclaimed','reviewUnclaimed'],['Accepted jobs','accepted']]);
-  if(cards.childElementCount)main.append(title('Recorded examples · deployed → candidate'),cards,
-    note('Open a pair to see the evidence. Shorter text and fewer lines alone cannot establish quality. Usage examples require a comparison allowed by the scorer.'));
-}
 function monitor(){
   const v=view,p=v.progress,active=v.rows.filter(r=>r.status==='running');
-  const names=active.map(r=>'#'+r.order+' · '+r.provider+' / '+work(r)+' / '+arm(r)+' · started '+date(r.start));
+  const names=active.map(r=>work(r)+' on '+(clientName[r.provider]||r.provider)+', '+arm(r).toLowerCase()+' build, since '+date(r.start));
   const strip=div('strip',v.rows.map(r=>{
     const item=el('span','slot '+(r.status==='graded'?'done':r.status==='running'?'now':r.finished||r.status==='interrupted'?'other':''));
     item.title='#'+r.order+' '+r.status;
     return item;
   }));
   strip.setAttribute('aria-hidden','true');
-  const clock=div('panel',div('eyebrow','Schedule · UTC'),title('Time at scheduled limits'),
-    facts({'Remaining allowance':duration(v.remaining),'New groups target':date(v.clock.targetAt),'Hard stop':date(v.clock.deadline),
-      'Latest recorded event':date(v.last),'Change observed':date(lastChange),'Campaign lock':v.lock}),
-    note('Includes full running allowance and scheduled overhead. Deadlines include downtime.'));
-  main.append(div('overview',div('panel',div('eyebrow','Published progress'),div('big',fmt(p.finished),el('span','',' / '+p.scheduled+' finished')),strip,
-    div('counts',...['graded','running','unattempted','blocked','interrupted','missing'].map(k=>div('',el('strong','',p[k]),k))),
-    note('One segment per scheduled case. Graded cases count as finished. Interruptions can overlap either count.'),
-    div('live',v.waiting?'Awaiting first checkpoint':active.length?'Running at checkpoint · '+names.join(' · '):'No running case at checkpoint',
-      note(active.some(r=>r.start&&Date.now()>Date.parse(r.start)+r.seconds*1000)?'Past scheduled allowance. Check the runner.':'No newer checkpoint. Progress changes only on publication.'))),clock));
+  const clock=div('panel',div('eyebrow','Schedule'),title(v.closed?'Run closed':'Time left'),
+    facts({'Longest it can still take':duration(v.remaining),'Stop starting new work':date(v.clock.targetAt),'Hard stop':date(v.clock.deadline),
+      'Latest recorded event':date(v.last),'Benchmark lock file':v.lock}),
+    note('Assumes every remaining case uses its full time limit.'));
+  main.append(div('overview',div('panel',div('eyebrow','Progress'),div('big',fmt(p.finished),el('span','',' / '+p.scheduled+' finished')),strip,
+    div('counts',...[['graded','graded'],['running','running'],['unattempted','not started'],['blocked','blocked'],['interrupted','cut off'],['missing','missing']].filter(([k],i)=>i<3||p[k]).map(([k,name])=>div('',el('strong','',p[k]),name))),
+    note('One segment per scheduled case. Finished does not mean accepted.'),
+    div('live',v.waiting?'Awaiting first checkpoint':active.length?'Running now · '+names.join(' · '):'Nothing is running',
+      note(active.some(r=>r.start&&Date.now()>Date.parse(r.start)+r.seconds*1000)?'Past scheduled allowance. Check the runner.':'Progress updates when a case starts or finishes.'))),clock));
   main.querySelector('.live p').id='allowance';
   if(v.restricted){
     main.append(restriction(),title('Case log'),table(['Case','Publication','Start · UTC','Allowance'],v.rows.filter(r=>r.status!=='unattempted').reverse().map(r=>['#'+r.order,badge(r.status),date(r.start),duration(r.seconds)])));
     return;
   }
-  if(v.readOnly)examples(v);
-  main.append(div('heading',title('Needs attention · '+v.attention.length),v.readOnly?null:button('Recovery guide',async()=>{
+  main.append(div('heading',title('Needs attention'),v.readOnly?null:button('Recovery guide',async()=>{
     const {text}=await api('recovery');
     dialog.replaceChildren(button('Close',()=>dialog.close()),title('docs/benchmark-recovery.md'),el('pre','',text));dialog.showModal();
   })));
   if(v.stop)main.append(note('Recorded stop · '+v.stop));
   if(v.closed)main.append(note('Campaign closed. Unattempted cases remain unmeasured.'));
   else if(v.role==='primary'&&!v.progress.running&&p.unattempted&&v.lock==='absent')main.append(note('No lock observed with unfinished cases. Check recovery instructions before interpreting the pause.'));
-  if(v.attention.length)main.append(table(['Case','Observed fact','Consequence','Evidence'],v.attention.map(a=>{
-    const r=row(a.id);
-    return ['#'+a.order+'  '+work(r),div('',badge(['Operational','Evidence','Delivery'][a.priority]),' ',a.fact),a.effect,
-      button(r.provider+' · '+arm(r)+' ↗',()=>openPair(v.pairs.find(p=>[p.a,p.b].includes(a.id))),'link')];
-  })));
-  else main.append(note('No attention items in this publication.'));
-  main.append(title('Recorded limits and costs · USD'),facts({'Observed':v.observedUSD,'Charged':v.spend,'Cap':v.usd,'Codex charged':v.lunaSpend,'Codex cap':v.lunaUSD,
-    'Recommendation':v.recommendation}),note('Charges may include reservations. Subscription quota is unknown.'));
+  const groups=Map.groupBy(v.attention,a=>a.fact.startsWith('Failed ·')?'Steps failed':/ accepted$/.test(a.fact)?'Jobs not accepted':a.fact);
+  for(const [name,items] of groups){
+    const box=fold(name+' · '+items.length+' case'+(items.length===1?'':'s'),note(items[0].effect),div('chips',items.map(a=>{
+      const r=row(a.id);
+      return button('#'+a.order+' '+work(r)+' · '+r.provider+' · '+arm(r)+(a.fact===name?'':' · '+a.fact.replace('Failed · ','')),()=>openPair(v.pairs.find(p=>[p.a,p.b].includes(a.id))),'chip');
+    })));
+    box.open=items[0].priority===0;
+    main.append(box);
+  }
+  if(!groups.size)main.append(note('Nothing needs attention.'));
+  if(v.usd!=null)main.append(title('Recorded limits and costs · USD'),facts(Object.fromEntries(Object.entries({'Observed':v.observedUSD,'Charged':v.spend,'Cap':v.usd,'Codex charged':v.lunaSpend,'Codex cap':v.lunaUSD,
+    'Recommendation':v.recommendation}).filter(([,x])=>x!=null))),note('Charges may include reservations. Subscription quota is unknown.'));
   const samples=['reader','worker','docs','task','prompts','events','structure','edits'];
   const coverage=[];
   for(const key of new Set(v.rows.map(r=>r.provider+' / '+arm(r)+' / '+r.mode))){
@@ -81,64 +59,59 @@ function monitor(){
   if(v.overhead?.length)main.append(fold('QUICK · recorded queue minus ordinary',table(['Case','Comparable','Δ tokens','Δ seconds'],
     v.overhead.map(o=>[o.id,fmt(o.comparable),signed(o.difference?.tokens),signed(o.difference?.elapsed)]))));
 }
-function dots(a,b,max){
-  if(a==null||b==null)return 'Withheld';
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 128 16');svg.setAttribute('width','128');svg.setAttribute('aria-hidden','true');
-  for(const [n,value] of [a,b].entries()){
-    const circle=document.createElementNS(svg.namespaceURI,'circle');
-    circle.setAttribute('cx',5+118*value/Math.max(1,max));circle.setAttribute('cy',n?11:5);
-    circle.setAttribute('r',4);circle.setAttribute('fill',n?'#007568':'#495995');
-    svg.append(circle);
-  }
-  return div('plot',svg,div('',fmt(a)+' → '+fmt(b)));
-}
+let caseFilter='';
+const met={'newly failed':'Met → not met','recovered':'Not met → met','still failing':'Neither met','still passing':'Both met',unknown:'Not recorded'};
+const verdictName={hold:'Hold',eligible:'No loss found',inconclusive:'Inconclusive'};
 function matrix(){
   main.replaceChildren();
-  const all=view.pairs;
-  const options=[['changed','Changes only'],['failure','Failures'],['missing','Missing evidence'],['unexercised','Unexercised'],['regraded','Regraded']];
-  const states=['newly failed','recovered','still failing','still passing','unknown'];
-  const selectFilter=(k,label,count)=>{
-    const b=button(label+' · '+count,()=>{filters[k]=!filters[k];matrix();Array.from(main.querySelectorAll('button')).find(x=>x.textContent===b.textContent)?.focus()},filters[k]?'primary':'');
-    b.setAttribute('aria-pressed',!!filters[k]);return b;
-  };
-  const pairs=all.filter(p=>options.every(([k])=>!filters[k]||p[k])&&(!states.some(k=>filters[k])||filters[p.state]));
-  main.append(div('heading',title(pairs.length+' of '+all.length+' pairs'),button('Clear filters',()=>{filters={};matrix()})),
-    div('tools',...options.map(([k,label])=>selectFilter(k,label,all.filter(p=>p[k]).length))),
-    div('tools',...states.map(k=>selectFilter(k,k,all.filter(p=>p.state===k).length))),
-    note('Transitions use recorded compliance. Dots show reference → candidate on shared scales from zero. Each repeat is one observation.'));
-  for(const provider of new Set(view.rows.map(r=>r.provider))){
-    for(const mode of ['ordinary','queue']){
-      const group=pairs.filter(p=>{const r=row(p.b)||row(p.a);return r.provider===provider&&r.mode===mode});
-      if(!group.length)continue;
-      const max=k=>Math.max(0,...view.rows.map(r=>r[k]||0));
-      const mark=view.modes?.find(m=>m.provider===provider&&m.mode===mode);
-      main.append(div('section',title(provider+'  /  '+mode),badge(mark?.decision||'Mode ungraded')),
-        table(['Work · step / repeat','Reference · jobs','Candidate · jobs','Checks','Decision','Tokens · Δ','Seconds · Δ'],group.map(p=>{
-          const a=row(p.a),b=row(p.b),r=b||a;
-          const open=()=>openPair(p);
-          const cell=x=>x?button(arm(x)+'  '+ratio(x.accepted,x.requested),open,'link'):'Missing';
-          const plot=(k,key)=>p.difference?.[key]==null?div('muted',key==='tokens'?p.reason?.replaceAll('_',' '):'—'):
-            div('',dots(a[k],b[k],max(k)),signed(p.difference[key]));
-          return [button(work(r)+' · '+r.checkpoint+' / '+r.repeat,open,'link'),cell(a),cell(b),
-            [a,b].map(x=>ratio(x?.checks,x?.possible)).join(' → '),
-            div('',badge(p.decision||'Unscored'),div('muted',p.issues.join(', ')||p.state)),
-            plot('tokens','tokens'),plot('duration','elapsed')];
-        })));
-    }
+  const sides=p=>[row(p.a),row(p.b)],all=view.pairs.filter(p=>sides(p).some(r=>r?.finished)),waiting=view.pairs.length-all.length;
+  const jobs=(p,sign)=>{const [a,b]=sides(p);return a&&b&&Math.sign(b.accepted-a.accepted)===sign};
+  const tests={worse:['Candidate accepted fewer',p=>jobs(p,-1)],better:['Candidate accepted more',p=>jobs(p,1)],hold:['Held by the scorer',p=>p.decision==='hold'],
+    changed:['Any difference',p=>p.changed],missing:['Missing evidence',p=>p.missing],unexercised:['Steps not reached',p=>p.unexercised],regraded:['Regraded',p=>p.regraded]};
+  const pairs=all.filter(p=>!caseFilter||tests[caseFilter][1](p));
+  main.append(div('heading',title(pairs.length+' of '+all.length+' pairs'+(waiting?' · '+waiting+' not started or running':'')),select('Show pairs',[['','Show all pairs'],
+    ...Object.entries(tests).map(([k,[label,fn]])=>[k,label+' · '+all.filter(fn).length])],caseFilter,v=>{caseFilter=v;matrix();main.querySelector('select').focus()})),
+    note(all.some(p=>sides(p).some(r=>r?.variant))?'One row is the same task given to each build. Select a task for the evidence.':'Deployed → candidate. Tokens compare only when both builds delivered the same work. Requirements cover everything the task asked for, so they can be missed even when jobs are accepted.'));
+  if(all.some(p=>sides(p).some(r=>r?.variant))){
+    main.append(table(['Task','Version','Client','Deployed','Candidate','Tokens','Seconds'],pairs.map(p=>{
+      const [a,b]=sides(p),r=b||a,each=fn=>[a,b].map(x=>x?.finished?fn(x):'—').join(' → ');
+      const cell=x=>x?.finished?el('span','chip '+(x.accepted?'better':'worse'),(x.accepted?'✓ ':'✕ ')+said(x)):el('span','muted','Not finished');
+      return [button(work(r)+' · repeat '+r.repeat,()=>openPair(p),'link'),variants[r.variant],clientName[r.provider]||r.provider,cell(a),cell(b),each(x=>tokens(x.tokens)),each(x=>fmt(Math.round(x.duration)))];
+    })));
+    return;
+  }
+  for(const provider of new Set(view.rows.map(r=>r.provider)))for(const mode of ['ordinary','queue']){
+    const group=pairs.filter(p=>{const r=row(p.b)||row(p.a);return r.provider===provider&&r.mode===mode});
+    if(!group.length)continue;
+    const both=(p,fn)=>sides(p).map(x=>x?fn(x):'—').join(' → ');
+    main.append(title(clientName[provider]+' · '+(mode==='queue'?'Queue work':'Coding work')),
+      table(['Task · step / repeat','Accepted jobs',mode==='queue'?'Steps passed':'Checks passed','Scorer','Requirements','Tokens','Seconds'],group.map(p=>{
+        const [a,b]=sides(p),r=b||a,saved=p.difference?.tokens;
+        const result=jobs(p,1)?'better':jobs(p,-1)?'worse':'same';
+        return [button(work(r)+' · '+r.checkpoint+' / '+r.repeat,()=>openPair(p),'link'),
+          el('span',a&&b?'chip '+result:'',(a&&b?mark[result]+' ':'')+both(p,x=>fmt(x.accepted))+' of '+fmt(r.requested)),
+          mode==='queue'?both(p,x=>ratio(Object.values(x.controls).filter(v=>v==='passed').length,Object.keys(x.controls).length)):both(p,x=>ratio(x.checks,x.possible)),
+          div('',badge(p.decision?verdictName[p.decision]||p.decision:'Not scored'),p.issues.length?div('muted',p.issues.join(', ')):null),met[p.state],
+          saved==null?el('span','muted','Not comparable'):tokens(a.tokens)+' → '+tokens(b.tokens),both(p,x=>fmt(x.duration==null?null:Math.round(x.duration)))];
+      })));
   }
 }
 let searchFilters={};
 function searchView(){
   const f=searchFilters;
   const box=div('tools'),results=div('');
-  main.append(title('Search recorded runs'),note('Local evidence only · No model calls. Results across campaigns are historical context. Pin one row to compare any two observations.'),
+  const runs=cat.campaigns.filter(c=>c.results?.length).sort((a,b)=>(b.started||0)-(a.started||0));
+  main.append(...[title('Correct or accepted jobs in each run'),note('Newest first, deployed → candidate. Runs used different tasks and builds, so compare within a row only.'),
+    table(['Run','Started','Codex','Claude'],runs.map(c=>[button(c.name,()=>{which=c.name;page='Result';return load()},'link'),c.started?date(c.started):'—',
+      ...['codex','claude'].map(p=>{const r=c.results.find(x=>x.provider===p);return r?r.dev+' → '+r.candidate+' of '+r.requested+' · '+r.pairs+' pair'+(r.pairs===1?'':'s'):'—'})])),
+    view.readOnly?null:button('Prepare a trial in the playground',()=>navigate('Playground'),'link'),
+    title('Search every case'),note('Local evidence only · No model calls. Results across campaigns are historical context. Pin one row to compare any two observations.'),
     fold(cat.trees.length+' setups · '+cat.campaigns.length+' campaigns · '+cat.gaps.length+' coverage gaps',
       table(['Harness tree','Recorded aliases','Finished / scheduled'],cat.trees.map(t=>[code(t.tree),t.aliases.map(short).join(', '),ratio(t.observations,t.scheduled)])),
-      note(cat.gaps.join(' · ')||'Catalogue covers indexed campaigns only. Untested tags and other studies are excluded.')),box,results);
+      note(cat.gaps.join(' · ')||'Catalogue covers indexed campaigns only. Untested tags and other studies are excluded.')),box,results].filter(Boolean));
   const add=(k,label,choices)=>box.append(el('label','',label,select(label,[['','All'],...choices],f[k],v=>f[k]=v)));
   add('tree','Tree',cat.trees.map(t=>[t.tree,short(t.aliases[0])]));
-  add('work','Work',Object.entries({...labels,...Object.fromEntries(view.rows.filter(r=>!labels[r.work]).map(r=>[r.work,r.work]))}));
+  add('work','Work',Object.entries({...names,...Object.fromEntries(view.rows.filter(r=>!names[r.work]).map(r=>[r.work,r.work]))}));
   add('provider','Client',['codex','claude']);add('mode','Mode',['queue','ordinary']);
   add('checkpoint','Checkpoint',['1','2','3','4']);add('repeat','Repeat',['1','2','3']);
   add('preset','Preset',[['reader-short','Reader passed · jobs short'],['citations','Checks passed · citations unresolved'],['partial','Incomplete meter'],['wording','Wording changed · same accepted count'],['restart','Restart · unresolved controls'],['unmatched','Missing counterpart']]);
@@ -166,10 +139,10 @@ function searchView(){
         const r=m.row,item={...m,hash:q.snapshots[r.campaign]};
         return [button((pin?.row.id===r.id&&pin.row.campaign===r.campaign?'Pinned ':'Pin ')+arm(r)+' '+short(r.build.commit),()=>{pin=item;return run(offset)},'link'),
           div('',r.campaign,div('muted',short(r.runner)+' · '+m.review)),div('',work(r)+' '+r.checkpoint+' / '+r.repeat,div('muted',r.provider+' · '+r.mode+' · '+r.status)),
-          ratio(r.accepted,r.requested),badge(r.controls.reader||'Unavailable'),m.context,
+          ratio(r.accepted,r.requested),r.controls.reader?badge(r.controls.reader):'—',m.context,
           button(pin?'Compare':'Open pair',()=>pin?openEvidence([pin,item],null):openPair(m.pair,r.campaign,item.hash),'link')];
       })),el('details','',el('summary','','Exclusions · '+q.excluded.length),table(['Campaign','Case','Reason'],q.excluded.map(x=>[x.campaign,x.id,x.reason]))));
   }
-  box.append(button('Search',()=>run(),'primary'),button('Clear',()=>{searchFilters={};pin=null;navigate('History')}));
+  box.append(button('Search',()=>run(),'primary'),button('Clear',()=>{searchFilters={};pin=null;navigate('Past runs')}));
   run().catch(report);
 }

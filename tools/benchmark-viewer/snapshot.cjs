@@ -2,9 +2,10 @@
 const fs=require('node:fs');
 const {isDeepStrictEqual:equal}=require('node:util');
 const {root,catalog,file,bytes,json,check,sha,pick,lock,guarded}=require('./catalog.cjs');
+const {summarise}=require('./summary.cjs');
 const {explain,attention,compare,detail,difference,samples}=require('./explain.cjs');
 const cache=new Map();
-const fields='id pair order arm provider work workload mode checkpoint repeat model effort seconds reserve previous';
+const fields='id pair order arm provider work workload mode checkpoint repeat model effort seconds reserve previous variant';
 function assemble(base,c,plan,card,hash,time){
   check(Array.isArray(plan.rows)&&(!plan.name||plan.name===c.name),'Invalid plan');
   const waiting=!card;
@@ -58,13 +59,13 @@ function assemble(base,c,plan,card,hash,time){
     rounds.reduce((sum,round)=>sum+Math.max(...round.map(id=>pending.get(id)||0)),0);
   const last=rows.filter(r=>r.finishedAt||r.start).flatMap(r=>[r.finishedAt,r.start]).filter(Boolean).sort().at(-1);
   return {schema:1,campaign:c.name,snapshot:hash,checkpoint:time,last,progress,remaining,waiting,
-    kind:plan.kind,execution:plan.execution,clock:pick(plan.clock,'startedAt targetAt deadline'),pin:plan.pin,
+    kind:plan.kind,stage:plan.stage,execution:plan.execution,clock:pick(plan.clock,'startedAt targetAt deadline'),pin:plan.pin,
     ...pick(card,'decision recommendation usd lunaUSD observedUSD lunaSpend spend outOfTime'),
     stop:card?.stopReason?.split('\n')[0].replace(/(?:[A-Z]:[\\/]|\/home\/).*/i,'[private]'),
     amendments:card?.continuation?[pick(card.continuation,'at runner grader after'),...(card.continuation.revisions||[]).map(x=>pick(x,'at runner after reason'))]:[],
     modes:card?.modes?.map(m=>pick(m,'reference provider mode decision')),
     overhead:plan.kind==='quick'?card?.overhead?.map(o=>({...pick(o,'id arm pair comparable'),difference:difference(o.difference)})):undefined,
-    rows,pairs,attention:attention(rows),samples:card&&plan.kind==='full'?samples(rows,pairs,card):[]};
+    rows,pairs,attention:attention(rows),samples:card&&['full','comparison'].includes(plan.kind)?samples(rows,pairs,card):[]};
 }
 function read(base,c,force=false){
   const key=base+'|'+c.name,prev=cache.get(key);
@@ -90,6 +91,15 @@ function source(base,which='primary'){
   check(c,'Unknown campaign');
   return c;
 }
+// Share of real queue results that meet each measure, kept by hand or by a script. Optional.
+function fieldMeasures(base){
+  const name='docs/field-measures.json';
+  if(!fs.existsSync(file(base,name)))return;
+  const {measures}=json(bytes(base,name,1e5));
+  const percent=n=>Number.isFinite(n)&&n>=0&&n<=100;
+  check(Array.isArray(measures)&&measures.every(m=>typeof m.name==='string'&&percent(m.target)&&m.readings?.length&&m.readings.every(r=>/^[\d-]{10}$/.test(r.date)&&percent(r.value))),'Invalid field measures');
+  return measures.map(m=>({...pick(m,'name target'),readings:m.readings.map(r=>pick(r,'date value'))}));
+}
 function snapshot(base=root,which='primary',force=false,readOnly=false){
   const c=source(base,which);
   let entry,error;
@@ -98,20 +108,22 @@ function snapshot(base=root,which='primary',force=false,readOnly=false){
     if(!entry)throw e;
     error=e.public?e.message:'Checkpoint unreadable';
   }
-  const v=entry.view,observed=lock(base,c.dir);
+  const v={...entry.view},observed=lock(base,c.dir);
+  try{v.field=fieldMeasures(base)}catch{error=error||'docs/field-measures.json cannot be read'}
   const restricted=!readOnly&&(guarded(base)||v.execution==='live'&&Boolean(v.progress.running));
   const header={...pick(v,'schema campaign snapshot checkpoint last remaining waiting kind execution'),clock:v.clock,progress:v.progress,
     closed:c.closed,remaining:c.closed?0:v.remaining,
-    readOnly,samples:readOnly&&c.role==='primary'?v.samples:[],
+    readOnly,samples:c.role==='primary'?v.samples:[],
     lock:observed,restricted,error,review:c.review,role:c.role,read:new Date(error?entry.checked:Date.now()).toISOString()};
-  const progress=r=>pick(r,'order status start seconds provider work arm mode repeat finished round');
-  if(restricted)return {...header,rows:v.rows.map(progress),pairs:[],attention:[]};
+  const progress=r=>pick(r,'order status start seconds provider work variant arm mode repeat finished round');
+  if(restricted)return {...header,samples:[],rows:v.rows.map(progress),pairs:[],attention:[]};
   if(readOnly){
     const done=v.rows.filter(r=>r.finished);
+    const pairs=compare(done,entry.card,c.legacy);
     return {...v,...header,rows:v.rows.map(r=>r.finished?r:progress(r)),
-      pairs:compare(done,entry.card,c.legacy),attention:attention(done)};
+      pairs,attention:attention(done),summary:summarise({...v,...header,rows:done,pairs})};
   }
-  return {...v,...header};
+  return {...v,...header,summary:summarise({...v,...header})};
 }
 function inspect(base,name,id,hash,readOnly=false){
   const c=source(base,name),v=snapshot(base,c.name,false,readOnly);
