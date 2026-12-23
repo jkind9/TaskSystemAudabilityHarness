@@ -16,7 +16,7 @@ Every step has a measured result against a bar set beforehand, and a morning rep
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 2 waiting, 14 done. So far: 14 items, 206 min, 4,858,715 priced tokens.
+Queue: 1 ready, 0 taken, 2 waiting, 15 done. So far: 15 items, 232 min, 5,164,968 priced tokens.
 
 ## Now
 
@@ -24,6 +24,7 @@ Queue: 1 ready, 0 taken, 2 waiting, 14 done. So far: 14 items, 206 min, 4,858,71
 
 ## Done, newest first
 
+- **cand-close Candidate: close coding items without wasted calls**: adopted (2026-12-23 03:14, task 143, 26 min, 306,254 priced tokens). Build fa2be3b fixes both faults the coding screen exposed. It used 0.50 million tokens per item against 1.19 for the first lean build, and passed 78% of checks against 67% for fixed dev. It goes to the final run. Results: docs/harness-investigation/overnight-2026-12-23/cand-close.md.
 - **screen-coding Screen: code quality on public coding tasks**: not-adopted (2026-12-23 02:48, task 142, 49 min, 327,673 priced tokens). Lean's code passed as many checks as fixed dev but used 1.9 times the tokens, so it missed. finish reads pip's files in .venv as new code, and the shorter guide sent workers to the harness source. Results: docs/harness-investigation/overnight-2026-12-23/screen-coding.md.
 - **screen-full Screen: do the new checks earn their tokens?**: not-adopted (2026-12-23 01:59, task 141, 61 min, 227,047 priced tokens). Full build missed the bar: false successes 8 of 18 against 5 for lean. Lean b05f3ad goes to the final run. Full's closing report scored 97% with readers against 7%. Results: docs/harness-investigation/overnight-2026-12-23/screen-full.md.
 - **cand-structure Candidate 7: simpler structure**: not-adopted (2026-12-23 00:58, task 140, 3 min, 430,643 priced tokens). Shared helpers are now defined once, but the task system is still 266 lines larger than fixed dev, so the no-growth bar is missed. The tidy-up is kept because behaviour is identical. Results: docs/harness-investigation/overnight-2026-12-23/cand-structure.md.
