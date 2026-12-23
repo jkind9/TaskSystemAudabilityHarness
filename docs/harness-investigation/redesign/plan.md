@@ -1,0 +1,63 @@
+# A smaller harness · 1 of 2
+
+Fix broken evidence links first. Keep the board for work someone must check or resume. Use the queue when one result changes the next step. For a question, disposable trial or one-file fix with no handover, skip both. [With and without the harness](../next-version/r2-reader.md), readers scored 44% after allowing for guesses. Plain Luna faced only the two easier queues. Git alone leaves the next person to reconstruct why the plan changed.
+
+| Decision | Parts and reason |
+|---|---|
+| Keep | Preserve claims, order, owner directions, holds, budgets, history and checks for handover. Keep hooks for file scope and size, questions, board updates, result capture and one reminder. Protect running scripts. |
+| Change | Give both clients one guide and shared checks. Preserve personal settings on upgrade and removal. Keep blocking new six-line production copies and growth past 800 lines. Report test copies. |
+| Move out | Offer diagrams, usage totals, project checks, worktree tools, dead-code and prose scans, release tools and benchmarks separately. Routine tasks need none of them. |
+| Drop | Remove bundled skills, agents, commands, spare hooks, rules and styles. Fold queue guidance into help. Retire night-shift, its guides, [eight old commands](../next-version/next-retire.md) and the old review, close and cleanup paths. |
+
+## What the next person needs
+
+Use `begin` (or `begin --from <id>` to claim and join), `files add`, `finish` and `adopt`. Let `begin` set up the board and `queue status` replace separate lookups. Show the next action first, why, and what could change it. [Four rewrites](2-plain-language.md) moved that decision forward 20–30 words. Nobody timed readers. Let the worker edit that opening.
+
+Link to the approved request summary, dated plan and changes in `task_list/open/` or `done/`. The worker gives the finding, comparison and limit. The tool shows the path, saved figures, content check and exact commit. Link `results.jsonl` to command, inputs, output and exit code. Distinguish tool checks, worker claims and missing proof. [Five of 85 citations](5-checkable-records.md) pointed to the wrong version. A matching file can still be wrong.
+
+[Restart](4-long-work.md) between independent, checked tasks. Stay through unresolved decisions. After a crash keep the claim. Run `queue status --full` and read the rebuilt `SESSION.md`. Check owner, holds, item, latest direction and reason, completed files and fingerprints, draft and next unchecked step. Stop on disagreement. Once the owner confirms the previous session ended, adopt the same item, reread the page and retest affected work. The reply alone missed a colour change.
+
+## When the plan changes
+
+[The queue](6-changing-queue.md) must check dependencies both when offering work and when someone asks directly. Plain `A` waits for completion. `A:result` requires an intact committed result and excludes failure and uncertainty. `A:adopted` also requires acceptance. Mark known conflicts inconclusive. This held all six flagged cases but missed a hidden conflict.
+
+Use `queue note decisions "…" --append` to record the item, choice and reason. Continue independent work. Skip obsolete work or put one affordable check first. Replace blocked work with an item waiting on the check's result. If still unclear or over budget, leave that branch for the owner.
+
+Default to one check. On [one table](7-ready-made-flows.md), Haiku alone found all three errors every time. Voting discarded 13 of 27 correct findings across mixed panels. For a requested panel, preview a trusted JSON list of `id`, `title`, `model` and optional `after`. After `plan:result`, launch three separate reviews through the chosen clients and verify the models. Wait for all three to finish, even failures. Combine findings, flag gaps and keep dissent. After `merge:result`, add each agreed action once with its source. Hold disputes.
+
+<div style="break-after: page"></div>
+
+# How to change it · 2 of 2
+
+## Where the code goes
+
+Under `task-system/`, give each file one job. `task.js` reads commands. `board.js` saves records. `claim.js` assigns work. `queue.js` orders it. `queue-hold.js` checks permission to proceed. `add-flow.js` expands a list. `verified-check.js` runs checks. `evidence.js` locates proof. `closing-report.js` writes the finding. `session-page.js` writes the handover. Keep individual checks in `checks/` and client connections in `scripts/hooks/`. Replace the complexity percentage with a depth warning in project code. Limit every harness function to three nested decisions or loops. [A length warning](3-code-structure.md) missed 21 of 24 deep functions. Try early returns first.
+
+## What must keep working
+
+Start with 53 `task-system/tests/test_*.js` files and three in `scripts/hooks/tests/` at `1c82b25`. Keep all cases except those below, especially `lean_*`, `finish_inputs`, `verified_check`, `evidence`, `closing_report`, `queue_*`, `live_queue_regressions`, `overnight_*`, session, lock and installation tests.
+
+Retire old command and worktree cases, bundled catalogue checks in `install_profile` and the old prose gate. Move fleet, hyperparameter and diagram tests with their tools. First carry scope, staged changes, failed commits, bad flags, missing Git and owner settings from `board_scope`, `dry_run`, `close_checkpoint`, `no_git`, `transition_guards` and `review_regressions` to the surviving commands.
+
+## Order of work
+
+The [four patches](patches/) for the scan, citation, hold and flow loader passed `git apply --cached --check` together against a temporary index of `1c82b25`. Separate files, no combined test run. Adapt paths after moves. The loader preserves waits. Use plain waits only where failure is safe.
+
+Work on a copy. Commit each change separately. Revert that commit on any miss. Repeat fixed checks three times. [For comparisons](1-change-or-luck.md), set a worthwhile gain and spending limit first. Randomise order on matched tasks. Five independent pairs cannot settle a win even if unanimous. Treat cost and model scores as clues. Scripts establish what ran and which file survived. They cannot certify the answer. Faster reading, cheaper restarts and easier upkeep remain unproved.
+
+| Step | Test and keep rule |
+|---|---|
+| 1. Repair citations | Replay 85 records. Require 79 exact links and six still uncited. |
+| 2. Shorten reports | In a minute, readers must find the next action sooner with no lost faults or extra alarms. |
+| 3. Simplify the scan | Require the same two oversized files out of eight and depth two. |
+| 4. Move or drop one part per commit | Test upgrade and removal on both clients. Preserve personal settings and pass remaining tests after each cut. |
+| 5. Refresh handover | Interrupt item C. Require confirmed takeover, amber at width 7 and A and B untouched. |
+| 6. Hold dependent work | Replay ten queues. Block every failed or unclear result wait, allow cleanup and independent work. |
+| 7. Load flows | Interrupt loading, resume by ID and fail review two. Require review three, a visible gap and each agreed action exactly once. |
+| 8. Move boards last | Pause writers. Import a copy. Require identical IDs, history, claims, drafts, holds, proofs and next item. On any difference reopen the untouched original. |
+
+## Decisions for you
+
+- How much may one follow-up cost? Which agreed actions may run unattended?
+- Should crossing 800 lines become a warning? Only function length was tested.
+- Which request summaries may go into public records, and which models may review them?
