@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 158
 id: final-setup
 title: Final set-up: unseen tasks and coding problems
-status: queued
+status: done
 rank: 8
 waits_on: next-freeze:adopted
 adopt_if: All nine tasks and both problems load for every set-up, the answers are out of reach, and the choice was saved before any run.

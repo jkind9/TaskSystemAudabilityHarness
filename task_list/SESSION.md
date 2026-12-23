@@ -16,7 +16,7 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 7 waiting, 8 done. So far: 8 items, 50 min, 2,472,878 priced tokens.
+Queue: 0 ready, 0 taken, 6 waiting, 9 done. So far: 9 items, 56 min, 2,927,835 priced tokens.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 7 waiting, 8 done. So far: 8 items, 50 min, 2,472,878 p
 
 ## Done, newest first
 
+- **final-setup Final set-up: unseen tasks and coding problems**: adopted (2026-12-23 11:15, task 158, 6 min, 454,957 priced tokens). Nine unseen analysis tasks and two unseen coding problems were picked by a fixed seed and saved before any run. All set-ups can run them. Results: docs/harness-investigation/next-version/final-setup.md.
 - **next-freeze Freeze the build and check it on Claude**: adopted (2026-12-23 11:09, task 157, 7 min, 311,019 priced tokens). Build 1c82b25 is frozen for the final. It holds the closing report, the evidence lines, the fewer steps and one crash repair. Results: docs/harness-investigation/next-version/next-freeze.md.
 - **next-rely Change 5: ask whether each result can be relied on**: not-adopted (2026-12-23 11:03, task 156, 21 min, 605,289 priced tokens). Asked outright, workers said yes for all eight results, four of them weak. Without the question one weak answer was closed as good. The change is reverted and kept on branch rely-attempt-1. Results: docs/harness-investigation/next-version/next-rely.md.
 - **next-retire Change 4: remove old commands that no board uses**: not-adopted (2026-12-23 10:42, task 155, 1 min, 109,215 priced tokens). Seven of the eight old commands are still used by the installed night-shift skill, so nothing was removed. The task system stays at 4,881 lines, above the 4,668 target. Results: docs/harness-investigation/next-version/next-retire.md.
@@ -48,9 +49,8 @@ Queue: 0 ready, 0 taken, 7 waiting, 8 done. So far: 8 items, 50 min, 2,472,878 p
 
 ## Waiting on other items
 
-- final-setup Final set-up: unseen tasks and coding problems: waits on next-freeze (needs adopted: docs/harness-investigation/next-version/next-freeze.md is not committed yet)
-- final-analysis Final: three queues of unseen analysis, four set-ups: waits on final-setup (needs adopted)
-- final-coding Final: two unseen coding problems, three set-ups: waits on final-setup (needs adopted), final-analysis
+- final-analysis Final: three queues of unseen analysis, four set-ups: waits on final-setup (needs adopted: docs/harness-investigation/next-version/final-setup.md is not committed yet)
+- final-coding Final: two unseen coding problems, three set-ups: waits on final-setup (needs adopted: docs/harness-investigation/next-version/final-setup.md is not committed yet), final-analysis
 - final-reader Final: score the reports and prepare the owner's six: waits on final-analysis (needs a result)
 - next-reviewer Trial: a separate reviewer on saved answers: waits on final-coding, final-reader
 - next-decision Decision: adopt, reject or inconclusive: waits on final-analysis, final-coding, final-reader, final-owner-read, next-reviewer

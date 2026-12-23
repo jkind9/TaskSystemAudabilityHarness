@@ -8,6 +8,7 @@ const { choose, schedule, pool, compare, signTest } = require('../plan.cjs');
 const { keepTable, outside } = require('../worker.cjs');
 const { options } = require('../run.cjs');
 const codex = require('../codex.cjs');
+const { pick } = require('../pick.cjs');
 
 const pair = (task, before, after, extra = {}) => ['old', 'new'].map((arm, i) =>
   ({ task, pass: 1, arm, score: [before, after][i], clean: false, tokens: 100, seconds: 60, ...extra }));
@@ -140,6 +141,16 @@ test('a stopped session without a token count is left out of the tokens, not cou
   const run = (task, arm, tokens) => ({ task, arm, pass: 1, score: 3, clean: false, tokens, seconds: 1 });
   const r = compare([run('a', 'old', 100), run('a', 'new', 50), run('b', 'old', 100), run('b', 'new', 0)], ['old', 'new'], 'long');
   assert.deepEqual([r.pairs, r.unmetered, r.old.tokens, r.new.tokens, r.tokenRatio], [2, 1, 100, 50, .5]);
+});
+
+test('the pick is fixed by its seed, keeps two clean tasks and repeats none', () => {
+  const tasks = Array.from({ length: 16 }, (_, i) => ({ id: 't' + i, clean: i < 3 }));
+  for (const seed of ['a', 'b', 'c', 'd', 'e']) {
+    const ids = pick(tasks, seed).flat();
+    assert.deepEqual([ids.length, new Set(ids).size], [9, 9]);
+    assert.ok(ids.filter(id => Number(id.slice(1)) < 3).length >= 2);
+    assert.deepEqual(pick([...tasks].reverse(), seed).flat(), ids);
+  }
 });
 
 test('a misspelt option stops the command', () => {

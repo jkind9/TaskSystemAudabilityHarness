@@ -12,7 +12,7 @@ RUNNER, CATALOG = HOME / 'runner', HOME / 'catalog'
 PINS = {RUNNER: 'de70a479acce7b565d2d0c772f48d7c881c15510', CATALOG: '9cd9ca3a51c3d3e2a99d2488a25baf73a2204451'}
 IMAGE = 'sha256:f3f27c1e8e152167029b91a0268718b1f45b91c643f18b54f9a12fc32f581139'
 ENVIRONMENT = Path(__file__).resolve().parent / 'scbench-environment.yaml'
-PROBLEMS = ['dag_execution', 'etl_pipeline', 'database_migration', 'file_backup']
+PROBLEMS = ['dag_execution', 'etl_pipeline', 'database_migration', 'file_backup', 'sith', 'eve_jump_planner']
 # What a set-up adds to a project is not the submission.
 IGNORE = {'.git', '.venv', '__pycache__', '.pytest_cache', 'CLAUDE.md', 'AGENTS.md', 'task_list', '.claude', '.codex', '.agents', '.superpowers', 'QUEUE.md', 'items', 'docs', 'Microsoft'}
 

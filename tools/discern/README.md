@@ -90,7 +90,7 @@ A check whose script already holds the answer's main number does not count as me
 
 ## Coding
 
-[SlopCodeBench](https://github.com/SprocketLab/slop-code-bench) is a public benchmark where one program is changed in steps. We use the first two steps of four problems, as two items in one session, with its prompts and grader unchanged. Codex only.
+[SlopCodeBench](https://github.com/SprocketLab/slop-code-bench) is a public benchmark where one program is changed in steps. We use the first two steps of each problem: four for practice, and `sith` and `eve_jump_planner` for the final of 23 December. Each runs as two items in one session, with its prompts and grader unchanged. Codex only.
 
 ```sh
 node tools/discern/coding.cjs check <build>                                    # no model: does every problem lay out?
@@ -121,7 +121,7 @@ To set up the grader, clone the runner and [its problems](https://github.com/gab
 ```sh
 uv python install 3.11
 # Copy that Python to C:\tmp\h6\discern\python and delete its Lib\EXTERNALLY-MANAGED file. Then:
-uv pip install --python C:/tmp/h6/discern/python/python.exe numpy pandas scipy statsmodels scikit-learn openpyxl pydeseq2 gseapy==1.3.2
+uv pip install --python C:/tmp/h6/discern/python/python.exe numpy pandas scipy statsmodels scikit-learn openpyxl pydeseq2 gseapy==1.3.2 scanpy==1.11.5 leidenalg igraph
 # For Superpowers: clone https://github.com/obra/superpowers into private/discern/setups/obra and check out 522986d.
 # Copy claude.exe 2.1.332 to C:\tmp\h6\bin, and any rg.exe to C:\tmp\h6\discern\rg.
 C:/tmp/h6/discern/python/python.exe -X utf8 tools/discern/prepare.py private/discern practice
@@ -134,7 +134,9 @@ Downloads, logs and reports stay in `private/discern/`, which Git ignores. Worke
 
 ## What it covers
 
-Practice subjects are calorimetry, nuclear decay, genetic association and RNA sequencing. CRISPR, enhancer activity and single-cell tasks are held back for one final comparison, so do not look at them while changing the harness.
+Practice subjects are calorimetry, nuclear decay, genetic association and RNA sequencing. CRISPR, enhancer activity and single-cell tasks are held back, so do not look at them while changing the harness.
+
+`queue --set nextFinal` runs nine enhancer and single-cell tasks, picked by [pick.cjs](pick.cjs) with a fixed seed on 23 December. Once run, they are no longer unseen. The CRISPR tasks need resource files the runner does not supply yet, and stay sealed. To index the held-back tasks, run `prepare.py private/discern practice held-back` and send its output to a file: it prints what each task hides.
 
 Left out: histone (21 GB of inputs), protein stability (2.5 GB of model files), the gene-variant tasks (their reader does not run on Windows and one data source is non-commercial), and one association family that needs extra software.
 

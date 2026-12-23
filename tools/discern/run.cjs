@@ -12,7 +12,7 @@ const codex = require('./codex.cjs');
 
 const store = path.resolve(__dirname, '../../private/discern'), bench = path.join(store, 'bench');
 const FREE = 3.5 * 2 ** 30;
-const usage = 'Usage: node tools/discern/run.cjs <quick|long> --old <build> --new <build> [--client claude|codex] [--name <campaign>] [--passes <n>] [--width <n>] [--tasks <id,id>] [--cap <million tokens>] [--dry]\n' +
+const usage = 'Usage: node tools/discern/run.cjs <quick|long> --old <build> --new <build> [--client claude|codex] [--name <campaign>] [--passes <n>] [--width <n>] [--tasks <id,id>] [--cap <million tokens>] [--set <list in tasks.json>] [--dry]\n' +
   '       node tools/discern/run.cjs <queue|long> --arms <baseline,other,...> [same options]\n' +
   '       node tools/discern/run.cjs report <campaign>\n       node tools/discern/run.cjs check [claude|codex] [<build>...]\nA build is a commit, "stock" for no harness, or "superpowers" (Codex only). Add @low to run it at low effort.';
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -23,7 +23,7 @@ function options(args) {
   for (let i = 0; i < args.length; i++) {
     const key = args[i].replace(/^--/, '');
     if (args[i] === '--dry') o.dry = true;
-    else if (['old', 'new', 'name', 'passes', 'width', 'tasks', 'client', 'arms', 'cap'].includes(key) && args[i] !== key && args[i + 1]) o[key] = args[++i];
+    else if (['old', 'new', 'name', 'passes', 'width', 'tasks', 'client', 'arms', 'cap', 'set'].includes(key) && args[i] !== key && args[i + 1]) o[key] = args[++i];
     else throw Error(usage);
   }
   if (!['claude', 'codex'].includes(o.client)) throw Error(usage);
@@ -117,7 +117,8 @@ async function run(mode, o) {
   if (named.length < 2 || o.cap && !(Number(o.cap) > 0)) throw Error(usage);
   o.passes ||= mode === 'long' ? '3' : '1';
   const index = json(path.join(store, 'index.json')).tasks, find = id => index.find(t => t.id === id);
-  let tasks = queue ? lists.queues.map((ids, i) => ({ id: 'queue-' + (i + 1), tasks: ids.map(find) })) : choose(mode, index);
+  if (o.set && (!queue || !lists[o.set]?.queues)) throw Error('--set names a list with queues in tasks.json, and works with queue');
+  let tasks = queue ? (o.set ? lists[o.set] : lists).queues.map((ids, i) => ({ id: 'queue-' + (i + 1), tasks: ids.map(find) })) : choose(mode, index);
   if (o.tasks) tasks = tasks.filter(t => o.tasks.split(',').includes(t.id));
   const arms = Object.fromEntries(named.map((name, i) => [queue || o.arms ? name : ['old', 'new'][i], worker.resolve(name)]));
   const rows = schedule(tasks, Object.keys(arms), Number(o.passes)), width = Number(o.width), { old, new: next } = arms;

@@ -21,5 +21,6 @@
     "chosen": "2026-12-22, before any queue run and before any run at low effort. The benchmark is good enough for the next step only if all three hold. (1) It works: at least 90% of items are usable, and each set-up with a workflow has it opened by the worker for at least 80% of them. (2) It has room: the plain client gets full marks on 20% to 80% of items. (3) It sees a known difference: on the 32 practice tasks, one pass, the plain client at low effort has a lower mean score than at high effort, and chance alone would split the changed scores that unevenly at most 5% of the time.",
     "changed": "Check 1 first asked each set-up to close 80% of items on its own record. An uncounted trial of one queue showed that a worker can follow Superpowers and still skip its ledger. That is a result about the set-up, not a fault in the benchmark, so the share closed is now reported instead. This was changed before the counted queue run.",
     "usable": 0.9, "opened": 0.8, "room": [0.2, 0.8], "chance": 0.05
-  }
+  },
+  "nextFinal": { "seed": "next-version 2026-12-23", "from": "16 of 35 held-back tasks", "queues": [ [ "scrna/annotation/0", "scrna/marker_de/0", "scrna/annotation/3" ], [ "enhancer_activity/ranking/2", "scrna/composition/1", "enhancer_activity/conservation/2" ], [ "scrna/annotation/1", "enhancer_activity/divergence/1", "scrna/annotation/2" ] ], "problems": [ "sith", "eve_jump_planner", "circuit_eval", "metric_transform_lang", "log_query", "cfgpipe", "rejector", "code_search", "l2m", "eve_route_planner" ] }
 }

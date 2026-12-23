@@ -134,7 +134,7 @@ function report(folder, campaign, rows) {
 /** No model: every problem lays out for every build, with both requests, a queue and a first commit. */
 function check(builds) {
   const kit = worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, 'check-')));
-  for (const b of builds) for (const problem of PROBLEMS) {
+  for (const b of builds) for (const problem of fs.readdirSync(path.join(store, 'inputs'))) {
     const dir = path.join(kit.root, 'runs', randomBytes(6).toString('hex'));
     fs.mkdirSync(dir, { recursive: true });
     const { folder } = project(kit, dir, problem, worker.installBuild(kit, dir, worker.resolve(b)));
