@@ -15,7 +15,9 @@ const STUDY = 'refs/archive/2026-11-27/study6-contained-retest';
 const SCRATCH = 'C:\\tmp\\h6\\discern';
 const PYTHON = path.join(SCRATCH, 'python', 'python.exe');
 const SUPERPOWERS = path.join(repo, 'private/discern/setups/obra');
-const BUILDS = ['.', 'private/release-120', 'private/fixed-88db08d', 'private/candidate-overnight'].filter(p => fs.existsSync(path.join(repo, p))).map(p => path.join(repo, p));
+// The redesign sessions each commit to a copy of their own, private/lab-<number>-<topic>.
+const LABS = fs.existsSync(path.join(repo, 'private')) ? fs.readdirSync(path.join(repo, 'private')).filter(name => name.startsWith('lab-')).map(name => 'private/' + name) : [];
+const BUILDS = ['.', 'private/release-120', 'private/fixed-88db08d', 'private/candidate-overnight', ...LABS].filter(p => fs.existsSync(path.join(repo, p))).map(p => path.join(repo, p));
 const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
 const LIMIT = { seconds: 900, usd: 0.60 };
 

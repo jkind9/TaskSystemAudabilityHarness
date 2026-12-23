@@ -3,9 +3,27 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress: none.
+In progress:
+- [166](open/166_round_2_finish_the_four_coding_sessions.md) Round 2: finish the four coding sessions (session c5624bcd, begun 2026-12-23 13:23)
 
-Finished, newest first (25 of 124 in done/):
+Finished, newest first (25 of 141 in done/):
+- [167](done/167_prepare_the_harness_redesign_research.md) Prepare the harness redesign research (2026-12-23 13:51)
+- [165](done/165_round_2_try_a_separate_reviewer_on_saved_answers.md) Round 2: try a separate reviewer on saved answers (2026-12-23 13:23)
+- [164](done/164_round_2_keep_the_tool_s_report_lines_as_they_are.md) Round 2: keep the tool's report lines as they are (2026-12-23 13:07)
+- [163](done/163_round_2_score_the_ten_live_reports_with_the_model_.md) Round 2: score the ten live reports with the model reader (2026-12-23 13:04)
+- [162](done/162_trial_a_separate_reviewer_on_saved_answers.md) Trial: a separate reviewer on saved answers (2026-12-23 13:01)
+- [161](done/161_final_score_the_reports_and_prepare_the_owner_s_si.md) Final: score the reports and prepare the owner's six (2026-12-23 13:01)
+- [160](done/160_final_two_unseen_coding_problems_three_set_ups.md) Final: two unseen coding problems, three set-ups (2026-12-23 13:00)
+- [159](done/159_final_three_queues_of_unseen_analysis_four_set_ups.md) Final: three queues of unseen analysis, four set-ups (2026-12-23 12:27)
+- [158](done/158_final_set_up_unseen_tasks_and_coding_problems.md) Final set-up: unseen tasks and coding problems (2026-12-23 11:15)
+- [157](done/157_freeze_the_build_and_check_it_on_claude.md) Freeze the build and check it on Claude (2026-12-23 11:09)
+- [156](done/156_change_5_ask_whether_each_result_can_be_relied_on.md) Change 5: ask whether each result can be relied on (2026-12-23 11:03)
+- [155](done/155_change_4_remove_old_commands_that_no_board_uses.md) Change 4: remove old commands that no board uses (2026-12-23 10:42)
+- [154](done/154_change_3_fewer_steps.md) Change 3: fewer steps (2026-12-23 10:41)
+- [153](done/153_change_2_evidence_lines_written_by_the_tool.md) Change 2: evidence lines written by the tool (2026-12-23 10:37)
+- [152](done/152_change_1_attempt_2_the_report_warns_but_never_vouc.md) Change 1, attempt 2: the report warns but never vouches (2026-12-23 10:34)
+- [151](done/151_change_1_a_closing_report_built_from_the_records.md) Change 1: a closing report built from the records (2026-12-23 10:30)
+- [150](done/150_bench_ask_open_questions_audit_single_tasks_and_co.md) Bench: ask open questions, audit single tasks and count timed-out sessions (2026-12-23 10:21)
 - [149](done/149_combine_the_two_reviews_into_one_plan_and_build_th.md) Combine the two reviews into one plan and build the next queue (2026-12-23 10:17)
 - [147](done/147_review_the_overnight_candidate_and_propose_the_nex.md) Review the overnight candidate and propose the next version (2026-12-23 09:43)
 - [148](done/148_review_harness_candidate_and_propose_next_version.md) Review harness candidate and propose next version (2026-12-23 09:40)
@@ -14,25 +32,8 @@ Finished, newest first (25 of 124 in done/):
 - [144](done/144_final_candidate_against_fixed_dev_and_no_harness.md) Final: candidate against fixed dev and no harness (2026-12-23 05:33)
 - [143](done/143_candidate_close_coding_items_without_wasted_calls.md) Candidate: close coding items without wasted calls (2026-12-23 03:14)
 - [142](done/142_screen_code_quality_on_public_coding_tasks.md) Screen: code quality on public coding tasks (2026-12-23 02:48)
-- [141](done/141_screen_do_the_new_checks_earn_their_tokens.md) Screen: do the new checks earn their tokens? (2026-12-23 01:59)
-- [140](done/140_candidate_7_simpler_structure.md) Candidate 7: simpler structure (2026-12-23 00:58)
-- [139](done/139_candidate_6_closing_reports_a_reader_can_use.md) Candidate 6: closing reports a reader can use (2026-12-23 00:55)
-- [138](done/138_candidate_5_a_receipt_for_comparisons.md) Candidate 5: a receipt for comparisons (2026-12-23 00:51)
-- [137](done/137_candidate_4_one_independent_check_before_closing.md) Candidate 4: one independent check before closing (2026-12-23 00:48)
-- [136](done/136_screen_is_the_lean_candidate_cheaper_without_being.md) Screen: is the lean candidate cheaper without being worse? (2026-12-23 00:41)
-- [135](done/135_candidate_3_shorter_instructions.md) Candidate 3: shorter instructions (2026-12-22 23:47)
-- [134](done/134_candidate_2_fewer_board_commands_per_item.md) Candidate 2: fewer board commands per item (2026-12-22 23:43)
-- [133](done/133_candidate_1_fix_the_known_faults.md) Candidate 1: fix the known faults (2026-12-22 23:36)
-- [132](done/132_bench_add_public_coding_tasks_to_the_same_runner.md) Bench: add public coding tasks to the same runner (2026-12-22 23:32)
-- [131](done/131_bench_score_plain_english_with_a_blind_reader.md) Bench: score plain English with a blind reader (2026-12-22 23:26)
-- [130](done/130_bench_score_auditability_from_saved_runs.md) Bench: score auditability from saved runs (2026-12-22 23:24)
-- [129](done/129_bench_compare_three_set_ups_in_one_long_run_under_.md) Bench: compare three set-ups in one long run, under a token cap (2026-12-22 23:22)
-- [128](done/128_test_the_discern_benchmark_on_superpowers_plain_co.md) Test the DISCERN benchmark on Superpowers, plain Codex and our build with queued tasks (2026-12-22 22:24)
-- [127](done/127_build_a_quick_and_a_long_discern_run_with_isolated.md) Build a quick and a long DISCERN run with isolated workers (2026-12-22 11:55)
-- [125](done/125_choose_an_existing_public_benchmark_to_replace_ful.md) Choose an existing public benchmark to replace FULL and try it briefly (2026-12-21 23:40)
-- [126](done/126_rebuild_the_dashboard_around_the_21_december_decis.md) Rebuild the dashboard around the 21 December decision rule and prove it on dummy data (2026-12-21 23:24)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 15 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.
