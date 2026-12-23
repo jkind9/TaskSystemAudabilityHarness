@@ -294,7 +294,7 @@ test('core/AGENTS.md names one way to widen a task, and only commands task.js ha
   assert.match(text, /`T files add /);
   assert.doesNotMatch(text, /add the file to `files:`/);
   const named = [...text.matchAll(/\bT ([a-z]+)\b/g)].map(m => m[1]);
-  assert.deepEqual([...new Set(named)].sort(), ['adopt', 'begin', 'files', 'finish']);
+  assert.deepEqual([...new Set(named)].sort(), ['adopt', 'begin', 'files', 'finish', 'next']);
 });
 
 test('help names files add', t => {
