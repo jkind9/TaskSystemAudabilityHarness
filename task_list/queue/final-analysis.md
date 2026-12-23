@@ -1,7 +1,10 @@
 ---
+verdict: inconclusive
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 159
 id: final-analysis
 title: Final: three queues of unseen analysis, four set-ups
-status: queued
+status: done
 rank: 9
 waits_on: final-setup:adopted
 adopt_if: Against fa2be3b: no more weak answers closed as good, full marks at most 2 of 9 lower, live tokens at most 15 percent higher, and every report line leads to a commit and a matching file or says why not. An unfinished run is inconclusive.

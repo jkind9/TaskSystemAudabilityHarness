@@ -16,7 +16,7 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 6 waiting, 9 done. So far: 9 items, 56 min, 2,927,835 priced tokens.
+Queue: 1 ready, 0 taken, 4 waiting, 10 done. So far: 10 items, 127 min, 3,320,654 priced tokens.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 6 waiting, 9 done. So far: 9 items, 56 min, 2,927,835 p
 
 ## Done, newest first
 
+- **final-analysis Final: three queues of unseen analysis, four set-ups**: inconclusive (2026-12-23 12:27, task 159, 71 min, 392,819 priced tokens). The run stopped at its token limit with 10 of 12 sessions done, so it is inconclusive by its rule. The comparison with fa2be3b did finish and met every limit, with tokens 14.2% higher against 15% allowed. Results: docs/harness-investigation/next-version/final-analysis.md.
 - **final-setup Final set-up: unseen tasks and coding problems**: adopted (2026-12-23 11:15, task 158, 6 min, 454,957 priced tokens). Nine unseen analysis tasks and two unseen coding problems were picked by a fixed seed and saved before any run. All set-ups can run them. Results: docs/harness-investigation/next-version/final-setup.md.
 - **next-freeze Freeze the build and check it on Claude**: adopted (2026-12-23 11:09, task 157, 7 min, 311,019 priced tokens). Build 1c82b25 is frozen for the final. It holds the closing report, the evidence lines, the fewer steps and one crash repair. Results: docs/harness-investigation/next-version/next-freeze.md.
 - **next-rely Change 5: ask whether each result can be relied on**: not-adopted (2026-12-23 11:03, task 156, 21 min, 605,289 priced tokens). Asked outright, workers said yes for all eight results, four of them weak. Without the question one weak answer was closed as good. The change is reverted and kept on branch rely-attempt-1. Results: docs/harness-investigation/next-version/next-rely.md.
@@ -41,7 +42,7 @@ Queue: 0 ready, 0 taken, 6 waiting, 9 done. So far: 9 items, 56 min, 2,927,835 p
 
 ## Next
 
-- nothing ready
+1. final-coding Final: two unseen coding problems, three set-ups
 
 ## Waiting on you
 
@@ -49,11 +50,9 @@ Queue: 0 ready, 0 taken, 6 waiting, 9 done. So far: 9 items, 56 min, 2,927,835 p
 
 ## Waiting on other items
 
-- final-analysis Final: three queues of unseen analysis, four set-ups: waits on final-setup (needs adopted: docs/harness-investigation/next-version/final-setup.md is not committed yet)
-- final-coding Final: two unseen coding problems, three set-ups: waits on final-setup (needs adopted: docs/harness-investigation/next-version/final-setup.md is not committed yet), final-analysis
-- final-reader Final: score the reports and prepare the owner's six: waits on final-analysis (needs a result)
+- final-reader Final: score the reports and prepare the owner's six: waits on final-analysis (needs a result: docs/harness-investigation/next-version/final-analysis.md is not committed yet)
 - next-reviewer Trial: a separate reviewer on saved answers: waits on final-coding, final-reader
-- next-decision Decision: adopt, reject or inconclusive: waits on final-analysis, final-coding, final-reader, final-owner-read, next-reviewer
+- next-decision Decision: adopt, reject or inconclusive: waits on final-coding, final-reader, final-owner-read, next-reviewer
 
 ## Standing rules
 
