@@ -1,0 +1,52 @@
+diff --git a/harness/task-system/evidence.js b/harness/task-system/evidence.js
+index 837d39d..6d20922 100644
+--- a/harness/task-system/evidence.js
++++ b/harness/task-system/evidence.js
+@@ -26,9 +26,19 @@ function fault(root, rows, row) {
+ /** The commit holding the result, or the task record when the item has no result file. */
+ function savedIn(root, taskRoot, row) {
+   const board = path.relative(root, taskRoot).replace(/\\/g, "/"), name = row.result?.path;
+-  const held = !name || !row.result.blob || git(root, "log", "--format=", "--raw", "--no-abbrev", "--no-renames", "--", name).stdout.includes(" " + row.result.blob + " ");
+-  const last = held && git(root, "log", "-1", "--format=%h", ...(name && row.result.blob ? ["--find-object=" + row.result.blob] : []), "--", name || board + "/done/" + row.task + "_*");
+-  return last && last.status === 0 ? last.stdout.trim() : "";
++  if (name && row.result.blob) {
++    // A replacement also mentions the old object. Only the new column belongs to this commit.
++    const log = git(root, "--literal-pathspecs", "log", "--format=%h", "--raw", "--no-abbrev", "--no-renames", "--", name);
++    if (log.status !== 0) return "";
++    let commit = "";
++    for (const line of log.stdout.split("\n")) {
++      if (/^[0-9a-f]+$/.test(line)) commit = line;
++      if (line.startsWith(":") && line.split(" ")[3] === row.result.blob) return git(root, "rev-parse", "--short", commit).stdout.trim();
++    }
++    return "";
++  }
++  const last = git(root, "log", "-1", "--format=%h", "--", name || board + "/done/" + row.task + "_*");
++  return last.status === 0 ? last.stdout.trim() : "";
+ }
+ 
+ module.exports = { checkedBy, fault, savedIn };
+diff --git a/harness/task-system/tests/test_evidence.js b/harness/task-system/tests/test_evidence.js
+index a40426e..a7db2de 100644
+--- a/harness/task-system/tests/test_evidence.js
++++ b/harness/task-system/tests/test_evidence.js
+@@ -47,6 +47,20 @@ test('a result no commit holds is not credited to an older commit of the same fi
+   assert.equal(evidence.savedIn(root, taskRoot, { ...row, result: { ...row.result, blob } }), '');
+ });
+ 
++test('the citation still opens the original result after replacement or deletion', t => {
++  const root = repo(t), taskRoot = path.join(root, 'task_list');
++  const blob = ok(git(root, 'rev-parse', 'HEAD:a.py')).trim();
++  const row = { result: { path: 'a.py', blob } };
++  fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
++  ok(git(root, 'commit', '-qm', 'replace', '--', 'a.py'));
++  const cited = () => evidence.savedIn(root, taskRoot, row);
++  const replacement = cited();
++  ok(git(root, 'rm', 'a.py'));
++  ok(git(root, 'commit', '-qm', 'remove', '--', 'a.py'));
++  const original = ok(git(root, 'rev-parse', '--short', 'HEAD~2')).trim();
++  assert.deepEqual([replacement, cited()], [original, original]);
++});
++
+ test('a file a later item rewrote is not called a fault', t => {
+   const { root, rows } = board(t), [one] = rows();
+   fs.writeFileSync(path.join(root, 'one.json'), '{"error":9}\n');

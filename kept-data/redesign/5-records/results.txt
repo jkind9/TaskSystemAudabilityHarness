@@ -1,0 +1,103 @@
+before commit absent/absent
+original exact/exact
+draft Count distinct IDs (request 1). Duplicates inflate totals. Found 7. One day only. count.json matches 1939474 compare with seven hand-listed IDs exit 0 Open task 1 and its check log.
+words 30
+clean git/current/draft 0 0 0 changed fields -
+uncommitted git/current/draft 1 1 1 changed fields commit
+never run git/current/draft 0 0 1 changed fields run
+syntax only git/current/draft 0 0 1 changed fields test
+wrong file git/current/draft 0 0 1 changed fields file
+missing reason git/current/draft 0 0 1 changed fields why
+contradiction git/current/draft 0 1 1 changed fields finding
+lost instruction git/current/draft 0 0 1 changed fields request
+changed git/current/draft 0 1 1 changed fields state
+replaced wrong/exact
+deleted wrong/exact
+restored exact/exact
+wrong path absent/absent
+2 absent/absent
+3 exact/exact
+4 exact/exact
+5 wrong/exact
+7 exact/exact
+9 exact/exact
+11 exact/exact
+12 exact/exact
+13 exact/exact
+14 exact/exact
+16 exact/exact
+18 exact/exact
+20 exact/exact
+21 exact/exact
+22 exact/exact
+23 exact/exact
+25 exact/exact
+27 exact/exact
+29 exact/exact
+30 exact/exact
+31 exact/exact
+32 exact/exact
+34 exact/exact
+36 exact/exact
+38 absent/absent
+39 exact/exact
+40 exact/exact
+41 wrong/exact
+43 exact/exact
+45 exact/exact
+47 exact/exact
+48 exact/exact
+49 exact/exact
+50 exact/exact
+52 exact/exact
+54 exact/exact
+56 absent/absent
+57 exact/exact
+58 exact/exact
+59 exact/exact
+61 exact/exact
+63 exact/exact
+65 exact/exact
+66 wrong/exact
+67 exact/exact
+68 exact/exact
+70 exact/exact
+72 exact/exact
+74 absent/absent
+75 exact/exact
+76 exact/exact
+77 exact/exact
+79 exact/exact
+81 exact/exact
+83 exact/exact
+85 exact/exact
+86 wrong/exact
+88 exact/exact
+90 absent/absent
+92 exact/exact
+93 exact/exact
+94 exact/exact
+95 exact/exact
+97 exact/exact
+98 wrong/exact
+100 exact/exact
+102 exact/exact
+104 exact/exact
+105 exact/exact
+106 exact/exact
+107 exact/exact
+109 exact/exact
+111 exact/exact
+113 exact/exact
+114 exact/exact
+115 absent/absent
+116 exact/exact
+118 exact/exact
+120 exact/exact
+122 exact/exact
+123 exact/exact
+124 exact/exact
+125 exact/exact
+127 exact/exact
+129 exact/exact
+{ 'absent/absent': 6, 'exact/exact': 74, 'wrong/exact': 5 }
