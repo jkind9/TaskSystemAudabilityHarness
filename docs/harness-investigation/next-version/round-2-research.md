@@ -1,6 +1,6 @@
 # Research for a second round
 
-**Draft, 23 December 2026. Nothing here has been built.** The first round is still running. It cannot end in "adopt", because its analysis test came out [inconclusive](final-analysis.md). So a second round is needed, and this page collects what it should be based on.
+**23 December 2026. Nothing here has been built.** The first round cannot end in "adopt", because its [analysis](final-analysis.md) and [coding](final-coding.md) tests ran out of tokens. This page is the basis for the [second round](round-2-plan.md).
 
 **The question:** workers do not notice their own weak answers. What outside the worker could, at a cost worth paying?
 
@@ -29,5 +29,5 @@ I found no study that measures a fresh reviewer on data analysis answers.
 
 1. **Do not build "run it twice".** The ceiling is too low for the price.
 2. **Test the fresh reviewer on saved answers first**, as the queue already plans (`next-reviewer`). Expect it to be weak, and stop the idea if it misses its rule.
-3. **Use the tool, not the worker, for contradictions it can see.** In the final test a worker closed a result as `measured` while its own file said "analysis usable no". That needs no judgement and no tokens.
+3. **Leave the "not usable" conflict as it is.** In 235 saved records, 35 were closed as good although their own file said not usable. 17 of those answers were weak and 18 were right, so the conflict says little about quality. The new report already prints it.
 4. **Judge tokens on many paired sessions of short tasks,** not on three long queues.

@@ -9,3 +9,5 @@ Results go in docs/harness-investigation/next-version/, one page per item, in pl
 At most four workers at once, and none while less than 3.5 GB of memory is free. FYLD work comes first.
 If a service limit stops a run, note it and go on to the next item that needs no model. Resume the run later by its campaign name.
 If an item is skipped, take it out of the waits of every later item: task.js queue rank <later id> <its rank> --remove-wait "<complete wait entry>". Otherwise the queue sticks.
+Second round (items r2-*): the plan is docs/harness-investigation/next-version/round-2-plan.md. It has its own cap of 27 million raw worker and reader tokens. The 40 million cap above covers the first round only.
+In the second round the build stays 1c82b25 unless r2-reviewer is adopted. Then the reviewer is one new commit on branch next, tested before r2-coding and r2-analysis start.
