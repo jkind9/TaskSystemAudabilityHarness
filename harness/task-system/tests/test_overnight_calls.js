@@ -81,3 +81,21 @@ test('--files without --next is refused before anything closes', t => {
   assert.match(close(root, 'ONE', '--files', 'x.py').stderr, /only with --next/);
   assert.match(fs.readFileSync(path.join(root, 'task_list', 'queue', 'ONE.md'), 'utf8'), /status: taken/);
 });
+
+test('a coding item closes on its test, commits and claims the next in one command, beside an unignored environment', t => {
+  const root = board(t, [['ONE'], ['TWO']]);
+  ok(as(root, 'S', 'queue', 'lane', '--owner-confirmed'));
+  ok(as(root, 'S', 'begin', '--from', 'ONE', '--files', 'one.js,check.js'));
+  write(root, 'one.js');
+  fs.writeFileSync(path.join(root, 'check.js'), 'console.log("one checked")\n');
+  const block = Array.from({ length: 12 }, (_, i) => 'const installed_' + i + ' = compute(' + i + ');').join('\n') + '\n';
+  for (const folder of ['.venv/lib', 'app/node_modules/pkg']) {
+    fs.mkdirSync(path.join(root, folder), { recursive: true });
+    for (const name of ['a.js', 'b.js']) fs.writeFileSync(path.join(root, folder, name), block.repeat(80));
+  }
+  assert.match(as(root, 'S', 'finish', '--item', 'ONE', '--checked', 'node check.js -> ok', '--verdict', 'adopted', '--summary', 'x').stderr, /end the command with --run/);
+  const out = ok(as(root, 'S', 'finish', '--item', 'ONE', '--verdict', 'adopted', '--summary', 'One works.', '--left', 'none', '--commit', 'Add one', '--next', '--files', 'two.js', '--run', process.execPath, 'check.js'));
+  assert.match(out, /Committed \w+ with[\s\S]*Plan for TWO/);
+  assert.match(git(root, 'show', '--name-only', '--format=', 'HEAD').stdout, /check\.js[\s\S]*one\.js/);
+  assert.doesNotMatch(git(root, 'show', '--name-only', '--format=', 'HEAD').stdout, /venv|node_modules/);
+});

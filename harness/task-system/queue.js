@@ -605,7 +605,7 @@ function checkVerdict(a, record, taskRoot, taskId, pendingCheck = false) {
   if (!VERDICTS.includes(a.verdict)) die("finish needs --verdict " + VERDICTS.join(", ") + (itemId ? " for queue item " + itemId : "") + ". failed and inconclusive are allowed; never write numbers you did not measure.");
   // A verdict that reports a measurement names the file holding it; one that reports no measurement
   // says why. The audit adopted an item with neither, and its dependent started.
-  if (!["failed", "inconclusive"].includes(a.verdict) && !a.result) die("--verdict " + a.verdict + " needs --result <the results file the run wrote>: an item that builds on this one reads it. A run with no results file finishes failed or inconclusive, with the cause in --summary. Nothing was changed.");
+  if (!["failed", "inconclusive"].includes(a.verdict) && !a.result) die("--verdict " + a.verdict + " needs --result <the results file the run wrote>: an item that builds on this one reads it. A run with no results file finishes failed or inconclusive, with the cause in --summary. To close a coding item on its test, end the command with --run <program> [args] in place of --checked. Nothing was changed.");
   if (["failed", "inconclusive"].includes(a.verdict) && !a.summary) die("--verdict " + a.verdict + ' needs --summary "<what went wrong, in two or three plain sentences>". Nothing was changed.');
   if (a.result && !pendingCheck && !fs.existsSync(path.resolve(a.result))) die("--result " + a.result + " does not exist. Point it at the file the run wrote, or leave it out for a failed run.");
   return item?.id || itemId;

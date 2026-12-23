@@ -140,6 +140,8 @@ function headFiles(root, at) {
 // .gitignore support: last matching rule wins; a pattern with a slash (not only trailing) is anchored
 // to its .gitignore's folder; files inside an ignored folder stay ignored.
 const ALWAYS_SKIP = new Set(['.git']);
+// Installed packages, not the project's code. Skipped only while untracked, even if no .gitignore names them.
+const INSTALLED = ['.venv', 'venv', 'node_modules'];
 function globRegex(glob) {
   let re = '';
   for (let i = 0; i < glob.length; i++) {
@@ -180,7 +182,7 @@ function ignored(rules, rel, isDir) {
  * sandbox, pytest leaves temporary folders that nothing may open.
  */
 function workingFiles(root, tracked = new Set()) {
-  const r = spawnSync('git', ['-c', 'core.quotepath=off', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+  const r = spawnSync('git', ['-c', 'core.quotepath=off', 'ls-files', '-z', '--cached', '--others', '--exclude-standard', ...INSTALLED.map(name => '--exclude=' + name + '/')],
     { cwd: root, env: { ...process.env, LC_ALL: 'C' }, encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
   if (r.error || r.status !== 0) return scannedFiles(root, tracked);
   const out = [...new Set([...r.stdout.split('\0').filter(Boolean), ...tracked])].filter(name => fs.lstatSync(path.join(root, name), { throwIfNoEntry: false })?.isFile());
@@ -207,7 +209,7 @@ function scannedFiles(root, tracked = new Set()) {
       const child = rel ? rel + '/' + entry.name : entry.name;
       if (ALWAYS_SKIP.has(entry.name)) continue;
       if (entry.isDirectory()) {
-        const skip = insideIgnored || ignored(rules, child, true);
+        const skip = insideIgnored || INSTALLED.includes(entry.name) || ignored(rules, child, true);
         if (!skip || [...tracked].some(t => t.startsWith(child + '/'))) walk(path.join(dir, entry.name), child, rules, skip);
       } else if (entry.isFile() && (tracked.has(child) || (!insideIgnored && !ignored(rules, child, false)))) out.push(child);
     }

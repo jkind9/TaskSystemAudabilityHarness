@@ -12,7 +12,7 @@ const check = ['finish', '--item', 'repair', '--verdict', 'adopted', '--run', 'n
 
 test('finish help gives the first-pass command without opening a board', t => {
   const root = repo(t);
-  assert.match(ok(as(root, 'W', 'finish', '--help')), /--verdict adopted --run <program>/);
+  assert.match(ok(as(root, 'W', 'finish', '--help')), /--verdict adopted .*--commit <message> --next --run <program>/);
   assert.equal(fs.existsSync(path.join(root, 'task_list')), false);
 });
 

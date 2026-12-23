@@ -440,7 +440,7 @@ function run(cmd, argv, board) {
     return say(require("./queue-flow.js").write(board));
   }
   if (cmd === "finish" && argv.length === 2 && argv[0] === "--verify") return say(require("./verified-check.js").verifyTask(board, argv[1]));
-  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nOrdinary proof: task.js finish --run node check.cjs (print a nonempty JSON array of claim, actual and expected). After committing, task.js finish --verify <id> checks delivery.\nCoding item: task.js finish --item <id> --verdict adopted --run <program> [args]\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
+  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nOrdinary proof: task.js finish --run node check.cjs (print a nonempty JSON array of claim, actual and expected). After committing, task.js finish --verify <id> checks delivery.\nCoding item: task.js finish --item <id> --verdict adopted --summary <outcome> --left <limits> --commit <message> --next --run <program> [args]\n  --run comes last: it runs the check, saves its output as the result and closes the item. It replaces --checked and --result.\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();
   if (!context.enabled) return command(cmd, a, board);

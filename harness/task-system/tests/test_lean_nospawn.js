@@ -72,6 +72,14 @@ test('with git, the working-tree file list also follows rules only git reads (co
   assert.ok(scannedFiles(root, new Set(['a.py'])).includes('notes.log'), 'the scanner cannot see that rule');
 });
 
+test('installed packages are left out while untracked, with git or without it, and a tracked copy is still read', t => {
+  const root = repo(t);
+  write(root, 'a.py', 'a\n'); write(root, 'node_modules/kept.js', 'x\n'); git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
+  write(root, 'b.py', 'b\n'); write(root, '.venv/Lib/pip.py', 'p\n'); write(root, 'app/node_modules/pkg.js', 'p\n'); write(root, 'node_modules/new.js', 'p\n');
+  const tracked = new Set(['a.py', 'node_modules/kept.js']);
+  for (const list of [workingFiles, scannedFiles]) assert.deepEqual([...list(root, tracked)].sort(), ['a.py', 'b.py', 'node_modules/kept.js'], list.name);
+});
+
 test('line diff: added runs and removed count', () => {
   assert.deepEqual(lineDiff('a\nb\nc\n', 'a\nx\ny\nc\nz\n'), { addedRuns: [['x', 'y'], ['z']], addedLines: [2, 3, 5], removed: 1 });
   assert.deepEqual(lineDiff('', 'p\nq\n'), { addedRuns: [['p', 'q']], addedLines: [1, 2], removed: 0 });
