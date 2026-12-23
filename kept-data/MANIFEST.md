@@ -4,6 +4,7 @@ The unified qualification pin records the skills that each fresh home exposed. F
 
 | File | SHA-256 | Producing commands | Reader |
 | --- | --- | --- | --- |
+| [redesign/5-records/results.txt](redesign/5-records/results.txt) | 8e659a3e11c7a384cdeda7da5d9f1d81cb98f2d5a5faa54707d34a880cf122dc | node tools/redesign/5-records/check.cjs (LF) | redesign/5-checkable-records.md |
 | [redesign/4-long-work/results.txt](redesign/4-long-work/results.txt) | `89435dab1a0c123b70ad464c3c24b6d8860a843805e6547ab9117ca14163328e` | node tools/redesign/4-long-work/check.cjs (three runs, LF) | redesign/4-long-work.md |
 | [redesign/6-changing-queue/results.json](redesign/6-changing-queue/results.json) | `5f52f9466df009f866896b272bc6d33c8ae7b4e4318ab726a862589c0def440b` | node tools/redesign/6-changing-queue/check.cjs (LF) | redesign/6-changing-queue.md |
 | [redesign/3-code/results.json](redesign/3-code/results.json) | `4d57e3a4597fdca02b05d61c53c033c0702a5d816f1c23055f2d139e429c6792` | python tools/redesign/3-code/measure.py (LF) | redesign/3-code-structure.md |
