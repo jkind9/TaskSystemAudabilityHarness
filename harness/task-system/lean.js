@@ -306,6 +306,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
   for (const line of a.comparison?.notes || []) say(line);
+  if (result) say(require("./closing-report.js").dense(a.summary));
   say(result ? noteworthy(c) : checkedBody.slice(1).join("\n"));
   return Boolean(itemId);
 }

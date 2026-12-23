@@ -41,12 +41,12 @@ Say which you chose in one line.
 4. Check the main result by a different route: recompute it another way from the raw inputs, or compare it with an independent source or a known value. Write that as a script that prints both values and exits 1 if they disagree. If they disagree, find out which is wrong before you go on.
 5. Close it, save it and take the next one in one command. `finish` runs the check itself, and nothing closes if it fails:
 
-       T finish --item <id> --verdict <verdict> --result <file> --summary "<what ran and what it found, including failed checks>" --left "<limits and safe next step, or none>" --commit "<message>" --next --files <the next item's files> --run <program> <check script>
+       T finish --item <id> --verdict <verdict> --result <file> --summary "<the main result with its number, then whether it can be relied on>" --left "<the main limit, or none>" --commit "<message>" --next --files <the next item's files> --run <program> <check script>
 
    Put `--run` last. With no possible second route use `--unchecked "<why>"` instead. Leave out `--files` if you do not know them yet. An item that needs this result starts only once the file is committed, which `--commit` does. Failed and inconclusive items can close, with the cause in `--summary`.
 6. For a coding fix, claim its source, test and other check inputs. Let the first full check close it: `T finish --item <id> --verdict adopted --summary "<outcome>" --left "<limits>" --run <program> [args]`. Everything after `--run` goes to the program. A failure keeps the item open. Then commit the files it names.
 
-Proposals from other sessions come first: accept with `T queue rank <id> <n>` or reject with `T queue skip <id> "<why>"`. When it says "No item is ready" and no proposal waits, quote that line and stop. When it says "The queue is stuck", skip or correct each item it names, then run `T next`.
+Proposals from other sessions come first: accept with `T queue rank <id> <n>` or reject with `T queue skip <id> "<why>"`. When it says "No item is ready" and no proposal waits, send the report it prints, or quote that line if it prints none, and stop. When it says "The queue is stuck", skip or correct each item it names, then run `T next`.
 
 ## 4. While it runs
 

@@ -342,7 +342,10 @@ function next(a, { taskRoot }) {
     else say(left.length ? "No item is ready: the rest wait on the owner or on an item still running. Stop here unless the user said otherwise."
       : "No item is ready: the queue is finished. Stop here unless the user said otherwise.");
     for (const i of left) say("  " + i.id + ": " + blocker(i, all));
-    return say(counts(all));
+    say(counts(all));
+    if (left.length || proposals) return;
+    const closed = new Set(all.filter(i => i.current && i.status === "done").map(i => i.id.toLowerCase()));
+    return say(require("./closing-report.js").report(rows(taskRoot).filter(r => closed.has(r.item?.toLowerCase())), boardName(taskRoot) + "/SESSION.md"));
   }
   // A dispatcher hands the brief to a worker unread, so proposals are decided before any worker starts.
   if (a.brief && proposals) return say(proposals + "\nDecide these before the next worker starts, then run task.js next --brief again.");
@@ -362,7 +365,7 @@ const itemText = item => item.id + " " + item.title + (item.adoptIf ? "\nAdopt i
 function claimed(taskRoot, item) {
   const last = journalText(taskRoot).split(/\r?\n/).findLast(l => l.endsWith(" " + (sessionId() || "-")) && / shown \S+ \S+$/.test(l));
   return (last?.includes(" shown " + item.id + " ") ? "" : itemText(item) + "\n")
-    + "Close it:  " + TASK + " finish --item " + item.id + ' --verdict <' + VERDICTS.join("|") + '> --result <results file> --summary "<what ran and what it found>" --left "<what is left, or none>" --commit "<message>" --next --run <program> <check script>\n'
+    + "Close it:  " + TASK + " finish --item " + item.id + ' --verdict <' + VERDICTS.join("|") + '> --result <results file> --summary "<the main result with its number, then whether it can be relied on>" --left "<the main limit, or none>" --commit "<message>" --next --run <program> <check script>\n'
     + "--run checks the main result by a different route: the script recomputes it another way or compares it with an independent source, prints both values and exits 1 if they disagree. Nothing closes if it fails. Put --run last.\n"
     + "--commit saves the item's files and records. --next shows the next item, and claims it when you add --files <its files>.\n" + codingCheck(item.id);
 }
