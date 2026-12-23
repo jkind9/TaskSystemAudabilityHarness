@@ -1,7 +1,10 @@
 ---
+verdict: not-adopted
+session: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+task: 156
 id: next-rely
 title: Change 5: ask whether each result can be relied on
-status: queued
+status: done
 rank: 6
 waits_on: next-retire
 adopt_if: At least 2 fewer weak answers closed as good, at most 1 more right answer marked no or unsure, tokens up by no more than 15 percent, and the suite passes. An unfinished run is inconclusive and the change is reverted.

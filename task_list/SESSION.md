@@ -16,7 +16,7 @@ Each change is adopted or reverted by a rule set beforehand, and a decision page
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 8 waiting, 6 done. So far: 6 items, 22 min, 1,556,570 priced tokens.
+Queue: 1 ready, 0 taken, 7 waiting, 7 done. So far: 7 items, 43 min, 2,161,859 priced tokens.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 1 ready, 0 taken, 8 waiting, 6 done. So far: 6 items, 22 min, 1,556,570 p
 
 ## Done, newest first
 
+- **next-rely Change 5: ask whether each result can be relied on**: not-adopted (2026-12-23 11:03, task 156, 21 min, 605,289 priced tokens). Asked outright, workers said yes for all eight results, four of them weak. Without the question one weak answer was closed as good. The change is reverted and kept on branch rely-attempt-1. Results: docs/harness-investigation/next-version/next-rely.md.
 - **next-retire Change 4: remove old commands that no board uses**: not-adopted (2026-12-23 10:42, task 155, 1 min, 109,215 priced tokens). Seven of the eight old commands are still used by the installed night-shift skill, so nothing was removed. The task system stays at 4,881 lines, above the 4,668 target. Results: docs/harness-investigation/next-version/next-retire.md.
 - **next-steps Change 3: fewer steps**: adopted (2026-12-23 10:41, task 154, 3 min, 306,443 priced tokens). One item now takes 2 board commands instead of 3, and a queue of three takes 4 instead of 5. Sessions without the owner's word and second runners are still refused. Results: docs/harness-investigation/next-version/next-steps.md.
 - **next-evidence Change 2: evidence lines written by the tool**: adopted (2026-12-23 10:37, task 153, 4 min, 317,197 priced tokens). The report and page now say who ran each check, whether the result file still matches its record, and which commit holds it. It found all 10 changed results and all 225 planted faults with no false alarm. Results: docs/harness-investigation/next-version/next-evidence.md.
@@ -38,7 +39,7 @@ Queue: 1 ready, 0 taken, 8 waiting, 6 done. So far: 6 items, 22 min, 1,556,570 p
 
 ## Next
 
-1. next-rely Change 5: ask whether each result can be relied on
+1. next-freeze Freeze the build and check it on Claude
 
 ## Waiting on you
 
@@ -46,7 +47,6 @@ Queue: 1 ready, 0 taken, 8 waiting, 6 done. So far: 6 items, 22 min, 1,556,570 p
 
 ## Waiting on other items
 
-- next-freeze Freeze the build and check it on Claude: waits on next-rely
 - final-setup Final set-up: unseen tasks and coding problems: waits on next-freeze (needs adopted)
 - final-analysis Final: three queues of unseen analysis, four set-ups: waits on final-setup (needs adopted)
 - final-coding Final: two unseen coding problems, three set-ups: waits on final-setup (needs adopted), final-analysis
