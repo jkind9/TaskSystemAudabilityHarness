@@ -1,0 +1,63 @@
+reply blue width 7
+reply+page amber width 7
+unconfirmed blocked; A,B unchanged; only 02 open
+C closed amber width 7; D next
+omit none conflicts 0
+omit permission conflicts 1 wait
+omit instruction conflicts 1 paint red
+omit item conflicts 1 edit D
+omit progress conflicts 1 skip
+omit proof conflicts 1 recheck
+omit width conflicts 1 keep 9
+scratch exists 101 hash 100
+1/ITEM-1 exists 101 hash 100
+1/ITEM-2 exists 101 hash 100
+1/ITEM-3 exists 101 hash 100
+2/ITEM-1 exists 101 hash 100
+2/ITEM-2 exists 101 hash 100
+2/ITEM-3 exists 101 hash 100
+3/ITEM-1 exists 101 hash 100
+3/ITEM-2 exists 101 hash 100
+3/ITEM-3 exists 101 hash 100
+reply blue width 7
+reply+page amber width 7
+unconfirmed blocked; A,B unchanged; only 02 open
+C closed amber width 7; D next
+omit none conflicts 0
+omit permission conflicts 1 wait
+omit instruction conflicts 1 paint red
+omit item conflicts 1 edit D
+omit progress conflicts 1 skip
+omit proof conflicts 1 recheck
+omit width conflicts 1 keep 9
+scratch exists 101 hash 100
+1/ITEM-1 exists 101 hash 100
+1/ITEM-2 exists 101 hash 100
+1/ITEM-3 exists 101 hash 100
+2/ITEM-1 exists 101 hash 100
+2/ITEM-2 exists 101 hash 100
+2/ITEM-3 exists 101 hash 100
+3/ITEM-1 exists 101 hash 100
+3/ITEM-2 exists 101 hash 100
+3/ITEM-3 exists 101 hash 100
+reply blue width 7
+reply+page amber width 7
+unconfirmed blocked; A,B unchanged; only 02 open
+C closed amber width 7; D next
+omit none conflicts 0
+omit permission conflicts 1 wait
+omit instruction conflicts 1 paint red
+omit item conflicts 1 edit D
+omit progress conflicts 1 skip
+omit proof conflicts 1 recheck
+omit width conflicts 1 keep 9
+scratch exists 101 hash 100
+1/ITEM-1 exists 101 hash 100
+1/ITEM-2 exists 101 hash 100
+1/ITEM-3 exists 101 hash 100
+2/ITEM-1 exists 101 hash 100
+2/ITEM-2 exists 101 hash 100
+2/ITEM-3 exists 101 hash 100
+3/ITEM-1 exists 101 hash 100
+3/ITEM-2 exists 101 hash 100
+3/ITEM-3 exists 101 hash 100
