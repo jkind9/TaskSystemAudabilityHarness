@@ -47,6 +47,20 @@ test('a result no commit holds is not credited to an older commit of the same fi
   assert.equal(evidence.savedIn(root, taskRoot, { ...row, result: { ...row.result, blob } }), '');
 });
 
+test('the citation still opens the original result after replacement or deletion', t => {
+  const root = repo(t), taskRoot = path.join(root, 'task_list');
+  const blob = ok(git(root, 'rev-parse', 'HEAD:a.py')).trim();
+  const row = { result: { path: 'a.py', blob } };
+  fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
+  ok(git(root, 'commit', '-qm', 'replace', '--', 'a.py'));
+  const cited = () => evidence.savedIn(root, taskRoot, row);
+  const replacement = cited();
+  ok(git(root, 'rm', 'a.py'));
+  ok(git(root, 'commit', '-qm', 'remove', '--', 'a.py'));
+  const original = ok(git(root, 'rev-parse', '--short', 'HEAD~2')).trim();
+  assert.deepEqual([replacement, cited()], [original, original]);
+});
+
 test('a file a later item rewrote is not called a fault', t => {
   const { root, rows } = board(t), [one] = rows();
   fs.writeFileSync(path.join(root, 'one.json'), '{"error":9}\n');

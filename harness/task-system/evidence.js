@@ -26,9 +26,19 @@ function fault(root, rows, row) {
 /** The commit holding the result, or the task record when the item has no result file. */
 function savedIn(root, taskRoot, row) {
   const board = path.relative(root, taskRoot).replace(/\\/g, "/"), name = row.result?.path;
-  const held = !name || !row.result.blob || git(root, "log", "--format=", "--raw", "--no-abbrev", "--no-renames", "--", name).stdout.includes(" " + row.result.blob + " ");
-  const last = held && git(root, "log", "-1", "--format=%h", ...(name && row.result.blob ? ["--find-object=" + row.result.blob] : []), "--", name || board + "/done/" + row.task + "_*");
-  return last && last.status === 0 ? last.stdout.trim() : "";
+  if (name && row.result.blob) {
+    // A replacement also mentions the old object. Only the new column belongs to this commit.
+    const log = git(root, "--literal-pathspecs", "log", "--format=%h", "--raw", "--no-abbrev", "--no-renames", "--", name);
+    if (log.status !== 0) return "";
+    let commit = "";
+    for (const line of log.stdout.split("\n")) {
+      if (/^[0-9a-f]+$/.test(line)) commit = line;
+      if (line.startsWith(":") && line.split(" ")[3] === row.result.blob) return git(root, "rev-parse", "--short", commit).stdout.trim();
+    }
+    return "";
+  }
+  const last = git(root, "log", "-1", "--format=%h", "--", name || board + "/done/" + row.task + "_*");
+  return last.status === 0 ? last.stdout.trim() : "";
 }
 
 module.exports = { checkedBy, fault, savedIn };
