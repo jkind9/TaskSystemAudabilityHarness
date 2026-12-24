@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 21 waiting, 2 done. So far: 2 items, 13 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 20 waiting, 3 done. So far: 3 items, 18 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -31,12 +31,13 @@ Queue: 1 ready, 0 taken, 21 waiting, 2 done. So far: 2 items, 13 min, token usag
 
 ## Done, newest first
 
+- **build-links Step 1: repair commit links**: adopted (2026-12-24 18:09, task 182, 5 min). Keep 10ec75b for local work. Three checks found the original after replacement and deletion. Results: docs/harness-investigation/build/build-links.md.
 - **build-messages Fix the two faulty messages**: adopted (2026-12-24 18:04, task 181, 6 min, finish refused 1 time). Keep 1020adf. Both message tests passed and the two history tests still need a standalone clone. Results: docs/harness-investigation/build/build-messages.md.
 - **build-setup Make the working copy**: adopted (2026-12-24 17:57, task 180, 7 min, finish refused 1 time). Both clean trees matched the pinned start. The comparison reproduced the known gaps. Fix the two messages next. Results: docs/harness-investigation/build/build-setup.md.
 
 ## Next
 
-1. build-links Step 1: repair commit links
+1. build-reports Step 2: put the next action first in reports
 
 ## Waiting on you
 
@@ -48,7 +49,6 @@ Queue: 1 ready, 0 taken, 21 waiting, 2 done. So far: 2 items, 13 min, token usag
 
 ## Waiting on other items
 
-- build-reports Step 2: put the next action first in reports: waits on build-links
 - build-scan Step 3: simplify the file scan: waits on build-reports
 - build-warnings Step 3: warn about size and nesting: waits on build-scan
 - build-cut-guide Step 4: fold the queue guide into help: waits on build-warnings
