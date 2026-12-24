@@ -1,11 +1,12 @@
 ---
+skipped_because: The closed round cannot support a release decision. The new gate replaces it.
 id: r2-decision
 title: Round 2: decision
-status: queued
+status: skipped
 rank: 19
 waits_on: r2-reader,r2-reviewer,r2-coding,r2-analysis
 adopt_if: 
-changed_by: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+changed_by: 01a2a92b-341d-7a80-a925-eee8d35020a9
 ---
 # Round 2: decision
 

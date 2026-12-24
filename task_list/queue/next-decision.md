@@ -1,11 +1,12 @@
 ---
+skipped_because: The frozen comparison with dev replaces the starting build decision.
 id: next-decision
 title: Decision: adopt, reject or inconclusive
-status: queued
+status: skipped
 rank: 14
 waits_on: next-freeze,final-analysis,final-coding,final-reader,final-owner-read,next-reviewer
 adopt_if: 
-changed_by: c5624bcd-7707-444d-99ee-e1f6bb7476bf
+changed_by: 01a2a92b-341d-7a80-a925-eee8d35020a9
 ---
 # Decision: adopt, reject or inconclusive
 
