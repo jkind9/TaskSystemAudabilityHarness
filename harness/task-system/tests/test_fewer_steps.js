@@ -30,7 +30,12 @@ test('one item takes two commands, and three take four', t => {
 
 test('without the owner\'s word a session is refused, and joins nothing', t => {
   const root = board(t, ['ONE']);
-  assert.match(begin(root, 'S', 'ONE').stderr, /Ask the owner.*--owner-confirmed/);
+  const refused = begin(root, 'S', 'ONE');
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr.trim(), /^Ask the owner[^.\r\n]*ONE[^.\r\n]*add --owner-confirmed to begin\.$/);
+  const join = as(root, 'S', 'queue', 'lane');
+  assert.equal(join.status, 1);
+  assert.match(join.stderr, /owner's agreement/);
   assert.deepEqual(runners(root), ['OWNER']);
 });
 

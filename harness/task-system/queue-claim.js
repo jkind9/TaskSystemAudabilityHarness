@@ -59,7 +59,7 @@ const withBoardLock = (taskRoot, name, fn) => underLock(taskRoot, "lock." + name
 function requireRunner(taskRoot, item) {
   const runners = lanes(taskRoot);
   if (!item.lane && (runners.length || laneId()) && !runners.includes(laneId())) {
-    throw new Error("Only a registered runner can claim " + item.id + ". Ask the owner. Once the owner agrees, add --owner-confirmed to begin.");
+    die("Ask the owner before claiming " + item.id + ", then add --owner-confirmed to begin.");
   }
 }
 

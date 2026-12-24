@@ -736,7 +736,7 @@ function lane(a, { taskRoot }) {
   if (a.replace && !lanes(taskRoot).includes(a.replace)) die("no lane " + a.replace + " in " + boardName(taskRoot) + "/queue/LANE (" + (lanes(taskRoot).join(", ") || "empty") + "). Nothing was changed.");
   const runners = lanes(taskRoot);
   if ((a.replace || (runners.length && !runners.includes(laneId()))) && !a["owner-confirmed"]) {
-    die("Only join or replace another runner with the owner?s agreement. Use queue lane --owner-confirmed after confirmation.");
+    die("Only join or replace another runner with the owner's agreement. Use queue lane --owner-confirmed after confirmation.");
   }
   joinLane(taskRoot, laneId(), a.replace || "", a.mode);
   say("This session (lane " + laneId() + ") runs the queue." + (lanes(taskRoot).length > 1 ? "\nLanes: " + describeLanes(taskRoot) + "." : ""));
