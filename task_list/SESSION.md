@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 23 waiting, 1 done. So far: 1 item, 7 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 21 waiting, 2 done. So far: 2 items, 13 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -31,11 +31,12 @@ Queue: 0 ready, 0 taken, 23 waiting, 1 done. So far: 1 item, 7 min, token usage 
 
 ## Done, newest first
 
+- **build-messages Fix the two faulty messages**: adopted (2026-12-24 18:04, task 181, 6 min, finish refused 1 time). Keep 1020adf. Both message tests passed and the two history tests still need a standalone clone. Results: docs/harness-investigation/build/build-messages.md.
 - **build-setup Make the working copy**: adopted (2026-12-24 17:57, task 180, 7 min, finish refused 1 time). Both clean trees matched the pinned start. The comparison reproduced the known gaps. Fix the two messages next. Results: docs/harness-investigation/build/build-setup.md.
 
 ## Next
 
-- nothing ready
+1. build-links Step 1: repair commit links
 
 ## Waiting on you
 
@@ -47,8 +48,6 @@ Queue: 0 ready, 0 taken, 23 waiting, 1 done. So far: 1 item, 7 min, token usage 
 
 ## Waiting on other items
 
-- build-messages Fix the two faulty messages: waits on build-setup (needs adopted: docs/harness-investigation/build/build-setup.md is not committed yet)
-- build-links Step 1: repair commit links: waits on build-messages
 - build-reports Step 2: put the next action first in reports: waits on build-links
 - build-scan Step 3: simplify the file scan: waits on build-reports
 - build-warnings Step 3: warn about size and nesting: waits on build-scan
