@@ -19,6 +19,9 @@ Use `--json` to read the totals from another program. Use `--history` for weekly
 structure measurements. New task records omit project scans. Older records
 remain readable. A queue with missing measurements has no structure total.
 
+Preview worktrees with `node <harness>/optional/orchestrate-worktrees.js plan.json`
+or `node <harness>/optional/worktree-fleet.js up --count 2 --dry-run --no-launch`.
+
 ## Versions and change log
 
 Each version is a git tag. Install one by name, in this folder:

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * Contract test for scripts/worktree-fleet.js.
- * Run: node ~/.claude/scripts/hooks/tests/test_worktree_fleet.js
+ * Contract test for optional/worktree-fleet.js.
+ * Run: node optional/tests/test_worktree_fleet.js
  * Exit 0 iff all assertions pass. Works on a throwaway repo in the OS temp dir.
  */
 
@@ -11,7 +11,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const SCRIPT = path.join(__dirname, '..', '..', 'worktree-fleet.js');
+const SCRIPT = path.join(__dirname, '..', 'worktree-fleet.js');
 
 let failures = 0;
 function check(name, condition, detail) {
@@ -43,6 +43,13 @@ git(repo, ['add', '.']);
 git(repo, ['commit', '-q', '-m', 'seed']);
 
 // ---- (a) dry run plans but creates nothing ---------------------------------
+
+const config = path.join(sandbox, 'plan.json');
+fs.writeFileSync(config, JSON.stringify({ workers: [{ name: 'review', task: 'Check the result' }], launcherCommand: 'echo {worker_name}' }));
+const preview = spawnSync(process.execPath, [path.join(__dirname, '..', 'orchestrate-worktrees.js'), config],
+  { cwd: repo, windowsHide: true, encoding: 'utf8' });
+check('the optional planner previews one worker without starting it', preview.status === 0 &&
+  JSON.parse(preview.stdout).workers[0].workerName === 'review' && !fs.existsSync(path.join(repo, '.orchestration')), preview.stderr);
 
 const dry = fleet(repo, ['up', '--count', '3', '--dry-run', '--no-launch']);
 const plannedLines = (dry.stdout.match(/-> /g) || []).length;

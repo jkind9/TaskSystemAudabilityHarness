@@ -4,7 +4,7 @@
 /**
  * worktree-fleet.js — run several Claude sessions side by side on one repo.
  *
- * Windows-native counterpart to scripts/orchestrate-worktrees.js, which shells out to tmux.
+ * Windows-native counterpart to optional/orchestrate-worktrees.js, which shells out to tmux.
  * tmux is not available on Windows, so this launches one Windows Terminal tab per worktree
  * instead. Where Windows Terminal is missing it prints the commands rather than running them.
  *
