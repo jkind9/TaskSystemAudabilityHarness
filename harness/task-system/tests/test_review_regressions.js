@@ -53,8 +53,7 @@ function installFixture(t, style) {
   const dir = temp(t), source = path.join(dir, 'source'), home = path.join(dir, 'home');
   fs.mkdirSync(path.join(source, 'tools'), { recursive: true });
   for (const name of ['install.cjs', 'install-version.cjs']) fs.copyFileSync(path.join(root, 'tools', name), path.join(source, 'tools', name));
-  for (const name of ['scripts', 'task-system', 'output-styles', 'generated']) fs.mkdirSync(path.join(source, name), { recursive: true });
-  fs.writeFileSync(path.join(source, 'output-styles/plain-language.md'), '---\nname: plain-language\n---\nPlain prose.');
+  for (const name of ['scripts', 'task-system', 'generated']) fs.mkdirSync(path.join(source, name), { recursive: true });
   for (const provider of ['claude', 'codex']) fs.mkdirSync(path.join(home, '.' + provider), { recursive: true });
   fs.writeFileSync(path.join(source, 'generated/CLAUDE.md'), 'old Claude bytes');
   fs.writeFileSync(path.join(source, 'generated/INSTRUCTIONS.md'), 'old Codex bytes');
@@ -87,11 +86,11 @@ test('upgrade backs up obsolete Claude instructions before render and removes th
   assert.equal(fs.readFileSync(backup, 'utf8'), 'old Codex bytes', 'backup must be independent of the old hardlink inode');
 });
 
-test('fresh style selection works and existing owner style survives installation', t => {
-  for (const style of [undefined, 'owner-style']) {
+test('install leaves fresh and personal style choices alone', t => {
+  for (const style of [undefined, 'owner-style', 'plain-language']) {
     const f = installFixture(t, style), { result } = f.run();
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(JSON.parse(fs.readFileSync(path.join(f.home, '.claude/settings.json'))).outputStyle, style || 'plain-language');
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.home, '.claude/settings.json'))).outputStyle, style);
   }
 });
 

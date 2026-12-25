@@ -270,7 +270,7 @@ files are generated using `node tools/render.cjs`; session and prompt hooks also
 render them. Each assistant gets one instruction file with the same text:
 Codex's `~/.codex/AGENTS.md` (`generated/INSTRUCTIONS.md`) and Claude's
 `~/.claude/CLAUDE.md` (`generated/CLAUDE.md`). There is no `~/.claude/AGENTS.md`.
-Claude still loads the plain-language output style natively. Run
+Both assistants read writing guidance in `core/AGENTS.md`. Run
 `node --test task-system/tests/test_instruction_load.js` to check this. Start a new session after changing instructions, agents, skills or
 hook registrations. Already loaded conversation context is not rewritten.
 
@@ -487,8 +487,8 @@ worktree was requested. An explicit force start records the override in the
 journal. Installation snapshots instruction bytes before rendering, because
 existing hardlinks can otherwise change the backup before it is saved. It
 backs up and removes the obsolete Claude instruction file. A later failure
-restores the original instruction bindings, bytes and settings. A clean install
-selects the installed plain-language style; an existing preference is preserved.
+restores the original instruction bindings, bytes and settings. An upgrade
+retires the earlier default style and keeps an existing preference.
 
 Propagation compares each provider's reported hash with that provider's expected
 instructions, then compares the shared hook behavior. Importing its validation

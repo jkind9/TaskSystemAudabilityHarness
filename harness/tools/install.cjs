@@ -91,7 +91,9 @@ function retireLink(client, name, source = name) {
   if (!fs.existsSync(tasks)) return;
   const expected = path.join(path.dirname(fs.realpathSync(tasks)), source);
   const actual = path.resolve(path.dirname(target), fs.readlinkSync(target));
-  if (!path.relative(expected, actual)) preserve(target);
+  if (path.relative(expected, actual)) return;
+  preserve(target);
+  return true;
 }
 
 // Dev linked approvals into its own checkout. Keep only the currently active rules in the user's home.
@@ -129,12 +131,14 @@ try {
     retireLink(client, 'commands');
     retireLink(client, 'skills');
   }
+  const sharedStyle = retireLink('.claude', 'output-styles');
+  retireLink('.codex', 'output-styles');
   retireLink('.agents', 'skills');
   retireLink('.claude', 'agents');
   retireLink('.claude', 'rules');
   if (!fs.existsSync(path.join(home, '.codex', 'rules'))) retireLink('.codex', 'rules');
   retireLink('.codex', 'agents', 'generated/codex-agents');
-  for (const dir of ['scripts', 'task-system', 'output-styles']) {
+  for (const dir of ['scripts', 'task-system']) {
     for (const provider of ['claude', 'codex']) link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
   }
   const instructions = [path.join(home, '.claude', 'CLAUDE.md'), path.join(home, '.codex', 'AGENTS.md')];
@@ -142,7 +146,11 @@ try {
   link(instructions[1], path.join(root, 'generated', 'INSTRUCTIONS.md'), false);
   const settingsFile = path.join(home, '.claude', 'settings.json');
   const settings = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')) : {};
-  if (!Object.hasOwn(settings, 'outputStyle')) settings.outputStyle = 'plain-language';
+  if (sharedStyle && restore && restore !== backup && settings.outputStyle === 'plain-language') {
+    const original = path.join(restore, '.claude', 'settings.json');
+    const saved = fs.existsSync(original) ? JSON.parse(fs.readFileSync(original, 'utf8')) : {};
+    if (!Object.hasOwn(saved, 'outputStyle')) delete settings.outputStyle;
+  }
   settings.hooks = JSON.parse(fs.readFileSync(path.join(root, 'generated', 'claude-hooks.json'), 'utf8')).hooks;
   const policyEnv = JSON.parse(fs.readFileSync(path.join(root, POLICY), 'utf8')).env;
   settings.env = { ...retireEnv(settings.env, envKeysOf(installationFile, root, spawnSync), policyEnv), ...policyEnv };

@@ -24,9 +24,13 @@ test('install keeps personal commands and overrides and retires old command link
     fs.mkdirSync(path.join(previous, dir), { recursive: true });
     fs.symlinkSync(path.join(previous, dir), path.join(home, '.codex', dir), 'junction');
   }
-  fs.writeFileSync(record, JSON.stringify({ home, skillOverrides: ['plan', 'tdd', 'agent-sort'] }));
+  const restore = path.join(home, '.agents/harness-backups/first');
+  fs.mkdirSync(restore, { recursive: true });
+  fs.writeFileSync(record, JSON.stringify({ home, restore, skillOverrides: ['plan', 'tdd', 'agent-sort'] }));
   const overrides = { plan: 'user-invocable-only', tdd: 'on', 'own-skill': 'name-only', 'agent-sort': 'user-invocable-only' };
-  fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: overrides }));
+  fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: overrides, outputStyle: 'plain-language' }));
+  fs.mkdirSync(path.join(previous, 'output-styles'));
+  fs.symlinkSync(path.join(previous, 'output-styles'), path.join(home, '.claude/output-styles'), 'junction');
   fs.mkdirSync(path.join(previous, 'agents'));
   fs.mkdirSync(path.join(previous, 'rules'));
   fs.symlinkSync(path.join(previous, 'rules'), path.join(home, '.claude/rules'), 'junction');
@@ -36,6 +40,8 @@ test('install keeps personal commands and overrides and retires old command link
     const r = run('install.cjs', home, record);
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(settings(home).skillOverrides, { tdd: 'on', 'own-skill': 'name-only' });
+    assert.equal(settings(home).outputStyle, undefined);
+    assert.equal(fs.lstatSync(path.join(home, '.claude/output-styles'), { throwIfNoEntry: false }), undefined);
     assert.equal(fs.readFileSync(path.join(personal, 'mine.md'), 'utf8'), 'mine');
     for (const name of ['commands', 'skills']) {
       assert.equal(fs.lstatSync(path.join(home, '.codex', name), { throwIfNoEntry: false }), undefined);
