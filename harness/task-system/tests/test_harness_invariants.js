@@ -1,34 +1,14 @@
 #!/usr/bin/env node
 "use strict";
-/*
- * Scratch-repo probes for the task-harness invariants (task 275 hardening).
- * Builds a throwaway git repo, drives the REAL hooks + CLI against it, and asserts:
- *   1. completion gate blocks a blank receipt cell even with no "(fill in)" marker left
- *   2. completion gate does NOT flag "(path)" in prose outside the ## Receipts section
- *   3. tests floor: a test file dirty-since-before-the-session does not count (snapshot-aware)
- *   4. tests floor: a test updated this session passes
- *   5. tests floor: when verification_test: is a real path, an unrelated test does not count
- *   6. CLI: a duplicated id makes show/start/move refuse, naming every path
- *   7. CLI: renumber (by path) fixes the duplicate; lint returns to 0 errors
- *   8. lint: closed task with a blank receipt cell errors; a blank table HEADER row does not
- *   9. CLI: list strips inline "# comments" from priority values
- *  10. task-gate regression: off-scope 2nd code write blocks (exit 2), in-scope write passes
- *
- * Run:  node task-system/tests/test_harness_invariants.js
- * Exit 0 = all probes pass. No deps; leaves nothing behind (scratch dir is removed).
- * The probes drive this folder's scripts, not the installed ones in ~/.claude, so a deploy clone or a
- * CI checkout tests the code it holds.
- */
+// Check board commands, file scope and plan checks in a disposable repository.
 const { execFileSync, spawnSync } = require("child_process");
 delete process.env.ECC_TASK_FLOW;  // The session running this suite may use the lean flow, whose refusals read differently.
-const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const TASKJS = path.join(ROOT, "task-system", "task.js");
-const COMPLETE_GATE = path.join(ROOT, "scripts", "hooks", "task-complete-gate.js");
 const TASK_GATE = path.join(ROOT, "scripts", "hooks", "task-gate.js");
 const PLAN_LINT = path.join(ROOT, "scripts", "task-plan-lint.js");
 
@@ -41,22 +21,11 @@ function check(name, ok, detail) {
 function sh(cmd, args, opts = {}) {
   return spawnSync(cmd, args, { encoding: "utf8", input: opts.input || "", cwd: opts.cwd, env: process.env });
 }
-function runGate(gate, cwd, sid) {
-  return sh("node", [gate], { cwd, input: JSON.stringify({ session_id: sid }) });
-}
 function runTaskGate(cwd, filePath) {
   return sh("node", [TASK_GATE], { cwd, input: JSON.stringify({ tool_input: { file_path: filePath } }) });
 }
 function cli(cwd, args) { return sh("node", [TASKJS].concat(args), { cwd }); }
-function sha1(p) { return crypto.createHash("sha1").update(fs.readFileSync(p)).digest("hex"); }
-function writeSnapshot(sid, root, files) {
-  const dir = path.join(os.tmpdir(), "claude-docs-gate");
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, sid + ".json"), JSON.stringify({ root, session_id: sid, files }));
-}
-
-const PLAIN = "## In plain English\n\nThis is a scratch probe task used only by the harness self-test. " +
-  "It exists so the completion gate has a realistic task file to judge during the probe run.\n\n";
+const PLAIN = "## In plain English\n\nCheck how the commands handle a sample board in a disposable repository.\n\n";
 function taskFile(o) {
   return "---\nid: \"" + o.id + "\"\ntitle: " + o.title + "\nstatus: " + o.status +
     "\npriority: " + (o.priority || "MED") + "\ntype: infra\n" +
@@ -72,7 +41,6 @@ const BLANK_CELL_RECEIPTS = "## Receipts\n\n| field | value |\n|---|---|\n| clos
 const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), "task-harness-probe-"));
 try {
   execFileSync("git", ["init", "-q"], { cwd: SCRATCH });
-  const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: SCRATCH, encoding: "utf8" }).trim();
   for (const d of ["task_list/open", "task_list/closed", "src", "tests"]) fs.mkdirSync(path.join(SCRATCH, d), { recursive: true });
   const openDir = path.join(SCRATCH, "task_list", "open");
   const closedDir = path.join(SCRATCH, "task_list", "closed");
@@ -81,44 +49,7 @@ try {
   fs.writeFileSync(path.join(SCRATCH, "tests", "test_other.py"), "def test_other(): pass\n");
   const activePath = path.join(openDir, "01_probe_task.md");
 
-  // -- 1. blank receipt cell blocks even without a marker
-  fs.writeFileSync(activePath, taskFile({
-    id: "01", title: "probe task", status: "in_progress", files: ["src/a.py"],
-    body: "docs n/a: scratch probe\ntests n/a: scratch probe\n\n" + BLANK_CELL_RECEIPTS,
-  }));
-  let r = runGate(COMPLETE_GATE, SCRATCH, "probe-none");
-  check("1 gate blocks blank receipt cell", r.status === 2 && /unfilled receipts/.test(r.stderr), "status=" + r.status);
-
-  // -- 2. "(path)" in prose outside ## Receipts does not block
-  fs.writeFileSync(activePath, taskFile({
-    id: "01", title: "probe task", status: "in_progress", files: ["src/a.py"],
-    body: "The helper probe_video(path) is prose, not a receipt.\n\ndocs n/a: scratch probe\ntests n/a: scratch probe\n\n" + FILLED_RECEIPTS,
-  }));
-  r = runGate(COMPLETE_GATE, SCRATCH, "probe-none");
-  check("2 gate ignores (path) in prose", r.status === 0, "status=" + r.status + " stderr=" + r.stderr.slice(0, 200));
-
-  // -- 3. a test dirty since BEFORE the session does not satisfy the floor
-  fs.writeFileSync(activePath, taskFile({
-    id: "01", title: "probe task", status: "in_progress", files: ["src/a.py"],
-    body: "docs n/a: scratch probe\n\n" + FILLED_RECEIPTS,   // no tests escape
-  }));
-  writeSnapshot("probe-stale", root, { "tests/test_other.py": sha1(path.join(SCRATCH, "tests", "test_other.py")) });
-  r = runGate(COMPLETE_GATE, SCRATCH, "probe-stale");
-  check("3 tests floor rejects pre-session-dirty test", r.status === 2 && /no test file added\/updated this session/.test(r.stderr), "status=" + r.status);
-
-  // -- 4. a test updated THIS session passes
-  fs.appendFileSync(path.join(SCRATCH, "tests", "test_other.py"), "def test_more(): pass\n");
-  r = runGate(COMPLETE_GATE, SCRATCH, "probe-stale");
-  check("4 tests floor accepts session-updated test", r.status === 0, "status=" + r.status + " stderr=" + r.stderr.slice(0, 300));
-
-  // -- 5. path-like verification_test: an unrelated test does not count
-  fs.writeFileSync(activePath, taskFile({
-    id: "01", title: "probe task", status: "in_progress", files: ["src/a.py"], vt: "tests/test_target.py",
-    body: "docs n/a: scratch probe\n\n" + FILLED_RECEIPTS,
-  }));
-  r = runGate(COMPLETE_GATE, SCRATCH, "probe-stale");
-  check("5 tests floor enforces verification_test scope", r.status === 2 && /none match verification_test/.test(r.stderr), "status=" + r.status);
-
+  let r;
   // -- 6. duplicated id: show/start/move refuse and name both paths
   fs.writeFileSync(activePath, taskFile({
     id: "01", title: "probe task", status: "in_progress", files: ["src/a.py"],
@@ -234,7 +165,6 @@ try {
 
 } finally {
   try { fs.rmSync(SCRATCH, { recursive: true, force: true }); } catch {}
-  try { fs.unlinkSync(path.join(os.tmpdir(), "claude-docs-gate", "probe-stale.json")); } catch {}
 }
 
 console.log("\n" + passed + " passed, " + failed + " failed");

@@ -1,19 +1,4 @@
-/**
- * Shared plain-language wordlist + scanner.
- *
- * Single source of truth for the banned-phrase list from
- * rules/communication-style.md. Consumed by:
- *   - scripts/hooks/plain-language-audit.js  (Stop, soft nudge on chat + docs)
- *   - scripts/hooks/plain-language-gate.js   (PreToolUse, blocks .md writes)
- * Edit the list HERE only — two drifting copies is exactly the failure this
- * file exists to prevent.
- *
- * High precision on purpose: single adjectives that are legitimate in
- * technical writing ("robust", "significant", "comprehensive") are OMITTED so
- * the block/nudge stays trustworthy and never gets ignored. Matched
- * case-insensitively with letter-boundary lookarounds (so apostrophes/spaces
- * inside a phrase are fine).
- */
+// The optional prose check skips single adjectives with common technical meanings.
 
 const OFFENDERS = [
   // hedge prefaces
