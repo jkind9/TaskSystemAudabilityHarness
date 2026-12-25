@@ -52,14 +52,12 @@ function today() { return new Date().toISOString().slice(0, 10); }
 function readText(p) { return fs.readFileSync(p, "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n"); }
 function frontmatter(text) {
   const fm = {};
-  if (text.startsWith("---")) {
-    const end = text.indexOf("\n---", 3);
-    if (end !== -1) {
-      for (const line of text.slice(3, end).split("\n")) {
-        const m = line.match(/^([A-Za-z_]+):\s*(.*)$/);
-        if (m) fm[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
-      }
-    }
+  if (!text.startsWith("---")) return fm;
+  const end = text.indexOf("\n---", 3);
+  if (end === -1) return fm;
+  for (const line of text.slice(3, end).split("\n")) {
+    const m = line.match(/^([A-Za-z_]+):\s*(.*)$/);
+    if (m) fm[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
   }
   return fm;
 }
