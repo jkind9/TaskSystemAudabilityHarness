@@ -9,7 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
-const GATE = path.join(ROOT, 'scripts/hooks/task-complete-gate.js');
+const GATE = path.join(ROOT, 'scripts/hooks/lean-stop-gate.js');
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
 
 function repo(t, receipts) {
@@ -37,8 +37,7 @@ test('the refusal is one line that names the exact command', t => {
   assert.equal(r.status, 2);
   const lines = r.stderr.split('\n').filter(l => l.trim());
   assert.equal(lines.length, 1, r.stderr);
-  assert.match(lines[0], /unfilled receipts/);
-  assert.match(lines[0], /node ~\/\.claude\/task-system\/task\.js move 01 pending_review/);
+  assert.match(lines[0], /Task 01 is still open.*task\.js" finish --checked/);
 });
 
 test('each runtime refuses once per open task, then allows every later stop and logs what was missing', t => {

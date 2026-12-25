@@ -45,9 +45,10 @@ test('--commit takes only what the record lists and leaves other staged work sta
   ok(as(root, 'S', 'begin', '--from', 'ONE', '--files', 'ONE.json'));
   write(root, 'ONE.json'); write(root, 'cache.txt'); write(root, 'staged.txt');
   ok(git(root, 'add', 'staged.txt'));
+  ok(git(root, 'rm', '-q', 'a.py'));
   assert.match(ok(close(root, 'ONE', '--commit', 'One')), /Left out.*cache\.txt.*staged\.txt/);
   assert.doesNotMatch(git(root, 'show', '--name-only', '--format=', 'HEAD').stdout, /cache|staged/);
-  assert.match(git(root, 'status', '--porcelain').stdout, /^A  staged\.txt$/m);
+  assert.equal(ok(git(root, 'diff', '--cached', '--name-status')).trim(), 'D\ta.py\nA\tstaged.txt');
 });
 
 test('a commit git refuses is reported and the item stays closed', t => {
@@ -55,8 +56,10 @@ test('a commit git refuses is reported and the item stays closed', t => {
   ok(as(root, 'S', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'S', 'begin', '--from', 'ONE', '--files', 'ONE.json'));
   write(root, 'ONE.json');
+  const head = ok(git(root, 'rev-parse', 'HEAD'));
   fs.writeFileSync(path.join(root, '.git', 'index.lock'), '');
   assert.match(ok(close(root, 'ONE', '--commit', 'One')), /NOT COMMITTED: .*Commit its files yourself/);
+  assert.equal(ok(git(root, 'rev-parse', 'HEAD')), head);
   assert.match(fs.readFileSync(path.join(root, 'task_list', 'queue', 'ONE.md'), 'utf8'), /status: done/);
 });
 

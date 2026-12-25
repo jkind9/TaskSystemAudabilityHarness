@@ -121,7 +121,7 @@ try {
     // The task gate must not count the outer folder's in_progress task for the inner repository.
     const gate = spawnSync(process.execPath, [path.join(root, 'tools/dispatch.cjs'), 'claude', 'PreToolUse'], { input: JSON.stringify({ cwd: inner, tool_name: 'Write', tool_input: { file_path: path.join(inner, 'two.js'), content: '2\n' } }), encoding: 'utf8', cwd: inner, windowsHide: true });
     assert.equal(gate.status, 2, 'second code file with no task in the inner repository is refused');
-    const made = spawnSync(process.execPath, [path.join(root, 'task-system/task.js'), 'new', 'Inner task', '--files', 'two.js'], { cwd: inner, encoding: 'utf8', windowsHide: true, env: { ...process.env, CLAUDE_PROJECT_DIR: '' } });
+    const made = spawnSync(process.execPath, [path.join(root, 'task-system/task.js'), 'begin', 'Inner task', '--files', 'two.js'], { cwd: inner, encoding: 'utf8', windowsHide: true, env: { ...process.env, CLAUDE_PROJECT_DIR: '' } });
     assert.equal(made.status, 0, made.stderr);
     assert(fs.existsSync(path.join(inner, 'task_list/open')), 'board created at the inner repository top');
     assert.equal(fs.readdirSync(path.join(outer, 'task_list'), { recursive: true }).join('|') + fs.readFileSync(outerTask, 'utf8'), before);
