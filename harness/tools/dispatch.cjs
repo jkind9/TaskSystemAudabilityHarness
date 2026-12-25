@@ -38,16 +38,16 @@ function docAllowed(file) {
 }
 function declaredInTaskDocs(root, file) {
   const rel = path.relative(root, file).replace(/\\/g, '/').toLowerCase();
-  for (const board of ['task_list', 'docs/tasks']) {
-    for (const state of ['open', 'pending_review', 'closed']) {
-      let names = [];
-      try { names = fs.readdirSync(path.join(root, board, state)).filter(n => n.endsWith('.md')); } catch { continue; }
-      for (const name of names) {
-        const head = fs.readFileSync(path.join(root, board, state, name), 'utf8').replace(/\r\n/g, '\n').slice(0, 3000);
-        const block = head.match(/^docs:[ \t]*\n((?:[ \t]+-[^\n]*\n?)+)/m)?.[1] || head.match(/^docs:[ \t]*\[([^\]]*)\]/m)?.[1] || '';
-        const listed = block.split(/\n|,/).map(s => s.replace(/^\s*-?\s*/, '').replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, ''));
-        if (listed.some(s => s.replace(/\\/g, '/').toLowerCase() === rel)) return true;
-      }
+  const folders = ['task_list', 'docs/tasks'].flatMap(board =>
+    ['open', 'pending_review', 'closed'].map(state => path.join(root, board, state)));
+  for (const folder of folders) {
+    let names = [];
+    try { names = fs.readdirSync(folder).filter(n => n.endsWith('.md')); } catch { continue; }
+    for (const name of names) {
+      const head = fs.readFileSync(path.join(folder, name), 'utf8').replace(/\r\n/g, '\n').slice(0, 3000);
+      const block = head.match(/^docs:[ \t]*\n((?:[ \t]+-[^\n]*\n?)+)/m)?.[1] || head.match(/^docs:[ \t]*\[([^\]]*)\]/m)?.[1] || '';
+      const listed = block.split(/\n|,/).map(s => s.replace(/^\s*-?\s*/, '').replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, ''));
+      if (listed.some(s => s.replace(/\\/g, '/').toLowerCase() === rel)) return true;
     }
   }
   return false;
@@ -93,10 +93,9 @@ function shellWriteTargets(command, cwd) {
     if (!token.operator) { segment.push(token.value); continue; }
     if (['>', '>>', '&>', '&>>', '>&'].includes(token.value)) {
       const target = tokens[i + 1];
-      if (target && !target.operator) {
-        if (token.value !== '>&' || !/^\d+$/.test(target.value)) targets.push(target.value);
-        i++;
-      }
+      if (!target || target.operator) continue;
+      if (token.value !== '>&' || !/^\d+$/.test(target.value)) targets.push(target.value);
+      i++;
       continue;
     }
     if ([';', '|', '||', '&&', '&'].includes(token.value)) { segments.push(segment); segment = []; }
@@ -106,15 +105,14 @@ function shellWriteTargets(command, cwd) {
     const name = path.basename(words[0] || '').toLowerCase();
     const args = words.slice(1).filter(word => !word.startsWith('-'));
     if (name === 'tee') targets.push(...args);
-    if (['cp', 'mv', 'copy-item', 'move-item'].includes(name) && args.length >= 2) {
-      const destination = args.at(-1);
-      let directory = false;
-      try { directory = fs.statSync(path.resolve(cwd, destination)).isDirectory(); } catch (error) {
-        if (!['ENOENT', 'ENOTDIR'].includes(error.code)) throw error;
-      }
-      if (directory) targets.push(...args.slice(0, -1).map(source => path.join(destination, path.basename(source))));
-      else targets.push(destination);
+    if (!['cp', 'mv', 'copy-item', 'move-item'].includes(name) || args.length < 2) continue;
+    const destination = args.at(-1);
+    let directory = false;
+    try { directory = fs.statSync(path.resolve(cwd, destination)).isDirectory(); } catch (error) {
+      if (!['ENOENT', 'ENOTDIR'].includes(error.code)) throw error;
     }
+    if (directory) targets.push(...args.slice(0, -1).map(source => path.join(destination, path.basename(source))));
+    else targets.push(destination);
   }
   return targets;
 }
@@ -220,6 +218,39 @@ function dispatch(provider, event, input) {
   if (event === 'PreToolUse' && input.tool_name === 'apply_patch') {
     env.ECC_PENDING_FILES = JSON.stringify(inputs.map(i => path.relative(input.cwd, i.tool_input.file_path).replace(/\\/g, '/')));
   }
+  function failedHook(result, failure) {
+    if (event === 'Stop') {
+      const counter = stopRefusalFile(provider, input);
+      const reason = String(result.stderr || failure).trim();
+      const prior = stopRefusal(counter);
+      const refusals = prior.reason === reason ? prior.count : 0;
+      if (refusals >= STOP_REFUSAL_LIMIT) {
+        log({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, gaveUp: true, refusalsBefore: refusals, missing: reason });
+        process.stderr.write('[Shared harness] Stop gate gave up after ' + refusals + ' consecutive refusals; the session may end with this unresolved: ' + reason.split('\n')[0] + '\n');
+        return { status: 0, output: '' };
+      }
+      setStopRefusal(counter, refusals + 1, reason);
+    }
+    log({ provider, event, session: input.session_id, revision, hooks: records, blocked: true });
+    return refusal(provider, event, (result.stderr || '') + failure);
+  }
+
+  function hookMessage(result) {
+    if (!result.stdout?.trim()) return;
+    try {
+      const out = JSON.parse(result.stdout);
+      // Upstream scripts often echo their input. Never treat that as hook output.
+      if (!out.hook_event_name && !out.tool_input && !out.session_id) {
+        if (out.decision === 'block' || out.hookSpecificOutput?.permissionDecision === 'deny') {
+          log({ provider, event, session: input.session_id, hooks: records, blocked: true });
+          return { status: 0, output: JSON.stringify(out) };
+        }
+        if (out.hookSpecificOutput?.additionalContext) messages.push(out.hookSpecificOutput.additionalContext);
+        if (out.systemMessage) messages.push(out.systemMessage);
+      }
+    } catch { if (event === 'SessionStart' || event === 'UserPromptSubmit') messages.push(result.stdout.trim()); }
+  }
+
   for (const item of inputs) {
     for (const hook of policy.hooks.filter(h => !h.disabled && h.event === event && matches(h.matcher, item.tool_name || '*'))) {
       const result = runHook(hook, item, env);
@@ -229,36 +260,9 @@ function dispatch(provider, event, input) {
       const failure = failed ? '[Shared harness] Hook execution failed: ' + hook.id + ': ' + (result.error?.message || result.signal || 'no exit status') + '\n' : '';
       if (result.stderr) process.stderr.write(result.stderr);
       if (failure) process.stderr.write(failure);
-      if (status !== 0) {
-        if (event === 'Stop') {
-          const counter = stopRefusalFile(provider, input);
-          const reason = String(result.stderr || failure).trim();
-          const prior = stopRefusal(counter);
-          const refusals = prior.reason === reason ? prior.count : 0;
-          if (refusals >= STOP_REFUSAL_LIMIT) {
-            log({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, gaveUp: true, refusalsBefore: refusals, missing: reason });
-            process.stderr.write('[Shared harness] Stop gate gave up after ' + refusals + ' consecutive refusals; the session may end with this unresolved: ' + reason.split('\n')[0] + '\n');
-            return { status: 0, output: '' };
-          }
-          setStopRefusal(counter, refusals + 1, reason);
-        }
-        log({ provider, event, session: input.session_id, revision, hooks: records, blocked: true });
-        return refusal(provider, event, (result.stderr || '') + failure);
-      }
-      if (result.stdout?.trim()) {
-        try {
-          const out = JSON.parse(result.stdout);
-          // Upstream scripts often echo their input. Never treat that as hook output.
-          if (!out.hook_event_name && !out.tool_input && !out.session_id) {
-            if (out.decision === 'block' || out.hookSpecificOutput?.permissionDecision === 'deny') {
-              log({ provider, event, session: input.session_id, hooks: records, blocked: true });
-              return { status: 0, output: JSON.stringify(out) };
-            }
-            if (out.hookSpecificOutput?.additionalContext) messages.push(out.hookSpecificOutput.additionalContext);
-            if (out.systemMessage) messages.push(out.systemMessage);
-          }
-        } catch { if (event === 'SessionStart' || event === 'UserPromptSubmit') messages.push(result.stdout.trim()); }
-      }
+      if (status !== 0) return failedHook(result, failure);
+      const decision = hookMessage(result);
+      if (decision) return decision;
     }
   }
   // A Stop that passes ends the run of consecutive refusals.
