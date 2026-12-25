@@ -203,7 +203,7 @@ test('finish records the check, the numbers and what is left, then moves the tas
   assert.match(text, /new duplicate blocks: 0/);
   assert.doesNotMatch(text, /complexity share|Warning: .*nested/);
   assert.match(text, /dead code on added lines: /);
-  assert.match(text, /prose patterns: /);
+  assert.doesNotMatch(text, /prose patterns: /);
   assert.doesNotMatch(text, /repo structure/);
   assert.match(text, /## Left over\n\nDivision \(next session\)\./);
 });

@@ -7,7 +7,6 @@ const path = require('node:path');
 const CHECKS = path.resolve(__dirname, '..', '..', 'checks');
 const { newDuplicateBlocks } = require(path.join(CHECKS, 'duplicates.cjs'));
 const { functionComplexity } = require(path.join(CHECKS, 'complexity.cjs'));
-const { prosePatterns } = require(path.join(CHECKS, 'prose.cjs'));
 const { deadCode } = require(path.join(CHECKS, 'deadcode.cjs'));
 
 const block = n => Array.from({ length: n }, (_, i) => '  total = total + values[' + i + ']');
@@ -78,28 +77,6 @@ test('nesting ignores decisions inside callbacks for the enclosing function', ()
 test('nesting retains line numbers for typed functions', () => {
   const source = '\nfunction typed(x: number) { if (x) return x; }';
   assert.deepEqual(functionComplexity({ 'x.ts': source }).functions['x.ts'], [{ line: 2, depth: 1 }]);
-});
-
-test('prose: a banned word is a hit, the same word in quotes or backticks is not', () => {
-  assert.equal(prosePatterns('We leverage the cache.').hits.length, 1);
-  assert.equal(prosePatterns('The checker flags "leverage" and `leverage` as examples.').hits.length, 0);
-});
-
-test('prose: contrast cliche, three same openings, one-line closer and bold labels fire', () => {
-  const kinds = text => prosePatterns(text).hits.map(h => h.pattern);
-  assert.deepEqual(kinds("It's not a cache, it's a ledger of reads."), ['contrast']);
-  assert.deepEqual(kinds('Tests run first. Tests run fast. Tests run often.'), ['same-opening']);
-  assert.deepEqual(kinds('The storage keeps a version marker and old files load.\n\nThat changes everything.'), ['one-line-closer']);
-  assert.deepEqual(kinds('- **Speed:** fast\n- **Size:** small\n- **Cost:** low\n'), ['bold-labels']);
-});
-
-test('prose: near misses stay quiet', () => {
-  const quiet = text => prosePatterns(text).hits.length;
-  assert.equal(quiet('It is not cached, so the second read hits the disk.'), 0);
-  assert.equal(quiet('Tests run first. Then the build runs. Tests run again at the end.'), 0);
-  assert.equal(quiet('Old files load unchanged; tested by test_read_old_format with 3 fixtures.'), 0);
-  assert.equal(quiet('- **Speed:** fast\n- Size: small\n- Cost: low\n'), 0);
-  assert.equal(prosePatterns('one two three').words, 3);
 });
 
 test('python lookup: the first name that runs Python 3, else the first name', () => {

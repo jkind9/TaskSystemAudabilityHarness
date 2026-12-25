@@ -86,4 +86,11 @@ function prosePatterns(text) {
   return { words, hits, per1000: words ? Math.round((hits.length / words) * 100000) / 100 : null };
 }
 
+if (require.main === module) {
+  if (process.argv.length !== 3) {
+    console.error('Usage: node optional/prose.cjs <file>');
+    process.exitCode = 1;
+  } else console.log(JSON.stringify(prosePatterns(require('node:fs').readFileSync(process.argv[2], 'utf8')), null, 2));
+}
+
 module.exports = { prosePatterns, ownProse };

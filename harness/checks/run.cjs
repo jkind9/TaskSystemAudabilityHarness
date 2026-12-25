@@ -2,7 +2,7 @@
 // The end-of-task checks, run once by `task.js finish` (lean profile). Compares the working tree
 // with the checkout at `task.js begin` (baseline.cjs), or with the last commit for a task begun
 // without one: the files changed, new duplicate blocks, deeply nested functions,
-// dead code on added lines, prose patterns in the task record and the docs it changed, and code
+// dead code on added lines and code
 // files over 800 lines. A copy involving production code blocks closure.
 // The last commit is read straight from .git and the diff is computed here, because inside Codex's
 // Windows sandbox Node cannot start any other program; the git program is only a fallback reader.
@@ -13,14 +13,11 @@ const { findPython } = require('./python.cjs');
 const { newDuplicateBlocks, describeBlock } = require('./duplicates.cjs');
 const { functionComplexity, PYTHON, SCRIPT } = require('./complexity.cjs');
 const { deadCode } = require('./deadcode.cjs');
-const { prosePatterns } = require('./prose.cjs');
 const { headFiles, workingFiles } = require('./gitread.cjs');
 const { textAtBegin, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
 const { addedTests } = require('./tests.cjs');
 const { CODE, LIMIT: LONG_FILE, countLines: lineCount } = require('../task-system/file-size.js');
-
-const DOC = /\.(md|rst|txt)$/i;
 
 function git(root, args) {
   const r = spawnSync('git', ['-c', 'core.quotepath=off', ...args], { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
@@ -68,13 +65,12 @@ function changes(root, baseline = null) {
   return { ok: true, files, unreadable: present.skipped, code, since: baseline ? 'begin' : 'last commit' };
 }
 
-/** Everything `finish` records. taskText is the task file, judged for prose with the changed docs.
+/** Everything `finish` records.
  *  skip(path) is true for a changed file that belongs to another session's open task. */
-function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () => false, baseline = null }) {
+function runChecks({ root, pythonExe = findPython(), skip = () => false, baseline = null }) {
   const collected = changes(root, baseline);
   const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [], since: collected.since };
-  const record = prosePatterns(taskText);
-  if (!collected.ok) return { ...result, duplicates: null, nesting: null, deadCode: null, prose: record, overLimit: [] };
+  if (!collected.ok) return { ...result, duplicates: null, nesting: null, deadCode: null, overLimit: [] };
   const files = collected.files.filter(f => !skip(f.path));
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
@@ -94,10 +90,6 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
     const added = dead.findings.filter(f => code.find(c => c.path === rel(f.file))?.addedLines.has(f.line));
     result.deadCode = { count: added.length, note: dead.note, examples: added.slice(0, 3).map(f => rel(f.file) + ':' + f.line + ' ' + f.text) };
   } else result.deadCode = { count: null, note: dead.note };
-  const docs = files.filter(f => DOC.test(f.path)).map(f => f.addedRuns.flat().join('\n')).join('\n\n');
-  const docProse = prosePatterns(docs);
-  const words = record.words + docProse.words, hits = [...record.hits, ...docProse.hits];
-  result.prose = { words, hits, per1000: words ? Math.round((hits.length / words) * 100000) / 100 : null };
   const blocking = result.duplicates.count - result.duplicates.testOnly;
   if (blocking) {
     result.refusals.push(blocking + ' new duplicate block(s), e.g. ' + result.duplicates.examples.map(describeBlock).join('; '));

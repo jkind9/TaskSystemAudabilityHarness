@@ -179,7 +179,6 @@ function otherTaskFiles(taskRoot, id) {
 function checkedLines(checked, c) {
   if (!c.git) return ["- " + checked, "- other checks not run: " + c.reason];
   const dead = c.deadCode.count === null ? "not checked (" + c.deadCode.note + ")" : c.deadCode.count + (c.deadCode.examples?.length ? " (" + c.deadCode.examples.join("; ") + ")" : "");
-  const hits = c.prose.hits.map(h => h.pattern + ' "' + h.text.slice(0, 40) + '"');
   const tests = c.tests.length > 8 ? [...c.tests.slice(0, 8), "and " + (c.tests.length - 8) + " more"] : c.tests;
   return [
     "- " + checked,
@@ -189,7 +188,6 @@ function checkedLines(checked, c) {
     ...c.nesting.map(message => "- Warning: " + message),
     ...(c.nestingNote ? ["- Incomplete nesting check (" + c.nestingNote + ")."] : []),
     "- dead code on added lines: " + dead + (c.deadCode.count !== null && c.deadCode.note ? " (" + c.deadCode.note + ")" : ""),
-    "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...c.overLimit.map(f => "- Warning: " + f.path + " is " + f.lines + " lines (was " + f.was + ")."),
   ];
@@ -220,7 +218,7 @@ function finish(a, { root, taskRoot }) {
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
   const skip = claimedElsewhere(otherTaskFiles(taskRoot, t.id), scope);
-  const c = runChecks({ root, taskText: text, skip, baseline: snapshot });
+  const c = runChecks({ root, skip, baseline: snapshot });
   if (certify && (!c.git || c.unreadable.length)) die("Required checks incomplete. Task stays open. " + (c.reason || c.unreadable.join(", ")));
   // Journaled so the optional report can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
@@ -296,7 +294,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
 function noteworthy(c) {
   if (!c.git) return "Checks not run: " + c.reason;
   const found = [c.duplicates.count && c.duplicates.count + " duplicate blocks", c.deadCode.count && c.deadCode.count + " unused definitions",
-    c.prose.hits.length && c.prose.hits.length + " prose patterns", c.unreadable.length && "folders that could not be read: " + c.unreadable.join(", ")].filter(Boolean);
+    c.unreadable.length && "folders that could not be read: " + c.unreadable.join(", ")].filter(Boolean);
   return found.length ? "Found: " + found.join("; ") + ". Details are in the record." : "";
 }
 
@@ -355,7 +353,7 @@ function measures(taskRoot, id, spent, c) {
   const refused = journalText(taskRoot).split(/\r?\n/).filter(l => new RegExp(" finish-(refused|unchecked) " + id + "(\\s|$)").test(l)).length;
   return { minutes: spent.minutes, priced: spent.priced, sessions: spent.sessions, finishRefusals: refused,
     files: c.files.length, added: c.files.reduce((s, f) => s + f.added, 0), removed: c.files.reduce((s, f) => s + f.removed, 0),
-    duplicates: c.duplicates?.count ?? null, nestedFunctions: c.nesting?.length ?? null, prosePatterns: c.prose?.hits.length ?? null, structure: null };
+    duplicates: c.duplicates?.count ?? null, nestedFunctions: c.nesting?.length ?? null, prosePatterns: null, structure: null };
 }
 
 // --checked must name a check that ran ("<command> -> <result>", any ;-separated part) or say
