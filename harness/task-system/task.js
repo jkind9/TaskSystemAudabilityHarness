@@ -26,7 +26,7 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 
 const SCRIPT_DIR = __dirname;
-const SIZE = require(path.join(SCRIPT_DIR, "file-size.js"));  // the 800-line rule: start/lint/verify + the size gate share it
+const SIZE = require(path.join(SCRIPT_DIR, "file-size.js"));  // the 800-line rule: start/lint + the size gate share it
 const TEMPLATE = path.join(SCRIPT_DIR, "template.md");
 const README_TEMPLATE = path.join(SCRIPT_DIR, "readme_template.md");
 const CONSTITUTION_TEMPLATE = path.join(SCRIPT_DIR, "constitution_template.md");
@@ -416,7 +416,7 @@ function cmdStart(a) {
     for (const o of over.slice(0, 6)) say("  " + o.path + "  (" + o.lines + " lines)");
     if (over.length > 6) say("  ... +" + (over.length - 6) + " more");
     say("  Put new code in a new module under " + SIZE.LIMIT + " lines. If this task is splitting one of them,");
-    say("  add that path under a shrinks: key in " + relRoot(t.path) + " — verify then requires it smaller at close.");
+    say("  add that path under a shrinks: key in " + relRoot(t.path) + ".");
   }
   if (a.worktree) return startInWorktree(t.state, t.path, t.file, a.base || DEFAULT_BASE);
   makeActive(t);
@@ -635,70 +635,6 @@ function cmdReady(a) {
   else say("\nboard health: clean");
 }
 
-// verify <id> [--since <sha>] [--baseline <n> --suite "<cmd>"] — the post-close checks an
-// orchestrator runs before trusting a worker's account: the file is in closed/ (or pending_review
-// with a named follow-up), receipts filled, no in_progress task, board lint clean, git tree clean,
-// every commit since <sha> conventionally typed, and the suite (if given) not below <n> passed.
-// Exit 1 on the first class of failure; prints every check so the account can quote it.
-function cmdVerify(a) {
-  const t = findTask(a.id);
-  if (!t) die("no task with id " + a.id);
-  const text = readText(t.path);
-  const fm = frontmatter(text);
-  const fails = [];
-  const check = (ok, label, detail) => { say((ok ? "  ok    " : "  FAIL  ") + label + (detail ? " — " + detail : "")); if (!ok) fails.push(label); };
-  const inClosed = t.state === "closed";
-  const inPending = t.state === "pending_review";
-  const followUp = /still open because|to close:|must land|named follow-up/i.test(sectionBody(text, "Receipts") || "");
-  check(inClosed || (inPending && followUp), "task is in closed/ (or pending_review with a named follow-up)", t.state + "/" + t.file);
-  check(fmVal(fm, "status") === t.state || (t.state === "closed" && fmVal(fm, "status") === "closed"), "status matches its folder", "status: " + fmVal(fm, "status"));
-  check(!receiptsUnfilled(text), "receipts filled (no placeholder, no blank cell)");
-  const active = activeTask();
-  check(!active, "no task is in_progress", active ? idOf(active.file) : "");
-  const { errors } = collectLint(loadBoard());
-  check(errors.length === 0, "board lint has no errors", errors.length ? errors.length + " error(s)" : "");
-  if (inGitRepo()) {
-    const st = git(["status", "--porcelain", "-uall"]).stdout.split("\n").filter(Boolean);
-    const tracked = st.filter((l) => !l.startsWith("??"));
-    const strayCode = st.filter((l) => l.startsWith("??") && /\.(py|js|ts|svelte|mjs|cjs)$/.test(l));
-    check(tracked.length === 0, "git tree clean (no tracked changes)", tracked.slice(0, 5).join("; "));
-    check(strayCode.length === 0, "no untracked code files", strayCode.slice(0, 5).join("; "));
-    if (a.since) {
-      const log = git(["log", "--format=%h %s", a.since + "..HEAD"]).stdout.split("\n").filter(Boolean);
-      const bad = log.filter((l) => !/^\S+ (feat|fix|test|docs|chore|refactor|perf|ci|merge)(\(|:)/.test(l));
-      check(log.length > 0, "commits exist since " + a.since, log.length + " commit(s)");
-      check(bad.length === 0, "every commit since " + a.since + " is conventionally typed", bad.slice(0, 3).join("; "));
-      const board = log.filter((l) => /^\S+ chore\(board\)/.test(l));
-      check(board.length > 0, "a chore(board) commit closed the task");
-      const linesAt = (p) => { const r = git(["show", a.since + ":" + p]); return r.code === 0 ? SIZE.countLines(r.stdout) : 0; };
-      const shrinks = listKey(text, "shrinks");
-      for (const p of shrinks) {
-        const b = linesAt(p), n = SIZE.linesOnDisk(path.join(ROOT, p));
-        check(n < b, "shrinks: " + p + " is smaller than at " + a.since, b + " → " + n + " lines");
-      }
-      const changed = git(["diff", "--name-only", a.since + "..HEAD"]).stdout.split("\n").map((s) => s.trim()).filter((s) => s && SIZE.isCode(s));
-      const grew = changed
-        .filter((p) => !shrinks.some((g) => SIZE.globMatch(g, p)))
-        .map((p) => ({ p, b: linesAt(p), n: SIZE.linesOnDisk(path.join(ROOT, p)) }))
-        .filter((x) => x.n > SIZE.LIMIT && x.n > x.b);
-      for (const file of grew) say("Warning: " + file.p + " grew from " + file.b + " to " + file.n + " lines.");
-    }
-  }
-  if (a.suite) {
-    let out = "";
-    try { out = execFileSync(a.suite, { shell: true, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }); }
-    catch (e) { out = (e.stdout || "") + (e.stderr || ""); }
-    const m = out.match(/(\d+) passed/);
-    const passed = m ? Number(m[1]) : NaN;
-    const failed = /(\d+) failed/.test(out);
-    const base = a.baseline ? Number(a.baseline) : NaN;
-    check(!failed && !isNaN(passed), "suite ran with no failures", isNaN(passed) ? "could not read a passed count" : passed + " passed");
-    if (!isNaN(base)) check(passed >= base, "suite not below the baseline", passed + " vs " + base);
-  }
-  if (fails.length) die("\nverify " + a.id + ": " + fails.length + " check(s) failed");
-  say("\nverify " + a.id + ": all checks passed");
-}
-
 // review <id> PASS|FAIL — stamp the plan-review verdict into frontmatter (flat scalar on
 // purpose: the line-regex frontmatter() must be able to read it back) and journal it.
 function cmdReview(a) {
@@ -765,7 +701,7 @@ function cmdCleanup(a) {
 // --------------------------------------------------------------------------- //
 // arg parsing (no deps)
 // --------------------------------------------------------------------------- //
-const FLAG_WITH_VALUE = new Set(["--type", "--priority", "--base", "--files", "--docs", "--state", "--baseline", "--suite", "--since"]);
+const FLAG_WITH_VALUE = new Set(["--type", "--priority", "--base", "--files", "--docs", "--state"]);
 function parse(argv) {
   const a = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -801,9 +737,6 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
   close <id> [--commit]                    alias for: move <id> closed
   ready [--next]                open tasks with no unresolved blockers + pending_review ages + board health
                                 (--next: just the first ready id in the README sequence-table order)
-  verify <id> [--since SHA] [--baseline N --suite "CMD"]
-                                post-close checks: folder, receipts, no in_progress, lint, clean tree,
-                                typed commits since SHA, each promised shrink and suite >= N passed
   lint                          check board invariants (unique ids, status<->folder, blockers exist,
                                 closed=>receipts filled incl. blank cells, one in_progress,
                                 shrinks: paths no files: glob reserves); exit 1 on errors
@@ -812,7 +745,7 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
   renumber <id-or-path> <new>   give a task a new unique id (the dedup tool; accepts a path for duplicated ids)
   cleanup <id> [--force]        remove a worktree + branch after its PR merged
 
-  Growth past 800 lines triggers a warning. Verify checks any promised shrink.
+  Growth past 800 lines triggers a warning.
   ECC_FILE_SIZE_LIMIT overrides the limit for one shell.
 
   moves/new/renumber are journaled to <task_root>/.journal.log (task_list/ is gitignored; the
@@ -833,7 +766,6 @@ function main() {
     case "move": if (!a._[0] || !a._[1]) die("move needs an id and a state:  task.js move 12 pending_review"); a.id = a._[0]; a.state = a._[1]; return cmdMove(a);
     case "close": if (!a._[0]) die("close needs a task id"); a.id = a._[0]; a.state = "closed"; return cmdMove(a);
     case "ready": return cmdReady(a);
-    case "verify": if (!a._[0]) die("verify needs a task id"); a.id = a._[0]; return cmdVerify(a);
     case "lint": return cmdLint();
     case "review": if (!a._[0] || !a._[1]) die("review needs an id and a verdict:  task.js review 353 PASS"); a.id = a._[0]; return cmdReview(a);
     case "renumber": if (!a._[0] || !a._[1]) die("renumber needs an id (or file path) and a new id:  task.js renumber 263 274"); return cmdRenumber(a);
