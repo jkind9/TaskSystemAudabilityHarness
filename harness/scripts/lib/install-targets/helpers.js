@@ -152,29 +152,26 @@ function createNamespacedFlatRuleOperations(adapter, moduleId, sourceRelativePat
     left.name.localeCompare(right.name)
   ));
 
-  for (const entry of entries) {
-    const namespace = entry.name;
-    const entryPath = path.join(sourceRoot, entry.name);
+  function addFile(sourceRelativeFile, defaultName) {
+    const name = typeof destinationNameTransform === 'function'
+      ? destinationNameTransform(defaultName, sourceRelativeFile)
+      : defaultName;
+    if (!name) return;
+    operations.push(createManagedOperation({
+      moduleId,
+      sourceRelativePath: sourceRelativeFile,
+      destinationPath: path.join(destinationDir, name),
+      strategy: 'flatten-copy',
+    }));
+  }
 
-    if (entry.isDirectory()) {
-      const relativeFiles = listRelativeFiles(entryPath);
-      for (const relativeFile of relativeFiles) {
-        const flattenedFileName = `${namespace}-${normalizeRelativePath(relativeFile).replace(/\//g, '-')}`;
-        const sourceRelativeFile = path.join(normalizedSourcePath, namespace, relativeFile);
-        operations.push(createManagedOperation({
-          moduleId,
-          sourceRelativePath: sourceRelativeFile,
-          destinationPath: path.join(targetRulesDir, flattenedFileName),
-          strategy: 'flatten-copy',
-        }));
-      }
-    } else if (entry.isFile()) {
-      operations.push(createManagedOperation({
-        moduleId,
-        sourceRelativePath: path.join(normalizedSourcePath, entry.name),
-        destinationPath: path.join(targetRulesDir, entry.name),
-        strategy: 'flatten-copy',
-      }));
+  for (const entry of entries) {
+    const source = path.join(normalizedSourcePath, entry.name);
+    if (entry.isFile()) addFile(source, entry.name);
+    if (!entry.isDirectory()) continue;
+    for (const relative of listRelativeFiles(path.join(sourceRoot, entry.name))) {
+      const name = entry.name + '-' + normalizeRelativePath(relative).replace(/\//g, '-');
+      addFile(path.join(source, relative), name);
     }
   }
 
