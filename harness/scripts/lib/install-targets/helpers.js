@@ -200,42 +200,26 @@ function createFlatRuleOperations({
     left.name.localeCompare(right.name)
   ));
 
-  for (const entry of entries) {
-    const namespace = entry.name;
-    const entryPath = path.join(sourceRoot, entry.name);
+  function addFile(sourceRelativeFile, defaultName) {
+    const name = typeof destinationNameTransform === 'function'
+      ? destinationNameTransform(defaultName, sourceRelativeFile)
+      : defaultName;
+    if (!name) return;
+    operations.push(createManagedOperation({
+      moduleId,
+      sourceRelativePath: sourceRelativeFile,
+      destinationPath: path.join(destinationDir, name),
+      strategy: 'flatten-copy',
+    }));
+  }
 
-    if (entry.isDirectory()) {
-      const relativeFiles = listRelativeFiles(entryPath);
-      for (const relativeFile of relativeFiles) {
-        const defaultFileName = `${namespace}-${normalizeRelativePath(relativeFile).replace(/\//g, '-')}`;
-        const sourceRelativeFile = path.join(normalizedSourcePath, namespace, relativeFile);
-        const flattenedFileName = typeof destinationNameTransform === 'function'
-          ? destinationNameTransform(defaultFileName, sourceRelativeFile)
-          : defaultFileName;
-        if (!flattenedFileName) {
-          continue;
-        }
-        operations.push(createManagedOperation({
-          moduleId,
-          sourceRelativePath: sourceRelativeFile,
-          destinationPath: path.join(destinationDir, flattenedFileName),
-          strategy: 'flatten-copy',
-        }));
-      }
-    } else if (entry.isFile()) {
-      const sourceRelativeFile = path.join(normalizedSourcePath, entry.name);
-      const destinationFileName = typeof destinationNameTransform === 'function'
-        ? destinationNameTransform(entry.name, sourceRelativeFile)
-        : entry.name;
-      if (!destinationFileName) {
-        continue;
-      }
-      operations.push(createManagedOperation({
-        moduleId,
-        sourceRelativePath: sourceRelativeFile,
-        destinationPath: path.join(destinationDir, destinationFileName),
-        strategy: 'flatten-copy',
-      }));
+  for (const entry of entries) {
+    const source = path.join(normalizedSourcePath, entry.name);
+    if (entry.isFile()) addFile(source, entry.name);
+    if (!entry.isDirectory()) continue;
+    for (const relative of listRelativeFiles(path.join(sourceRoot, entry.name))) {
+      const name = entry.name + '-' + normalizeRelativePath(relative).replace(/\//g, '-');
+      addFile(path.join(source, relative), name);
     }
   }
 
