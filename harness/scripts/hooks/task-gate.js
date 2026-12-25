@@ -24,6 +24,27 @@ const { frontOf, ownerOf, owns, globMatch, claimedElsewhere } = require('../../t
 
 let d = '';
 process.stdin.on('data', c => d += c);
+function activeTasks(root) {
+  const dirs = ['docs/tasks/open', 'task_list/open'];
+  const all = [];  // {id, path, files:[globs], hasFilesKey:bool, owner}
+  for (const dir of dirs) {
+    let files = [];
+    try { files = fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith('.md')); } catch { continue; }
+    for (const f of files) {
+      let fm = '';
+      try { fm = fs.readFileSync(path.join(root, dir, f), 'utf8'); } catch { continue; }
+      // The whole frontmatter: a record that lists many files can run past any fixed cut.
+      const front = frontOf(fm);
+      if (!/^\s*status:\s*in_progress/m.test(front)) continue;
+      const idM = front.match(/^\s*id:\s*(.+)$/m);
+      const id = idM ? idM[1].trim() : f.replace(/\.md$/, '');
+      const globs = parseFilesList(front);
+      all.push({ id, path: dir + '/' + f, files: globs.list, hasFilesKey: globs.present, owner: ownerOf(fm) });
+    }
+  }
+  return all;
+}
+
 process.stdin.on('end', () => {
   let inp = {};
   try { inp = JSON.parse(d); } catch { console.log(d); process.exit(0); }
@@ -57,24 +78,7 @@ process.stdin.on('end', () => {
     }
     codeFiles.add(rel);
 
-    // Collect in_progress tasks across both conventions.
-    const dirs = ['docs/tasks/open', 'task_list/open'];
-    const all = [];  // {id, path, files:[globs], hasFilesKey:bool, owner}
-    for (const dir of dirs) {
-      let files = [];
-      try { files = fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith('.md')); } catch { continue; }
-      for (const f of files) {
-        let fm = '';
-        try { fm = fs.readFileSync(path.join(root, dir, f), 'utf8'); } catch { continue; }
-        // The whole frontmatter: a record that lists many files can run past any fixed cut.
-        const front = frontOf(fm);
-        if (!/^\s*status:\s*in_progress/m.test(front)) continue;
-        const idM = front.match(/^\s*id:\s*(.+)$/m);
-        const id = idM ? idM[1].trim() : f.replace(/\.md$/, '');
-        const globs = parseFilesList(front);
-        all.push({ id, path: dir + '/' + f, files: globs.list, hasFilesKey: globs.present, owner: ownerOf(fm) });
-      }
-    }
+    const all = activeTasks(root);
     const session = inp.session_id || '';
     const active = all.filter(a => owns(session, a.owner));
     const others = all.filter(a => !owns(session, a.owner));
