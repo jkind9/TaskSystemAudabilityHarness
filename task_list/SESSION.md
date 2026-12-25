@@ -17,13 +17,14 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 17 waiting, 6 done. So far: 6 items, 1,028 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 16 waiting, 7 done. So far: 7 items, 1,053 min, token usage unmeasured.
 
 ## Latest changes
 
 - Released the hold. If next-decision is not adopt, add a new round: web research, improvements, retest. The 40 million cap covers the first pass; each later round gets its own cap, written on the board before it starts.
 - Task 179 keeps the pause, holds the closed analysis, separates the estimate from launch limits and requires matched evidence, an audit and blind reading before adoption. The old release and round budgets apply only to the archived plan.
 - Skipped the four superseded items. The owner released the isolated build on this PC. All evidence and spending holds remain.
+- For the disposable upgrade tests, keep current Codex approval rules active. Flag older backups for review and keep them inactive until removal. No permission to install on a live home.
 
 ## Now
 
@@ -31,6 +32,7 @@ Queue: 1 ready, 0 taken, 17 waiting, 6 done. So far: 6 items, 1,028 min, token u
 
 ## Done, newest first
 
+- **build-cut-guide Step 4: fold the queue guide into help**: adopted (2026-12-25 11:25, task 186, 25 min). Keep 64b196d. Reading fell by 831 estimated tokens. Three of three upgrades kept current approvals and restored seven original files. Results: docs/harness-investigation/build/build-cut-guide.md.
 - **build-warnings Step 3: warn about size and nesting**: adopted (2026-12-25 11:00, task 185, 18 min). Keep 51edecf and 4f34a14. One warning per oversized file or deep function. Four early returns gave none. Results: docs/harness-investigation/build/build-warnings.md.
 - **build-scan Step 3: simplify the file scan**: adopted (2026-12-25 10:42, task 184, 3 min). Keep 9a9ad53. Three runs found the same two files among eight. Scan nesting fell from four levels to two. Results: docs/harness-investigation/build/build-scan.md.
 - **build-reports Step 2: put the next action first in reports**: inconclusive (2026-12-25 10:38, task 183, 989 min). Keep the original reports. Both changes were reverted. The retry passed 12 direct checks but failed the full suite on a hook that passed separately. Results: docs/harness-investigation/build/build-reports.md.
@@ -40,7 +42,7 @@ Queue: 1 ready, 0 taken, 17 waiting, 6 done. So far: 6 items, 1,028 min, token u
 
 ## Next
 
-1. build-cut-guide Step 4: fold the queue guide into help
+1. build-cut-catalogue Step 4: remove bundled skills, agents, commands, rules and styles
 
 ## Waiting on you
 
@@ -52,7 +54,6 @@ Queue: 1 ready, 0 taken, 17 waiting, 6 done. So far: 6 items, 1,028 min, token u
 
 ## Waiting on other items
 
-- build-cut-catalogue Step 4: remove bundled skills, agents, commands, rules and styles: waits on build-cut-guide
 - build-cut-extras Step 4: move optional tools out of routine use: waits on build-cut-catalogue
 - build-cut-commands Step 4: retire the eight old commands: waits on build-cut-extras
 - build-flatten Limit every function to three nested levels: waits on build-cut-commands
