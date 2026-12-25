@@ -41,12 +41,15 @@ function applyDelta(base, delta) {
   let at = 0;
   while (i < delta.length) {
     const op = delta[i++];
-    if (op & 0x80) {
-      let offset = 0, size = 0;
-      for (let b = 0; b < 4; b++) if (op & (1 << b)) offset |= delta[i++] << (8 * b);
-      for (let b = 0; b < 3; b++) if (op & (0x10 << b)) size |= delta[i++] << (8 * b);
-      at += base.copy(out, at, offset >>> 0, (offset >>> 0) + (size || 0x10000));
-    } else at += delta.copy(out, at, i, (i += op));
+    if (!(op & 0x80)) {
+      at += delta.copy(out, at, i, i + op);
+      i += op;
+      continue;
+    }
+    let offset = 0, size = 0;
+    for (let b = 0; b < 4; b++) if (op & (1 << b)) offset |= delta[i++] << (8 * b);
+    for (let b = 0; b < 3; b++) if (op & (0x10 << b)) size |= delta[i++] << (8 * b);
+    at += base.copy(out, at, offset >>> 0, (offset >>> 0) + (size || 0x10000));
   }
   return out;
 }
