@@ -15,9 +15,7 @@ the queue in `queue-flow.html` on the board. The command reads the recorded time
 Run `node --test "optional/tests/*.js"` from the harness folder to check the optional tools.
 
 Run `node <harness>/optional/report.js --days 0` for all recorded tasks.
-Use `--json` to read the totals from another program. Use `--history` for weekly
-structure measurements. New task records omit project scans. Older records
-remain readable. A queue with missing measurements has no structure total.
+Use `--json` to read the totals from another program.
 
 ## Versions and change log
 
