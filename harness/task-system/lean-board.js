@@ -9,7 +9,8 @@ const fs = require("fs");
 const path = require("path");
 const { locate } = require("./locate.js");
 
-const readText = p => fs.readFileSync(p, "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
+const { readText, frontOf, field, tasks, readRecord } = require("./board.js");
+const { sessionId, ownerOf, owns } = require("./claim.js");
 const section = (text, name) => (text.match(new RegExp("^## " + name + "[ \\t]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))", "m")) || [])[1]?.trim() || "";
 /** The text with section `name` holding `body`, appended at the end when it has no such section. */
 function replaceSection(text, name, body) {
@@ -20,17 +21,6 @@ function replaceSection(text, name, body) {
 const title = text => (text.match(/^title:\s*(.*)$/m) || [])[1]?.trim().replace(/^["']|["']$/g, "") || "";
 const FILES_BLOCK = /^files:[ \t]*\n((?:[ \t]+-[^\n]*\n)*)/m;
 const filesOf = text => ((text.match(FILES_BLOCK) || [])[1] || "").split("\n").map(l => l.replace(/^[ \t]+-[ \t]*/, "").trim()).filter(Boolean);
-
-/** The id this process's hooks receive as session_id, or "" outside an agent session. */
-// Codex first: a Codex worker started from a Claude shell also inherits CLAUDE_CODE_SESSION_ID.
-const sessionId = (env = process.env) => env.CODEX_SESSION_ID || env.CODEX_THREAD_ID || env.CLAUDE_CODE_SESSION_ID || "";
-/** A record's frontmatter without its --- lines. With no closing line it runs to the end, so a damaged
- * record keeps its owner instead of reading as one from before owners, which every session would own. */
-const frontOf = text => (String(text).replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)(?:\n---|$)/) || [])[1] || "";
-const field = (text, name) => (frontOf(text).match(new RegExp("^" + name + ":[ \\t]*(.*)$", "m")) || [])[1]?.trim() || "";
-/** The session a record names in its frontmatter, or "" for a record from before owners. */
-const ownerOf = text => (frontOf(text).match(/^session:[ \t]*["']?([^"'\s]*)/m) || [])[1] || "";
-const owns = (session, owner) => !session || !owner || owner === session;
 
 const journalFile = taskRoot => path.join(taskRoot, ".journal.log");
 const journal = (taskRoot, line) => fs.appendFileSync(journalFile(taskRoot), new Date().toLocaleString("sv-SE") + " " + line + "\n");
@@ -62,17 +52,6 @@ function repoTop(dir) {
   }
 }
 
-/** Every task file on the board, from any folder, with its id. */
-function tasks(taskRoot) {
-  if (!fs.existsSync(taskRoot)) return [];
-  return fs.readdirSync(taskRoot, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith("."))
-    .flatMap(d => fs.readdirSync(path.join(taskRoot, d.name)).filter(f => /^[0-9A-Za-z].*\.md$/.test(f) && f !== "README.md")
-      .map(f => ({ folder: d.name, file: f, path: path.join(taskRoot, d.name, f), id: f.split("_", 1)[0].replace(/\.md$/, "") })));
-}
-function readRecord(task) {
-  try { return { ...task, text: readText(task.path) }; }
-  catch (e) { if (e.code === "ENOENT") return null; throw e; }
-}
 const openTasks = taskRoot => tasks(taskRoot).filter(t => t.folder === "open").map(readRecord).filter(t => t && /^status:\s*in_progress/m.test(t.text));
 const openIn = (taskRoot, session = "") => openTasks(taskRoot).filter(t => owns(session, ownerOf(t.text)));
 const othersIn = (taskRoot, session = "") => openTasks(taskRoot).filter(t => !owns(session, ownerOf(t.text)));
