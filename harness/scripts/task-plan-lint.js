@@ -49,13 +49,12 @@ function globMatch(glob, path) {
   let re = '';
   for (let i = 0; i < g.length; i++) {
     const c = g[i];
-    if (c === '*') {
-      if (g[i + 1] === '*') {
-        re += '.*';
-        i++;
-        if (g[i + 1] === '/') i++;
-      } else re += '[^/]*';
-    } else re += /[-/\\^$+?.()|[\]{}]/.test(c) ? '\\' + c : c;
+    if (c === '*' && g[i + 1] === '*') {
+      re += '.*';
+      i++;
+      if (g[i + 1] === '/') i++;
+    } else if (c === '*') re += '[^/]*';
+    else re += /[-/\\^$+?.()|[\]{}]/.test(c) ? '\\' + c : c;
   }
   try {
     return new RegExp('^' + re + '$', 'i').test(p);
