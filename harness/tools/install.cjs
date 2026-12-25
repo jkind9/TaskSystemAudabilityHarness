@@ -76,14 +76,12 @@ function saveConfig(file, content) {
   } else undo.push(() => removeBinding(file));
   fs.writeFileSync(file, content);
 }
-// core/skills.json says which skills and commands stay listed in every chat; the rest run by /<name>.
 const HIDDEN = 'user-invocable-only';
 function hiddenNames() {
   const profile = JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8'));
   const keep = new Set([...profile.listed, ...profile.stockSkills]);
   const skills = fs.readdirSync(path.join(root, 'skills')).filter(name => fs.existsSync(path.join(root, 'skills', name, 'SKILL.md')));
-  const commands = fs.readdirSync(path.join(root, 'commands')).filter(name => name.endsWith('.md')).map(name => name.slice(0, -3));
-  return [...new Set([...skills, ...commands])].filter(name => !keep.has(name)).sort();
+  return skills.filter(name => !keep.has(name)).sort();
 }
 /** The owner's overrides kept, a previous install's unchanged ones retired, then this install's added. */
 function skillOverrides(current = {}) {
@@ -92,6 +90,17 @@ function skillOverrides(current = {}) {
   for (const name of hiddenNames()) next[name] ??= HIDDEN;
   return next;
 }
+// An earlier install can point to another checkout. Leave unrelated links and real folders alone.
+function retireLink(client, name) {
+  const target = path.join(home, client, name);
+  if (!fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()) return;
+  const tasks = path.join(home, client, 'task-system');
+  if (!fs.existsSync(tasks)) return;
+  const expected = path.join(path.dirname(fs.realpathSync(tasks)), name);
+  const actual = path.resolve(path.dirname(target), fs.readlinkSync(target));
+  if (!path.relative(expected, actual)) preserve(target);
+}
+
 // Dev linked approvals into its own checkout. Keep only the currently active rules in the user's home.
 function keepCodexRules(previous, restore) {
   const rules = path.join(home, '.codex', 'rules');
@@ -123,7 +132,8 @@ try {
   snapshotInstructions();
   const revision = render(home);
   preserve(path.join(home, ".claude", "AGENTS.md"));
-  for (const dir of ['scripts', 'skills', 'commands', 'task-system', 'output-styles']) {
+  for (const client of ['.claude', '.codex']) retireLink(client, 'commands');
+  for (const dir of ['scripts', 'skills', 'task-system', 'output-styles']) {
     for (const provider of ['claude', 'codex']) link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
   }
   // Claude would load every Markdown file in the old shared rules folder.

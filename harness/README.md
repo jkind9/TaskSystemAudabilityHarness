@@ -4,7 +4,7 @@ This is harness **v2**. `core/` holds what every session loads: `core/AGENTS.md`
 (what is enforced, the four task commands, a short style card for code and
 writing) and `core/policy.json` (five hooks). Notes for one machine go in
 `~/.agents/harness-local.md`, outside the harness, and load after `core/AGENTS.md`
-when that file exists. `skills/`, `agents/`, `commands/`, `scripts/` and `task-system/` are the
+when that file exists. `skills/`, `agents/`, `scripts/` and `task-system/` are the
 rest of the maintained source. Authentication, permissions, sessions and project
 task records remain in their original locations.
 
@@ -19,7 +19,7 @@ installer. The hook command stays this folder's `tools/dispatch.cjs`, so Codex
 keeps its hook approvals, and untracked files (`rules/default.rules`, which holds
 Codex's command approvals, `skills/.system`, `generated/`, `state/`) stay in
 place. It refuses a tag that does not exist and any tracked change outside
-`skills/synced/` and the generated `skills/source-command-*`. v1's installer has
+`skills/synced/`. v1's installer has
 no `--version`, so to return from v1 run `git checkout main` and then
 `node tools/install.cjs`. While v1 is checked out, `task_list/` shows v1's
 records, and commits made there are left behind when main is checked out again.
@@ -63,7 +63,7 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
   Tests: `test_lean_checks.js`, `test_lean_flow.js`.
 
 **Not yet tagged (27 November 2026, task 52 of the study repository): the everyday profile.**
-- `install.cjs` sets every skill and command in `skills/` and `commands/` to `user-invocable-only`
+- `install.cjs` sets each shared skill to `user-invocable-only`
   in Claude's `skillOverrides`, except the 17 stock names in `core/skills.json`.
   Use `task.js queue --help` for ordered work. To invoke a hidden skill, use `/<name>`.
   The owner's own overrides are kept, and a reinstall retires only the unchanged ones the last
@@ -330,8 +330,7 @@ inline hooks are adapted to named builtins. The imported `minimal` profile remai
 in effect for both assistants; hooks restricted to `standard` or `strict` remain
 disabled by that profile. Native Codex execution permission rules are preserved.
 
-Codex command skills are generated from the same `commands/` Markdown that Claude
-uses. Agent bodies are identical; model/tool configuration remains native to each
+Personal commands stay in each assistant's home. Agent bodies are identical across clients. Model and tool configuration follows each
 runtime. Patch reconstruction follows Codex's line-based patch semantics; unknown
 forms are rejected visibly rather than passed through without validation.
 Lines match the way Codex matches them: exactly, then ignoring trailing and

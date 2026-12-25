@@ -1,5 +1,5 @@
 'use strict';
-// The everyday profile: install.cjs hides specialist skills and commands behind /<name> and leaves
+// The everyday profile keeps personal commands and overrides. It leaves
 // custom agents to the projects that link them (tools/agents.cjs). Runs from a copy of this folder
 // with scratch homes; HOME and USERPROFILE point at a scratch folder too.
 // Run: node --test task-system/tests/test_install_profile.js
@@ -15,33 +15,46 @@ const run = (tool, ...args) => spawnSync(process.execPath, [path.join(COPY, 'too
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
 const profileFile = path.join(COPY, 'core/skills.json'), profile = JSON.parse(fs.readFileSync(profileFile, 'utf8'));
 
-test('install hides specialist skills and commands and keeps stock names and personal overrides', { timeout: 600000 }, () => {
+test('install keeps personal commands and overrides and retires old command links', { timeout: 600000 }, () => {
   const home = path.join(DIR, 'home'), record = path.join(DIR, 'installation.json');
   fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
-  fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: { tdd: 'on', 'own-skill': 'name-only' } }));
+  const personal = path.join(home, '.claude/commands');
+  fs.mkdirSync(personal);
+  fs.writeFileSync(path.join(personal, 'mine.md'), 'mine');
+  fs.mkdirSync(path.join(home, '.codex'));
+  const previous = path.join(DIR, 'dev');
+  for (const dir of ['task-system', 'commands']) {
+    fs.mkdirSync(path.join(previous, dir), { recursive: true });
+    fs.symlinkSync(path.join(previous, dir), path.join(home, '.codex', dir), 'junction');
+  }
+  fs.writeFileSync(record, JSON.stringify({ home, skillOverrides: ['plan', 'tdd'] }));
+  fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: { plan: 'user-invocable-only', tdd: 'on', 'own-skill': 'name-only' } }));
   fs.symlinkSync(path.join(COPY, 'agents'), path.join(home, '.claude/agents'), 'junction');
   let r = run('install.cjs', home, record);
   assert.equal(r.status, 0, r.stderr);
   let s = settings(home).skillOverrides;
   for (const name of [...profile.listed, ...profile.stockSkills]) assert.equal(s[name], undefined, name + ' stays listed');
-  assert.equal(s.plan, 'user-invocable-only', 'a harness command');
-  assert.equal(s['source-command-plan'], 'user-invocable-only', 'a generated command skill');
+  assert.equal(s.plan, undefined);
+  assert.equal(s['source-command-plan'], undefined);
+  assert.equal(s['agent-sort'], 'user-invocable-only');
+  assert.equal(fs.readFileSync(path.join(personal, 'mine.md'), 'utf8'), 'mine');
+  assert.equal(fs.lstatSync(path.join(home, '.codex/commands'), { throwIfNoEntry: false }), undefined);
+  assert.ok(!fs.readdirSync(path.join(COPY, 'skills')).some(name => name.startsWith('source-command-')));
   assert.equal(s.tdd, 'on', 'the owner\'s value is kept');
   assert.equal(s['own-skill'], 'name-only');
   const installed = JSON.parse(fs.readFileSync(record, 'utf8'));
-  assert.ok(installed.skillOverrides.includes('plan'));
+  assert.ok(!installed.skillOverrides.includes('plan'));
   assert.deepEqual(profile.listed, []);
   assert.ok(!fs.existsSync(path.join(home, '.claude/agents')), 'the earlier install\'s agents link is gone');
   assert.ok(fs.lstatSync(path.join(installed.backup, '.claude/agents')).isSymbolicLink(), 'and kept in the backup');
 
   // A name moved to the listed set loses the override the last install set, and only that one.
-  fs.writeFileSync(profileFile, JSON.stringify({ ...profile, listed: [...profile.listed, 'plan'] }));
+  fs.writeFileSync(profileFile, JSON.stringify({ ...profile, listed: [...profile.listed, 'agent-sort'] }));
   r = run('install.cjs', home, record);
   assert.equal(r.status, 0, r.stderr);
   s = settings(home).skillOverrides;
-  assert.equal(s.plan, undefined);
+  assert.equal(s['agent-sort'], undefined);
   assert.equal(s.tdd, 'on');
-  assert.equal(s['source-command-plan'], 'user-invocable-only');
   fs.writeFileSync(profileFile, JSON.stringify(profile));
 });
 
