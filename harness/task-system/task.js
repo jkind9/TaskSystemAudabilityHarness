@@ -910,7 +910,7 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
 
 function main() {
   const [cmd, ...rest] = process.argv.slice(2);
-  if (["begin", "finish", "files", "adopt", "report", "next", "queue"].includes(cmd)) return require(path.join(SCRIPT_DIR, "lean.js")).run(cmd, rest, LOC);  // lean profile
+  if (["begin", "finish", "files", "adopt", "next", "queue"].includes(cmd)) return require(path.join(SCRIPT_DIR, "lean.js")).run(cmd, rest, LOC);  // lean profile
   const a = parse(rest);
   if (a.commit && !(cmd === 'close' || (cmd === 'move' && a._[1] === 'closed'))) die('--commit is only valid for close or move closed.');
   switch (cmd) {

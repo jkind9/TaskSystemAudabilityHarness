@@ -1,13 +1,13 @@
 'use strict';
-// task.js report (report.js): numbers read from finished records, the journal and the hook log.
-// Run: node --test task-system/tests/test_report.js
+// optional report (report.js): numbers read from finished records, the journal and the hook log.
+// Run: node --test optional/tests/test_report.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..', '..');
-const { taskFrom, gates, queueStats, queueLines } = require(path.join(ROOT, 'task-system', 'report.js'));
+const { taskFrom, gates, queueStats, queueLines } = require(path.join(ROOT, 'optional', 'report.js'));
 const { snapshot, structureLine } = require(path.join(ROOT, 'checks', 'structure.cjs'));
 
 const record = checked => '---\nid: "01"\ntitle: T\nstatus: done\n---\n# T\n\n## Goal\n\ng\n\n## Checked\n\n' + checked.join('\n') + '\n\n## Left over\n\nNone.\n';
@@ -83,8 +83,8 @@ test('queue: items by state, and the verdicts, cost, pace, refusals and structur
   assert.equal(queueStats(fs.mkdtempSync(path.join(os.tmpdir(), 'report-noqueue-')), new Date(0)), null, 'no queue, no section');
 });
 
-test('the page and queue report distinguish missing prices, partial coverage and a measured zero', t => {
-  const { repo, as, ok, writeGoal } = require('./queue-fixture.js');
+test('the optional report distinguishes missing prices, partial coverage and a measured zero', t => {
+  const { repo, as, ok, writeGoal } = require('../../task-system/tests/queue-fixture.js');
   const root = repo(t), board = path.join(root, 'task_list');
   writeGoal(root);
   for (const id of ['E1', 'E2']) {
@@ -100,14 +100,14 @@ test('the page and queue report distinguish missing prices, partial coverage and
       ...(priced === undefined ? {} : { metrics: { minutes: 1, priced } }) }));
     fs.writeFileSync(path.join(board, 'results.jsonl'), rows.map(r => JSON.stringify(r)).join('\n') + '\n');
     ok(as(root, 'owner', 'queue', 'page'));
-    assert.match(fs.readFileSync(path.join(board, 'SESSION.md'), 'utf8'), label);
+    assert.doesNotMatch(fs.readFileSync(path.join(board, 'SESSION.md'), 'utf8'), /So far:/);
     const q = queueStats(board, new Date(0));
     assert.deepEqual([q.priced.total, q.pricedItems], [total, count]);
     assert.match(queueLines(q).join('\n'), label);
   }
 });
 
-test('task.js report: finished tasks, finish refusals and structure for the repository it runs in', t => {
+test('optional report: finished tasks, finish refusals and structure for the repository it runs in', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'report-cli-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const repo = path.join(dir, 'repo'), home = path.join(dir, 'home');
@@ -128,7 +128,7 @@ test('task.js report: finished tasks, finish refusals and structure for the repo
   git('init', '-q'); git('add', '.'); git('-c', 'user.name=T', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'one');
   const env = { ...process.env, HOME: home, USERPROFILE: home };
   delete env.CLAUDE_PROJECT_DIR;
-  const run = (...args) => spawnSync(process.execPath, [path.join(ROOT, 'task-system', 'task.js'), 'report', ...args], { cwd: repo, env, encoding: 'utf8' });
+  const run = (...args) => spawnSync(process.execPath, [path.join(ROOT, 'optional', 'report.js'), ...args], { cwd: repo, env, encoding: 'utf8' });
   const r = run('--days', '0', '--json');
   assert.equal(r.status, 0, r.stderr);
   const report = JSON.parse(r.stdout);

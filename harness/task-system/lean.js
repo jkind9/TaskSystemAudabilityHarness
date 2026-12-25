@@ -10,8 +10,6 @@
 //       adds each path not yet listed to the open task's files: list, so widening scope is one call.
 //   adopt <id>
 //       moves an open task to this session, for when the session that began it has ended.
-//   report [--days <n>] [--history] [--json]
-//       what the harness cost and caught in this repository (report.js); for the owner, not the model.
 //   next [--brief], queue [add|skip|rank|steer|page], begin --from <item>, finish --verdict <v> [--result <file>] [--summary <text>] [--item <id>]
 //       a queue of work items in task_list/queue/ (queue.js); finish then appends task_list/results.jsonl.
 // A session can hold one ordinary task and one record for each queue item it takes. When several
@@ -25,7 +23,7 @@ const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
 const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
-const { receiptFile, saveReceipt } = require("./usage-total.js");
+const { receiptFile, saveReceipt } = require("./usage-receipt.js");
 const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const { BLOCK, describeBlock } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
 const plain = require("./plain-english.js");
@@ -228,7 +226,7 @@ function finish(a, { root, taskRoot }) {
   const skip = claimedElsewhere(otherTaskFiles(taskRoot, t.id), scope);
   const c = runChecks({ root, taskText: text, skip, baseline: snapshot });
   if (certify && (!c.git || c.unreadable.length)) die("Required checks incomplete. Task stays open. " + (c.reason || c.unreadable.join(", ")));
-  // Journaled so `task.js report` can count what finish caught before the work was accepted.
+  // Journaled so the optional report can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
   if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");
   const saveCheck = verifier && verifier.runCheck(root, t, a.run, process.cwd(), earlier?.result, a.left);
@@ -355,7 +353,7 @@ function cost(taskRoot, id) {
   }
   return { line: "- cost: " + time + "; " + tokens, minutes, priced, sessions, requests, observedAt: Date.now() };
 }
-/** The measures task.js report and the session page read for a queue item: what it cost, what finish
+/** The measures the optional report and the session page read for a queue item: what it cost, what finish
  *  refused before accepting it, what the checks found, and how it changed the repository's structure. */
 function measures(taskRoot, id, spent, c) {
   const refused = journalText(taskRoot).split(/\r?\n/).filter(l => new RegExp(" finish-(refused|unchecked) " + id + "(\\s|$)").test(l)).length;
@@ -436,9 +434,8 @@ function elsewhereNote(taskRoot, session) {
   return ids.length ? "\nOpen in other sessions: " + ids.join(", ") + ". Leave those to their sessions; if the user says one has ended, run task.js adopt <id>." : "";
 }
 
-/** Entry from task.js: cmd is "begin", "finish", "files", "adopt" or "report", argv the words after it, board from locate(). */
+/** Entry from task.js: cmd is "begin", "finish", "files", or "adopt", argv the words after it, board from locate(). */
 function run(cmd, argv, board) {
-  if (cmd === "report") return require("./report.js").run(argv, board);
   if (cmd === "finish" && argv.length === 2 && argv[0] === "--verify") return say(require("./verified-check.js").verifyTask(board, argv[1]));
   if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nOrdinary proof: task.js finish --run node check.cjs (print a nonempty JSON array of claim, actual and expected). After committing, task.js finish --verify <id> checks delivery.\nCoding item: task.js finish --item <id> --verdict adopted --summary <outcome> --left <limits> --commit <message> --next --run <program> [args]\n  --run comes last: it runs the check, saves its output as the result and closes the item. It replaces --checked and --result.\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);

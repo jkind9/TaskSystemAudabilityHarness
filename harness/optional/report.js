@@ -1,5 +1,5 @@
 "use strict";
-// task.js report: what the harness cost and caught in this repository, from what is already on disk:
+// node optional/report.js: what the harness cost and caught in this repository, from what is already on disk:
 //   finished records (task_list/done/): minutes, priced tokens, duplicate blocks, repo structure lines;
 //   a queue (task_list/queue/ and results.jsonl): items by state and verdict, each item's measures;
 //   the board journal: when each task finished, and each time finish refused (finish-refused lines);
@@ -10,15 +10,15 @@
 const fs = require("fs");
 const path = require("path");
 const HARNESS = path.resolve(__dirname, "..");
-const { readText, section, field } = require("./lean-board.js");
-const usage = require("./usage.js");
-const { combinedPrice } = require("./usage-total.js");
-const queue = require("./queue.js");
+const { readText, section, field } = require("../task-system/lean-board.js");
+const usage = require("../task-system/usage.js");
+const { combinedPrice, queuePriceText } = require("./usage-total.js");
+const queue = require("../task-system/queue.js");
 const { snapshot, snapshotAt, parseStructureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const { changes, CODE } = require(path.join(HARNESS, "checks", "run.cjs"));
 const { instructionTexts } = require(path.join(HARNESS, "tools", "render.cjs"));
 
-const USAGE = "usage: task.js report [--days <n>] [--history] [--json]";
+const USAGE = "usage: node optional/report.js [--days <n>] [--history] [--json]";
 const n = x => Math.round(x).toLocaleString("en-US");
 const signed = x => (x > 0 ? "+" : "") + n(x);
 const day = d => d.toLocaleString("sv-SE").slice(0, 10);
@@ -138,7 +138,7 @@ function queueStats(taskRoot, since) {
 function queueLines(q) {
   const list = obj => Object.entries(obj).map(([k, v]) => k + " " + v).join(", ");
   const medianPrice = q.pricedItems ? " and " + n(q.priced.median) + " priced tokens" : "";
-  const cost = usage.queuePriceText(q.priced.total, q.pricedItems, q.finished);
+  const cost = queuePriceText(q.priced.total, q.pricedItems, q.finished);
   return ["Queue (task_list/queue/)",
     "  items: " + q.items + " (" + list(q.states) + ")",
     "  finished in this period: " + q.finished + (q.finished ? " (" + list(q.verdicts) + ")" : ""),
@@ -190,7 +190,7 @@ function print(r) {
   const out = ["Harness report for " + r.repository + (r.days ? ", last " + r.days + " days (since " + r.since + ")" : ", all time"), "",
     "Finished tasks: " + t.length,
     "  time: median " + n(median(timed.map(x => x.minutes))) + " min, total " + n(timed.reduce((a, x) => a + x.minutes, 0)) + " min",
-    "  Claude tokens priced as input tokens: median " + n(median(priced.map(x => x.priced))) + ", " + (r.pricedTotal === null ? usage.queuePriceText(null, priced.length, t.length) : "total " + n(r.pricedTotal))
+    "  Claude tokens priced as input tokens: median " + n(median(priced.map(x => x.priced))) + ", " + (r.pricedTotal === null ? queuePriceText(null, priced.length, t.length) : "total " + n(r.pricedTotal))
       + " (" + priced.length + " of " + t.length + " tasks: " + priced.filter(x => x.pricedFrom === "record").length + " from their records, "
       + priced.filter(x => x.pricedFrom === "transcripts").length + " priced again from Claude transcripts; the rest had no Claude transcript here)",
     "  finish refused " + r.finishRefusals.total + " time(s) before accepting the work: " + r.finishRefusals.duplicateBlocks + " for new duplicate blocks, " + r.finishRefusals.longFiles + " for a file over 800 lines",
@@ -219,4 +219,5 @@ function run(argv, board) {
   if (a.json) console.log(JSON.stringify(r, null, 2));
   else print(r);
 }
+if (require.main === module) run(process.argv.slice(2), require('../task-system/locate.js').locate());
 module.exports = { run, build, journal, taskFrom, gates, queueStats, queueLines };

@@ -6,7 +6,7 @@ const { createHash } = require('node:crypto');
 const { field, ownerOf, readRecord, section, tasks } = require('../task-system/lean-board.js');
 const { goalText } = require('../task-system/queue-check.js');
 const { items, rows } = require('../task-system/queue.js');
-const { journal, taskFrom } = require('../task-system/report.js');
+const { journal, taskFrom } = require('./report.js');
 const { safePath } = require('../task-system/result-shapes.js');
 const { writeAtomic } = require('../task-system/session-page.js');
 

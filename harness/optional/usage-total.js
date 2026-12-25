@@ -1,38 +1,7 @@
 'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
-const { createHash } = require('node:crypto');
-const { journalText } = require('./lean-board.js');
-const { writeAtomic } = require('./session-page.js');
-const { taskOwners, taskWindows, PRICE_SCALE } = require('./usage.js');
-
-const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const receiptFile = (board, hash) => /^[0-9a-f]{64}$/.test(hash || '') ? path.join(board, 'usage', hash + '.json') : null;
-
-function saveReceipt(board, requests, observedAt) {
-  if (!requests?.length) return null;
-  const bytes = JSON.stringify({ observedAt, requests }) + '\n';
-  const hash = digest(bytes), file = receiptFile(board, hash);
-  if (!fs.existsSync(file)) writeAtomic(file, bytes);
-  return hash;
-}
-
-function readReceipt(board, hash, priced) {
-  const file = receiptFile(board, hash);
-  if (!file) return null;
-  let bytes;
-  try { bytes = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'); }
-  catch (e) { if (e.code === 'ENOENT') return null; throw e; }
-  if (digest(bytes) !== hash) return null;
-  const data = JSON.parse(bytes);
-  if (!Array.isArray(data.requests) || !Number.isFinite(data.observedAt)) return null;
-  let units = 0;
-  for (const entry of data.requests) {
-    if (!Array.isArray(entry) || typeof entry[0] !== 'string' || !Number.isFinite(entry[1]) || !Number.isSafeInteger(entry[2]) || entry[2] < 0) return null;
-    units += entry[2];
-  }
-  return Math.round(units / PRICE_SCALE) === priced ? data : null;
-}
+const { journalText } = require('../task-system/lean-board.js');
+const { taskOwners, taskWindows, PRICE_SCALE } = require('../task-system/usage.js');
+const { readReceipt } = require('../task-system/usage-receipt.js');
 
 function mayShare(a, b) {
   if (a.owners.length && b.owners.length && !a.owners.some(s => b.owners.includes(s))) return false;
@@ -71,4 +40,10 @@ function combinedPrice(board, samples) {
   return Math.round(units / PRICE_SCALE) + legacy.reduce((sum, m) => sum + m.sample.priced, 0);
 }
 
-module.exports = { combinedPrice, receiptFile, saveReceipt };
+function queuePriceText(total, counted, finished) {
+  if (!counted) return "token usage unmeasured";
+  if (total === null) return "unique token total unavailable (task windows may overlap without request receipts)";
+  const label = Math.round(total).toLocaleString("en-US") + " priced tokens";
+  return counted === finished ? label : label + " from " + counted + " of " + finished + " items";
+}
+module.exports = { combinedPrice, queuePriceText };

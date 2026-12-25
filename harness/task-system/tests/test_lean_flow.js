@@ -229,7 +229,7 @@ test('finish refuses a new duplicate block and leaves the task open', t => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /1 new duplicate block/);
   assert.equal(open(root).length, 1);
-  assert.match(fs.readFileSync(path.join(root, 'task_list', '.journal.log'), 'utf8'), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d finish-refused 00 1 new duplicate block\(s\), e\.g\. pkg\/core\.py/m, 'journaled for task.js report');
+  assert.match(fs.readFileSync(path.join(root, 'task_list', '.journal.log'), 'utf8'), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d finish-refused 00 1 new duplicate block\(s\), e\.g\. pkg\/core\.py/m, 'journaled for the optional report');
 });
 
 test('finish gives one warning per deeply nested function and none for four early returns', t => {
@@ -442,7 +442,7 @@ test('a queue item keeps the measures finish takes: cost, refusals, changes, che
   assert.deepEqual({ files: metrics.files, added: metrics.added, duplicates: metrics.duplicates }, { files: 2, added: 4, duplicates: 0 }, 'pkg/core.py and the results file');
   assert.deepEqual({ codeFiles: metrics.structure.codeFiles, lines: metrics.structure.lines }, { codeFiles: 0, lines: 3 });
   const page = fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
-  assert.match(page, /So far: 1 item, \d+ min, token usage unmeasured\./);
+  assert.doesNotMatch(page, /So far:/);
   assert.match(page, /\*\*E1 Try a wider window\*\*: measured \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min, finish refused 1 time\)/);
 });
 

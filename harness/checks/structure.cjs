@@ -1,7 +1,7 @@
 'use strict';
 // Repository structure over whole code files, so a task record shows whether the work left the code
 // longer, deeper, more repetitive or more tangled than it found it. `task.js finish` measures the last
-// commit and the working tree; `task.js report --history` measures one commit per week.
+// commit and the working tree; `node optional/report.js --history` measures one commit per week.
 // Imports are read with patterns, not a parser: relative JS/TS imports (require, import, export ...
 // from) and Python imports that name a file in the repository, from its top folder or src/. An import
 // built at run time, such as require(path.join(__dirname, 'x.js')), is not seen.

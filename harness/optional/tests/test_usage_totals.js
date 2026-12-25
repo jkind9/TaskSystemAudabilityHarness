@@ -3,9 +3,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { as, ok, env, repo, writeGoal, measured } = require('./queue-fixture.js');
+const { as, ok, env, repo, writeGoal, measured } = require('../../task-system/tests/queue-fixture.js');
 const { queueStats } = require('../report.js');
-const { combinedPrice, receiptFile, saveReceipt } = require('../usage-total.js');
+const { combinedPrice } = require('../usage-total.js');
+const { receiptFile, saveReceipt } = require('../../task-system/usage-receipt.js');
+const { spawnSync } = require('node:child_process');
+const reportFrom = (cwd, ...args) => ok(spawnSync(process.execPath, [require.resolve('../report.js'), ...args],
+  { cwd, env, encoding: 'utf8', windowsHide: true }));
 
 test('the historical 88/89 overlap never appears as 888,440 unique priced tokens', t => {
   const root = repo(t), board = path.join(root, 'task_list');
@@ -20,7 +24,7 @@ test('the historical 88/89 overlap never appears as 888,440 unique priced tokens
   fs.writeFileSync(path.join(board, '.journal.log'), entries.join('\n') + '\n');
   ok(as(root, 'observer', 'queue', 'page'));
   assert.equal(queueStats(board, new Date(0)).priced.total, null);
-  assert.match(fs.readFileSync(path.join(board, 'SESSION.md'), 'utf8'), /unique token total unavailable/);
+  assert.match(reportFrom(root, '--days', '0'), /unique token total unavailable/);
   assert.doesNotMatch(fs.readFileSync(path.join(board, 'SESSION.md'), 'utf8'), /888,440/);
   fs.writeFileSync(path.join(board, '.journal.log'), entries.join('\n').replace('89 open/89.md session same', '89 open/89.md session independent'));
   assert.equal(queueStats(board, new Date(0)).priced.total, 888440);
@@ -64,12 +68,12 @@ test('queue and ordinary finishes count shared parent and subagent requests once
   fs.unlinkSync(child);
   const rows = fs.readFileSync(path.join(board, 'results.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
   assert.deepEqual(rows.map(r => r.metrics.priced), [210, 300]);
-  const report = JSON.parse(ok(as(root, lane, 'report', '--days', '0', '--json')));
+  const report = JSON.parse(reportFrom(root, '--days', '0', '--json'));
   assert.deepEqual(report.tasks.filter(r => rows.some(row => row.task === r.id)).map(r => [r.priced, r.usageReceipt]),
     rows.map(r => [r.metrics.priced, r.metrics.usageReceipt]));
   assert.equal(report.queue.priced.total, 300);
   assert.equal(report.pricedTotal, 320);
-  assert.match(fs.readFileSync(path.join(board, 'SESSION.md'), 'utf8'), /300 priced tokens/);
+  assert.match(reportFrom(root, '--days', '0'), /300 priced tokens/);
   assert.doesNotMatch(fs.readFileSync(path.join(board, 'SESSION.md'), 'utf8'), /510 priced tokens/);
 });
 

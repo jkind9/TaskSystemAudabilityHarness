@@ -488,7 +488,7 @@ function refreshPage(taskRoot, inputs) {
   const ready = active.filter(i => !blocker(i, all)), asked = openQuestions(done, steerLines(taskRoot)).map(q => q.item + " asks: " + q.question);
   const page = [
     "# Queue session", "", ...(goal ? [planBlock(goal), ""] : []),
-    "## Queue status", "", counts(all) + spentSoFar(done, taskRoot),
+    "## Queue status", "", counts(all),
     ...(!goal ? ["", "Set the plan with task.js queue goal before starting an item."] : []),
     ...(changes.length ? ["", "## Latest changes", "", ...changes.map(change => "- " + change)] : []),
     "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? "; cancelled by the owner: " + field(i.text, "cancelled") : "")), "- nothing running"),
@@ -523,17 +523,6 @@ function spentText(m) {
   return [m.minutes !== null && m.minutes !== undefined && m.minutes + " min", Number.isFinite(m.priced) && fmt(m.priced) + " priced tokens",
     m.finishRefusals && "finish refused " + m.finishRefusals + " time" + (m.finishRefusals === 1 ? "" : "s")].filter(Boolean);
 }
-/** " So far: 4 items, 31 min, 5,012,345 priced tokens." over the rows that carry metrics. */
-function spentSoFar(done, taskRoot) {
-  const measured = done.filter(r => r.metrics);
-  if (!done.length) return "";
-  const sum = key => measured.reduce((s, r) => s + (r.metrics[key] || 0), 0);
-  const prices = measured.filter(r => Number.isFinite(r.metrics.priced)).map(r => ({ id: r.task, ...r.metrics }));
-  const total = require("./usage-total.js").combinedPrice(taskRoot, prices);
-  const cost = require("./usage.js").queuePriceText(total, prices.length, done.length);
-  return " So far: " + done.length + " item" + (done.length === 1 ? "" : "s") + (measured.length ? ", " + fmt(sum("minutes")) + " min" : "") + ", " + cost + ".";
-}
-
 /** A fresh session can outlive a hold before it joins and starts receiving board changes. */
 function stateLine(taskRoot) {
   const all = items(taskRoot);

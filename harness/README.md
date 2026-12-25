@@ -14,6 +14,9 @@ From the project folder, run `node <harness>/optional/queue-flow.js` to draw
 the queue in `queue-flow.html` on the board. The command reads the recorded times.
 Run `node --test "optional/tests/*.js"` from the harness folder to check the optional tools.
 
+Run `node <harness>/optional/report.js --days 0` for all recorded tasks.
+Use `--json` to read the totals from another program.
+
 ## Versions and change log
 
 Each version is a git tag. Install one by name, in this folder:
@@ -393,13 +396,13 @@ transcript files last written before the task began. In v2, `finish` runs it
 itself and writes the result into the record (see "The lean core"). Sessions
 that overlap a window are listed separately; add `--session <id>` to count only
 the one that did the work. Codex sessions are not read. Run
-`node --test task-system/tests/test_usage.js task-system/tests/test_usage_totals.js`.
+`node --test task-system/tests/test_usage.js optional/tests/test_usage_totals.js`.
 
 A task's cost line covers its owning session's task window. A metered finish
 with native message IDs saves request fingerprints, timestamps and priced usage
 in the board's `usage/` folder. Keep that receipt with the finished record.
-The queue page and `task.js report` count each shared request once. When older
-meters may overlap and lack request receipts, both show the unique total as unavailable.
+The optional report counts each shared request once. If older records may
+overlap and lack receipts, it marks the total unavailable.
 
 ## Which repository a hook judges
 

@@ -207,7 +207,7 @@ function dispatch(provider, event, input) {
   require('./propagation-state.cjs').recover(root);
   const policy = JSON.parse(fs.readFileSync(path.join(root, 'core', 'policy.json'), 'utf8'));
   input = { ...input, cwd: input.cwd || process.cwd(), hook_event_name: event };
-  // The folder lets `task.js report` count each repository's hook runs; one log serves every repository.
+  // The folder lets the optional report count each repository's hook runs; one log serves every repository.
   const log = record => audit({ cwd: input.cwd, ...record });
   const env = { ...process.env, ...policy.env, CLAUDE_PLUGIN_ROOT: root, CODEX_PLUGIN_ROOT: root, ECC_HARNESS_ROOT: root, CLAUDE_PROJECT_DIR: input.cwd };
   const records = [], messages = [];
