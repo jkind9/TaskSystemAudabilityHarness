@@ -1,6 +1,6 @@
 {
   "why": "tools/install.cjs sets every other skill and command in skills/ and commands/ to user-invocable-only in Claude's skillOverrides, so its name and description stay out of every chat and /<name> still runs it. Study 6 (27 November 2026) measured the first request at 67,162 bytes this way, against 104,543 with all listed and 59,385 for stock. Names Claude Code ships (stockSkills, read from that CLI's startup) keep their setting: an override by name would hide Claude's own skill too.",
-  "listed": ["experiment-queue"],
+  "listed": [],
   "stockSkillsCli": "2.1.332",
   "stockSkills": ["batch", "claude-api", "code-review", "dataviz", "debug", "deep-research", "doctor", "fewer-permission-prompts", "loop", "plugin-authoring", "run", "run-skill-generator", "schedule", "simplify", "update-config", "verify", "workflow-authoring"]
 }

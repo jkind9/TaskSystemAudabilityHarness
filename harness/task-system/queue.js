@@ -44,7 +44,7 @@ const BRIEF_DECISIONS = 10;
 const TASK = 'node "$HOME/.claude/task-system/task.js"';
 const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
 const finishItem = id => FINISH + " --item " + id;
-const codingCheck = id => "For a coding fix, run its first full check with task.js finish --item " + id + " --verdict adopted --run <program> [args].";
+const codingCheck = id => "First full coding check: task.js finish --item " + id + " --verdict adopted --run <program> [args].";
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
 const steerFile = taskRoot => path.join(queueDir(taskRoot), "STEERS");
@@ -365,8 +365,8 @@ const itemText = item => item.id + " " + item.title + (item.adoptIf ? "\nAdopt i
 function claimed(taskRoot, item) {
   const last = journalText(taskRoot).split(/\r?\n/).findLast(l => l.endsWith(" " + (sessionId() || "-")) && / shown \S+ \S+$/.test(l));
   return (last?.includes(" shown " + item.id + " ") ? "" : itemText(item) + "\n")
-    + "Close it:  " + TASK + " finish --item " + item.id + ' --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file> --summary "<the main result with its number, then whether it can be relied on>" --left "<the main limit, or none>" --commit "<message>" --next\n'
-    + "--commit saves the item's files and records. --next shows the next item, and claims it when you add --files <its files>.\n" + codingCheck(item.id);
+    + "Close it:  " + TASK + " finish --item " + item.id + ' --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <file> --summary "<finding, number and reliability>" --left "<limit or none>" --commit "<message>" --next\n'
+    + "--commit saves files and records. --next shows the next item. Add --files <paths> to claim it.\n" + codingCheck(item.id);
 }
 
 /** The item finish --next may claim, or undefined when a hold, a proposal or a planning mistake needs a decision first. */
@@ -668,7 +668,8 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
 const USAGE = [
   'usage:  task.js queue            (list the items)',
   '        task.js queue --help     (show the commands)',
-  '        task.js queue add "<title>" --id <id> [--model <label>] [--lane <worker>] [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--proposed]',
+  '        task.js queue add "<title>" --id <id> [--rank <n>] [--goal <goal>] [--english <explanation>] [--plan <steps>]',
+  '            [--model <label>] [--lane <worker>] [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--proposed]',
   '        task.js next [<id>] [--model <label>] [--brief [--compact]]',
   '        task.js queue skip <id> "<why>"',
   '        task.js queue rank <id> <n> [--remove-wait "<one complete wait entry>"] [--steer "<owner words>"]',
@@ -684,6 +685,30 @@ const USAGE = [
   '        task.js queue note <stage> [<update>] [--replace <old text> | --append]',
   '        task.js queue return <id> "<why>"   (give back an item this session claimed)',
   '        task.js queue note <stage> --archive',
+  '',
+  "Use one task for one change. Queue three or more results, priorities, dependencies or work while the owner is away. Say which you chose.",
+  "Set all three goals. Pause before adding items if the owner wants to review the order. Save standing rules in queue/RULES.md.",
+  "Use the owner's order and IDs. Give each result a plan and a decision rule. Omit --adopt-if for measurements.",
+  "A plain wait accepts any finish. a:result needs committed evidence and a verdict other than failed. a:adopted needs adoption.",
+  "Show the queue. Start when the owner has authorized the run. Release a pause only on their word.",
+  "",
+  "Run task.js next. Rank or skip proposals first. For a stuck queue, skip or correct each item it names and try next again.",
+  "If nothing is ready and no proposal waits, send the report or quote that line if it prints none, and stop.",
+  "Use task.js begin --from <id> --files <paths>. Add --owner-confirmed to join when the owner says you run the queue.",
+  "Match --model on begin. Only the provider receipt proves which model ran. Use --lane to name a worker.",
+  "Give helpers separate briefs. Each waits for its own `begin --from` before writing. Use files add <path> --task <number> to widen a claim.",
+  "On refusal, correct it and retry once. Report a second refusal and stop that item. Return work you cannot do.",
+  "",
+  "Follow the finish command from begin. Never write numbers you did not measure. Explain failures and uncertainty in --summary.",
+  "For coding checks put --run last in place of --checked and --result. Failure keeps the claim open.",
+  "Add named files only. Commit rules or proposals separately. Dependent work needing the result starts only once the file is committed.",
+  "",
+  "On changes use --steer \"<owner's words>\" with add, rank or skip. For questions, answer in a few lines, then carry on.",
+  "Unattended, decide open questions yourself and record the safer choice in --left. Leave owner decisions inconclusive.",
+  "On cancellation, skip the item. Stop the job, then finish it `inconclusive` with the reason or report what you measured.",
+  "Only after the owner confirms a session ended, replace its lane and run task.js adopt <number> --ended <session> --owner-confirmed.",
+  "Advice and proposals give no right to claim. As a proposer, check status and results before adding new ideas with --proposed.",
+  "Do not run experiments, take items or commit.",
 ].join("\n");
 
 function run(cmd, a, board) {
