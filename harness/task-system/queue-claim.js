@@ -36,8 +36,12 @@ const held = new Set();
 process.on("exit", () => { for (const lock of held) try { fs.rmdirSync(lock); } catch { /* already gone */ } });
 const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
-/** fn() while this process holds the lock. A lock older than LOCK_STALE_MS was left by a
- *  command that crashed, and is removed. */
+function removeStaleLock(lock) {
+  try {
+    if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) fs.rmdirSync(lock);
+  } catch { /* The holder may have released it between the two calls. */ }
+}
+
 function underLock(taskRoot, name, label, fn) {
   const lock = path.join(idsDir(taskRoot), name);
   fs.mkdirSync(idsDir(taskRoot), { recursive: true });
@@ -45,7 +49,7 @@ function underLock(taskRoot, name, label, fn) {
     try { fs.mkdirSync(lock); break; } catch (e) {
       // Windows answers EPERM while the last holder's folder is still being deleted. That passes in moments; a real refusal does not.
       if (e.code !== "EEXIST" && !(e.code === "EPERM" && tries < 50)) throw e;
-      try { if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) fs.rmdirSync(lock); } catch { /* released meanwhile */ }
+      removeStaleLock(lock);
       if (tries > 500) throw new Error(label + " stayed locked by another task.js command for 10 seconds. Run the command again.");
       pause(20);
     }
