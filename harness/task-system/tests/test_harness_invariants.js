@@ -48,7 +48,7 @@ try {
   const activePath = path.join(openDir, "01_probe_task.md");
 
   let r;
-  // -- 6. duplicated id: show/move refuse and name both paths
+  // -- 6. duplicated id: show/close refuse and name both paths
   fs.writeFileSync(activePath, taskFile({
     id: "01", title: "probe task", status: "in_progress", files: ["src/a.py"],
     body: "docs n/a: scratch probe\ntests n/a: scratch probe\n\n" + FILLED_RECEIPTS,
@@ -57,7 +57,7 @@ try {
   const dupB = path.join(openDir, "12_second_twin.md");
   fs.writeFileSync(dupA, taskFile({ id: "12", title: "first twin", status: "open", files: ["src/a.py"], body: FILLED_RECEIPTS }));
   fs.writeFileSync(dupB, taskFile({ id: "12", title: "second twin", status: "open", files: ["src/b.py"], body: FILLED_RECEIPTS }));
-  for (const args of [["show", "12"], ["move", "12", "closed"]]) {
+  for (const args of [["show", "12"], ["close", "12"]]) {
     r = cli(SCRATCH, args);
     check("6 " + args[0] + " refuses duplicated id", r.status === 1 && /ambiguous/.test(r.stderr) && /first_twin/.test(r.stderr) && /second_twin/.test(r.stderr), "status=" + r.status);
   }

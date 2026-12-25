@@ -44,22 +44,21 @@ function refusedWithoutChange(dir, args) {
 
 test('a mistyped flag is refused before anything changes', () => {
   const dir = board('priority: LOW\n', RECEIPTS);
-  const r = refusedWithoutChange(dir, ['move', '01', 'closed', '--dryrun']);
+  const r = refusedWithoutChange(dir, ['close', '01', '--dryrun']);
   assert.match(r.stderr, /unknown flag --dryrun/);
 });
 
 test('closing a task with no Receipts section is refused', () => {
-  refusedWithoutChange(board('priority: LOW\n', ''), ['move', '01', 'closed']);
   refusedWithoutChange(board('priority: LOW\n', ''), ['close', '01']);
 });
 
 test('closing a task with no Receipts section is allowed with --force', () => {
   const dir = board('priority: LOW\n', '');
-  assert.strictEqual(cli(dir, ['move', '01', 'closed', '--force']).status, 0);
+  assert.strictEqual(cli(dir, ['close', '01', '--force']).status, 0);
   assert.ok(fs.existsSync(path.join(dir, 'task_list', 'closed', '01_fixture' + MD)));
 });
 
 test('a task with filled receipts still closes', () => {
   const dir = board('priority: LOW\n', RECEIPTS);
-  assert.strictEqual(cli(dir, ['move', '01', 'closed']).status, 0);
+  assert.strictEqual(cli(dir, ['close', '01']).status, 0);
 });

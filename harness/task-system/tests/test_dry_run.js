@@ -98,40 +98,27 @@ function assertRealMove(fixture, args, source, destination) {
 }
 
 for (const [i, source] of STATES.entries()) {
-  for (const [j, destination] of STATES.entries()) {
-    if (source === destination) continue;
-    const options = { destination: (i + j) % 2 ? destination : undefined, journal: (i + j) % 2 === 0,
-      convention: i % 2 ? 'docs/tasks' : 'task_list' };
-    test('dry-run move ' + source + ' -> ' + destination, t => {
-      assertPreview(board(t, source, options), ['move', '01', destination, '--dry-run']);
-    });
-    test('real move ' + source + ' -> ' + destination, t => {
-      assertRealMove(board(t, source, options), ['move', '01', destination], source, destination);
-    });
-  }
-}
-
-for (const source of STATES.filter(state => state !== 'closed')) {
-  test('dry-run close alias from ' + source, t => {
-    assertPreview(board(t, source, { journal: false }), ['close', '01', '--dry-run']);
+  if (source === 'closed') continue;
+  const options = { destination: i % 2 ? 'closed' : undefined, journal: i % 2 === 0, convention: i % 2 ? 'docs/tasks' : 'task_list' };
+  test('dry-run close from ' + source, t => {
+    assertPreview(board(t, source, options), ['close', '01', '--dry-run']);
+  });
+  test('real close from ' + source, t => {
+    assertRealMove(board(t, source, options), ['close', '01'], source, 'closed');
   });
 }
-test('real close alias', t => {
-  assertRealMove(board(t, 'open'), ['close', '01'], 'open', 'closed');
-});
 test('forced closed preview does not write unfilled task', t => {
-  assertPreview(board(t, 'open', { unfilled: true, journal: false }), ['move', '01', 'closed', '--force', '--dry-run']);
+  assertPreview(board(t, 'open', { unfilled: true, journal: false }), ['close', '01', '--force', '--dry-run']);
 });
 
 for (const [name, args, options] of [
-  ['missing task', ['move', '99', 'closed', '--dry-run'], {}],
-  ['unknown state', ['move', '01', 'unknown', '--dry-run'], {}],
-  ['same state', ['move', '01', 'open', '--dry-run'], {}],
+  ['missing task', ['close', '99', '--dry-run'], {}],
+  ['already closed', ['close', '01', '--dry-run'], { closed: true }],
   ['unfilled receipts', ['close', '01', '--dry-run'], { unfilled: true }],
-  ['duplicate id', ['move', '01', 'closed', '--dry-run'], { duplicate: true }],
+  ['duplicate id', ['close', '01', '--dry-run'], { duplicate: true }],
 ]) {
   test('invalid dry-run preserves board: ' + name, t => {
-    const fixture = board(t, 'open', options);
+    const fixture = board(t, options.closed ? 'closed' : 'open', options);
     if (options.duplicate) fs.copyFileSync(fixture.taskPath, path.join(fixture.taskRoot, 'open', '01_duplicate.md'));
     const before = snapshot(fixture.root);
     const child = cli(fixture.root, args);
@@ -153,7 +140,7 @@ function gitState(root) {
   return ['rev-parse --verify HEAD', 'status --porcelain=v1', 'ls-files --stage -z', 'diff --cached --binary']
     .map(args => git(root, args.split(' ')));
 }
-for (const args of [['move', '01', 'pending_review', '--dry-run'], ['close', '01', '--dry-run']]) {
+for (const args of [['close', '01', '--commit', '--dry-run'], ['close', '01', '--dry-run']]) {
   test('ordinary Git board preview preserves index and staged peers: ' + args.join(' '), t => {
     const fixture = gitBoard(t);
     const before = gitState(fixture.root);
@@ -161,11 +148,11 @@ for (const args of [['move', '01', 'pending_review', '--dry-run'], ['close', '01
     assert.deepEqual(gitState(fixture.root), before);
   });
 }
-test('real Git-backed move keeps staged peer and stages task rename', t => {
+test('real Git-backed close keeps staged peer and stages task rename', t => {
   const fixture = gitBoard(t);
   const peerBefore = git(fixture.root, ['show', ':staged.txt']);
   const headBefore = git(fixture.root, ['rev-parse', 'HEAD']);
-  assertRealMove(fixture, ['move', '01', 'closed'], 'open', 'closed');
+  assertRealMove(fixture, ['close', '01'], 'open', 'closed');
   const tracked = git(fixture.root, ['ls-files']);
   assert.ok(tracked.includes('task_list/closed/' + TASK));
   assert.ok(!tracked.includes('task_list/open/' + TASK));

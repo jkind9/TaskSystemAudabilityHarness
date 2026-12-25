@@ -10,14 +10,9 @@ const README_TEMPLATE = path.join(SCRIPT_DIR, "readme_template.md");
 const CONSTITUTION_TEMPLATE = path.join(SCRIPT_DIR, "constitution_template.md");
 
 const STATES = ["open", "pending_review", "closed", "stale", "archive"];
-const STATUS_FOR = { open: "open", pending_review: "pending_review", closed: "closed", stale: "stale", archive: "archived" };
-// receipts placeholder markers — kept in sync with task-complete-gate.js so the CLI's close-refusal
-// and the Stop gate key off the same "receipts not filled" signal. Only ever tested against the
-// "## Receipts" SECTION (via receiptsUnfilled) — a "(path)" in prose elsewhere is not a receipt.
 const RECEIPT_MARKERS = /\(fill in\)|\(to be filled|\(path\)|\(computed\)/i;
 // "Receipts not filled" = the ## Receipts section still carries a placeholder marker, OR a table
 // row whose value cell is blank (deleting the "(fill in)" text must not count as filling it in).
-// Kept in sync with receiptsUnfilled() in task-complete-gate.js.
 function receiptsUnfilled(text) {
   const sec = sectionBody(String(text), "Receipts");
   if (!sec) return false;
@@ -114,7 +109,6 @@ function setStatus(text, status) {
   out = out.replace(/^last_updated:.*$/m, "last_updated: " + today());
   return out;
 }
-// make `target` the single in_progress task; demote any other in_progress in open/ back to open.
 function git(args, opts = {}) {
   try {
     const out = execFileSync("git", args, { cwd: opts.cwd, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
@@ -160,11 +154,11 @@ function handoffBrief(p, fm, branch, base) {
   return lines.join("\n");
 }
 function inWorktreeFor(branch) { return inGitRepo() && primaryRoot() !== path.resolve(ROOT) && currentBranch(ROOT) === branch; }
-function openOrUpdatePr(branch, base, brief, draft, dryRun) {
+function openOrUpdatePr(branch, base, brief, dryRun) {
   const title = branch + "  ·  " + brief.split("\n")[0];
   const push = ["push", "-u", "origin", branch];
   const existing = ghAvailable() ? gh(["pr", "list", "--head", branch, "--json", "url", "--jq", ".[0].url"], ROOT).stdout.trim() : "";
-  const create = ["pr", "create", "--base", base, "--head", branch, "--title", title, "--body", brief].concat(draft ? ["--draft"] : []);
+  const create = ["pr", "create", "--base", base, "--head", branch, "--title", title, "--body", brief];
   if (dryRun) {
     say("[dry-run] would:");
     say("  git -C " + ROOT + " " + push.join(" "));
@@ -175,11 +169,11 @@ function openOrUpdatePr(branch, base, brief, draft, dryRun) {
   git(["-C", ROOT].concat(push));
   if (!ghAvailable()) { say("pushed. (no gh CLI — open the PR manually; brief below.)\n\n" + brief); return; }
   if (existing) {
-    if (!draft) gh(["pr", "ready", branch], ROOT);
+    gh(["pr", "ready", branch], ROOT);
     gh(["pr", "edit", branch, "--body", brief], ROOT);
     say("PR refreshed: " + existing);
   } else {
-    const res = gh(["pr", "create", "--base", base, "--head", branch, "--title", title, "--body", brief].concat(draft ? ["--draft"] : []), ROOT);
+    const res = gh(create, ROOT);
     say((res.stdout || res.stderr).trim());
   }
 }
@@ -246,39 +240,38 @@ function cmdList(a) {
 
 function cmdShow(a) { const t = findTask(a.id); if (!t) die("no task with id " + a.id); say(relRoot(t.path) + "  (state: " + t.state + ")\n"); say(readText(t.path)); }
 
-function cmdMove(a) {
+function cmdClose(a) {
   const t = findTask(a.id);
   if (!t) die("no task with id " + a.id);
-  const dest = a.state;
-  if (!STATES.includes(dest)) die("unknown state '" + dest + "'. one of: " + STATES.join(", "));
+  const dest = "closed";
   if (dest === t.state) die("task " + a.id + " is already in " + t.state + "/");
   const fm = frontmatter(readText(t.path));
   const branch = branchName(t.file, fm);
   const base = a.base || DEFAULT_BASE;
 
   // a worktree task's transitions run from inside its worktree
-  if (["pending_review", "closed"].includes(dest) && inGitRepo() && fs.existsSync(worktreePath(idOf(t.file))) && !inWorktreeFor(branch)) {
+  if (inGitRepo() && fs.existsSync(worktreePath(idOf(t.file))) && !inWorktreeFor(branch)) {
     const wt = worktreePath(idOf(t.file));
-    die("task " + idOf(t.file) + " is being worked in its worktree on '" + branch + "'.\nrun its transitions from there:\n  cd " + wt + "\n  node ~/.claude/task-system/task.js move " + idOf(t.file) + " " + dest);
+    die("task " + idOf(t.file) + " is being worked in its worktree on '" + branch + "'.\nrun its transitions from there:\n  cd " + wt + "\n  node ~/.claude/task-system/task.js close " + idOf(t.file));
   }
-  const worktreeHandoff = inGitRepo() && inWorktreeFor(branch) && ["pending_review", "closed"].includes(dest);
+  const worktreeHandoff = inWorktreeFor(branch);
 
   if (worktreeHandoff && a.dryRun) {
-    if (dest === 'closed') require('./checkpoint').closeCheckpoint({ root: ROOT, text: readText(t.path), taskPath: t.path, commit: a.commit, dryRun: true, id: idOf(t.file) });
+    require('./checkpoint').closeCheckpoint({ root: ROOT, text: readText(t.path), taskPath: t.path, commit: a.commit, dryRun: true, id: idOf(t.file) });
     const brief = handoffBrief(t.path, fm, branch, base);
-    if (dest === "closed" && a.localMerge) { say("[dry-run] would commit, clean-merge '" + branch + "' into " + base + ", then remove the worktree."); say("\n--- handoff brief ---\n" + brief); }
-    else openOrUpdatePr(branch, base, brief, dest === "pending_review", true);
+    if (a.localMerge) { say("[dry-run] would commit, clean-merge '" + branch + "' into " + base + ", then remove the worktree."); say("\n--- handoff brief ---\n" + brief); }
+    else openOrUpdatePr(branch, base, brief, true);
     say("\n(dry-run: no file moved, nothing committed)");
     return;
   }
 
   let text = readText(t.path);
-  if (dest === "closed" && !a.force && (receiptsUnfilled(text) || !sectionBody(text, "Receipts"))) {
+  if (!a.force && (receiptsUnfilled(text) || !sectionBody(text, "Receipts"))) {
     die("Receipts are not filled in yet — don't close a task without writing up what happened.\nFill the Receipts table at the bottom of:\n  " + relRoot(t.path) + "\nthen close it again (or pass --force if you really mean to).");
   }
-  if (dest === 'closed') text = require('./checkpoint').closeCheckpoint({ root: ROOT, text, taskPath: t.path, commit: a.commit, dryRun: a.dryRun, id: idOf(t.file) });
+  text = require('./checkpoint').closeCheckpoint({ root: ROOT, text, taskPath: t.path, commit: a.commit, dryRun: a.dryRun, id: idOf(t.file) });
   if (a.dryRun) { say("[dry-run] would move task " + idOf(t.file) + ": " + t.state + "/ -> " + dest + "/ (no changes made)"); return; }
-  text = setStatus(text, STATUS_FOR[dest]);
+  text = setStatus(text, dest);
   text = text.split(LOC.conv + "/" + t.state + "/" + t.file).join(LOC.conv + "/" + dest + "/" + t.file);
   const destPath = path.join(TASK_ROOT, dest, t.file);
   fs.mkdirSync(path.join(TASK_ROOT, dest), { recursive: true });
@@ -293,14 +286,14 @@ function cmdMove(a) {
     const wtDir = worktreePath(idOf(t.file));
     require("./checkpoint").commitHandoff(ROOT, text, [t.path, destPath], "chore(board): task " + idOf(t.file) + " to " + dest);
     const brief = handoffBrief(destPath, fm, branch, base);
-    if (dest === "closed" && a.localMerge) {
+    if (a.localMerge) {
       const subject = "merge: " + branch + ", task " + idOf(t.file) + " — " + titleOf(destPath, fm);
       const r = localMerge(branch, base, subject + "\n\n" + brief, primary);
       if (r.ok && require("./checkpoint").worktreeClean(ROOT)) { teardownWorktree(branch, wtDir, primary); say("  clean-merged into " + base + "; worktree + branch removed."); say("  cd " + primary + "   (you were inside the now-removed worktree)"); }
       else say(r.ok ? "  Merged; dirty worktree and branch retained. Save remaining changes before cleanup." : "  NOT merged — branch + worktree left intact:\n  " + r.msg.replace(/\n/g, "\n  "));
     } else {
-      openOrUpdatePr(branch, base, brief, dest === "pending_review", false);
-      if (dest === "closed") say("  after the PR merges: node ~/.claude/task-system/task.js cleanup " + idOf(t.file));
+      openOrUpdatePr(branch, base, brief, false);
+      say("  after the PR merges: node ~/.claude/task-system/task.js cleanup " + idOf(t.file));
     }
   }
 }
@@ -369,30 +362,27 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
   current                       show the active task
   list [state] [--all]          list tasks (default open; * marks the in_progress one)
   show <id>                     print a task in full
-  move <id> <state> [opts]      move between open/pending_review/closed/stale/archive (git mv + status)
-      --force (close w/o receipts)  --base B  --local-merge  --dry-run
-  close <id> [--commit]                    alias for: move <id> closed
+  close <id> [--commit]         close a legacy task with a saved checkpoint
+      --force (skip receipt check)  --base B  --local-merge  --dry-run
   review <id> PASS|FAIL         stamp plan_reviewed: <date> <verdict> into frontmatter + journal it
   cleanup <id> [--force]        remove a worktree + branch after its PR merged
 
   Growth past 800 lines triggers a warning.
   ECC_FILE_SIZE_LIMIT overrides the limit for one shell.
 
-  Moves are journaled to <task_root>/.journal.log (task_list/ is gitignored; the
-  journal is the local history).`;
+  The local journal records closures and reviews.`;
 
 function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   if (["begin", "finish", "files", "adopt", "next", "queue"].includes(cmd)) return require(path.join(SCRIPT_DIR, "lean.js")).run(cmd, rest, LOC);  // lean profile
   const a = parse(rest);
-  if (a.commit && !(cmd === 'close' || (cmd === 'move' && a._[1] === 'closed'))) die('--commit is only valid for close or move closed.');
+  if (a.commit && cmd !== 'close') die('--commit is only valid for close.');
   switch (cmd) {
     case "init": return cmdInit();
     case "current": return cmdCurrent();
     case "list": a.state = a.state || a._[0]; return cmdList(a);
     case "show": if (!a._[0]) die("show needs a task id"); a.id = a._[0]; return cmdShow(a);
-    case "move": if (!a._[0] || !a._[1]) die("move needs an id and a state:  task.js move 12 pending_review"); a.id = a._[0]; a.state = a._[1]; return cmdMove(a);
-    case "close": if (!a._[0]) die("close needs a task id"); a.id = a._[0]; a.state = "closed"; return cmdMove(a);
+    case "close": if (!a._[0]) die("close needs a task id"); a.id = a._[0]; return cmdClose(a);
     case "review": if (!a._[0] || !a._[1]) die("review needs an id and a verdict:  task.js review 353 PASS"); a.id = a._[0]; return cmdReview(a);
     case "cleanup": if (!a._[0]) die("cleanup needs a task id"); a.id = a._[0]; return cmdCleanup(a);
     case undefined: case "-h": case "--help": case "help": return say(USAGE);
