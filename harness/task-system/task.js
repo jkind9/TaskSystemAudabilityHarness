@@ -136,8 +136,7 @@ function titleOf(p, fm) {
   const stem = path.basename(p, ".md").split("_");
   return stem.length > 1 ? stem.slice(1).join(" ").replace(/_/g, " ") : path.basename(p, ".md");
 }
-// Resolve an id to its single task file. A duplicated id is REFUSED (never "first match wins" —
-// show/start/move on the wrong file silently corrupts the board); renumber one copy first.
+// Refuse duplicate IDs so a command cannot change the wrong record.
 function findTask(id) {
   const want = normId(id);
   const hits = [];
@@ -145,12 +144,10 @@ function findTask(id) {
   if (hits.length > 1) {
     die("task id " + id + " is ambiguous — " + hits.length + " files carry it:\n" +
       hits.map((t) => "  " + relRoot(t.path)).join("\n") +
-      "\nrenumber one first:  task.js renumber <file-path> <new-id>");
+      "\nResolve the duplicate identifiers before using this task.");
   }
   return hits[0] || null;
 }
-// Append-only local audit trail for board mutations. task_list/ is gitignored by design (plain
-// moves, no commit noise), so this journal is the only durable record of moves/renumbers.
 function journal(line, taskRoot = TASK_ROOT) {
   // Local "YYYY-MM-DD HH:MM:SS" — the journal doubles as a timesheet, so date-only is not enough.
   const stamp = new Date().toLocaleString("sv-SE");
@@ -586,34 +583,6 @@ function cmdReview(a) {
   if (verdict === "FAIL") say("  fix the plan, re-review, then re-stamp PASS before task.js start.");
 }
 
-// renumber <id-or-path> <new-id> — the dedup tool findTask points at when an id is ambiguous.
-// Accepts a file path so a DUPLICATED id can still be renumbered (findTask refuses those).
-function cmdRenumber(a) {
-  const [ref, newRaw] = a._;
-  const newId = String(newRaw || "").trim();
-  if (!/^[0-9A-Za-z]+$/.test(newId)) die("renumber needs a new id:  task.js renumber <id-or-path> <new-id>");
-  let t = null;
-  const asPath = path.isAbsolute(ref) ? ref : path.resolve(process.cwd(), ref);
-  if (isFile(asPath)) {
-    const state = path.basename(path.dirname(asPath));
-    if (!STATES.includes(state)) die(ref + " is not inside a task state folder (" + STATES.join("/") + ")");
-    t = { state, file: path.basename(asPath), path: asPath };
-  } else t = findTask(ref);
-  if (!t) die("no task with id or path " + ref);
-  for (const o of taskFiles()) if (o.path !== t.path && normId(idOf(o.file)) === normId(newId))
-    die("id " + newId + " is already taken: " + relRoot(o.path));
-  const oldId = idOf(t.file);
-  const rest = t.file.slice(oldId.length); // "_slug.md"
-  const destPath = path.join(TASK_ROOT, t.state, newId + rest);
-  let text = readText(t.path);
-  text = text.replace(new RegExp('^id:\\s*["\']?' + oldId + '["\']?\\s*$', "m"), 'id: "' + newId + '"');
-  text = text.replace(new RegExp("^(#\\s+Task\\s+)" + oldId + "\\b", "m"), "$1" + newId);
-  if (inGitRepo() && git(["mv", t.path, destPath], { cwd: ROOT }).code === 0) fs.writeFileSync(destPath, text);
-  else { fs.writeFileSync(destPath, text); try { fs.unlinkSync(t.path); } catch {} }
-  journal("renumber " + oldId + "->" + newId + " " + t.state + "/" + newId + rest);
-  say("Renumbered task " + oldId + " -> " + newId + "  (" + relRoot(destPath) + ")");
-}
-
 function cmdCleanup(a) {
   const t = findTask(a.id);
   const fm = t ? frontmatter(readText(t.path)) : {};
@@ -670,13 +639,12 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
                                 shrinks: paths no files: glob reserves); exit 1 on errors
   review <id> PASS|FAIL         stamp plan_reviewed: <date> <verdict> into frontmatter + journal it
                                 (run after task-plan-lint + the plan-reviewer agent, before start)
-  renumber <id-or-path> <new>   give a task a new unique id (the dedup tool; accepts a path for duplicated ids)
   cleanup <id> [--force]        remove a worktree + branch after its PR merged
 
   Growth past 800 lines triggers a warning.
   ECC_FILE_SIZE_LIMIT overrides the limit for one shell.
 
-  moves/new/renumber are journaled to <task_root>/.journal.log (task_list/ is gitignored; the
+  moves/new are journaled to <task_root>/.journal.log (task_list/ is gitignored; the
   journal is the local history).`;
 
 function main() {
@@ -695,7 +663,6 @@ function main() {
     case "close": if (!a._[0]) die("close needs a task id"); a.id = a._[0]; a.state = "closed"; return cmdMove(a);
     case "lint": return cmdLint();
     case "review": if (!a._[0] || !a._[1]) die("review needs an id and a verdict:  task.js review 353 PASS"); a.id = a._[0]; return cmdReview(a);
-    case "renumber": if (!a._[0] || !a._[1]) die("renumber needs an id (or file path) and a new id:  task.js renumber 263 274"); return cmdRenumber(a);
     case "cleanup": if (!a._[0]) die("cleanup needs a task id"); a.id = a._[0]; return cmdCleanup(a);
     case undefined: case "-h": case "--help": case "help": return say(USAGE);
     default: die("unknown command '" + cmd + "'.\n\n" + USAGE);

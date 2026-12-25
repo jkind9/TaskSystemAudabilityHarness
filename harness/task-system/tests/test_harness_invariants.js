@@ -64,14 +64,11 @@ try {
     check("6 " + args[0] + " refuses duplicated id", r.status === 1 && /ambiguous/.test(r.stderr) && /first_twin/.test(r.stderr) && /second_twin/.test(r.stderr), "status=" + r.status);
   }
 
-  // -- 7. renumber by path resolves it; lint back to 0 errors
-  r = cli(SCRATCH, ["renumber", dupB, "13"]);
-  check("7a renumber by path works", r.status === 0 && fs.existsSync(path.join(openDir, "13_second_twin.md")), "status=" + r.status + " " + r.stderr.slice(0, 200));
+  fs.unlinkSync(dupB);
   r = cli(SCRATCH, ["show", "12"]);
   check("7b show works after dedup", r.status === 0 && /first twin/.test(r.stdout), "status=" + r.status);
   r = cli(SCRATCH, ["lint"]);
   check("7c lint 0 errors after dedup", r.status === 0 && /0 error/.test(r.stdout), "status=" + r.status + " " + r.stdout.slice(-200));
-  check("7d journal recorded the renumber", /renumber 12->13/.test(fs.readFileSync(path.join(SCRATCH, "task_list", ".journal.log"), "utf8")));
 
   // -- 8. lint: blank receipt cell in closed errors; blank table HEADER row does not
   const closedBad = path.join(closedDir, "20_blank_cell.md");
