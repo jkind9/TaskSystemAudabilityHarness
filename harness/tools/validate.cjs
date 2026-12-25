@@ -92,7 +92,17 @@ try {
   });
   write('task_list/open/1-harness.md', '---\nid: 1\nstatus: in_progress\nfiles:\n  - huge.js\ndocs: []\n---\n# Test\n');
   const huge = 'module.exports = 1;\n'.repeat(802);
-  sameDecision('File-size gate denies oversized new files in both runtimes', 'PreToolUse', { tool_name: 'Write', tool_input: { file_path: path.join(fixture, 'huge.js'), content: huge } }, { tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Add File: huge.js\n' + huge.trimEnd().split('\n').map(l => '+' + l).join('\n') + '\n*** End Patch' } }, 2);
+  check('Both clients warn about oversized files and allow the declared edit', () => {
+    const claude = run('claude', 'PreToolUse', 'Write', { file_path: path.join(fixture, 'huge.js'), content: huge });
+    const lines = huge.trimEnd().split('\n').map(line => '+' + line).join('\n');
+    const command = '*** Begin Patch\n*** Add File: huge.js\n' + lines + '\n*** End Patch';
+    const codex = run('codex', 'PreToolUse', 'apply_patch', { command });
+    for (const result of [claude, codex]) {
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stderr, /Warning: huge\.js would have 802 lines/);
+      assert.notEqual(JSON.parse(result.stdout).hookSpecificOutput?.permissionDecision, 'deny');
+    }
+  });
   check('Multi-file patch cannot use the single-file task escape', () => {
     const clean = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-multi-'));
     const p = spawnSync('git', ['init', clean], { encoding: 'utf8', windowsHide: true }); assert.equal(p.status, 0);
