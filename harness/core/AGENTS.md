@@ -31,7 +31,7 @@ Before writing code, stop at the first answer that works:
 - Change only what the request needs.
 - No options, layers or error handling for cases that cannot happen.
 - Match the names and style already in the file.
-- No code file may grow past 800 lines. Put new code in a new module.
+- Growth past 800 lines triggers a warning. Consider a new module.
 - Comments say why, never what.
 
 ## Kept data

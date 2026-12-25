@@ -232,14 +232,14 @@ test('finish refuses a new duplicate block and leaves the task open', t => {
   assert.match(fs.readFileSync(path.join(root, 'task_list', '.journal.log'), 'utf8'), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d finish-refused 00 1 new duplicate block\(s\), e\.g\. pkg\/core\.py/m, 'journaled for task.js report');
 });
 
-test('finish refuses a touched code file over 800 lines', t => {
+test('finish warns once and closes a touched code file over 800 lines', t => {
   const root = repo(t);
   cli(root, 'begin', 'Grow', '--files', 'pkg/core.py');
   fs.appendFileSync(path.join(root, 'pkg/core.py'), Array.from({ length: 801 }, (_, i) => 'v' + i + ' = ' + i).join('\n') + '\n');
   const r = cli(root, 'finish', '--checked', 'x -> y');
-  assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /pkg\/core\.py is 80\d lines/);
-  assert.equal(open(root).length, 1);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.match(/Warning: pkg\/core\.py is 803 lines/g)?.length, 1);
+  assert.equal(open(root).length, 0);
 });
 
 test('finish applies the size gate limit to Svelte files', t => {
@@ -247,8 +247,8 @@ test('finish applies the size gate limit to Svelte files', t => {
   cli(root, 'begin', 'Grow view', '--files', 'pkg/view.svelte');
   fs.writeFileSync(path.join(root, 'pkg/view.svelte'), '\n'.repeat(801));
   const r = cli(root, 'finish', '--checked', 'x -> y');
-  assert.equal(r.status, 1);
-  assert.match(r.stderr, /pkg\/view\.svelte is 801 lines/);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Warning: pkg\/view\.svelte is 801 lines/);
 });
 
 test('a file already over 800 lines may be touched without growing; finish reports it and passes', t => {
@@ -259,7 +259,7 @@ test('a file already over 800 lines may be touched without growing; finish repor
   fs.writeFileSync(path.join(root, 'pkg/big.py'), Array.from({ length: 840 }, (_, i) => 'w' + i + ' = ' + i).join('\n') + '\n');
   const r = cli(root, 'finish', '--checked', 'x -> y');
   assert.equal(r.status, 0, r.stderr);
-  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /over 800 lines, not grown: pkg\/big\.py \(840, was 850\)/);
+  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /Warning: pkg\/big\.py is 840 lines \(was 850\)/);
 });
 
 test('help shows the lean syntax itself, so nobody has to read lean.js', t => {

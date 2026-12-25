@@ -1,23 +1,5 @@
 "use strict";
-/*
- * File-size rules shared by task.js (start / lint / verify / audit) and the PreToolUse
- * hook scripts/hooks/file-size-gate.js. One source of truth for the limit, what counts as
- * a code file, and how a task declares that it is a named splitter of an oversized file.
- *
- * The rule (rules/coding-style.md "800 max", now enforced):
- *   - a code file may not GROW past LIMIT lines — the PreToolUse gate refuses that write;
- *   - a task that is deliberately splitting such a file lists it under `shrinks:`, which
- *     lets the gate through and makes `task.js verify` demand the file is smaller at close
- *     than at the launch HEAD. Touch an oversized file to split it, leave it smaller.
- *
- * Enforcement is at the moment of harm (the write), not at `start`: refusing to start a task
- * because it reserves a long file it is not responsible for would block ordinary work.
- * `start` says which reserved files may not grow; `audit` reports every oversized file
- * repo-wide (S findings) and whether an open task has promised to shrink it.
- *
- * ECC_FILE_SIZE_LIMIT overrides the limit for one shell; there is deliberately no per-task
- * waiver — the escape is `shrinks:`, which is a promise `verify` measures, not a pass.
- */
+// Writes and finish use the same size warning. Explicit promises to shrink a file still apply.
 const fs = require("fs");
 const path = require("path");
 

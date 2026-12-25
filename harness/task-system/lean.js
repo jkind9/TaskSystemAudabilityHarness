@@ -5,8 +5,7 @@
 //       and prints what the last finished task left over.
 //   finish --checked "<command> -> <result>" [--left "<text>"] [--task <id>]
 //       runs checks/run.cjs once, writes Files, Checked and Left over, sets status: done and moves
-//       the file to task_list/done/. Refuses (task stays open) only for a new duplicate block or a
-//       code file over 800 lines.
+//       the file to task_list/done/. New copies involving production code block closure.
 //   files add <path>[,<path>...] [--task <id>]
 //       adds each path not yet listed to the open task's files: list, so widening scope is one call.
 //   adopt <id>
@@ -195,7 +194,7 @@ function checkedLines(checked, c) {
     "- dead code on added lines: " + dead + (c.deadCode.count !== null && c.deadCode.note ? " (" + c.deadCode.note + ")" : ""),
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
-    ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
+    ...c.overLimit.map(f => "- Warning: " + f.path + " is " + f.lines + " lines (was " + f.was + ")."),
     ...(c.structure ? ["- " + structureLine(c.structure.before, c.structure.after, c.since)] : []),
     ...(c.structure?.after.repeatedLines > c.structure?.before.repeatedLines && !c.duplicates.count
       ? ["- repo repetition counts matching lines across the checkout. The duplicate check needs " + BLOCK + " meaningful added lines in one run."] : []),
@@ -291,7 +290,10 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
-  if (result) say(require("./closing-report.js").dense(a.summary));
+  if (result) {
+    say(require("./closing-report.js").dense(a.summary));
+    say(checkedBody.filter(line => line.startsWith("- Warning:")).join("\n"));
+  }
   say(result ? noteworthy(c) : checkedBody.slice(1).join("\n"));
   return Boolean(itemId);
 }

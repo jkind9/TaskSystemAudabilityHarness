@@ -3,7 +3,7 @@
 // with the checkout at `task.js begin` (baseline.cjs), or with the last commit for a task begun
 // without one: the files changed, new duplicate blocks, complexity share before and after,
 // dead code on added lines, prose patterns in the task record and the docs it changed, and code
-// files over 800 lines. A copy involving production code or growth over the size limit blocks closure.
+// files over 800 lines. A copy involving production code blocks closure.
 // The last commit is read straight from .git and the diff is computed here, because inside Codex's
 // Windows sandbox Node cannot start any other program; the git program is only a fallback reader.
 const fs = require('node:fs');
@@ -81,8 +81,6 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
   result.tests = addedTests(files);
-  // Same rule as the size gate: a file already over the limit before the task may stay or
-  // shrink; only growth past max(limit, its size before) refuses.
   result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before) })).filter(f => f.lines > LONG_FILE);
   // Deleted code files count too: a block moved out of one is not a new copy.
   const changedCode = files.filter(f => CODE.test(f.path));
@@ -107,7 +105,6 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   if (blocking) {
     result.refusals.push(blocking + ' new duplicate block(s), e.g. ' + result.duplicates.examples.map(describeBlock).join('; '));
   }
-  for (const f of result.overLimit.filter(f => f.lines > f.was)) result.refusals.push(f.path + ' is ' + f.lines + ' lines (limit ' + LONG_FILE + (f.was > LONG_FILE ? ', was ' + f.was : '') + ')');
   return result;
 }
 

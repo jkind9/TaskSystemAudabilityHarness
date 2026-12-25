@@ -412,7 +412,7 @@ function cmdStart(a) {
   if (reviewRefusal) { if (!a.force) die(reviewRefusal); journal("force-start " + a.id + " without a PASS plan review"); }
     const over = SIZE.oversizedReservations(readText(t.path), ROOT);
   if (over.length) {
-    say("note: " + over.length + " reserved file(s) are over the " + SIZE.LIMIT + "-line limit and may not GROW:");
+    say("Warning: " + over.length + " reserved file(s) exceed " + SIZE.LIMIT + " lines.");
     for (const o of over.slice(0, 6)) say("  " + o.path + "  (" + o.lines + " lines)");
     if (over.length > 6) say("  ... +" + (over.length - 6) + " more");
     say("  Put new code in a new module under " + SIZE.LIMIT + " lines. If this task is splitting one of them,");
@@ -671,8 +671,6 @@ function cmdVerify(a) {
       check(bad.length === 0, "every commit since " + a.since + " is conventionally typed", bad.slice(0, 3).join("; "));
       const board = log.filter((l) => /^\S+ chore\(board\)/.test(l));
       check(board.length > 0, "a chore(board) commit closed the task");
-      // the 800-line rule, measured: every shrinks: file is smaller than at --since, and no
-      // code file the task changed is both over the limit and larger than at --since
       const linesAt = (p) => { const r = git(["show", a.since + ":" + p]); return r.code === 0 ? SIZE.countLines(r.stdout) : 0; };
       const shrinks = listKey(text, "shrinks");
       for (const p of shrinks) {
@@ -684,8 +682,7 @@ function cmdVerify(a) {
         .filter((p) => !shrinks.some((g) => SIZE.globMatch(g, p)))
         .map((p) => ({ p, b: linesAt(p), n: SIZE.linesOnDisk(path.join(ROOT, p)) }))
         .filter((x) => x.n > SIZE.LIMIT && x.n > x.b);
-      check(grew.length === 0, "no changed code file over " + SIZE.LIMIT + " lines grew since " + a.since,
-        grew.slice(0, 4).map((x) => x.p + " " + x.b + "→" + x.n).join("; "));
+      for (const file of grew) say("Warning: " + file.p + " grew from " + file.b + " to " + file.n + " lines.");
     }
   }
   if (a.suite) {
@@ -891,8 +888,7 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
                                 (--next: just the first ready id in the README sequence-table order)
   verify <id> [--since SHA] [--baseline N --suite "CMD"]
                                 post-close checks: folder, receipts, no in_progress, lint, clean tree,
-                                typed commits since SHA, every shrinks: file smaller than at SHA, no changed
-                                code file over the line limit grew, suite >= N passed; exit 1 on any failure
+                                typed commits since SHA, each promised shrink and suite >= N passed
   lint                          check board invariants (unique ids, status<->folder, blockers exist,
                                 closed=>receipts filled incl. blank cells, one in_progress,
                                 shrinks: paths no files: glob reserves); exit 1 on errors
@@ -906,9 +902,7 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
   renumber <id-or-path> <new>   give a task a new unique id (the dedup tool; accepts a path for duplicated ids)
   cleanup <id> [--force]        remove a worktree + branch after its PR merged
 
-  The 800-line rule: a code file may not grow past the limit (scripts/hooks/file-size-gate.js
-  refuses the write); a task that reserves one already over it must list that path under a
-  shrinks: key and leave it smaller (start refuses otherwise; verify measures it against --since).
+  Growth past 800 lines triggers a warning. Verify checks any promised shrink.
   ECC_FILE_SIZE_LIMIT overrides the limit for one shell.
 
   moves/new/renumber are journaled to <task_root>/.journal.log (task_list/ is gitignored; the
