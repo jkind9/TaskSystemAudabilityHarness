@@ -2,7 +2,7 @@
 
 This is harness **v2**. `core/` holds what every session loads: `core/AGENTS.md`
 (what is enforced, the four task commands, a short style card for code and
-writing) and `core/policy.json` (five hooks). Notes for one machine go in
+writing) and `core/policy.json` (eight registrations for seven scripts). Notes for one machine go in
 `~/.agents/harness-local.md`, outside the harness, and load after `core/AGENTS.md`
 when that file exists. `scripts/` and `task-system/` are the
 rest of the maintained source. Authentication, permissions, sessions and project
@@ -313,9 +313,8 @@ Live checks on 12 October 2026 with Claude Haiku and Codex gpt-6-luna refused a
 file-tool write, a shell write and, for Codex, a code-mode patch; each model quoted
 the reason. Before this change, every traced Codex refusal had been ignored.
 
-The end-of-session gate refuses at most once. In v2 it is `lean-stop-gate.js`: while a task is
-open, one line naming `task.js finish`. (v1's completion gate named what was missing per task and
-`task.js move <id> pending_review`.) If the session tries to end again, it is allowed: the
+The first attempt to end a session with an open task gives one reminder.
+It names `task.js finish`. On the next attempt with the same reminder, the
 dispatcher logs `gaveUp: true` and `missing: <that line>` in `state/hook-runs.jsonl`. A Stop that
 passes resets the count; counts are kept per session in `state/stop-refusals/`. History: with no
 limit, a Codex probe on 12 October 2026 was refused 251 times and used 12.1M tokens. A limit of
@@ -374,34 +373,13 @@ Codex 0.159.2 does not register the upstream PostToolUseFailure event. That obse
 is disabled by the retained minimal profile. Full parity for that event under
 standard/strict profiles is unverified.
 
-Task move previews (`move <id> <state> --dry-run` and `close <id> --dry-run`)
-leave task files, lifecycle folders and the journal unchanged. They report the
-planned move after checking the ordinary transition requirements.
-Run `node --test task-system/tests/test_dry_run.js` for disposable-board preview
-and real-move checks. Run `node task-system/tests/test_harness_invariants.js`
-for the existing task CLI and hook checks.
+## Check a task
 
-The sections from here to "Review regression checks" describe v1 features. Their code is still
-here and `task.js` still runs them, but v2 does not install the hooks or instructions that use
-them; v2 records work with `begin`, `finish` and `files add` ("The lean core" below).
-
-## What the task command refuses
-
-`task.js` refuses an unknown flag before doing anything, so a typo such as
-`--dryrun` cannot perform a real move. Closing refuses a task with no Receipts
-section as well as one with unfilled receipts. `start` refuses a HIGH or CRITICAL
-task unless `plan_reviewed:` holds a PASS, and `new` creates such a task without
-starting it. `--force` overrides the last two and the start override is
-journaled. The review check lives in `task-system/guards.js` because `task.js`
-is over the 800-line limit. Run `node --test task-system/tests/test_transition_guards.js`.
+Use `task.js begin` to claim work and `task.js finish` to record the result.
+The command refuses an unknown flag before changing a task.
+Run `node --test task-system/tests/test_board_scope.js` to check this.
 
 ## Models and token totals
-
-`plan-reviewer` and `diff-reviewer` name `model: opus`, as every other agent
-file already names its model. `~/.claude/settings.json` sets
-`CLAUDE_CODE_SUBAGENT_MODEL=sonnet`, so agents without a model line (built-in
-general-purpose and Explore searches) run on Sonnet; an agent's own `model:`
-line still wins.
 
 `node ~/.claude/task-system/usage.js <id>` totals Claude tokens and models for
 a task. It reads the task's windows from the board journal: v1's `start` (closed
@@ -443,37 +421,15 @@ This closes a leak found in the Study 2 pilot: run repositories nested inside
 the study folder read and wrote the study's own board. Run
 `node --test task-system/tests/test_board_scope.js`.
 
-The size gate uses the same rule for finding the repository and its board. A
-file over 800 lines may regrow up to its committed (HEAD) size, so work that
-shrinks a long file first can then add lines; it may never pass the committed
-size. Run `node --test task-system/tests/test_size_gate_scope.js`.
+The size check warns about growth above 800 lines in this build.
+Run `node --test task-system/tests/test_size_gate_scope.js`.
 
 ## Restart handoff
 
-At each Stop, the session summary reads the active task in the current git
-repository. It copies the task's Current state and reports its recorded next
-action and open decisions. With no active task, it uses the latest recorded move
-to pending review or closed, then falls back to the most recently updated task
-in those folders. Multiple active tasks produce a warning. Missing information
-says `none recorded`.
+Read `task_list/SESSION.md` and run `task.js queue status --full`.
+Check the saved result and the last commit before starting dependent work.
 
-The summary pairs shell calls with their results in Claude and Codex transcripts.
-It records the latest recognized test or check command and an observed exit code.
-Recognized checks include test runners and files named like `x.test.js`,
-`x.spec.ts`, `test_x.py` or `x_test.py`. Codex results are matched by their call id.
-Claude reports no exit code for a clean run, so exit 0 is recorded only when Claude's
-own result shows a foreground run that was neither interrupted nor an error.
-An absent exit code stays unknown. A wrapper containing several shell commands
-also stays unknown because its combined output cannot reliably identify one
-command's exit. Background notifications are removed from user intent.
-
-Repeated Stops replace the generated summary while preserving human notes outside
-its markers. Legacy files without markers retain their existing text when the
-new generated block is added. Tests use disposable repositories and an in-process
-session-directory substitution, so they cannot overwrite real session files.
-Run `node --test task-system/tests/test_session_handoff.js`.
-
-## Saved checkpoints before closure
+## Saved checkpoints for legacy boards
 
 A task with a nonempty `files:` list can close only when its Receipts name a
 reachable Git commit that changed a declared file and still matches its declared
@@ -489,7 +445,7 @@ journals `close <id> without a git checkpoint: <reason>`; commit the files later
 Moves already fell back to a plain file move when `git mv` fails. Run
 `node --test task-system/tests/test_no_git.js`.
 
-Use `move <id> pending_review` while awaiting a checkpoint. When committing is
+Keep the task open while awaiting a checkpoint. When committing is
 authorized, `close <id> --commit` commits only declared files, docs and task
 metadata. It refuses unrelated staged changes and an unfinished Git operation.
 `--commit --dry-run` validates scope without writing. Large scopes stream literal
@@ -506,9 +462,7 @@ declared files/docs and old/new task paths before merging from the primary check
 Run `node --test task-system/tests/test_close_checkpoint.js`.
 ## Review regression checks
 
-New HIGH tasks stay open until their plan review passes, including when a
-worktree was requested. An explicit force start records the override in the
-journal. Installation snapshots instruction bytes before rendering, because
+Installation snapshots instruction bytes before rendering, because
 existing hardlinks can otherwise change the backup before it is saved. It
 backs up and removes the obsolete Claude instruction file. A later failure
 restores the original instruction bindings, bytes and settings. An upgrade
@@ -526,15 +480,8 @@ The documentation hook recognizes quoted words and combined stream redirects
 without executing shell text. It checks the command forms covered by its tests;
 it does not parse every possible shell expression.
 
-The handoff parser also reads Codex's actual custom call records and text-item
-result arrays. Only observed integer exit codes count. Migration removes the
-old generated session placeholder that otherwise prevents the next session
-from loading a useful summary, while preserving human notes.
-Run `node --test task-system/tests/test_review_regressions.js` and
-`node --test task-system/tests/test_session_handoff.js`.
-
-Worktree activation records its start on the worktree's own task board, so usage
-windows follow the checkout where the work happens. Quoted Windows paths retain
+Run `node --test task-system/tests/test_review_regressions.js`.
+Quoted Windows paths retain
 ordinary backslashes; an absolute README path remains allowed.
 
 Copy and move commands targeting an existing literal directory check each source
@@ -554,11 +501,10 @@ task-only setup would also run the core policy, because v2 no longer reads a roo
   four task commands (`begin`, `finish`, `files add`, `adopt`; it no longer says both
   "add the file to files:" and "do not edit the record by hand"), and a short style card for code and writing with one
   before/after example and a four-line end message.
-- `core/policy.json`: five hooks. The task gate and the file-size gate as in
-  the full setup; `lean-stop-gate.js`, which refuses the end of a session once
-  while a task is open and names the `finish` command; `lean-session-note.js`, which tells a new session about the
-  open task or what the last finished task left over; and `queue-ask-gate.js`,
-  which refuses `AskUserQuestion` in queue mode only.
+- `core/policy.json` registers seven scripts for eight events and matchers.
+  They check file scope and size, handle queue questions, capture results
+  and remind the session about unfinished work. The board script reports
+  changes both before tool use and when a new prompt arrives.
   `ECC_TASK_FLOW=lean` makes the task gate's refusal name `task.js begin`.
 - `core/task-template.md` (30 lines): Goal, Plan, Files, Checked, Left over.
 - `task.js begin "<title>" --files a,b --goal ".." --plan ".."` writes the
