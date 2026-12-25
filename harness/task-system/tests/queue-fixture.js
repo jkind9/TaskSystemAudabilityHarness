@@ -33,6 +33,7 @@ function repo(t, board) {
 
 const GOAL = ['# End goal', '', '## Project goal', '', 'One bump count per walk (owner, 25 November).', '', '## Session target', '',
   'Find the smoothing that halves the count error.', '', '## Done looks like', '', 'Each setting measured on all three recordings.', '', '## Owner steers', '', '- none yet', ''].join('\n');
+/** The owner's end goal, written the way the queue skill asks. */
 function writeGoal(root, board = 'task_list') {
   fs.mkdirSync(path.join(root, board, 'queue'), { recursive: true });
   fs.writeFileSync(path.join(root, board, 'queue', 'GOAL.md'), GOAL);

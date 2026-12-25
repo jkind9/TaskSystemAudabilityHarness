@@ -15,7 +15,7 @@ const run = (tool, ...args) => spawnSync(process.execPath, [path.join(COPY, 'too
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
 const profileFile = path.join(COPY, 'core/skills.json'), profile = JSON.parse(fs.readFileSync(profileFile, 'utf8'));
 
-test('install hides specialist skills and commands and keeps stock names and personal overrides', { timeout: 600000 }, () => {
+test('install hides specialist skills and commands, keeps the queue skill, stock names and the owner\'s overrides', { timeout: 600000 }, () => {
   const home = path.join(DIR, 'home'), record = path.join(DIR, 'installation.json');
   fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
   fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: { tdd: 'on', 'own-skill': 'name-only' } }));
@@ -29,8 +29,7 @@ test('install hides specialist skills and commands and keeps stock names and per
   assert.equal(s.tdd, 'on', 'the owner\'s value is kept');
   assert.equal(s['own-skill'], 'name-only');
   const installed = JSON.parse(fs.readFileSync(record, 'utf8'));
-  assert.ok(installed.skillOverrides.includes('plan'));
-  assert.deepEqual(profile.listed, []);
+  assert.ok(installed.skillOverrides.includes('plan') && !installed.skillOverrides.includes('experiment-queue'));
   assert.ok(!fs.existsSync(path.join(home, '.claude/agents')), 'the earlier install\'s agents link is gone');
   assert.ok(fs.lstatSync(path.join(installed.backup, '.claude/agents')).isSymbolicLink(), 'and kept in the backup');
 
