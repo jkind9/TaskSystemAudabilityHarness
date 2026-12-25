@@ -56,7 +56,7 @@ test('Python scores UTF-8 source through a regular input file', t => {
   assert.equal(regular, true);
   if (result.method === 'approximate (python could not start)') return t.skip('Python 3 is unavailable for the AST comparison');
   assert.equal(result.method, 'python ast');
-  assert.deepEqual(result.functions['score.py'], [{ name: 'café', line: 1, cc: 2 }]);
+  assert.deepEqual(result.functions['score.py'], [{ name: 'café', line: 1, depth: 0 }]);
 });
 
 test('a missing temporary folder leaves the approximate score available', t => {
@@ -65,7 +65,7 @@ test('a missing temporary folder leaves the approximate score available', t => {
   t.mock.method(os, 'tmpdir', () => absent);
   const result = require('../../checks/complexity.cjs').functionComplexity({ 'score.py': 'def score(x):\n    return x\n' });
   assert.equal(result.method, 'approximate (scoring input unavailable)');
-  assert.equal(result.functions['score.py'][0].cc, 1);
+  assert.equal(result.functions['score.py'][0].depth, 0);
 });
 
 test('the board lists tracked and public records without piping private names to Git', t => {

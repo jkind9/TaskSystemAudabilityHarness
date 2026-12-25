@@ -1,7 +1,7 @@
 'use strict';
 // The end-of-task checks, run once by `task.js finish` (lean profile). Compares the working tree
 // with the checkout at `task.js begin` (baseline.cjs), or with the last commit for a task begun
-// without one: the files changed, new duplicate blocks, complexity share before and after,
+// without one: the files changed, new duplicate blocks, deeply nested functions,
 // dead code on added lines, prose patterns in the task record and the docs it changed, and code
 // files over 800 lines. A copy involving production code blocks closure.
 // The last commit is read straight from .git and the diff is computed here, because inside Codex's
@@ -11,7 +11,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { findPython } = require('./python.cjs');
 const { newDuplicateBlocks, describeBlock } = require('./duplicates.cjs');
-const { functionComplexity, complexityShare, PYTHON, SCRIPT } = require('./complexity.cjs');
+const { functionComplexity, PYTHON, SCRIPT } = require('./complexity.cjs');
 const { deadCode } = require('./deadcode.cjs');
 const { prosePatterns } = require('./prose.cjs');
 const { headFiles, workingFiles } = require('./gitread.cjs');
@@ -75,7 +75,7 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   const collected = changes(root, baseline);
   const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [], since: collected.since };
   const record = prosePatterns(taskText);
-  if (!collected.ok) return { ...result, duplicates: null, complexity: null, deadCode: null, prose: record, overLimit: [], structure: null };
+  if (!collected.ok) return { ...result, duplicates: null, nesting: null, deadCode: null, prose: record, overLimit: [], structure: null };
   result.structure = { before: snapshot(collected.code.before), after: snapshot(collected.code.after) };
   const files = collected.files.filter(f => !skip(f.path));
   const code = files.filter(f => CODE.test(f.path) && f.after);
@@ -85,12 +85,11 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   // Deleted code files count too: a block moved out of one is not a new copy.
   const changedCode = files.filter(f => CODE.test(f.path));
   result.duplicates = newDuplicateBlocks(changedCode, collected.code.before);
-  const scored = files => functionComplexity(Object.fromEntries(files), { pythonExe });
   const scorable = code.filter(f => PYTHON.test(f.path) || SCRIPT.test(f.path));
-  const after = scored(scorable.map(f => [f.path, f.after]));
-  const before = scored(scorable.filter(f => f.before).map(f => [f.path, f.before]));
-  const notes = [before, after].flatMap(score => [score.reason, score.method !== 'python ast' && score.method]).filter(Boolean);
-  result.complexity = { before: complexityShare(before.functions), after: complexityShare(after.functions), note: [...new Set(notes)].join('; ') };
+  const depths = functionComplexity(Object.fromEntries(scorable.map(f => [f.path, f.after])), { pythonExe });
+  result.nesting = scorable.flatMap(({ path: file }) =>
+    (depths.functions[file] || []).filter(row => row.depth > 3).map(row => file + ':' + row.line + ' is nested ' + row.depth + ' levels deep.'));
+  result.nestingNote = [depths.reason, depths.method?.startsWith('approximate') && depths.method].filter(Boolean).join('; ');
   const dead = deadCode({ root, python: scorable.filter(f => PYTHON.test(f.path)).map(f => path.join(root, f.path)), javascript: scorable.filter(f => SCRIPT.test(f.path)).map(f => path.join(root, f.path)) }, { pythonExe });
   if (dead.count !== null) {
     const rel = file => path.relative(root, file).replace(/\\/g, '/');

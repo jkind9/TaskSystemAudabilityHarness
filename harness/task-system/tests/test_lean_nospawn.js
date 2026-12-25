@@ -95,9 +95,9 @@ test('python complexity without python: the approximate count agrees with the ex
   const approx = functionComplexity({ 'm.py': source }, { pythonExe: 'no-such-python' });
   assert.equal(exact.method, 'python ast');
   assert.equal(approx.method, 'approximate (python could not start)');
-  const scores = r => Object.fromEntries(r.functions['m.py'].map(f => [f.name, f.cc]));
+  const scores = r => Object.fromEntries(r.functions['m.py'].map(f => [f.name, f.depth]));
   assert.deepEqual(scores(approx), scores(exact));
-  assert.deepEqual(scores(exact), { simple: 1, branchy: 12, m: 4 });
+  assert.deepEqual(scores(exact), { simple: 0, branchy: 1, m: 0 });
 });
 
 test('finish with git and python unreachable records the same files and checks as with them', t => {
@@ -113,7 +113,8 @@ test('finish with git and python unreachable records the same files and checks a
     const r = cli('finish', '--checked', 'pytest -> 2 passed');
     assert.equal(r.status, 0, r.stderr);
     const text = fs.readFileSync(path.join(root, 'task_list/done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), 'utf8');
-    results.push(text.split('## Files')[1].split('## Left over')[0].replace(/; approximate[^\n]*/, ''));
+    if (runEnv === noSpawnEnv) assert.match(text, /Incomplete nesting check \(approximate/);
+    results.push(text.split('## Files')[1].split('## Left over')[0].replace(/^- Incomplete nesting check \(approximate.*\n/m, ''));
   }
   assert.equal(results[1], results[0]);
   assert.match(results[0], /- pkg\/core\.py \(\+3 -0, 5 lines\)\n- pkg\/new\.py \(\+2 -0, 2 lines\)\n/);

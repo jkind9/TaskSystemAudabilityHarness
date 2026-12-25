@@ -179,7 +179,6 @@ function otherTaskFiles(taskRoot, id) {
   return [...open, ...done].filter(t => t.id !== id).flatMap(t => filesOf(t.text));
 }
 
-const share = value => (value === null || value === undefined ? "n/a (no functions)" : String(Math.round(value * 100) / 100));
 function checkedLines(checked, c) {
   if (!c.git) return ["- " + checked, "- other checks not run: " + c.reason];
   const dead = c.deadCode.count === null ? "not checked (" + c.deadCode.note + ")" : c.deadCode.count + (c.deadCode.examples?.length ? " (" + c.deadCode.examples.join("; ") + ")" : "");
@@ -190,7 +189,8 @@ function checkedLines(checked, c) {
     "- tests the diff adds: " + (tests.join(", ") || "none"),
     "- new duplicate blocks: " + c.duplicates.count,
     ...(c.duplicates.testOnly ? ["- test-only duplicate blocks: " + c.duplicates.testOnly + " (" + c.duplicates.testExamples.map(describeBlock).join("; ") + ")"] : []),
-    "- complexity share (functions over 10): " + share(c.complexity.after) + " (was " + share(c.complexity.before) + ")" + (c.complexity.note ? "; " + c.complexity.note : ""),
+    ...c.nesting.map(message => "- Warning: " + message),
+    ...(c.nestingNote ? ["- Incomplete nesting check (" + c.nestingNote + ")."] : []),
     "- dead code on added lines: " + dead + (c.deadCode.count !== null && c.deadCode.note ? " (" + c.deadCode.note + ")" : ""),
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
@@ -292,7 +292,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
   if (result) {
     say(require("./closing-report.js").dense(a.summary));
-    say(checkedBody.filter(line => line.startsWith("- Warning:")).join("\n"));
+    say(checkedBody.filter(line => /^- (Warning:|Incomplete nesting check)/.test(line)).join("\n"));
   }
   say(result ? noteworthy(c) : checkedBody.slice(1).join("\n"));
   return Boolean(itemId);
@@ -363,7 +363,7 @@ function measures(taskRoot, id, spent, c) {
   const structure = before && after ? Object.fromEntries(FIELDS.map(([k]) => [k, after[k] - before[k]])) : null;
   return { minutes: spent.minutes, priced: spent.priced, sessions: spent.sessions, finishRefusals: refused,
     files: c.files.length, added: c.files.reduce((s, f) => s + f.added, 0), removed: c.files.reduce((s, f) => s + f.removed, 0),
-    duplicates: c.duplicates?.count ?? null, complexityShare: c.complexity?.after ?? null, prosePatterns: c.prose?.hits.length ?? null, structure };
+    duplicates: c.duplicates?.count ?? null, nestedFunctions: c.nesting?.length ?? null, prosePatterns: c.prose?.hits.length ?? null, structure };
 }
 
 // --checked must name a check that ran ("<command> -> <result>", any ;-separated part) or say

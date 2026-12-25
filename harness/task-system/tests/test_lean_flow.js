@@ -201,7 +201,7 @@ test('finish records the check, the numbers and what is left, then moves the tas
   assert.match(text, /`python -m pytest -q -> 3 passed`/);
   assert.match(text, /^- tests the diff adds: tests\/test_core\.py::test_sub$/m);
   assert.match(text, /new duplicate blocks: 0/);
-  assert.match(text, /complexity share \(functions over 10\): 0 \(was 0\)/);
+  assert.doesNotMatch(text, /complexity share|Warning: .*nested/);
   assert.match(text, /dead code on added lines: /);
   assert.match(text, /prose patterns: /);
   const [, before, after] = text.match(/^- repo structure, begin → now: code files 1 → 2; lines (\d+) → (\d+); /m);
@@ -230,6 +230,22 @@ test('finish refuses a new duplicate block and leaves the task open', t => {
   assert.match(r.stderr, /1 new duplicate block/);
   assert.equal(open(root).length, 1);
   assert.match(fs.readFileSync(path.join(root, 'task_list', '.journal.log'), 'utf8'), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d finish-refused 00 1 new duplicate block\(s\), e\.g\. pkg\/core\.py/m, 'journaled for task.js report');
+});
+
+test('finish gives one warning per deeply nested function and none for four early returns', t => {
+  const root = repo(t);
+  cli(root, 'begin', 'Check nesting', '--files', 'pkg/branch.js,pkg/deep.py');
+  fs.writeFileSync(path.join(root, 'pkg/branch.js'), [
+    'function flat(x) { if (x.a) return 1; if (x.b) return 2; if (x.c) return 3; if (x.d) return 4; }',
+    'function deep(x) { if (x) for (const y of x) if (y) while (y.next()) break; }',
+  ].join('\n'));
+  fs.writeFileSync(path.join(root, 'pkg/deep.py'), 'def nested(x):\n    if x:\n        for y in x:\n            if y:\n                while y.next(): break\n');
+  const r = cli(root, 'finish', '--checked', 'fixture -> two nested functions');
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.stdout.match(/Warning: .*nested.*$/gm), [
+    'Warning: pkg/branch.js:2 is nested 4 levels deep.',
+    'Warning: pkg/deep.py:1 is nested 4 levels deep.',
+  ]);
 });
 
 test('finish warns once and closes a touched code file over 800 lines', t => {

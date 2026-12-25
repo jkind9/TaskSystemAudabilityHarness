@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const CHECKS = path.resolve(__dirname, '..', '..', 'checks');
 const { newDuplicateBlocks } = require(path.join(CHECKS, 'duplicates.cjs'));
-const { functionComplexity, complexityShare } = require(path.join(CHECKS, 'complexity.cjs'));
+const { functionComplexity } = require(path.join(CHECKS, 'complexity.cjs'));
 const { prosePatterns } = require(path.join(CHECKS, 'prose.cjs'));
 const { deadCode } = require(path.join(CHECKS, 'deadcode.cjs'));
 
@@ -51,35 +51,33 @@ test('duplicates: copies are counted across the whole tree, not only the changed
   assert.equal(newDuplicateBlocks([{ path: 'n.py', before: '', after: text(Array(7).fill('x = 1')), addedRuns: [Array(7).fill('x = 1')] }]).count, 0, '7 identical lines overlap themselves: one copy');
 });
 
-test('complexity: python functions get McCabe-style scores; share counts only those over 10', () => {
-  const branches = Array.from({ length: 11 }, (_, i) => '    if x == ' + i + ':\n        return ' + i).join('\n');
-  const source = 'def simple(x):\n    return x\n\ndef branchy(x):\n' + branches + '\n    return -1\n';
-  const scores = functionComplexity({ 'm.py': source });
-  assert.equal(scores.ok, true, scores.reason);
-  const byName = Object.fromEntries(scores.functions['m.py'].map(f => [f.name, f.cc]));
-  assert.equal(byName.simple, 1);
-  assert.equal(byName.branchy, 12);
-  assert.equal(complexityShare(scores.functions), 12 / 13);
+test('nesting counts loops and decisions, keeping elif and nested functions separate', () => {
+  const source = 'def outer(x):\n    if x:\n        def child():\n            while x:\n                if x: break\n    elif x is None: pass\n';
+  const rows = functionComplexity({ 'u.py': source, 'empty.py': 'x = 1' }).functions;
+  assert.deepEqual(rows['u.py'].map(f => [f.name, f.depth]), [['outer', 1], ['child', 2]]);
+  assert.deepEqual(rows['empty.py'], []);
 });
 
-test('complexity: python source with non-ASCII text is scored (stdin read as UTF-8, not the Windows code page)', () => {
-  const scores = functionComplexity({ 'u.py': 'def f(x):\n    return "名字" if x else "é"\n' });
-  assert.equal(scores.ok, true, scores.reason);
-  assert.deepEqual(scores.functions['u.py'].map(f => [f.name, f.cc]), [['f', 2]]);
-});
-
-test('complexity: no function over 10 gives a share of 0, and no functions gives null', () => {
-  const scores = functionComplexity({ 'q.py': 'def f(a):\n    return a and a\n', 'empty.py': 'X = 1\n' });
-  assert.equal(complexityShare(scores.functions), 0);
-  assert.equal(complexityShare({ 'empty.py': [] }), null);
-});
-
-test('complexity: javascript functions are scored approximately', () => {
-  const js = 'function f(a) {\n  if (a) return 1;\n  for (const x of a) { if (x && a) return 2; }\n  return 0;\n}\nconst g = (b) => {\n  return b;\n};\n';
+test('nesting keeps JavaScript siblings flat and parses methods, arrows and comments', () => {
+  const js = 'class C { f(x) { if(x) return 1; else if(!x) return 2; /* if */ } }\nconst g = a => { for (const x of a) { if (x) return; } };';
   const scores = functionComplexity({ 'f.js': js });
-  const byName = Object.fromEntries(scores.functions['f.js'].map(f => [f.name, f.cc]));
-  assert.equal(byName.f, 5);
-  assert.equal(byName.g, 1);
+  assert.deepEqual(scores.functions['f.js'].map(f => [f.line, f.depth]), [[1, 1], [2, 2]]);
+});
+
+test('nesting distinguishes unparseable files from flat functions', () => {
+  const scores = functionComplexity({ 'bad.js': 'function {', 'u.py': 'def café(x):\n    return "名字"\n' });
+  assert.equal(scores.functions['bad.js'], null);
+  assert.equal(scores.functions['u.py'][0].depth, 0);
+});
+
+test('nesting ignores decisions inside callbacks for the enclosing function', () => {
+  const js = 'function f(a) { if (a) a.map(x => { if (x) while(x()) break; }); }';
+  assert.deepEqual(functionComplexity({ 'f.js': js }).functions['f.js'].map(f => f.depth), [1, 2]);
+});
+
+test('nesting retains line numbers for typed functions', () => {
+  const source = '\nfunction typed(x: number) { if (x) return x; }';
+  assert.deepEqual(functionComplexity({ 'x.ts': source }).functions['x.ts'], [{ line: 2, depth: 1 }]);
 });
 
 test('prose: a banned word is a hit, the same word in quotes or backticks is not', () => {
