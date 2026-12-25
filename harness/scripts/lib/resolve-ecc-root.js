@@ -72,31 +72,32 @@ function resolveEccRoot(options = {}) {
       const cacheBase = path.join(claudeDir, 'plugins', 'cache', slug);
       const orgDirs = fs.readdirSync(cacheBase, { withFileTypes: true });
 
-      for (const orgEntry of orgDirs) {
-        if (!orgEntry.isDirectory()) continue;
-        const orgPath = path.join(cacheBase, orgEntry.name);
-
-        let versionDirs;
-        try {
-          versionDirs = fs.readdirSync(orgPath, { withFileTypes: true });
-        } catch {
-          continue;
-        }
-
-        for (const verEntry of versionDirs) {
-          if (!verEntry.isDirectory()) continue;
-          const candidate = path.join(orgPath, verEntry.name);
-          if (fs.existsSync(path.join(candidate, probe))) {
-            return candidate;
-          }
-        }
-      }
+      const found = cachedVersion(cacheBase, orgDirs, probe);
+      if (found) return found;
     }
   } catch {
     // Plugin cache doesn't exist or isn't readable — continue to fallback
   }
 
   return claudeDir;
+}
+
+function cachedVersion(cacheBase, orgDirs, probe) {
+  for (const org of orgDirs) {
+    if (!org.isDirectory()) continue;
+    const dir = path.join(cacheBase, org.name);
+    let versions;
+    try {
+      versions = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const version of versions) {
+      if (!version.isDirectory()) continue;
+      const candidate = path.join(dir, version.name);
+      if (fs.existsSync(path.join(candidate, probe))) return candidate;
+    }
+  }
 }
 
 /**
