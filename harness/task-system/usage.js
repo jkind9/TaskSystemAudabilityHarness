@@ -58,9 +58,8 @@ function transcriptFiles(projectsDir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       if (entry.isFile() && entry.name.endsWith(".jsonl")) out.push({ file: path.join(dir, entry.name), session: entry.name.slice(0, -6), isSubagent: false, project: dir });
       const subagents = path.join(dir, entry.name, "subagents");
-      if (entry.isDirectory() && fs.existsSync(subagents)) {
-        for (const name of fs.readdirSync(subagents).filter(n => n.endsWith(".jsonl"))) out.push({ file: path.join(subagents, name), session: entry.name, isSubagent: true, project: dir });
-      }
+      if (!entry.isDirectory() || !fs.existsSync(subagents)) continue;
+      for (const name of fs.readdirSync(subagents).filter(n => n.endsWith(".jsonl"))) out.push({ file: path.join(subagents, name), session: entry.name, isSubagent: true, project: dir });
     }
   }
   return out;
@@ -161,10 +160,9 @@ function report(args) {
     for (const [key, { message, identity, transcript }] of readings) {
       if (!totals.has(identity)) totals.set(identity, emptyTotals(transcript.session));
       const counts = addMessage(totals.get(identity), message, transcript.isSubagent);
-      if (requests && totals === sessions) {
-        if (message.id) requests.push([createHash("sha256").update(key).digest("base64url"), message.time.getTime(), priceUnits(counts)]);
-        else requests = null;
-      }
+      if (!requests || totals !== sessions) continue;
+      if (message.id) requests.push([createHash("sha256").update(key).digest("base64url"), message.time.getTime(), priceUnits(counts)]);
+      else requests = null;
     }
   }
   const total = emptyTotals("all");
