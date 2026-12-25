@@ -3,12 +3,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { field, ownerOf, readRecord, section, tasks } = require('./lean-board.js');
-const { goalText } = require('./queue-check.js');
-const { items, rows } = require('./queue.js');
-const { journal, taskFrom } = require('./report.js');
-const { safePath } = require('./result-shapes.js');
-const { writeAtomic } = require('./session-page.js');
+const { field, ownerOf, readRecord, section, tasks } = require('../task-system/lean-board.js');
+const { goalText } = require('../task-system/queue-check.js');
+const { items, rows } = require('../task-system/queue.js');
+const { journal, taskFrom } = require('../task-system/report.js');
+const { safePath } = require('../task-system/result-shapes.js');
+const { writeAtomic } = require('../task-system/session-page.js');
 
 const finite = value => Number.isFinite(value) ? value : null;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -149,6 +149,13 @@ function write(board) {
   const html = require('./queue-flow-view.js').render(build(board), board.taskRoot);
   writeAtomic(target, html);
   return 'Wrote ' + path.relative(process.cwd(), target);
+}
+
+if (require.main === module) {
+  if (process.argv.length !== 2) {
+    console.error('Usage: node optional/queue-flow.js');
+    process.exitCode = 1;
+  } else console.log(write(require('../task-system/locate.js').locate()));
 }
 
 module.exports = { build, write };

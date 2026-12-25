@@ -8,6 +8,12 @@ when that file exists. `scripts/` and `task-system/` are the
 rest of the maintained source. Authentication, permissions, sessions and project
 task records remain in their original locations.
 
+## Optional tools
+
+From the project folder, run `node <harness>/optional/queue-flow.js` to draw
+the queue in `queue-flow.html` on the board. The command reads the recorded times.
+Run `node --test "optional/tests/*.js"` from the harness folder to check the optional tools.
+
 ## Versions and change log
 
 Each version is a git tag. Install one by name, in this folder:

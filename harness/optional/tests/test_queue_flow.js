@@ -4,7 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { as, ok, repo } = require('./queue-fixture.js');
+const { as, ok, repo, env } = require('../../task-system/tests/queue-fixture.js');
+const { spawnSync } = require('node:child_process');
+const drawBoard = (cwd, ...args) => spawnSync(process.execPath, [require.resolve('../queue-flow.js'), ...args],
+  { cwd, env, encoding: 'utf8', windowsHide: true });
 const { build } = require('../queue-flow.js');
 
 function board(t, conv = 'task_list') {
@@ -18,7 +21,7 @@ function board(t, conv = 'task_list') {
     save(folder + '/' + id + '.md', `---\nid: ${id}\ntitle: ${id} & QA\nstatus: ${state}\n${fields}---\n`);
   const ledger = (...rows) => save('results.jsonl', rows.map(r => JSON.stringify(r)).join('\n') + '\n');
   const draw = () => {
-    ok(as(root, 'observer', 'queue', 'flow'));
+    ok(drawBoard(root));
     return fs.readFileSync(path.join(taskRoot, 'queue-flow.html'), 'utf8');
   };
   return { root, taskRoot, save, item, ledger, draw };
@@ -108,6 +111,7 @@ test('an early result cannot finish an open claim, and an empty board can render
   assert.deepEqual(item.events.map(e => e.label), ['Task began', 'Check requested', 'Result saved']);
   assert.deepEqual(item.evidence.runs, []);
   assert.match(b.draw(), /Finish pending/);
-  assert.notEqual(as(b.root, 'observer', 'queue', 'flow', 'unexpected').status, 0);
-  assert.match(ok(as(b.root, 'observer', 'queue', '--help')), /queue flow/);
+  assert.notEqual(drawBoard(b.root, 'unexpected').status, 0);
+  assert.doesNotMatch(ok(as(b.root, 'observer', 'queue', '--help')), /queue flow/);
+  assert.notEqual(as(b.root, 'observer', 'queue', 'flow').status, 0);
 });

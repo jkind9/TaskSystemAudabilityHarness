@@ -679,7 +679,6 @@ const USAGE = [
   '        task.js queue pause [reason]',
   '        task.js queue release',
   '        task.js queue page',
-  '        task.js queue flow         (write queue-flow.html on the board)',
   '        task.js queue status [--full]',
   '        task.js queue goal --goal <project> --target <run> --done <success>',
   '        task.js queue note <stage> [<update>] [--replace <old text> | --append]',
