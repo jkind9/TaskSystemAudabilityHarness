@@ -86,12 +86,3 @@ test('a HIGH task with a PASS review starts, and a MED task needs no review', ()
   assert.strictEqual(cli(board('priority: HIGH\nplan_reviewed: 2026-10-09 PASS\n', RECEIPTS), ['start', '01']).status, 0);
   assert.strictEqual(cli(board('priority: MED\nplan_reviewed: null\n', RECEIPTS), ['start', '01']).status, 0);
 });
-
-test('new does not auto-start an unreviewed HIGH task', () => {
-  const dir = board('priority: LOW\n', RECEIPTS);
-  const r = cli(dir, ['new', 'Risky change', '--priority', 'HIGH']);
-  assert.strictEqual(r.status, 0, r.stderr);
-  assert.match(r.stdout, /not started/);
-  const created = fs.readdirSync(path.join(dir, 'task_list', 'open')).find(n => n.startsWith('02_'));
-  assert.match(fs.readFileSync(path.join(dir, 'task_list', 'open', created), 'utf8'), /status: open/);
-});

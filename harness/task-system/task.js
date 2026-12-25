@@ -1,33 +1,12 @@
 #!/usr/bin/env node
 "use strict";
-/*
- * Task CLI — drives the SAME frontmatter model the JS hooks enforce, so the CLI and the
- * gates share one source of truth (no separate `.active_task` pointer to drift).
- *
- * State lives in the task file's frontmatter + the folder it sits in:
- *   open/  pending_review/  closed/  archive/      (the folder is the board; git is the history)
- * The ACTIVE task is the single file in <root>/open/ with `status: in_progress` — exactly what
- * task-gate.js (binds a code write to that task's `files:`) and task-complete-gate.js (receipts +
- * `docs:` at Stop) read. `start`/`new` keep the "exactly one in_progress" invariant by demoting
- * any other in_progress task back to `open`.
- *
- * Usage (run from inside a project):
- *   node ~/.claude/task-system/task.js list
- *   node ~/.claude/task-system/task.js new "fix the X bug" --files src/x.py,tests/test_x.py --docs src/README.md
- *   node ~/.claude/task-system/task.js start 12
- *   node ~/.claude/task-system/task.js move 12 pending_review
- *   node ~/.claude/task-system/task.js move 12 closed          # refused until receipts are filled
- *   node ~/.claude/task-system/task.js start 12 --worktree     # isolate in its own git worktree+branch
- *
- * Node stdlib only. Never mutates state on a read command. Exits non-zero with a message on error.
- */
+// The queue and current task commands use lean.js. Legacy boards still have separate records.
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
 
 const SCRIPT_DIR = __dirname;
 const SIZE = require(path.join(SCRIPT_DIR, "file-size.js"));  // the 800-line rule: start + the size gate share it
-const TEMPLATE = path.join(SCRIPT_DIR, "template.md");
 const README_TEMPLATE = path.join(SCRIPT_DIR, "readme_template.md");
 const CONSTITUTION_TEMPLATE = path.join(SCRIPT_DIR, "constitution_template.md");
 
@@ -123,16 +102,6 @@ function journal(line, taskRoot = TASK_ROOT) {
   // Local "YYYY-MM-DD HH:MM:SS" — the journal doubles as a timesheet, so date-only is not enough.
   const stamp = new Date().toLocaleString("sv-SE");
   try { fs.appendFileSync(path.join(taskRoot, ".journal.log"), stamp + " " + line + "\n"); } catch {}
-}
-function nextId() {
-  const ids = [];
-  for (const t of taskFiles()) { const n = parseInt(idOf(t.file), 10); if (!isNaN(n)) ids.push(n); }
-  const n = ids.length ? Math.max(...ids) + 1 : 0;
-  return String(n).padStart(2, "0");
-}
-function slugify(title) {
-  const s = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-  return s.slice(0, 50) || "task";
 }
 function activeTask() {
   for (const t of taskFiles()) {
@@ -317,37 +286,8 @@ function ensureTaskRoot() {
     fs.writeFileSync(constitution, readText(CONSTITUTION_TEMPLATE).replace(/{{CREATED}}/g, today()));
   return created;
 }
-function listBlock(items, indent) { return items.length ? items.map((x) => indent + "- " + x).join("\n") : indent + "# (none yet — declare the paths this task touches)"; }
 
 function cmdInit() { const created = ensureTaskRoot(); say((created ? "Created" : "Already set up:") + " " + relRoot(TASK_ROOT) + "/"); say("Folders: " + STATES.join("/  ") + "/"); }
-
-function cmdNew(a) {
-  if (!isFile(TEMPLATE)) die("template not found: " + TEMPLATE);
-  if (!a.noStart && !a.worktree) refuseToSteal(a, "new");
-  ensureTaskRoot();
-  const id = nextId();
-  const file = id + "_" + slugify(a.title) + ".md";
-  const dest = path.join(TASK_ROOT, "open", file);
-  if (fs.existsSync(dest)) die("already exists: " + relRoot(dest));
-    for (const t of taskFiles()) if (normId(idOf(t.file)) === normId(id))
-    die("computed id " + id + " already exists (" + relRoot(t.path) + ") — check the task IDs on the board");
-  const files = (a.files || "").split(",").map((s) => s.trim()).filter(Boolean);
-  const docs = (a.docs || "").split(",").map((s) => s.trim()).filter(Boolean);
-  const text = readText(TEMPLATE)
-    .replace(/{{ID}}/g, id).replace(/{{TITLE}}/g, a.title).replace(/{{TYPE}}/g, a.type || "infra")
-    .replace(/{{PRIORITY}}/g, a.priority || "MED").replace(/{{FILENAME}}/g, file).replace(/{{CREATED}}/g, today())
-    .replace(/{{FILES}}/g, listBlock(files, "  ")).replace(/{{DOCS}}/g, listBlock(docs, "  "));
-  fs.writeFileSync(dest, text);
-  journal("new " + id + " open/" + file);
-  say("Created task " + id + ": " + a.title);
-  say("  " + relRoot(dest));
-  const unreviewed = require(path.join(SCRIPT_DIR, "guards.js")).needsReviewToStart(text);
-  if (unreviewed && a.force && !a.noStart) journal("force-start " + id + " without a PASS plan review");
-  if (a.worktree && (!unreviewed || a.force)) return startInWorktree("open", dest, file, a.base || DEFAULT_BASE);
-  if (a.noStart || (!a.force && unreviewed)) { say("  (not started" + (a.noStart ? "" : ": a HIGH/CRITICAL task needs a PASS plan review first") + " — run: task.js start " + id + ")"); return; }
-  makeActive({ state: "open", file, path: dest });
-  say("  active task is now this one (status: in_progress). Fill in What / Why / How and the files:/docs: lists before you build.");
-}
 
 function startInWorktree(state, p, file, base) {
   const { branch, wt } = makeWorktree(state, p, file, base);
@@ -359,7 +299,7 @@ function startInWorktree(state, p, file, base) {
   say("  finish:    node ~/.claude/task-system/task.js move " + id + " closed   # pushes + opens a PR");
 }
 
-// The in_progress slot is a lock shared by every session in this checkout. start/new used to
+// The in_progress slot is a lock shared by every session in this checkout. The start command used to
 // demote whatever held it silently; that stole the lock from a peer mid-edit three times in one
 // week. Now they refuse unless --take, and a take is journaled so the steal is on record.
 function refuseToSteal(a, verb) {
@@ -394,7 +334,7 @@ function cmdStart(a) {
 function cmdCurrent() { const t = activeTask(); if (!t) return say("none"); say(idOf(t.file) + " — " + titleOf(t.path, frontmatter(readText(t.path))) + "  [" + t.state + "/" + t.file + "]"); }
 
 function cmdList(a) {
-  if (!isDir(TASK_ROOT)) { say("No " + LOC.conv + "/ in " + relRoot(ROOT) + " yet. Create the first task with:"); say('  node ~/.claude/task-system/task.js new "short title"'); return; }
+  if (!isDir(TASK_ROOT)) { say("No " + LOC.conv + "/ in " + relRoot(ROOT) + " yet. Create the first task with:"); say('  node ~/.claude/task-system/task.js begin "short title" --files example.js'); return; }
   const states = a.all ? STATES : [a.state || "open"];
   for (const state of states) {
     const rows = [...taskFiles()].filter((t) => t.state === state);
@@ -507,13 +447,12 @@ function cmdCleanup(a) {
 // --------------------------------------------------------------------------- //
 // arg parsing (no deps)
 // --------------------------------------------------------------------------- //
-const FLAG_WITH_VALUE = new Set(["--type", "--priority", "--base", "--files", "--docs", "--state"]);
+const FLAG_WITH_VALUE = new Set(["--base", "--state"]);
 function parse(argv) {
   const a = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const tok = argv[i];
     if (tok === "--all") a.all = true;
-    else if (tok === "--no-start") a.noStart = true;
     else if (tok === "--worktree") a.worktree = true;
     else if (tok === '--commit') a.commit = true;
     else if (tok === "--force") a.force = true;
@@ -530,10 +469,8 @@ function parse(argv) {
 const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; the JS gates read the same state)
 
   init                          create the task folder here  (lean: begin "<title>" --files a,b --goal "<line>" --plan "<steps>" | finish --checked "<command> -> <result>" --left "<text>" | files add <path>[,<path>] | adopt <id>)
-  new "<title>" [opts]          create a task in open/ and start it (status: in_progress)
-      --type T --priority P --files a,b --docs c,d --no-start --worktree --base B
   start <id> [--worktree --base B]   make an existing open task the active (in_progress) one
-      (refuses while another task is in_progress; --take steals the lock and journals it; same for new)
+      (refuses while another task is in_progress; --take steals the lock and journals it)
   current                       show the active task
   list [state] [--all]          list tasks (default open; * marks the in_progress one)
   show <id>                     print a task in full
@@ -547,7 +484,7 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
   Growth past 800 lines triggers a warning.
   ECC_FILE_SIZE_LIMIT overrides the limit for one shell.
 
-  moves/new are journaled to <task_root>/.journal.log (task_list/ is gitignored; the
+  Moves are journaled to <task_root>/.journal.log (task_list/ is gitignored; the
   journal is the local history).`;
 
 function main() {
@@ -557,7 +494,6 @@ function main() {
   if (a.commit && !(cmd === 'close' || (cmd === 'move' && a._[1] === 'closed'))) die('--commit is only valid for close or move closed.');
   switch (cmd) {
     case "init": return cmdInit();
-    case "new": if (!a._[0]) die('new needs a title:  task.js new "short title"'); a.title = a._[0]; return cmdNew(a);
     case "start": if (!a._[0]) die("start needs a task id"); a.id = a._[0]; return cmdStart(a);
     case "current": return cmdCurrent();
     case "list": a.state = a.state || a._[0]; return cmdList(a);
