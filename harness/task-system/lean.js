@@ -18,7 +18,8 @@
 const fs = require("fs");
 const path = require("path");
 const HARNESS = path.resolve(__dirname, "..");
-const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
+const { prepareRecord, saveRecord } = require("./board.js");
+const { claimId } = require("./claim.js");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
 const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
@@ -80,18 +81,12 @@ function begin(a, { root, taskRoot }) {
     const held = !item && openIn(taskRoot, session).find(t => !field(t.text, "item"));
     if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --task " + held.id + " --checked \"<command> -> <result>\" --left \"<what is left>\"");
     const id = claimId(taskRoot);
-    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 50) || "task";
     const fields = {
       ID: id, TITLE: title, CREATED: new Date().toISOString().slice(0, 10), SESSION: session,
       FILES: files.map(f => "  - " + f).join("\n"), ENGLISH: english,
       GOAL: goal + (item?.adoptIf ? "\n\nAdopt if: " + item.adoptIf : ""), PLAN: a.plan || item?.plan || "1. " + title,
     };
-    const text = readText(TEMPLATE).replace(/{{([A-Z]+)}}/g, (marker, key) => fields[key] ?? marker);
-    const dest = path.join(taskRoot, "open", id + "_" + slug + ".md");
-    const writeRecord = () => {
-      fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.writeFileSync(dest, item ? text.replace(/^files:/m, "item: " + item.id + "\nfiles:") : text, { flag: "wx" });
-    };
+    const { dest, writeRecord } = prepareRecord(taskRoot, fields, item);
     if (item) queue.claim(taskRoot, item, id, writeRecord);
     else writeRecord();
     return { id, dest };
@@ -119,18 +114,6 @@ function begin(a, { root, taskRoot }) {
   const left = previous && ownerOf(previous) === session && section(previous, "Left over");
   if (left && !/^none\.?$/i.test(left)) say("Left over from task " + last.id + ": " + left);
   return Boolean(item);
-}
-
-// Two sessions can begin at the same moment and both see the same highest id. Creating a folder
-// succeeds for only one caller, so each begin gets its own number.
-function claimId(taskRoot) {
-  const numbers = tasks(taskRoot).map(t => parseInt(t.id, 10)).filter(n => !isNaN(n));
-  fs.mkdirSync(path.join(taskRoot, ".ids"), { recursive: true });
-  for (let n = numbers.length ? Math.max(...numbers) + 1 : 0; ; n++) {
-    const id = String(n).padStart(2, "0");
-    try { fs.mkdirSync(path.join(taskRoot, ".ids", id)); return id; }
-    catch (e) { if (e.code !== "EEXIST") throw e; }
-  }
 }
 
 // Surface overlapping file scopes before either task writes to them.
@@ -259,8 +242,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   text = replaceSection(text, "Checked", checkedBody.join("\n"));
   text = replaceSection(text, "Left over", a.left || "None.");
   text = text.replace(/^status:.*$/m, "status: done").replace(/\n+$/, "\n");
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, text);
+  saveRecord(dest, text);
   if (result) result.publish(text);
   // A concurrent finish must see the peer either open or logged as complete.
   const entry = "finish " + t.id + " done/" + t.file;
@@ -313,8 +295,7 @@ function returnItem(a, { root, taskRoot }) {
   const cancelled = queue.cancelNote(taskRoot, t.text);
   if (cancelled) die(cancelled);
   const item = queue.items(taskRoot).find(i => i.id.toLowerCase() === id.toLowerCase()), dest = path.join(taskRoot, "done", t.file);
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, replaceSection(t.text, "Left over", "Returned to the queue: " + why).replace(/^status:.*$/m, "status: returned"));
+  saveRecord(dest, replaceSection(t.text, "Left over", "Returned to the queue: " + why).replace(/^status:.*$/m, "status: returned"));
   queue.giveBack(taskRoot, item, t.id, why);
   fs.unlinkSync(t.path);
   baseline.drop(root, t.id);
