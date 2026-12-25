@@ -26,7 +26,7 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 
 const SCRIPT_DIR = __dirname;
-const SIZE = require(path.join(SCRIPT_DIR, "file-size.js"));  // the 800-line rule: start/lint/verify/audit + the size gate share it
+const SIZE = require(path.join(SCRIPT_DIR, "file-size.js"));  // the 800-line rule: start/lint/verify + the size gate share it
 const TEMPLATE = path.join(SCRIPT_DIR, "template.md");
 const README_TEMPLATE = path.join(SCRIPT_DIR, "readme_template.md");
 const CONSTITUTION_TEMPLATE = path.join(SCRIPT_DIR, "constitution_template.md");
@@ -547,8 +547,7 @@ function collectLint(all) {
     if (t.state === "closed" && receiptsUnfilled(t.text)) errors.push("closed task " + t.id + " has unfilled receipts (marker or blank cell) (" + relRoot(t.path) + ")");
   }
   // 6. a shrinks: path no files: glob reserves — the task promised a shrink it could never
-  //    edit. Oversized files themselves are reported once each, repo-wide, by `audit` (S
-  //    findings); repeating them per task here would drown every other lint line.
+  //    edit.
   for (const t of all) {
     if (t.state !== "open") continue;
     for (const s of SIZE.unreservedShrinks(t.text))
@@ -702,8 +701,6 @@ function cmdVerify(a) {
 
 // review <id> PASS|FAIL — stamp the plan-review verdict into frontmatter (flat scalar on
 // purpose: the line-regex frontmatter() must be able to read it back) and journal it.
-// Closes the "a plan review ran but nothing recorded it" hole; task-plan-lint W4 and
-// `audit` read the stamp. "plan_reviewed: null" (the template default) = unstamped.
 function cmdReview(a) {
   const t = findTask(a.id);
   if (!t) die("no task with id " + a.id);
@@ -720,87 +717,6 @@ function cmdReview(a) {
   journal("review " + idOf(t.file) + " " + verdict);
   say("Recorded plan review for task " + idOf(t.file) + ": " + verdict);
   if (verdict === "FAIL") say("  fix the plan, re-review, then re-stamp PASS before task.js start.");
-}
-
-// audit [--json] — read-only board-wide drift report (spec-kit's `analyze`, adapted).
-// Never mutates, always exits 0: it is a report, not a gate (task-plan-lint owns failing).
-// Categories: A artifact-reality  B README drift  C governance coverage  W waiver
-// inventory  E constitution. Severity-sorted, deterministic per-category ids, capped at 50.
-const SEV_ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3, INFO: 4 };
-function cmdAudit(a) {
-  if (!isDir(TASK_ROOT)) die("no task folder at " + relRoot(TASK_ROOT));
-  const all = loadBoard();
-  const findings = [];
-  const counters = {};
-  const add = (cat, severity, summary, where) => {
-    counters[cat] = (counters[cat] || 0) + 1;
-    findings.push({ id: cat + counters[cat], category: cat, severity, summary, where });
-  };
-  const live = all.filter((t) => ["open", "pending_review"].includes(t.state));
-  const waiverRe = /^[ \t>*_|#-]*((?:docs|tests|invariants)\s+n\/?a\s*:\s*.+|still open because\s+\S.*)$/gim;
-  for (const t of live) {
-    const isHigh = /^(HIGH|CRITICAL)/.test(fmVal(t.fm, "priority").toUpperCase());
-    // A — declared artifacts that do not exist on disk (concrete paths only, no wildcards)
-    for (const d of listKey(t.text, "docs")) {
-      if (/[*?]/.test(d)) continue;
-      if (!fs.existsSync(path.join(ROOT, d)) && !fs.existsSync(d))
-        add("A", "HIGH", "task " + t.id + " declares docs: \"" + d + "\" which does not exist", relRoot(t.path));
-    }
-    const vt = fmVal(t.fm, "verification_test");
-    if (vt && !/\s/.test(vt) && (vt.includes("/") || /\.\w+$/.test(vt)) && !fs.existsSync(path.join(ROOT, vt)) && !fs.existsSync(vt))
-      add("A", "MEDIUM", "task " + t.id + " verification_test \"" + vt + "\" does not exist (planned, or stale?)", relRoot(t.path));
-    // C — governance coverage on HIGH/CRITICAL open tasks (mirrors plan-lint E4/W4 board-wide)
-    if (isHigh && t.state === "open") {
-      const inv = sectionBody(t.text, "Invariants and recovery");
-      const invEscape = /^[ \t>*_|#-]*invariants\s+n\/?a\s*:\s*\S/im.test(t.text);
-      const invFilled = !!inv && !/_each datum\/state that crosses a boundary_/.test(inv) && /:\d+/.test(inv);
-      if (!invEscape && !invFilled)
-        add("C", "HIGH", "HIGH task " + t.id + " has no filled Invariants-and-recovery section and no invariants n/a: line", relRoot(t.path));
-      const pr = fmVal(t.fm, "plan_reviewed");
-      if (!pr || pr === "null")
-        add("C", "MEDIUM", "HIGH task " + t.id + " has no plan_reviewed: stamp (task.js review <id> PASS|FAIL)", relRoot(t.path));
-    }
-    // W — waiver inventory: every escape-hatch line, surfaced (the audit trail they never had)
-    for (const m of t.text.matchAll(waiverRe))
-      add("W", "INFO", "task " + t.id + " waiver: " + m[1].trim().slice(0, 90), relRoot(t.path));
-  }
-  // B — board README references to task files that no longer exist (moved without the link)
-  const readmePath = path.join(TASK_ROOT, "README.md");
-  if (isFile(readmePath)) {
-    const seen = new Set();
-    for (const m of readText(readmePath).matchAll(/(open|pending_review|closed|stale|archive)\/([0-9A-Za-z][\w.\-]*\.md)/g)) {
-      const refItem = m[1] + "/" + m[2];
-      if (seen.has(refItem)) continue;
-      seen.add(refItem);
-      if (!fs.existsSync(path.join(TASK_ROOT, m[1], m[2])))
-        add("B", "MEDIUM", "board README references " + refItem + " which does not exist (moved or deleted)", relRoot(readmePath));
-    }
-  }
-  // S — the 800-line rule, repo-wide: every code file over the limit, and whether a live task
-  //     has promised (shrinks:) to make it smaller. An oversized file nobody shrinks is the
-  //     drift this report exists to surface; one with an owner is information.
-  for (const f of SIZE.oversizedFiles(ROOT)) {
-    const owners = live.filter((t) => SIZE.shrinks(t.text, f.path)).map((t) => t.id);
-    if (owners.length) add("S", "INFO", f.path + " is " + f.lines + " lines (limit " + SIZE.LIMIT + "); task " + owners.join(", ") + " shrinks it", f.path);
-    else add("S", "HIGH", f.path + " is " + f.lines + " lines (limit " + SIZE.LIMIT + ") and no open task shrinks it", f.path);
-  }
-  // E — constitution presence + versioning
-  const constPath = path.join(TASK_ROOT, "CONSTITUTION.md");
-  if (!isFile(constPath)) add("E", "INFO", "no CONSTITUTION.md in " + LOC.conv + "/ — task.js init seeds one from the template", relRoot(TASK_ROOT));
-  else if (!/^\*\*Version:\*\*|^version:/im.test(readText(constPath)))
-    add("E", "INFO", "CONSTITUTION.md has no Version line — amendments are untracked", relRoot(constPath));
-
-  findings.sort((x, y) => (SEV_ORDER[x.severity] ?? 9) - (SEV_ORDER[y.severity] ?? 9));
-  const bySev = {};
-  for (const f of findings) bySev[f.severity] = (bySev[f.severity] || 0) + 1;
-  const metrics = { tasks_scanned: live.length, findings_total: findings.length, by_severity: bySev };
-  if (a.json) { say(JSON.stringify({ generated: today(), root: ROOT.replace(/\\/g, "/"), findings, metrics }, null, 2)); return; }
-  const CAP = 50;
-  say("board audit (read-only) — " + LOC.conv + "/ in " + relRoot(ROOT));
-  for (const f of findings.slice(0, CAP)) say("  " + String(f.id).padEnd(4) + " [" + f.severity.padEnd(6) + "] " + f.summary);
-  if (findings.length > CAP) say("  ... +" + (findings.length - CAP) + " more (use --json for the full list)");
-  say("\naudit: " + live.length + " live task(s), " + findings.length + " finding(s)" +
-    (findings.length ? "  " + Object.entries(bySev).map(([k, v]) => k + ":" + v).join("  ") : " — clean"));
 }
 
 // renumber <id-or-path> <new-id> — the dedup tool findTask points at when an id is ambiguous.
@@ -861,7 +777,6 @@ function parse(argv) {
     else if (tok === "--force") a.force = true;
     else if (tok === "--local-merge") a.localMerge = true;
     else if (tok === "--dry-run") a.dryRun = true;
-    else if (tok === "--json") a.json = true;
     else if (tok === "--next") a.next = true;
     else if (tok === "--take") a.take = true;
     else if (FLAG_WITH_VALUE.has(tok)) { a[tok.slice(2)] = argv[++i]; }
@@ -894,11 +809,6 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
                                 shrinks: paths no files: glob reserves); exit 1 on errors
   review <id> PASS|FAIL         stamp plan_reviewed: <date> <verdict> into frontmatter + journal it
                                 (run after task-plan-lint + the plan-reviewer agent, before start)
-  audit [--json]                read-only board drift report: missing docs:/verification_test paths,
-                                HIGH tasks without invariants or a plan-review stamp, stale README
-                                task links, waiver inventory, constitution presence, every code file
-                                over the line limit (800; ECC_FILE_SIZE_LIMIT) and whether an open task
-                                shrinks: it; always exit 0
   renumber <id-or-path> <new>   give a task a new unique id (the dedup tool; accepts a path for duplicated ids)
   cleanup <id> [--force]        remove a worktree + branch after its PR merged
 
@@ -926,7 +836,6 @@ function main() {
     case "verify": if (!a._[0]) die("verify needs a task id"); a.id = a._[0]; return cmdVerify(a);
     case "lint": return cmdLint();
     case "review": if (!a._[0] || !a._[1]) die("review needs an id and a verdict:  task.js review 353 PASS"); a.id = a._[0]; return cmdReview(a);
-    case "audit": return cmdAudit(a);
     case "renumber": if (!a._[0] || !a._[1]) die("renumber needs an id (or file path) and a new id:  task.js renumber 263 274"); return cmdRenumber(a);
     case "cleanup": if (!a._[0]) die("cleanup needs a task id"); a.id = a._[0]; return cmdCleanup(a);
     case undefined: case "-h": case "--help": case "help": return say(USAGE);

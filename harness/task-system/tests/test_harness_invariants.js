@@ -143,26 +143,6 @@ try {
   check("12b review stamps plan_reviewed (flat, parser-readable)", r.status === 0 && /^plan_reviewed: \d{4}-\d{2}-\d{2} PASS$/m.test(revText), revText.slice(0, 200));
   check("12c journal recorded the review", /review 30 PASS/.test(fs.readFileSync(path.join(SCRATCH, "task_list", ".journal.log"), "utf8")));
 
-  // -- 13. task.js audit: read-only drift report finds planted defects, exits 0
-  fs.writeFileSync(path.join(SCRATCH, "task_list", "README.md"), "# board\nsee open/30_review_probe.md and open/99_ghost.md\n");
-  fs.writeFileSync(path.join(openDir, "31_audit_probe.md"), [
-    "---", 'id: "31"', "title: audit probe", "status: open", "priority: HIGH", "type: infra",
-    "verification_test: tests/test_ghost.py", "files:", "  - src/a.py", "docs:", "  - src/NOPE.md",
-    "created: 2026-08-16", "last_updated: 2026-08-16", "---", "", "# Task 31 - audit probe", "",
-    PLAIN, "tests n/a: probe waiver", "", FILLED_RECEIPTS,
-  ].join("\n"));
-  r = cli(SCRATCH, ["audit"]);
-  check("13a audit exits 0 (report, not gate)", r.status === 0, "status=" + r.status + " " + r.stderr.slice(0, 200));
-  check("13b audit finds the missing declared doc", /src\/NOPE\.md/.test(r.stdout), r.stdout.slice(0, 600));
-  check("13c audit finds the stale README task link", /99_ghost\.md/.test(r.stdout), r.stdout.slice(0, 600));
-  check("13d audit does not flag the existing README link", !/30_review_probe\.md which does not exist/.test(r.stdout));
-  check("13e audit inventories waiver lines", /waiver/.test(r.stdout), r.stdout.slice(0, 600));
-  check("13f audit flags HIGH open task without invariants", /31 has no filled Invariants/.test(r.stdout), r.stdout.slice(0, 800));
-  r = cli(SCRATCH, ["audit", "--json"]);
-  let parsed = null;
-  try { parsed = JSON.parse(r.stdout); } catch {}
-  check("13g audit --json parses and counts findings", !!parsed && parsed.metrics.findings_total >= 5, r.stdout.slice(0, 200));
-
 } finally {
   try { fs.rmSync(SCRATCH, { recursive: true, force: true }); } catch {}
 }
