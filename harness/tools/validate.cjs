@@ -178,7 +178,8 @@ try {
       for (const dir of ['scripts', 'task-system']) for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
       const rules = path.join(install.home, '.codex', 'rules');
       if (fs.existsSync(rules)) assert.notEqual(fs.realpathSync(rules).toLowerCase(), path.join(root, 'rules').toLowerCase());
-      assert(!fs.existsSync(path.join(install.home, '.claude', 'rules')), 'v2 does not link ~/.claude/rules');
+      const claudeRules = path.join(install.home, '.claude', 'rules');
+      if (fs.existsSync(claudeRules)) assert.notEqual(fs.realpathSync(claudeRules).toLowerCase(), path.join(root, 'rules').toLowerCase());
     });
   }
   const report = { status: 'pass', revision, fixture, checks: results };

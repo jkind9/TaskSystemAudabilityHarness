@@ -131,14 +131,12 @@ try {
   }
   retireLink('.agents', 'skills');
   retireLink('.claude', 'agents');
+  retireLink('.claude', 'rules');
+  if (!fs.existsSync(path.join(home, '.codex', 'rules'))) retireLink('.codex', 'rules');
   retireLink('.codex', 'agents', 'generated/codex-agents');
   for (const dir of ['scripts', 'task-system', 'output-styles']) {
     for (const provider of ['claude', 'codex']) link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
   }
-  // Claude would load every Markdown file in the old shared rules folder.
-  const claudeRules = path.join(home, '.claude', 'rules');
-  if (fs.lstatSync(claudeRules, { throwIfNoEntry: false })) preserve(claudeRules);
-  // One instruction file per assistant. Claude's omits the rules and style it loads natively.
   const instructions = [path.join(home, '.claude', 'CLAUDE.md'), path.join(home, '.codex', 'AGENTS.md')];
   link(instructions[0], path.join(root, 'generated', 'CLAUDE.md'), false);
   link(instructions[1], path.join(root, 'generated', 'INSTRUCTIONS.md'), false);

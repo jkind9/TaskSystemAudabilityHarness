@@ -28,6 +28,8 @@ test('install keeps personal commands and overrides and retires old command link
   const overrides = { plan: 'user-invocable-only', tdd: 'on', 'own-skill': 'name-only', 'agent-sort': 'user-invocable-only' };
   fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: overrides }));
   fs.mkdirSync(path.join(previous, 'agents'));
+  fs.mkdirSync(path.join(previous, 'rules'));
+  fs.symlinkSync(path.join(previous, 'rules'), path.join(home, '.claude/rules'), 'junction');
   fs.symlinkSync(path.join(previous, 'task-system'), path.join(home, '.claude/task-system'), 'junction');
   fs.symlinkSync(path.join(previous, 'agents'), path.join(home, '.claude/agents'), 'junction');
   for (let pass = 0; pass < 2; pass++) {
@@ -41,13 +43,17 @@ test('install keeps personal commands and overrides and retires old command link
     const installed = JSON.parse(fs.readFileSync(record, 'utf8'));
     assert.deepEqual(installed.skillOverrides ?? [], []);
     assert.ok(!fs.existsSync(path.join(home, '.claude/agents')));
-    if (!pass) assert.ok(fs.lstatSync(path.join(installed.backup, '.claude/agents')).isSymbolicLink());
+    assert.ok(!fs.existsSync(path.join(home, '.claude/rules')));
+    if (!pass) {
+      assert.ok(fs.lstatSync(path.join(installed.backup, '.claude/agents')).isSymbolicLink());
+      assert.ok(fs.lstatSync(path.join(installed.backup, '.claude/rules')).isSymbolicLink());
+    }
   }
 });
 
-test('both assistants keep personal agents through install and removal', () => {
+test('personal agents and rules survive install and removal', () => {
   const home = path.join(DIR, 'personal-agents'), record = path.join(DIR, 'personal.json');
-  const files = ['.claude/agents/planner.md', '.codex/agents/planner.toml'].map(name => path.join(home, name));
+  const files = ['.claude/agents/planner.md', '.codex/agents/planner.toml', '.claude/rules/mine.md'].map(name => path.join(home, name));
   for (const file of files) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, 'mine');

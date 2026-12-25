@@ -19,7 +19,7 @@ if (args[0] && path.relative(home, path.resolve(args[0]))) {
 // Every path install.cjs links, writes or moves away, relative to home.
 const touched = [
   ...['scripts', 'task-system', 'output-styles'].flatMap(dir => ['.claude/' + dir, '.codex/' + dir]),
-  '.claude/rules', '.codex/rules', '.claude/CLAUDE.md', '.claude/AGENTS.md', '.codex/AGENTS.md',
+  '.codex/rules', '.claude/CLAUDE.md', '.claude/AGENTS.md', '.codex/AGENTS.md',
   '.claude/settings.json', '.codex/hooks.json', '.codex/config.toml',
 ];
 const backups = path.join(home, '.agents', 'harness-backups');
@@ -46,7 +46,7 @@ for (const relative of touched) {
 }
 // Retired paths can still have a pre-install backup. Never move a new personal folder.
 const retired = ['commands', 'skills', 'agents'].flatMap(dir => ['.claude/' + dir, '.codex/' + dir]);
-retired.push('.agents/skills');
+retired.push('.agents/skills', '.claude/rules');
 for (const relative of original ? [...touched, ...retired] : []) {
   const copy = path.join(original, relative);
   if (fs.lstatSync(copy, { throwIfNoEntry: false }) && !fs.lstatSync(path.join(home, relative), { throwIfNoEntry: false })) fs.renameSync(copy, path.join(home, relative));

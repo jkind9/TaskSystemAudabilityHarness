@@ -238,9 +238,8 @@ score of 5.92 of 8 against stock's 3.58, was less correct than stock on 1 of 6
 tasks, and used 1.42 times stock's tokens.
 - Instructions: one 4,157-byte text for both assistants (`core/AGENTS.md`,
   `core/machine.md`), against v1's 64,320 bytes for Codex and 14,229 for Claude.
-  The general rules under `rules/` are no longer loaded: `~/.claude/rules` is not
-  linked (an existing link moves into the backup). `~/.codex/rules` stays linked
-  for Codex's approvals file.
+  Each assistant keeps its own rules. An upgrade moves active Codex approvals
+  out of the old harness folder and into the user's home.
 - Hooks: 5 (`core/policy.json`: task gate, file-size gate, one-line
   end-of-session reminder, docs snapshot, session-start note) against 42.
 - Task records: `task.js begin`, `task.js finish`, `task.js files add` and
@@ -311,7 +310,8 @@ the backup folder `installation.json` names as `restore` (the first install's; e
 reinstall carries it forward). A record without `restore` uses the first backup
 folder after the last uninstall. It deletes nothing, and it
 refuses to run without `installation.json`, so it cannot run twice. Codex
-approvals made while installed stay in `rules/default.rules`. Run
+approvals stay in the user's home unless removal restores older ones.
+In that case the removal backup holds the newer rules. Run
 `node --test task-system/tests/test_uninstall.js`.
 Source hooks are read on every invocation. Codex requires native `/hooks` trust of
 the adapter definitions; changed definitions must be reviewed again. The stable
