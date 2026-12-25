@@ -1,13 +1,13 @@
 'use strict';
-// Repository structure measure (checks/structure.cjs): file lengths, folders, repeated lines,
+// Repository structure measure (optional/structure.cjs): file lengths, folders, repeated lines,
 // imports and import cycles, the record line and its parser, and reading a past commit.
-// Run: node --test task-system/tests/test_structure.js
+// Run: node --test optional/tests/test_structure.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { snapshot, snapshotAt, structureLine, parseStructureLine, importsOf } = require(path.resolve(__dirname, '..', '..', 'checks', 'structure.cjs'));
+const { snapshot, snapshotAt, structureLine, parseStructureLine, importsOf } = require('../structure.cjs');
 
 const lines = (n, word = 'x') => Array.from({ length: n }, (_, i) => 'const ' + word + i + ' = ' + i + ';').join('\n') + '\n';
 
@@ -62,6 +62,21 @@ test('the record line shows changes as before → after, single numbers otherwis
   assert.deepEqual(parsed.lines, { before: 10, after: 1211 });
   assert.deepEqual(parsed.cycles, { before: 0, after: 0 });
   assert.equal(Object.keys(parsed).length, 10);
+});
+
+test('the optional report counts both copies after one line completes a matching window', t => {
+  const { repo, ok, env } = require('../../task-system/tests/queue-fixture.js');
+  const { spawnSync } = require('node:child_process');
+  const cwd = repo(t);
+  const count = () => JSON.parse(ok(spawnSync(process.execPath, [require.resolve('../report.js'), '--json'],
+    { cwd, env, windowsHide: true, encoding: 'utf8' }))).structure.now.repeatedLines;
+  const six = 'a = x\nb = a\nc = b\nd = c\ne = d\nf = e\n';
+  fs.writeFileSync(path.join(cwd, 'a.py'), six);
+  const other = path.join(cwd, 'b.py');
+  fs.writeFileSync(other, six.slice(0, six.indexOf('f = e')));
+  assert.equal(count(), 0);
+  fs.writeFileSync(other, six);
+  assert.equal(count(), 12);
 });
 
 test('a past commit is read with git, code files only', t => {

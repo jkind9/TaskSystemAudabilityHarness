@@ -14,7 +14,7 @@ const { readText, section, field } = require("../task-system/lean-board.js");
 const usage = require("../task-system/usage.js");
 const { combinedPrice, queuePriceText } = require("./usage-total.js");
 const queue = require("../task-system/queue.js");
-const { snapshot, snapshotAt, parseStructureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
+const { snapshot, snapshotAt, parseStructureLine, FIELDS } = require("./structure.cjs");
 const { changes, CODE } = require(path.join(HARNESS, "checks", "run.cjs"));
 const { instructionTexts } = require(path.join(HARNESS, "tools", "render.cjs"));
 
@@ -131,7 +131,7 @@ function queueStats(taskRoot, since) {
     minutes: { median: median(values("minutes")), total: values("minutes").reduce((s, x) => s + x, 0) },
     pricedItems: prices.length, priced: { median: median(prices), total: combinedPrice(taskRoot, measured.map(r => ({ id: r.task, ...r.metrics }))) },
     perHour: hours ? (finished.length - 1) / hours : null, finishRefusals: values("finishRefusals").reduce((s, x) => s + x, 0),
-    structure: Object.fromEntries(FIELDS.filter(([k]) => !["median", "p90", "depth"].includes(k)).map(([k]) => [k, measured.reduce((s, r) => s + (r.metrics.structure?.[k] || 0), 0)])),
+    structure: finished.length && finished.every(r => r.metrics?.structure) ? Object.fromEntries(FIELDS.filter(([k]) => !["median", "p90", "depth"].includes(k)).map(([k]) => [k, measured.reduce((s, r) => s + (r.metrics.structure?.[k] || 0), 0)])) : null,
   };
 }
 
@@ -145,7 +145,7 @@ function queueLines(q) {
     "  per item: " + (q.measured ? "median " + n(q.minutes.median) + " min" + medianPrice + "; total " + n(q.minutes.total) + " min" + (q.pricedItems ? " and " : ", ") + cost + " ("
       + q.measured + " of " + q.finished + " items measured)" : "not measured (their rows were written before finish kept each item's measures)"),
     "  pace: " + (q.perHour === null ? "needs two finished items" : q.perHour.toFixed(1) + " items an hour, first to last finish") + "; finish refused " + q.finishRefusals + " time(s) on queue items",
-    "  structure change from queue items: " + Object.entries(q.structure).map(([k, v]) => FIELDS.find(f => f[0] === k)[1] + " " + signed(v)).join("; "), ""];
+    q.structure ? "  structure change from queue items: " + Object.entries(q.structure).map(([k, v]) => FIELDS.find(f => f[0] === k)[1] + " " + signed(v)).join("; ") : "  structure change unavailable for this queue", ""];
 }
 
 /** The newest first-parent commit of each week (weeks start on Monday), oldest week first. */

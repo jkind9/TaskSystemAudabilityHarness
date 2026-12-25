@@ -8,7 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { taskFrom, gates, queueStats, queueLines } = require(path.join(ROOT, 'optional', 'report.js'));
-const { snapshot, structureLine } = require(path.join(ROOT, 'checks', 'structure.cjs'));
+const { snapshot, structureLine } = require('../structure.cjs');
 
 const record = checked => '---\nid: "01"\ntitle: T\nstatus: done\n---\n# T\n\n## Goal\n\ng\n\n## Checked\n\n' + checked.join('\n') + '\n\n## Left over\n\nNone.\n';
 const STRUCTURE = '- ' + structureLine(snapshot([{ path: 'a.js', text: 'x\n' }]), snapshot([{ path: 'a.js', text: 'x\n' }, { path: 'b.js', text: 'y\nz\n' }]), 'begin');
@@ -103,6 +103,8 @@ test('the optional report distinguishes missing prices, partial coverage and a m
     assert.doesNotMatch(fs.readFileSync(path.join(board, 'SESSION.md'), 'utf8'), /So far:/);
     const q = queueStats(board, new Date(0));
     assert.deepEqual([q.priced.total, q.pricedItems], [total, count]);
+    assert.equal(q.structure, null);
+    assert.match(queueLines(q).join('\n'), /structure change unavailable/);
     assert.match(queueLines(q).join('\n'), label);
   }
 });

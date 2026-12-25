@@ -84,7 +84,7 @@ test('finish leaves an owner-held board README out of the commit instructions', 
   assert.equal(fs.readFileSync(boardFile(root, 'README.md'), 'utf8'), ownerPage);
 });
 
-test('finish accounts for 12 newly repeated lines when only one line was added to a matching window', t => {
+test('finish allows one line added to a matching window without reporting a new duplicate block', t => {
   const root = repo(t, 'task_list');
   fs.mkdirSync(boardFile(root, 'open'));
   const matching = ['a = x', 'b = a', 'c = b', 'd = c', 'e = d', 'f = e'];
@@ -95,8 +95,7 @@ test('finish accounts for 12 newly repeated lines when only one line was added t
   fs.appendFileSync(path.join(root, 'b.py'), matching.at(-1) + '\n');
   const finished = ok(as(root, 'worker', 'finish', ...checked));
   assert.match(finished, /new duplicate blocks: 0/);
-  assert.match(finished, /lines in repeated 6-line blocks 0 → 12/);
-  assert.match(finished, /repetition counts matching lines.*duplicate check needs 6 meaningful added lines/);
+  assert.doesNotMatch(finished, /repo structure/);
 });
 
 test('finish credits a tracked STATE deletion to the session that released it', t => {

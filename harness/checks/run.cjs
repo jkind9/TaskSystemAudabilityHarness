@@ -18,7 +18,6 @@ const { headFiles, workingFiles } = require('./gitread.cjs');
 const { textAtBegin, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
 const { addedTests } = require('./tests.cjs');
-const { snapshot } = require('./structure.cjs');
 const { CODE, LIMIT: LONG_FILE, countLines: lineCount } = require('../task-system/file-size.js');
 
 const DOC = /\.(md|rst|txt)$/i;
@@ -75,8 +74,7 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   const collected = changes(root, baseline);
   const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [], since: collected.since };
   const record = prosePatterns(taskText);
-  if (!collected.ok) return { ...result, duplicates: null, nesting: null, deadCode: null, prose: record, overLimit: [], structure: null };
-  result.structure = { before: snapshot(collected.code.before), after: snapshot(collected.code.after) };
+  if (!collected.ok) return { ...result, duplicates: null, nesting: null, deadCode: null, prose: record, overLimit: [] };
   const files = collected.files.filter(f => !skip(f.path));
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
