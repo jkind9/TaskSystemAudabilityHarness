@@ -178,7 +178,6 @@ function otherTaskFiles(taskRoot, id) {
 
 function checkedLines(checked, c) {
   if (!c.git) return ["- " + checked, "- other checks not run: " + c.reason];
-  const dead = c.deadCode.count === null ? "not checked (" + c.deadCode.note + ")" : c.deadCode.count + (c.deadCode.examples?.length ? " (" + c.deadCode.examples.join("; ") + ")" : "");
   const tests = c.tests.length > 8 ? [...c.tests.slice(0, 8), "and " + (c.tests.length - 8) + " more"] : c.tests;
   return [
     "- " + checked,
@@ -187,7 +186,6 @@ function checkedLines(checked, c) {
     ...(c.duplicates.testOnly ? ["- test-only duplicate blocks: " + c.duplicates.testOnly + " (" + c.duplicates.testExamples.map(describeBlock).join("; ") + ")"] : []),
     ...c.nesting.map(message => "- Warning: " + message),
     ...(c.nestingNote ? ["- Incomplete nesting check (" + c.nestingNote + ")."] : []),
-    "- dead code on added lines: " + dead + (c.deadCode.count !== null && c.deadCode.note ? " (" + c.deadCode.note + ")" : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...c.overLimit.map(f => "- Warning: " + f.path + " is " + f.lines + " lines (was " + f.was + ")."),
   ];
@@ -293,7 +291,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
 /** What finish found that the worker may want to act on. The record holds every figure. */
 function noteworthy(c) {
   if (!c.git) return "Checks not run: " + c.reason;
-  const found = [c.duplicates.count && c.duplicates.count + " duplicate blocks", c.deadCode.count && c.deadCode.count + " unused definitions",
+  const found = [c.duplicates.count && c.duplicates.count + " duplicate blocks",
     c.unreadable.length && "folders that could not be read: " + c.unreadable.join(", ")].filter(Boolean);
   return found.length ? "Found: " + found.join("; ") + ". Details are in the record." : "";
 }

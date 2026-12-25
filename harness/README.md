@@ -26,6 +26,10 @@ Use `node <harness>/optional/prose.cjs notes.md` to check a document or task
 record. It flags repeated openings, stock phrases and other patterns for review.
 It skips quoted text and code. The counts cannot tell whether a reader understood.
 
+Run `node <harness>/optional/deadcode.cjs` to scan lines added since the last
+commit. It uses Vulture for Python and Knip for JavaScript when available.
+Read the notes for missing tools and folders the scan could not read.
+
 ## Versions and change log
 
 Each version is a git tag. Install one by name, in this folder:
@@ -611,20 +615,12 @@ task-only setup would also run the core policy, because v2 no longer reads a roo
   `task_list/.ids/<id>`, so two sessions that begin at once get different
   numbers. The cost line counts the sessions that `begin` and `adopt` name in
   the journal, so a parallel session's tokens stay with its own task.
-- `checks/` compares the working tree with the last commit: new duplicate blocks
-  (6 or more repeated lines, counted once per block), the share of complexity
-  held by functions scoring over 10 before and after (Python exactly through its
-  `ast` module; JavaScript approximately), dead code on added lines (vulture or
-  knip only when already installed, else "not checked").
-  `finish` refuses only a new duplicate block or a code file over 800 lines that
-  grew; everything else is reported. The checks start no other program for
-  the comparison: inside Codex's Windows sandbox Node cannot start any program
-  (git, Python and Node itself all fail with EPERM; found in the first lean
-  probe, harness task 17). `checks/gitread.cjs` reads the last commit straight
-  from `.git` (loose objects, pack files with deltas, packed refs) and lists
-  working files by `.gitignore`; `checks/linediff.cjs` computes the diff. The
-  git program is only a fallback reader. Where Python cannot start, Python
-  complexity is an approximate keyword count, and the record says so.
+- `checks/` compares files against the task's starting point. Production copies
+  of six or more meaningful lines block closure. Size and nesting give warnings.
+  `checks/gitread.cjs` reads the last commit from `.git` and lists working
+  files by `.gitignore`. The Git program is a fallback reader.
+  `checks/linediff.cjs` computes the diff. When Python cannot start, the
+  record labels the nesting estimate as approximate.
   `checks/complexity.py` reads its input as UTF-8 bytes; reading it as text used
   the Windows code page and failed on any non-ASCII source (harness task 19).
   Folders nothing may read (pytest leaves some inside the sandbox) are

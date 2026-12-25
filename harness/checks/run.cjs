@@ -2,8 +2,7 @@
 // The end-of-task checks, run once by `task.js finish` (lean profile). Compares the working tree
 // with the checkout at `task.js begin` (baseline.cjs), or with the last commit for a task begun
 // without one: the files changed, new duplicate blocks, deeply nested functions,
-// dead code on added lines and code
-// files over 800 lines. A copy involving production code blocks closure.
+// and code files over 800 lines. A copy involving production code blocks closure.
 // The last commit is read straight from .git and the diff is computed here, because inside Codex's
 // Windows sandbox Node cannot start any other program; the git program is only a fallback reader.
 const fs = require('node:fs');
@@ -12,7 +11,6 @@ const { spawnSync } = require('node:child_process');
 const { findPython } = require('./python.cjs');
 const { newDuplicateBlocks, describeBlock } = require('./duplicates.cjs');
 const { functionComplexity, PYTHON, SCRIPT } = require('./complexity.cjs');
-const { deadCode } = require('./deadcode.cjs');
 const { headFiles, workingFiles } = require('./gitread.cjs');
 const { textAtBegin, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
@@ -70,7 +68,7 @@ function changes(root, baseline = null) {
 function runChecks({ root, pythonExe = findPython(), skip = () => false, baseline = null }) {
   const collected = changes(root, baseline);
   const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [], since: collected.since };
-  if (!collected.ok) return { ...result, duplicates: null, nesting: null, deadCode: null, overLimit: [] };
+  if (!collected.ok) return { ...result, duplicates: null, nesting: null, overLimit: [] };
   const files = collected.files.filter(f => !skip(f.path));
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
@@ -84,12 +82,6 @@ function runChecks({ root, pythonExe = findPython(), skip = () => false, baselin
   result.nesting = scorable.flatMap(({ path: file }) =>
     (depths.functions[file] || []).filter(row => row.depth > 3).map(row => file + ':' + row.line + ' is nested ' + row.depth + ' levels deep.'));
   result.nestingNote = [depths.reason, depths.method?.startsWith('approximate') && depths.method].filter(Boolean).join('; ');
-  const dead = deadCode({ root, python: scorable.filter(f => PYTHON.test(f.path)).map(f => path.join(root, f.path)), javascript: scorable.filter(f => SCRIPT.test(f.path)).map(f => path.join(root, f.path)) }, { pythonExe });
-  if (dead.count !== null) {
-    const rel = file => path.relative(root, file).replace(/\\/g, '/');
-    const added = dead.findings.filter(f => code.find(c => c.path === rel(f.file))?.addedLines.has(f.line));
-    result.deadCode = { count: added.length, note: dead.note, examples: added.slice(0, 3).map(f => rel(f.file) + ':' + f.line + ' ' + f.text) };
-  } else result.deadCode = { count: null, note: dead.note };
   const blocking = result.duplicates.count - result.duplicates.testOnly;
   if (blocking) {
     result.refusals.push(blocking + ' new duplicate block(s), e.g. ' + result.duplicates.examples.map(describeBlock).join('; '));

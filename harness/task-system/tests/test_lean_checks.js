@@ -7,7 +7,6 @@ const path = require('node:path');
 const CHECKS = path.resolve(__dirname, '..', '..', 'checks');
 const { newDuplicateBlocks } = require(path.join(CHECKS, 'duplicates.cjs'));
 const { functionComplexity } = require(path.join(CHECKS, 'complexity.cjs'));
-const { deadCode } = require(path.join(CHECKS, 'deadcode.cjs'));
 
 const block = n => Array.from({ length: n }, (_, i) => '  total = total + values[' + i + ']');
 
@@ -86,11 +85,6 @@ test('python lookup: the first name that runs Python 3, else the first name', ()
   assert.equal(findPython(['no-such-python-a', real]), real);
   assert.equal(findPython(['no-such-python-a', 'no-such-python-b']), 'no-such-python-a');
 });
-test('dead code: a missing tool is reported as not checked, never as zero', () => {
-  const result = deadCode({ root: process.cwd(), python: [path.join(CHECKS, 'nothing.py')], javascript: [] }, { pythonExe: 'python-that-does-not-exist' });
-  assert.equal(result.count, null);
-  assert.match(result.note, /vulture not installed/);
-});
 test('tests: definitions on added lines of test files, as file::name, in diff order', () => {
   const { addedTests } = require(path.join(CHECKS, 'tests.cjs'));
   const files = [
@@ -138,20 +132,6 @@ test('closure timing refuses adoption without a baseline and leaves the claim fo
   assert.match(q.ok(finish()), /Task 00 done/);
 });
 
-test('unavailable dead code checks cannot report zero findings', t => {
-  const cp = require('node:child_process');
-  const mod = path.join(CHECKS,'deadcode.cjs');
-  const input = {root:process.cwd(), python:['abc.py'], javascript:[]};
-  const stub = t.mock.method(cp,'spawnSync', () => ({error:{code:'ETIMEDOUT'}}));
-  delete require.cache[mod];
-  const check = () => require(mod).deadCode(input, {pythonExe:'stub'});
-  assert.match(check().note, /ETIMEDOUT/);
-  stub.mock.mockImplementation(() => ({status:125}));
-  assert.throws(check, /CLEANUP_FAILED/);
-  stub.mock.mockImplementation((exe,args) => ({status:args[0] === '-c' ? 0 : 2, stdout:''}));
-  assert.equal(check().count, null);
-  delete require.cache[mod];
-});
 
 test('a missing capture reports the cause without announcing a start', t => {
   const { repo, env, CLI } = require('./queue-fixture.js');
