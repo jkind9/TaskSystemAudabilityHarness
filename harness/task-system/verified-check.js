@@ -153,13 +153,12 @@ function runCheck(root, task, argv, cwd = process.cwd(), prior, omissions) {
     data = { task: task.id, item, cwd: where, argv, exit: child.status, stdout: child.stdout, stderr: child.stderr,
       scope, digest, inputs: before, blobs, purpose: section(task.text, 'Goal'), omissions: omissions || 'Unspecified',
       error: child.error?.code, signal: child.signal };
-    if (!item) {
-      data.assertions = assertions(child.stdout);
-      if (child.error || child.status !== 0 || !data.assertions) {
-        const name = task.id + '-' + require('node:crypto').randomUUID() + '.json';
-        save(path.join(path.dirname(task.path), '..', 'checks', name), root, data);
-        if (!child.error && child.status === 0) throw new Error('Missing or failed assertion. Task stays open.');
-      }
+    if (!item) data.assertions = assertions(child.stdout);
+    const failed = child.error || child.status !== 0;
+    if (!item && (failed || !data.assertions)) {
+      const name = task.id + '-' + require('node:crypto').randomUUID() + '.json';
+      save(path.join(path.dirname(task.path), '..', 'checks', name), root, data);
+      if (!failed) throw new Error('Missing or failed assertion. Task stays open.');
     }
     if (child.error) throw child.error;
     if (child.status !== 0) throw new Error('Check failed (' + (child.signal || 'exit ' + child.status) + '). Task stays open.\n' +
