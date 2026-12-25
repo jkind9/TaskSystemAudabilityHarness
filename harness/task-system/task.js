@@ -26,21 +26,13 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 
 const SCRIPT_DIR = __dirname;
-const SIZE = require(path.join(SCRIPT_DIR, "file-size.js"));  // the 800-line rule: start/lint + the size gate share it
+const SIZE = require(path.join(SCRIPT_DIR, "file-size.js"));  // the 800-line rule: start + the size gate share it
 const TEMPLATE = path.join(SCRIPT_DIR, "template.md");
 const README_TEMPLATE = path.join(SCRIPT_DIR, "readme_template.md");
 const CONSTITUTION_TEMPLATE = path.join(SCRIPT_DIR, "constitution_template.md");
 
 const STATES = ["open", "pending_review", "closed", "stale", "archive"];
 const STATUS_FOR = { open: "open", pending_review: "pending_review", closed: "closed", stale: "stale", archive: "archived" };
-// statuses a file may carry per folder (lint); open/ also holds in_progress + blocked.
-const ALLOWED_STATUS = {
-  open: ["open", "in_progress", "blocked"],
-  pending_review: ["pending_review"],
-  closed: ["closed"],
-  stale: ["stale"],
-  archive: ["archived", "superseded", "archive"],
-};
 // receipts placeholder markers — kept in sync with task-complete-gate.js so the CLI's close-refusal
 // and the Stop gate key off the same "receipts not filled" signal. Only ever tested against the
 // "## Receipts" SECTION (via receiptsUnfilled) — a "(path)" in prose elsewhere is not a receipt.
@@ -98,27 +90,6 @@ function frontmatter(text) {
   }
   return fm;
 }
-// list-valued key (files:/docs:), block or inline form, stripping inline " # comments".
-function listKey(text, key) {
-  const head = text.slice(0, 4000).split("\n");
-  const reBlock = new RegExp("^\\s*" + key + ":\\s*$");
-  const reInline = new RegExp("^\\s*" + key + ":\\s*\\[(.*)\\]\\s*$");
-  let i = head.findIndex((l) => reBlock.test(l) || reInline.test(l));
-  if (i === -1) return [];
-  const inline = head[i].match(reInline);
-  const strip = (s) => String(s).replace(/\s+#.*$/, "").trim().replace(/^["']|["']$/g, "").trim();
-  if (inline) return inline[1].split(",").map(strip).filter(Boolean);
-  const out = [];
-  for (let j = i + 1; j < head.length; j++) {
-    if (/^\s*---\s*$/.test(head[j])) break;
-    const m = head[j].match(/^\s*-\s*(.+?)\s*$/);
-    if (m) { const v = strip(m[1]); if (v) out.push(v); continue; }
-    if (/^\s*$/.test(head[j])) continue;
-    if (/^\S/.test(head[j]) || /^\s*\w[\w-]*:/.test(head[j])) break;
-  }
-  return out;
-}
-
 // task enumeration
 function* taskFiles() {
   for (const state of STATES) {
@@ -359,7 +330,7 @@ function cmdNew(a) {
   const dest = path.join(TASK_ROOT, "open", file);
   if (fs.existsSync(dest)) die("already exists: " + relRoot(dest));
     for (const t of taskFiles()) if (normId(idOf(t.file)) === normId(id))
-    die("computed id " + id + " already exists (" + relRoot(t.path) + ") — board ids are corrupt; run: task.js lint");
+    die("computed id " + id + " already exists (" + relRoot(t.path) + ") — check the task IDs on the board");
   const files = (a.files || "").split(",").map((s) => s.trim()).filter(Boolean);
   const docs = (a.docs || "").split(",").map((s) => s.trim()).filter(Boolean);
   const text = readText(TEMPLATE)
@@ -497,71 +468,6 @@ function cmdMove(a) {
 
 // strip an inline " # comment" from a frontmatter scalar (status:/priority: often carry one)
 function fmVal(fm, key) { return String(fm[key] || "").split("#")[0].trim(); }
-function loadBoard() {
-  const all = [];
-  for (const t of taskFiles()) {
-    const text = readText(t.path);
-    const fm = frontmatter(text);
-    all.push({ ...t, text, fm, id: normId(fm.id || idOf(t.file)) });
-  }
-  return all;
-}
-
-function collectLint(all) {
-  const errors = [], warns = [];
-  let legacy = 0;
-  // 1. unique IDs (the ID is the canonical reference for blocked_by/supersedes)
-  const byId = new Map();
-  for (const t of all) {
-    if (byId.has(t.id)) errors.push("duplicate id " + t.id + ":  " + relRoot(byId.get(t.id).path) + "  AND  " + relRoot(t.path));
-    else byId.set(t.id, t);
-  }
-  // 2. status <-> folder agreement (files with no YAML frontmatter at all are pre-convention
-  //    legacy — count them in one summary line instead of warning per file)
-  for (const t of all) {
-    const st = fmVal(t.fm, "status");
-    if (st && !ALLOWED_STATUS[t.state].includes(st)) errors.push("task " + t.id + ": status '" + st + "' but sits in " + t.state + "/  (" + relRoot(t.path) + ")");
-    else if (!st && Object.keys(t.fm).length === 0) legacy++;
-    else if (!st) warns.push("task " + t.id + ": frontmatter has no status: (" + relRoot(t.path) + ")");
-  }
-  // 3. at most one in_progress
-  const act = all.filter((t) => t.state === "open" && fmVal(t.fm, "status") === "in_progress");
-  if (act.length > 1) errors.push("more than one in_progress task: " + act.map((t) => t.id).join(", "));
-  // 4. blocked_by / superseded_by targets exist; open tasks blocked on finished work get a warning
-  for (const t of all) {
-    for (const b of listKey(t.text, "blocked_by")) {
-      const target = byId.get(normId(b));
-      if (!target) { if (t.state === "open") errors.push("task " + t.id + " blocked_by " + b + " — no such task"); }
-      else if (t.state === "open" && ["closed", "stale", "archive"].includes(target.state))
-        warns.push("task " + t.id + " blocked_by " + b + " which is " + target.state + " — unblocked; clear its blocked_by");
-    }
-    const sup = fmVal(t.fm, "superseded_by");
-    if (sup && sup !== "null" && !byId.has(normId(sup))) warns.push("task " + t.id + " superseded_by " + sup + " — no such task");
-  }
-  // 5. closed => receipts filled (section-scoped: markers or blank table cells in ## Receipts only)
-  for (const t of all) {
-    if (t.state === "closed" && receiptsUnfilled(t.text)) errors.push("closed task " + t.id + " has unfilled receipts (marker or blank cell) (" + relRoot(t.path) + ")");
-  }
-  // 6. a shrinks: path no files: glob reserves — the task promised a shrink it could never
-  //    edit.
-  for (const t of all) {
-    if (t.state !== "open") continue;
-    for (const s of SIZE.unreservedShrinks(t.text))
-      errors.push("task " + t.id + " shrinks: " + s + " but no files: glob reserves it (" + relRoot(t.path) + ")");
-  }
-  return { errors, warns, legacy };
-}
-
-function cmdLint() {
-  if (!isDir(TASK_ROOT)) die("no task folder at " + relRoot(TASK_ROOT));
-  const all = loadBoard();
-  const { errors, warns, legacy } = collectLint(all);
-  if (legacy) say("note:  " + legacy + " pre-convention file(s) with no YAML frontmatter (legacy, skipped)");
-  for (const w of warns) say("warn:  " + w);
-  for (const e of errors) say("ERROR: " + e);
-  say("\nlint: " + all.length + " tasks, " + errors.length + " error(s), " + warns.length + " warning(s)");
-  if (errors.length) process.exit(1);
-}
 
 // review <id> PASS|FAIL — stamp the plan-review verdict into frontmatter (flat scalar on
 // purpose: the line-regex frontmatter() must be able to read it back) and journal it.
@@ -634,9 +540,6 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
   move <id> <state> [opts]      move between open/pending_review/closed/stale/archive (git mv + status)
       --force (close w/o receipts)  --base B  --local-merge  --dry-run
   close <id> [--commit]                    alias for: move <id> closed
-  lint                          check board invariants (unique ids, status<->folder, blockers exist,
-                                closed=>receipts filled incl. blank cells, one in_progress,
-                                shrinks: paths no files: glob reserves); exit 1 on errors
   review <id> PASS|FAIL         stamp plan_reviewed: <date> <verdict> into frontmatter + journal it
                                 (run after task-plan-lint + the plan-reviewer agent, before start)
   cleanup <id> [--force]        remove a worktree + branch after its PR merged
@@ -661,7 +564,6 @@ function main() {
     case "show": if (!a._[0]) die("show needs a task id"); a.id = a._[0]; return cmdShow(a);
     case "move": if (!a._[0] || !a._[1]) die("move needs an id and a state:  task.js move 12 pending_review"); a.id = a._[0]; a.state = a._[1]; return cmdMove(a);
     case "close": if (!a._[0]) die("close needs a task id"); a.id = a._[0]; a.state = "closed"; return cmdMove(a);
-    case "lint": return cmdLint();
     case "review": if (!a._[0] || !a._[1]) die("review needs an id and a verdict:  task.js review 353 PASS"); a.id = a._[0]; return cmdReview(a);
     case "cleanup": if (!a._[0]) die("cleanup needs a task id"); a.id = a._[0]; return cmdCleanup(a);
     case undefined: case "-h": case "--help": case "help": return say(USAGE);

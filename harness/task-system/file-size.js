@@ -70,12 +70,6 @@ function oversizedReservations(taskText, root) {
   return out;
 }
 
-// `shrinks:` entries no `files:` glob reserves — the task could never edit them.
-function unreservedShrinks(taskText) {
-  const files = listKey(taskText, "files");
-  return listKey(taskText, "shrinks").filter((s) => !files.some((g) => globMatch(g, s)));
-}
-
 // Every code file under root over LIMIT, as {path (repo-relative, forward slashes), lines}.
 function oversizedFiles(root) {
   const out = [];
@@ -99,4 +93,4 @@ function oversizedFiles(root) {
   return out;
 }
 
-module.exports = { LIMIT, CODE, SKIP_DIRS, isCode, isGlob, countLines, linesOnDisk, globMatch, listKey, shrinks, oversizedReservations, unreservedShrinks, oversizedFiles };
+module.exports = { LIMIT, CODE, SKIP_DIRS, isCode, isGlob, countLines, linesOnDisk, globMatch, listKey, shrinks, oversizedReservations, oversizedFiles };

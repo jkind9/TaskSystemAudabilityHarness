@@ -35,7 +35,6 @@ function taskFile(o) {
     PLAIN + (o.body || "");
 }
 const FILLED_RECEIPTS = "## Receipts\n\n| field | value |\n|---|---|\n| closing commit | abc123 |\n| result | done |\n";
-const BLANK_CELL_RECEIPTS = "## Receipts\n\n| field | value |\n|---|---|\n| closing commit | abc123 |\n| result | |\n";
 
 // ---------------------------------------------------------------- scratch repo
 const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), "task-harness-probe-"));
@@ -43,7 +42,6 @@ try {
   execFileSync("git", ["init", "-q"], { cwd: SCRATCH });
   for (const d of ["task_list/open", "task_list/closed", "src", "tests"]) fs.mkdirSync(path.join(SCRATCH, d), { recursive: true });
   const openDir = path.join(SCRATCH, "task_list", "open");
-  const closedDir = path.join(SCRATCH, "task_list", "closed");
   fs.writeFileSync(path.join(SCRATCH, "src", "a.py"), "x = 1\n");
   fs.writeFileSync(path.join(SCRATCH, "src", "b.py"), "y = 2\n");
   fs.writeFileSync(path.join(SCRATCH, "tests", "test_other.py"), "def test_other(): pass\n");
@@ -67,20 +65,6 @@ try {
   fs.unlinkSync(dupB);
   r = cli(SCRATCH, ["show", "12"]);
   check("7b show works after dedup", r.status === 0 && /first twin/.test(r.stdout), "status=" + r.status);
-  r = cli(SCRATCH, ["lint"]);
-  check("7c lint 0 errors after dedup", r.status === 0 && /0 error/.test(r.stdout), "status=" + r.status + " " + r.stdout.slice(-200));
-
-  // -- 8. lint: blank receipt cell in closed errors; blank table HEADER row does not
-  const closedBad = path.join(closedDir, "20_blank_cell.md");
-  fs.writeFileSync(closedBad, taskFile({ id: "20", title: "blank cell", status: "closed", files: [], body: BLANK_CELL_RECEIPTS }));
-  r = cli(SCRATCH, ["lint"]);
-  check("8a lint flags blank closed receipt cell", r.status === 1 && /unfilled receipts/.test(r.stdout), "status=" + r.status);
-  fs.writeFileSync(closedBad, taskFile({
-    id: "20", title: "blank cell", status: "closed", files: [],
-    body: "## Receipts\n\n| | |\n|---|---|\n| closing commit | abc123 |\n| result | done |\n",
-  }));
-  r = cli(SCRATCH, ["lint"]);
-  check("8b lint accepts blank table header row", r.status === 0, "status=" + r.status + " " + r.stdout.slice(-200));
 
   // -- 9. list strips inline # comments from priority
   fs.writeFileSync(path.join(openDir, "21_commented_priority.md"), taskFile({
