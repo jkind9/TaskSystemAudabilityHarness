@@ -108,21 +108,15 @@ function detectFromPackageJson(projectDir = process.cwd()) {
   const packageJsonPath = path.join(projectDir, 'package.json');
   const content = readFile(packageJsonPath);
 
-  if (content) {
-    try {
-      const pkg = JSON.parse(content);
-      if (pkg.packageManager) {
-        // Format: "pnpm@8.6.0" or just "pnpm"
-        const pmName = pkg.packageManager.split('@')[0];
-        if (PACKAGE_MANAGERS[pmName]) {
-          return pmName;
-        }
-      }
-    } catch {
-      // Invalid package.json
-    }
+  if (!content) return null;
+  try {
+    const { packageManager } = JSON.parse(content);
+    if (typeof packageManager !== 'string') return null;
+    const name = packageManager.split('@')[0];
+    return PACKAGE_MANAGERS[name] ? name : null;
+  } catch {
+    return null;
   }
-  return null;
 }
 
 /**
