@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 19 waiting, 4 done. So far: 4 items, 1,007 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 18 waiting, 5 done. So far: 5 items, 1,010 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -31,6 +31,7 @@ Queue: 1 ready, 0 taken, 19 waiting, 4 done. So far: 4 items, 1,007 min, token u
 
 ## Done, newest first
 
+- **build-scan Step 3: simplify the file scan**: adopted (2026-12-25 10:42, task 184, 3 min). Keep 9a9ad53. Three runs found the same two files among eight. Scan nesting fell from four levels to two. Results: docs/harness-investigation/build/build-scan.md.
 - **build-reports Step 2: put the next action first in reports**: inconclusive (2026-12-25 10:38, task 183, 989 min). Keep the original reports. Both changes were reverted. The retry passed 12 direct checks but failed the full suite on a hook that passed separately. Results: docs/harness-investigation/build/build-reports.md.
 - **build-links Step 1: repair commit links**: adopted (2026-12-24 18:09, task 182, 5 min). Keep 10ec75b for local work. Three checks found the original after replacement and deletion. Results: docs/harness-investigation/build/build-links.md.
 - **build-messages Fix the two faulty messages**: adopted (2026-12-24 18:04, task 181, 6 min, finish refused 1 time). Keep 1020adf. Both message tests passed and the two history tests still need a standalone clone. Results: docs/harness-investigation/build/build-messages.md.
@@ -38,7 +39,7 @@ Queue: 1 ready, 0 taken, 19 waiting, 4 done. So far: 4 items, 1,007 min, token u
 
 ## Next
 
-1. build-scan Step 3: simplify the file scan
+1. build-warnings Step 3: warn about size and nesting
 
 ## Waiting on you
 
@@ -50,7 +51,6 @@ Queue: 1 ready, 0 taken, 19 waiting, 4 done. So far: 4 items, 1,007 min, token u
 
 ## Waiting on other items
 
-- build-warnings Step 3: warn about size and nesting: waits on build-scan
 - build-cut-guide Step 4: fold the queue guide into help: waits on build-warnings
 - build-cut-catalogue Step 4: remove bundled skills, agents, commands, rules and styles: waits on build-cut-guide
 - build-cut-extras Step 4: move optional tools out of routine use: waits on build-cut-catalogue
