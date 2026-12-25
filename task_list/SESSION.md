@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 16 waiting, 7 done. So far: 7 items, 1,053 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 1,083 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -32,6 +32,7 @@ Queue: 1 ready, 0 taken, 16 waiting, 7 done. So far: 7 items, 1,053 min, token u
 
 ## Done, newest first
 
+- **build-cut-catalogue Step 4: remove bundled skills, agents, commands, rules and styles**: adopted (2026-12-25 11:58, task 188, 30 min). Keep five cuts through 9ef56f6. They removed 534 files. All 15 standard upgrades preserved personal settings in both clients. Results: docs/harness-investigation/build/build-cut-catalogue.md.
 - **build-cut-guide Step 4: fold the queue guide into help**: adopted (2026-12-25 11:25, task 186, 25 min). Keep 64b196d. Reading fell by 831 estimated tokens. Three of three upgrades kept current approvals and restored seven original files. Results: docs/harness-investigation/build/build-cut-guide.md.
 - **build-warnings Step 3: warn about size and nesting**: adopted (2026-12-25 11:00, task 185, 18 min). Keep 51edecf and 4f34a14. One warning per oversized file or deep function. Four early returns gave none. Results: docs/harness-investigation/build/build-warnings.md.
 - **build-scan Step 3: simplify the file scan**: adopted (2026-12-25 10:42, task 184, 3 min). Keep 9a9ad53. Three runs found the same two files among eight. Scan nesting fell from four levels to two. Results: docs/harness-investigation/build/build-scan.md.
@@ -42,7 +43,7 @@ Queue: 1 ready, 0 taken, 16 waiting, 7 done. So far: 7 items, 1,053 min, token u
 
 ## Next
 
-1. build-cut-catalogue Step 4: remove bundled skills, agents, commands, rules and styles
+1. build-cut-extras Step 4: move optional tools out of routine use
 
 ## Waiting on you
 
@@ -54,7 +55,6 @@ Queue: 1 ready, 0 taken, 16 waiting, 7 done. So far: 7 items, 1,053 min, token u
 
 ## Waiting on other items
 
-- build-cut-extras Step 4: move optional tools out of routine use: waits on build-cut-catalogue
 - build-cut-commands Step 4: retire the eight old commands: waits on build-cut-extras
 - build-flatten Limit every function to three nested levels: waits on build-cut-commands
 - build-resume Step 5: resume interrupted work: waits on build-flatten
