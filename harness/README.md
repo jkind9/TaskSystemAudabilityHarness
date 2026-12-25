@@ -64,9 +64,9 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
 
 **Not yet tagged (27 November 2026, task 52 of the study repository): the everyday profile.**
 - `install.cjs` sets every skill and command in `skills/` and `commands/` to `user-invocable-only`
-  in Claude's `skillOverrides`, except those `core/skills.json` lists: `experiment-queue` and the 17
-  names Claude Code 2.1.332 ships. Their names and descriptions leave every chat; `/<name>` still runs
-  them. The owner's own overrides are kept, and a reinstall retires only the unchanged ones the last
+  in Claude's `skillOverrides`, except the 17 stock names in `core/skills.json`.
+  Use `task.js queue --help` for ordered work. To invoke a hidden skill, use `/<name>`.
+  The owner's own overrides are kept, and a reinstall retires only the unchanged ones the last
   install set (`installation.json` `skillOverrides`).
 - Custom agents are no longer linked into `~/.claude/agents`; an earlier install's link moves into
   the backup. A project that uses them runs `node tools/agents.cjs <project> [<agent> ...]`.
