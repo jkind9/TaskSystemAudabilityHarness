@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 14 waiting, 9 done. So far: 9 items, 1,116 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 13 waiting, 10 done. So far: 10 items, 1,145 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -32,6 +32,7 @@ Queue: 1 ready, 0 taken, 14 waiting, 9 done. So far: 9 items, 1,116 min, token u
 
 ## Done, newest first
 
+- **build-cut-commands Step 4: retire the eight old commands**: adopted (2026-12-25 13:00, task 190, 29 min). Keep the eight command cuts and retire 48 unused hooks through 043f2a8. Production code fell from 26,366 to 18,028 lines. Results: docs/harness-investigation/build/build-cut-commands.md.
 - **build-cut-extras Step 4: move optional tools out of routine use**: adopted (2026-12-25 12:31, task 189, 33 min). Keep the optional tools separate through 7e1e72e. Routine code fell from 28,770 to 26,366 lines. The full tree grew by 81 lines. Results: docs/harness-investigation/build/build-cut-extras.md.
 - **build-cut-catalogue Step 4: remove bundled skills, agents, commands, rules and styles**: adopted (2026-12-25 11:58, task 188, 30 min). Keep five cuts through 9ef56f6. They removed 534 files. All 15 standard upgrades preserved personal settings in both clients. Results: docs/harness-investigation/build/build-cut-catalogue.md.
 - **build-cut-guide Step 4: fold the queue guide into help**: adopted (2026-12-25 11:25, task 186, 25 min). Keep 64b196d. Reading fell by 831 estimated tokens. Three of three upgrades kept current approvals and restored seven original files. Results: docs/harness-investigation/build/build-cut-guide.md.
@@ -44,7 +45,7 @@ Queue: 1 ready, 0 taken, 14 waiting, 9 done. So far: 9 items, 1,116 min, token u
 
 ## Next
 
-1. build-cut-commands Step 4: retire the eight old commands
+1. build-flatten Limit every function to three nested levels
 
 ## Waiting on you
 
@@ -56,7 +57,6 @@ Queue: 1 ready, 0 taken, 14 waiting, 9 done. So far: 9 items, 1,116 min, token u
 
 ## Waiting on other items
 
-- build-flatten Limit every function to three nested levels: waits on build-cut-commands
 - build-resume Step 5: resume interrupted work: waits on build-flatten
 - build-hold Step 6: hold back work after an unclear result: waits on build-resume
 - build-lists Step 7: load a saved list as queue items: waits on build-hold (needs adopted)
