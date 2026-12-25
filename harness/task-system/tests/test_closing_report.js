@@ -9,11 +9,12 @@ test('the end of a queue gives a report of what was found, for this plan only', 
   writeGoal(root);
   for (const id of ['ONE', 'TWO']) ok(as(root, 'S', 'queue', 'add', 'Work ' + id, '--id', id));
   const run = (id, ...more) => { ok(as(root, 'S', 'begin', '--from', id, '--files', id + '.json')); return ok(as(root, 'S', 'finish', '--item', id, '--checked', 'ran -> ok', '--next', ...measured(root, id + '.json'), ...more)); };
-  assert.doesNotMatch(run('ONE', '--summary', 'The half-life is 5.24 years and can be relied on', '--left', 'One detector; go on. More.', '--commit', 'one'), /closing message/);
+  const action = 'Wait for a second detector. The first measured a half-life of 5.24 years.';
+  assert.doesNotMatch(run('ONE', '--summary', action, '--left', 'One detector. Calibration unknown.', '--commit', 'one'), /Records: task_list\/SESSION\.md/);
   const saved = git(root, 'rev-parse', '--short', 'HEAD').stdout.trim();
   const out = run('TWO', '--summary', 'No effect was found.', '--left', 'none');
-  assert.ok(out.includes('- Work ONE (measured, self-checked): The half-life is 5.24 years and can be relied on. Saved: error 2. Limit: One detector. [' + saved + ']\n'
-    + '- Work TWO (measured, self-checked): No effect was found. Saved: error 2. [not committed]\nRecords: task_list/SESSION.md'), out);
+  assert.ok(out.includes('- ' + action + ' Limit: One detector. Calibration unknown. Saved: error 2. Work ONE (measured, self-checked) [' + saved + ']\n'
+    + '- No effect was found. Saved: error 2. Work TWO (measured, self-checked) [not committed]\nRecords: task_list/SESSION.md'), out);
   ok(as(root, 'S', 'queue', 'goal', '--goal', 'next', '--target', 'next', '--done', 'next'));
   ok(as(root, 'S', 'queue', 'add', 'Work THREE', '--id', 'THREE'));
   assert.doesNotMatch(run('THREE', '--summary', 'Three is 3.'), /Work ONE/);
