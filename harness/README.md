@@ -4,7 +4,7 @@ This is harness **v2**. `core/` holds what every session loads: `core/AGENTS.md`
 (what is enforced, the four task commands, a short style card for code and
 writing) and `core/policy.json` (five hooks). Notes for one machine go in
 `~/.agents/harness-local.md`, outside the harness, and load after `core/AGENTS.md`
-when that file exists. `agents/`, `scripts/` and `task-system/` are the
+when that file exists. `scripts/` and `task-system/` are the
 rest of the maintained source. Authentication, permissions, sessions and project
 task records remain in their original locations.
 
@@ -65,11 +65,7 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
 **Not yet tagged (27 November 2026, task 52 of the study repository): the everyday profile.**
 - Use `task.js queue --help` for ordered work. The installer leaves personal skills alone.
   It retires links to shared skills and clears only unchanged overrides from the earlier install.
-- Custom agents are no longer linked into `~/.claude/agents`; an earlier install's link moves into
-  the backup. A project that uses them runs `node tools/agents.cjs <project> [<agent> ...]`.
-  `uninstall.cjs` leaves a real `~/.claude/agents` folder alone. Codex's agents are unchanged.
-- Study 6 measured the first request at 67,162 bytes this way, against 104,543 deployed and 59,385
-  stock. Tests: `test_install_profile.js`.
+- Both assistants use their own agents. The installer retires old links to the shared agent folders.
 
 **Not yet tagged (25 November 2026, task 30 of the study repository): the review's other queue findings.**
 - `finish` names the board files this session wrote: its record, the removed open
@@ -327,8 +323,8 @@ inline hooks are adapted to named builtins. The imported `minimal` profile remai
 in effect for both assistants; hooks restricted to `standard` or `strict` remain
 disabled by that profile. Native Codex execution permission rules are preserved.
 
-Personal commands stay in each assistant's home. Agent bodies are identical across clients. Model and tool configuration follows each
-runtime. Patch reconstruction follows Codex's line-based patch semantics; unknown
+Personal commands stay in each assistant's home.
+Patch reconstruction follows Codex's line-based patch semantics. Unknown
 forms are rejected visibly rather than passed through without validation.
 Lines match the way Codex matches them: exactly, then ignoring trailing and
 leading spaces, then with curly quotes, dashes and odd spaces read as their plain

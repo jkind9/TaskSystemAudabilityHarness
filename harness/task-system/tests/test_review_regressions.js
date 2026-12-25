@@ -53,7 +53,7 @@ function installFixture(t, style) {
   const dir = temp(t), source = path.join(dir, 'source'), home = path.join(dir, 'home');
   fs.mkdirSync(path.join(source, 'tools'), { recursive: true });
   for (const name of ['install.cjs', 'install-version.cjs']) fs.copyFileSync(path.join(root, 'tools', name), path.join(source, 'tools', name));
-  for (const name of ['scripts', 'rules', 'task-system', 'output-styles', 'agents', 'generated/codex-agents']) fs.mkdirSync(path.join(source, name), { recursive: true });
+  for (const name of ['scripts', 'rules', 'task-system', 'output-styles', 'generated']) fs.mkdirSync(path.join(source, name), { recursive: true });
   fs.writeFileSync(path.join(source, 'output-styles/plain-language.md'), '---\nname: plain-language\n---\nPlain prose.');
   for (const provider of ['claude', 'codex']) fs.mkdirSync(path.join(home, '.' + provider), { recursive: true });
   fs.writeFileSync(path.join(source, 'generated/CLAUDE.md'), 'old Claude bytes');

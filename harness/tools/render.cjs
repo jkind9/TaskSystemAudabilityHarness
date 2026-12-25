@@ -44,16 +44,6 @@ function render(home) {
   const texts = instructionTexts(home);
   writeChanged(path.join(root, 'generated', 'INSTRUCTIONS.md'), texts.codex);
   writeChanged(path.join(root, 'generated', 'CLAUDE.md'), texts.claude);
-  for (const name of fs.readdirSync(path.join(root, 'agents')).filter(n => n.endsWith('.md'))) {
-    const raw = read('agents/' + name);
-    const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-    if (!match) throw new Error('Missing agent frontmatter: ' + name);
-    const desc = match[1].match(/^description:\s*(.+)$/m)?.[1] || name;
-    const instructions = match[2];
-    const agentName = name.replace(/\.md$/, '');
-    // JSON quoted strings are valid TOML basic strings, including escaped newlines.
-    writeChanged(path.join(root, 'generated', 'codex-agents', agentName + '.toml'), 'name = ' + JSON.stringify(agentName) + '\ndescription = ' + JSON.stringify(desc.replace(/^"|"$/g, '')) + '\ndeveloper_instructions = ' + JSON.stringify(instructions) + '\n');
-  }
   const policy = JSON.parse(read(POLICY));
   const events = [...new Set(['SessionStart', 'UserPromptSubmit', ...policy.hooks.map(h => h.event)])];
   for (const provider of ['claude', 'codex']) {
@@ -71,7 +61,6 @@ function render(home) {
   return {
     instructionsSha256: hash(texts.codex), bytes: Buffer.byteLength(texts.codex),
     claudeInstructionsSha256: hash(texts.claude), claudeBytes: Buffer.byteLength(texts.claude),
-    agents: fs.readdirSync(path.join(root, 'agents')).filter(n => n.endsWith('.md')).length,
   };
 }
 module.exports = { root, render, hash, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, POLICY };

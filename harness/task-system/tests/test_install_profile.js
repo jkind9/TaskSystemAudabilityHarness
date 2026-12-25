@@ -1,7 +1,5 @@
 'use strict';
-// The everyday profile keeps personal commands and overrides. It leaves
-// custom agents to the projects that link them (tools/agents.cjs). Runs from a copy of this folder
-// with scratch homes; HOME and USERPROFILE point at a scratch folder too.
+// Run against a copy and a scratch home so a missing argument cannot touch the real home.
 // Run: node --test task-system/tests/test_install_profile.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
@@ -29,7 +27,9 @@ test('install keeps personal commands and overrides and retires old command link
   fs.writeFileSync(record, JSON.stringify({ home, skillOverrides: ['plan', 'tdd', 'agent-sort'] }));
   const overrides = { plan: 'user-invocable-only', tdd: 'on', 'own-skill': 'name-only', 'agent-sort': 'user-invocable-only' };
   fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: overrides }));
-  fs.symlinkSync(path.join(COPY, 'agents'), path.join(home, '.claude/agents'), 'junction');
+  fs.mkdirSync(path.join(previous, 'agents'));
+  fs.symlinkSync(path.join(previous, 'task-system'), path.join(home, '.claude/task-system'), 'junction');
+  fs.symlinkSync(path.join(previous, 'agents'), path.join(home, '.claude/agents'), 'junction');
   for (let pass = 0; pass < 2; pass++) {
     const r = run('install.cjs', home, record);
     assert.equal(r.status, 0, r.stderr);
@@ -45,16 +45,16 @@ test('install keeps personal commands and overrides and retires old command link
   }
 });
 
-test('agents.cjs links named agents into a project, keeps its own files and refuses unknown names', () => {
-  const project = path.join(DIR, 'project'), agents = path.join(project, '.claude/agents');
-  fs.mkdirSync(agents, { recursive: true });
-  fs.writeFileSync(path.join(agents, 'planner.md'), 'mine\n');
-  let r = run('agents.cjs', project, 'planner', 'architect');
-  assert.equal(r.status, 0, r.stderr);
-  assert.equal(fs.readFileSync(path.join(agents, 'planner.md'), 'utf8'), 'mine\n');
-  assert.equal(fs.readFileSync(path.join(agents, 'architect.md'), 'utf8'), fs.readFileSync(path.join(COPY, 'agents/architect.md'), 'utf8'));
-  assert.match(r.stdout, /Linked 1 agent .*kept the project's own planner/);
-  r = run('agents.cjs', project, 'no-such-agent');
-  assert.equal(r.status, 1);
-  assert.match(r.stderr, /No agent no-such-agent/);
+test('both assistants keep personal agents through install and removal', () => {
+  const home = path.join(DIR, 'personal-agents'), record = path.join(DIR, 'personal.json');
+  const files = ['.claude/agents/planner.md', '.codex/agents/planner.toml'].map(name => path.join(home, name));
+  for (const file of files) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, 'mine');
+  }
+  for (const tool of ['install.cjs', 'uninstall.cjs']) {
+    const result = run(tool, home, record);
+    assert.equal(result.status, 0, result.stderr);
+    for (const file of files) assert.equal(fs.readFileSync(file, 'utf8'), 'mine');
+  }
 });

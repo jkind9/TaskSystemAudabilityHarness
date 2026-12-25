@@ -67,7 +67,7 @@ test('v2 installs core, --version v1 installs v1 in place, and going back retire
     assert.ok(!fs.existsSync(path.join(home, '.' + provider, 'skills')));
     assert.ok(!fs.existsSync(path.join(home, '.' + provider, 'commands')));
   }
-  assert.ok(!fs.existsSync(path.join(home, '.claude/agents')), 'custom agents are linked per project');
+  for (const client of ['.claude', '.codex']) assert.ok(!fs.existsSync(path.join(home, client, 'agents')));
   assert.ok(!fs.existsSync(path.join(home, '.claude/rules')), 'v2 does not link ~/.claude/rules');
   assert.ok(!fs.existsSync(path.join(home, '.codex/rules')), 'a fresh home does not inherit approvals from the checkout');
   const installed = JSON.parse(fs.readFileSync(record, 'utf8'));

@@ -84,12 +84,12 @@ function retireOverrides(settings, names = []) {
 }
 
 // An earlier install can point to another checkout. Leave unrelated links and real folders alone.
-function retireLink(client, name) {
+function retireLink(client, name, source = name) {
   const target = path.join(home, client, name);
   if (!fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()) return;
   const tasks = path.join(home, client === '.agents' ? '.codex' : client, 'task-system');
   if (!fs.existsSync(tasks)) return;
-  const expected = path.join(path.dirname(fs.realpathSync(tasks)), name);
+  const expected = path.join(path.dirname(fs.realpathSync(tasks)), source);
   const actual = path.resolve(path.dirname(target), fs.readlinkSync(target));
   if (!path.relative(expected, actual)) preserve(target);
 }
@@ -130,17 +130,14 @@ try {
     retireLink(client, 'skills');
   }
   retireLink('.agents', 'skills');
+  retireLink('.claude', 'agents');
+  retireLink('.codex', 'agents', 'generated/codex-agents');
   for (const dir of ['scripts', 'task-system', 'output-styles']) {
     for (const provider of ['claude', 'codex']) link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
   }
   // Claude would load every Markdown file in the old shared rules folder.
   const claudeRules = path.join(home, '.claude', 'rules');
   if (fs.lstatSync(claudeRules, { throwIfNoEntry: false })) preserve(claudeRules);
-  // Claude lists every agent in every chat (13,006 bytes for these 50 in Study 6), so a project that
-  // uses them links them with tools/agents.cjs. An earlier install's link moves into the backup.
-  const claudeAgents = path.join(home, '.claude', 'agents');
-  if (fs.existsSync(claudeAgents) && fs.realpathSync(claudeAgents).toLowerCase() === fs.realpathSync(path.join(root, 'agents')).toLowerCase()) preserve(claudeAgents);
-  link(path.join(home, '.codex', 'agents'), path.join(root, 'generated', 'codex-agents'), true);
   // One instruction file per assistant. Claude's omits the rules and style it loads natively.
   const instructions = [path.join(home, '.claude', 'CLAUDE.md'), path.join(home, '.codex', 'AGENTS.md')];
   link(instructions[0], path.join(root, 'generated', 'CLAUDE.md'), false);

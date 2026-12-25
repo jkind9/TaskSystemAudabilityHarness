@@ -18,7 +18,7 @@ if (args[0] && path.relative(home, path.resolve(args[0]))) {
 }
 // Every path install.cjs links, writes or moves away, relative to home.
 const touched = [
-  ...['scripts', 'task-system', 'output-styles', 'agents'].flatMap(dir => ['.claude/' + dir, '.codex/' + dir]),
+  ...['scripts', 'task-system', 'output-styles'].flatMap(dir => ['.claude/' + dir, '.codex/' + dir]),
   '.claude/rules', '.codex/rules', '.claude/CLAUDE.md', '.claude/AGENTS.md', '.codex/AGENTS.md',
   '.claude/settings.json', '.codex/hooks.json', '.codex/config.toml',
 ];
@@ -41,13 +41,12 @@ for (const relative of touched) {
   const stat = fs.lstatSync(target, { throwIfNoEntry: false });
   if (!stat) continue;
   if (stat.isSymbolicLink()) { fs.unlinkSync(target); continue; }
-  // install.cjs no longer creates ~/.claude/agents, so a real folder there is the owner's.
-  if (relative === '.claude/agents') continue;
   fs.mkdirSync(path.dirname(path.join(saved, relative)), { recursive: true });
   fs.renameSync(target, path.join(saved, relative));
 }
 // Retired paths can still have a pre-install backup. Never move a new personal folder.
-const retired = ['.claude/commands', '.codex/commands', '.claude/skills', '.codex/skills', '.agents/skills'];
+const retired = ['commands', 'skills', 'agents'].flatMap(dir => ['.claude/' + dir, '.codex/' + dir]);
+retired.push('.agents/skills');
 for (const relative of original ? [...touched, ...retired] : []) {
   const copy = path.join(original, relative);
   if (fs.lstatSync(copy, { throwIfNoEntry: false }) && !fs.lstatSync(path.join(home, relative), { throwIfNoEntry: false })) fs.renameSync(copy, path.join(home, relative));

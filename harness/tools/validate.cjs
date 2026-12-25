@@ -67,14 +67,6 @@ try {
     for (const [provider, config] of [['claude', a], ['codex', b]]) for (const groups of Object.values(config.hooks)) for (const group of groups) for (const handler of group.hooks) handler.command = handler.command.replace(' ' + provider + ' ', ' PROVIDER ');
     assert.deepEqual(a, b);
   });
-  check('Codex agent instructions equal their Claude source bodies', () => {
-    for (const name of fs.readdirSync(path.join(root, 'agents')).filter(n => n.endsWith('.md'))) {
-      const raw = fs.readFileSync(path.join(root, 'agents', name), 'utf8').replace(/\r\n/g, '\n');
-      const body = raw.replace(/^---\n[\s\S]*?\n---\n/, '');
-      const toml = fs.readFileSync(path.join(root, 'generated/codex-agents', name.replace('.md', '.toml')), 'utf8');
-      assert.equal(JSON.parse(toml.match(/^developer_instructions = (.+)$/m)[1]), body);
-    }
-  });
   const git = (...args) => { const p = spawnSync('git', args, { cwd: fixture, encoding: 'utf8', windowsHide: true }); assert.equal(p.status, 0, p.stderr); };
   git('init'); write('README.md', 'fixture\n'); git('add', 'README.md'); git('-c', 'user.name=Harness Test', '-c', 'user.email=harness-test@example.invalid', 'commit', '-m', 'fixture');
   write('first.js', 'module.exports = 1;\n');
