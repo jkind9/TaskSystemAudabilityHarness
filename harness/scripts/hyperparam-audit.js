@@ -106,11 +106,11 @@ function walk(dir) {
       continue;
     }
     if (!e.isFile()) continue;
-    if (/\.py$/i.test(e.name)) {
-      try { if (fs.statSync(full).size <= PY_LIMIT) harvestPy(full); } catch { /* skip */ }
-    } else if (/\.json$/i.test(e.name)) {
-      harvestJson(full);
-    }
+    if (/\.json$/i.test(e.name)) harvestJson(full);
+    if (!/\.py$/i.test(e.name)) continue;
+    try {
+      if (fs.statSync(full).size <= PY_LIMIT) harvestPy(full);
+    } catch { /* A file can disappear during the scan. */ }
   }
 }
 
