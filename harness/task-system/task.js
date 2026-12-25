@@ -510,7 +510,6 @@ function loadBoard() {
   return all;
 }
 
-// board invariants, shared by lint (full report) and ready (one-line health summary)
 function collectLint(all) {
   const errors = [], warns = [];
   let legacy = 0;
@@ -565,74 +564,6 @@ function cmdLint() {
   for (const e of errors) say("ERROR: " + e);
   say("\nlint: " + all.length + " tasks, " + errors.length + " error(s), " + warns.length + " warning(s)");
   if (errors.length) process.exit(1);
-}
-
-// The README's "Next execution sequence" table is the plan of record: rows like
-// "| 5 | **74** — ..." in order, struck-through (~~**74**~~) when done. Ids in that order.
-function sequenceOrder() {
-  const readme = path.join(TASK_ROOT, "README.md");
-  if (!isFile(readme)) return [];
-  const out = [];
-  for (const line of readText(readme).split("\n")) {
-    if (!/^\|\s*\S+\s*\|/.test(line)) continue;
-    const cells = line.split("|");
-    if (cells.length < 3) continue;
-    const cell = cells[2];
-    if (/~~/.test(cell)) continue;
-    for (const m of cell.matchAll(/\*\*(\d+)\*\*/g)) if (!out.includes(m[1])) out.push(m[1]);
-  }
-  return out;
-}
-
-function cmdReady(a) {
-  a = a || {};
-  if (!isDir(TASK_ROOT)) die("no task folder at " + relRoot(TASK_ROOT));
-  const all = loadBoard();
-  const byId = new Map(all.map((t) => [t.id, t]));
-  const PRI = { CRITICAL: 0, HIGH: 1, MED: 2, LOW: 3 };
-  const rank = (t) => { const p = fmVal(t.fm, "priority").toUpperCase(); return p in PRI ? PRI[p] : 9; };
-  const ready = [], blocked = [];
-  for (const t of all.filter((t) => t.state === "open")) {
-    const unresolved = listKey(t.text, "blocked_by").map(normId)
-      .filter((b) => { const x = byId.get(b); return x && ["open", "pending_review"].includes(x.state); });
-    (unresolved.length ? blocked : ready).push({ t, unresolved });
-  }
-  ready.sort((a, b) => rank(a.t) - rank(b.t));
-  if (a.next) {
-    // first ready task in the README sequence order; else CRITICAL/HIGH before MED/LOW, bugs before the rest
-    const seq = sequenceOrder();
-    const readyIds = ready.map((r) => normId(r.t.id));
-    let pick = seq.map(normId).find((id) => readyIds.includes(id));
-    if (!pick) {
-      const bug = (t) => (fmVal(t.fm, "type").toLowerCase() === "bug" ? 0 : 1);
-      const sorted = ready.slice().sort((x, y) => rank(x.t) - rank(y.t) || bug(x.t) - bug(y.t));
-      pick = sorted.length ? normId(sorted[0].t.id) : null;
-    }
-    if (!pick) die("nothing is ready");
-    const t = ready.find((r) => normId(r.t.id) === pick).t;
-    say(pick + "  " + titleOf(t.path, t.fm) + (seq.map(normId).includes(pick) ? "  (README sequence)" : "  (by priority; not in the README sequence)"));
-    return;
-  }
-  say("ready to start (" + ready.length + " — no unresolved blockers):");
-  for (const { t } of ready) {
-    const mark = fmVal(t.fm, "status") === "in_progress" ? " *ACTIVE*" : "";
-    say("  " + t.id.padStart(3) + "  [" + (fmVal(t.fm, "priority") || "?").padStart(4) + "]  " + titleOf(t.path, t.fm).slice(0, 80) + mark);
-  }
-  if (blocked.length) {
-    say("\nstill blocked (" + blocked.length + "):");
-    for (const { t, unresolved } of blocked) say("  " + t.id.padStart(3) + "  waits on: " + unresolved.join(", "));
-  }
-  const pr = all.filter((t) => t.state === "pending_review");
-  if (pr.length) {
-    const days = (t) => { const d = Date.parse(fmVal(t.fm, "last_updated") || fmVal(t.fm, "created")); return isNaN(d) ? null : Math.floor((Date.now() - d) / 86400000); };
-    pr.sort((a, b) => (days(b) || 0) - (days(a) || 0));
-    say("\npending_review — awaiting a human (" + pr.length + "):");
-    for (const t of pr) { const d = days(t); say("  " + t.id.padStart(3) + "  " + (d === null ? "  ?d" : String(d).padStart(3) + "d") + "  " + titleOf(t.path, t.fm).slice(0, 76)); }
-  }
-  // one-line board health so drift is visible without a separate lint run
-  const { errors, warns } = collectLint(all);
-  if (errors.length || warns.length) say("\nboard health: " + errors.length + " error(s), " + warns.length + " warning(s) — run: task.js lint");
-  else say("\nboard health: clean");
 }
 
 // review <id> PASS|FAIL — stamp the plan-review verdict into frontmatter (flat scalar on
@@ -713,7 +644,6 @@ function parse(argv) {
     else if (tok === "--force") a.force = true;
     else if (tok === "--local-merge") a.localMerge = true;
     else if (tok === "--dry-run") a.dryRun = true;
-    else if (tok === "--next") a.next = true;
     else if (tok === "--take") a.take = true;
     else if (FLAG_WITH_VALUE.has(tok)) { a[tok.slice(2)] = argv[++i]; }
     else if (tok.startsWith("--")) die("unknown flag " + tok + " — nothing was changed. Run: task.js help");
@@ -735,8 +665,6 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
   move <id> <state> [opts]      move between open/pending_review/closed/stale/archive (git mv + status)
       --force (close w/o receipts)  --base B  --local-merge  --dry-run
   close <id> [--commit]                    alias for: move <id> closed
-  ready [--next]                open tasks with no unresolved blockers + pending_review ages + board health
-                                (--next: just the first ready id in the README sequence-table order)
   lint                          check board invariants (unique ids, status<->folder, blockers exist,
                                 closed=>receipts filled incl. blank cells, one in_progress,
                                 shrinks: paths no files: glob reserves); exit 1 on errors
@@ -765,7 +693,6 @@ function main() {
     case "show": if (!a._[0]) die("show needs a task id"); a.id = a._[0]; return cmdShow(a);
     case "move": if (!a._[0] || !a._[1]) die("move needs an id and a state:  task.js move 12 pending_review"); a.id = a._[0]; a.state = a._[1]; return cmdMove(a);
     case "close": if (!a._[0]) die("close needs a task id"); a.id = a._[0]; a.state = "closed"; return cmdMove(a);
-    case "ready": return cmdReady(a);
     case "lint": return cmdLint();
     case "review": if (!a._[0] || !a._[1]) die("review needs an id and a verdict:  task.js review 353 PASS"); a.id = a._[0]; return cmdReview(a);
     case "renumber": if (!a._[0] || !a._[1]) die("renumber needs an id (or file path) and a new id:  task.js renumber 263 274"); return cmdRenumber(a);
