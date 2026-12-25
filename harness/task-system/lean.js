@@ -395,7 +395,7 @@ function adopt(a, { taskRoot }) {
   if (item) queue.reassign(taskRoot, item, session);
   journal(taskRoot, "adopt " + t.id + " session " + session + " (was " + (was || "none") + ")");
   say("Task " + t.id + " now belongs to this session" + (was ? " (was " + was + ")" : "") + ". Its files: " + filesOf(stamped).join(", ")
-    + (item ? ". The queue's lanes are unchanged; if the owner says this session runs the queue, run task.js queue lane" : ""));
+    + (item ? ". Reread SESSION.md before resuming. The queue's lanes are unchanged. If the owner says this session runs the queue, run task.js queue lane." : ""));
   return Boolean(item);
 }
 
