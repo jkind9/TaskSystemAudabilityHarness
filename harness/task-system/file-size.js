@@ -2,6 +2,7 @@
 // Writes and finish use the same size warning. Explicit promises to shrink a file still apply.
 const fs = require("fs");
 const path = require("path");
+const { globMatch } = require("./lean-board.js");
 
 const LIMIT = Number(process.env.ECC_FILE_SIZE_LIMIT) > 0 ? Number(process.env.ECC_FILE_SIZE_LIMIT) : 800;
 const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|cpp|c|h|hpp|cs|rb|php|swift|dart|svelte)$/i;
@@ -15,24 +16,6 @@ function countLines(text) {
   return text.endsWith("\n") ? n - 1 : n;
 }
 function linesOnDisk(p) { try { return countLines(fs.readFileSync(p, "utf8")); } catch { return 0; } }
-
-// Minimal glob: ** (any depth), * (within a segment), exact paths. Case-insensitive. Same
-// semantics as task-gate.js so `files:` means one thing everywhere.
-function globMatch(glob, p) {
-  glob = String(glob).replace(/\\/g, "/").trim();
-  p = String(p).replace(/\\/g, "/").trim();
-  if (glob === p) return true;
-  let re = "";
-  for (let i = 0; i < glob.length; i++) {
-    const c = glob[i];
-    if (c === "*") {
-      if (glob[i + 1] === "*") { re += ".*"; i++; if (glob[i + 1] === "/") i++; }
-      else re += "[^/]*";
-    } else if (".+^${}()|[]\\".includes(c)) re += "\\" + c;
-    else re += c;
-  }
-  try { return new RegExp("^" + re + "$", "i").test(p); } catch { return false; }
-}
 
 // A list-valued frontmatter key (files:/shrinks:), block or inline form, inline comments stripped.
 function listKey(text, key) {
