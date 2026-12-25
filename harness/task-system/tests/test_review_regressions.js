@@ -125,24 +125,6 @@ test('quoted Windows backslashes preserve README allowance and loose-document re
   assert.equal(status('echo x > "' + path.join(dir, 'notes.md') + '"'), 2);
 });
 
-test('start opens a usage window only on the worktree board', t => {
-  const dir = repository(t);
-  fs.writeFileSync(path.join(dir, 'task_list/open/00_risky_fixture.md'), '---\nid: "00"\nstatus: open\npriority: MED\n---\n\n## In plain English\nA fixture.\n');
-  const result = spawnSync(process.execPath, [path.join(root, 'task-system/task.js'), 'start', '00', '--worktree'], { cwd: dir, encoding: 'utf8' });
-  assert.equal(result.status, 0, result.stderr);
-  const wt = path.join(path.dirname(dir), 'repo.worktrees/task-00');
-  const board = path.join(wt, 'task_list');
-  assert.match(fs.readFileSync(path.join(board, '.journal.log'), 'utf8'), /^\d{4}-.* start 00$/m);
-  const primary = path.join(dir, 'task_list/.journal.log');
-  assert.doesNotMatch(fs.existsSync(primary) ? fs.readFileSync(primary, 'utf8') : '', /^\d{4}-.*\sstart 00$/m);
-  const projects = path.join(dir, 'fixture-transcripts');
-  fs.mkdirSync(path.join(projects, 'worktree'), { recursive: true });
-  fs.writeFileSync(path.join(projects, 'worktree/session.jsonl'), JSON.stringify({ cwd: wt, timestamp: new Date().toISOString(), message: { id: 'worktree-check', role: 'assistant', model: 'fixture', usage: { input_tokens: 1 } } }));
-  const found = report({ id: '00', board, projects });
-  assert.equal(found.windows.length, 1);
-  assert.equal(found.total.freshInput, 1);
-});
-
 test('literal directory copy and move targets are checked by resulting basename', t => {
   const dir = repository(t);
   fs.mkdirSync(path.join(dir, 'out'));

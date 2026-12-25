@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// task-plan-lint.js — deterministic plan-level checks on a task file, run BEFORE
-// implementation (companion to `task.js lint`, which checks board invariants).
+// Check a task plan before implementation.
 // Usage: node ~/.claude/scripts/task-plan-lint.js <task-file.md> [more.md ...]
 // Exit 1 on any ERROR; warnings alone exit 0. This is a CLI, not a hook — it does
 // not fail open; a bad input is reported and counted.
 //
-// Checks (deterministic only — semantic review is the plan-reviewer agent's job):
+// Checks
 //   E1  in_progress task with an empty/missing files: list       (open task -> warning)
 //   E2  verification_test names a real path not matched by files:
 //   E3  no frontmatter / unreadable file
@@ -256,7 +255,7 @@ function lintFile(path) {
   // W4 — plan-review stamp on HIGH/CRITICAL ("null" = the template default = unstamped).
   const reviewed = scalar(head, 'plan_reviewed');
   if (isHigh && (!reviewed || reviewed === 'null')) {
-    warnings.push('W4 HIGH/CRITICAL task has no plan_reviewed: stamp — run task-plan-lint + the plan-reviewer agent, then: task.js review <id> PASS|FAIL');
+    warnings.push('W4 HIGH/CRITICAL task has no plan_reviewed: stamp. Record the plan review with task.js review <id> PASS|FAIL');
   }
 
   return { errors, warnings };

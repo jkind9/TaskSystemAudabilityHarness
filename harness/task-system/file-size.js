@@ -9,7 +9,6 @@ const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|cpp|c|h|hpp|cs|rb|php|sw
 const SKIP_DIRS = new Set([".git", ".venv", "venv", "node_modules", "dist", "build", "__pycache__", ".worktrees", "graphify-out", ".pytest_cache", ".mypy_cache", ".ruff_cache"]);
 
 function isCode(p) { return CODE.test(String(p)); }
-function isGlob(p) { return /[*?]/.test(String(p)); }
 function countLines(text) {
   if (!text) return 0;
   const n = text.split("\n").length;
@@ -59,17 +58,6 @@ function listKey(text, key) {
 // Does this task's `shrinks:` cover the repo-relative path?
 function shrinks(taskText, rel) { return listKey(taskText, "shrinks").some((g) => globMatch(g, rel)); }
 
-// Concrete (non-glob) code paths in `files:` that are over LIMIT on disk and not in `shrinks:`.
-function oversizedReservations(taskText, root) {
-  const out = [];
-  for (const f of listKey(taskText, "files")) {
-    if (isGlob(f) || !isCode(f)) continue;
-    const n = linesOnDisk(path.join(root, f));
-    if (n > LIMIT && !shrinks(taskText, f)) out.push({ path: f, lines: n });
-  }
-  return out;
-}
-
 // Every code file under root over LIMIT, as {path (repo-relative, forward slashes), lines}.
 function oversizedFiles(root) {
   const out = [];
@@ -93,4 +81,4 @@ function oversizedFiles(root) {
   return out;
 }
 
-module.exports = { LIMIT, CODE, SKIP_DIRS, isCode, isGlob, countLines, linesOnDisk, globMatch, listKey, shrinks, oversizedReservations, oversizedFiles };
+module.exports = { LIMIT, CODE, SKIP_DIRS, isCode, countLines, linesOnDisk, globMatch, listKey, shrinks, oversizedFiles };

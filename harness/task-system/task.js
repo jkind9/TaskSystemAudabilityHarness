@@ -6,7 +6,6 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 
 const SCRIPT_DIR = __dirname;
-const SIZE = require(path.join(SCRIPT_DIR, "file-size.js"));  // the 800-line rule: start + the size gate share it
 const README_TEMPLATE = path.join(SCRIPT_DIR, "readme_template.md");
 const CONSTITUTION_TEMPLATE = path.join(SCRIPT_DIR, "constitution_template.md");
 
@@ -116,49 +115,6 @@ function setStatus(text, status) {
   return out;
 }
 // make `target` the single in_progress task; demote any other in_progress in open/ back to open.
-function makeActive(target) {
-  for (const t of taskFiles()) {
-    if (t.state !== "open" || t.path === target.path) continue;
-    const text = readText(t.path);
-    if (/^\s*status:\s*in_progress/m.test(text.slice(0, 2000))) {
-      fs.writeFileSync(t.path, text.replace(/^status:.*$/m, "status: open"));
-      say("  (demoted task " + idOf(t.file) + " → open; only one task is in_progress)");
-    }
-  }
-  let text = setStatus(readText(target.path), "in_progress");
-  journal("start " + idOf(target.file));  // opens the task's time window for usage.js
-  if (!/^##\s+in plain english\b/im.test(text)) {
-    text = insertPlainSection(text);
-    say('  (added an empty "## In plain English" section — fill it before you build;');
-    say("   the completion gate blocks a code-changing session while it is unfilled)");
-  }
-  fs.writeFileSync(target.path, text);
-}
-
-// Insert the required "## In plain English" scaffold into a legacy task file (after the H1
-// title if there is one, else after the frontmatter). Backfills old tasks as they are started.
-function insertPlainSection(text) {
-  const SCAFFOLD =
-    "\n## In plain English\n\n" +
-    "_(Replace this paragraph before work starts. 2–5 sentences for a reader with NO project\n" +
-    "context: what is the objective, and how will it be done? No acronyms, no file paths, no\n" +
-    "invented names.)_\n";
-  const lines = text.split("\n");
-  let at = lines.findIndex((l) => /^#\s/.test(l));
-  if (at === -1) {
-    // no H1: insert after the closing --- of the frontmatter
-    let dashes = 0;
-    for (let i = 0; i < lines.length; i++) {
-      if (/^---\s*$/.test(lines[i])) dashes++;
-      if (dashes === 2) { at = i; break; }
-    }
-  }
-  if (at === -1) return text + "\n" + SCAFFOLD;
-  lines.splice(at + 1, 0, SCAFFOLD);
-  return lines.join("\n");
-}
-
-// git + worktree (opt-in; dormant unless --worktree is used)
 function git(args, opts = {}) {
   try {
     const out = execFileSync("git", args, { cwd: opts.cwd, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
@@ -202,21 +158,6 @@ function handoffBrief(p, fm, branch, base) {
   let foot = "Branch: " + branch; if (fm.owner) foot += "   ·   Review: " + fm.owner;
   lines.push(foot);
   return lines.join("\n");
-}
-function makeWorktree(state, taskPath, file, base) {
-  if (!inGitRepo()) die("not in a git repo — the --worktree convention needs git.");
-  const fm = frontmatter(readText(taskPath));
-  const branch = branchName(file, fm);
-  const wt = worktreePath(idOf(file));
-  if (fs.existsSync(wt)) die("a worktree for task " + idOf(file) + " already exists:\n  " + wt + "\nwork there, or remove it:  git worktree remove " + wt);
-  if (refExists("refs/heads/" + branch)) git(["worktree", "add", wt, branch], { cwd: primaryRoot(), check: true });
-  else { if (!refExists(base)) die("base branch '" + base + "' not found — pass --base <branch>."); git(["worktree", "add", wt, "-b", branch, base], { cwd: primaryRoot(), check: true }); }
-  // ensure the worktree carries the task file and marks it in_progress (the gate guards per-worktree).
-  const wtTask = path.join(wt, LOC.conv, state, file);
-  if (!fs.existsSync(wtTask)) { fs.mkdirSync(path.dirname(wtTask), { recursive: true }); fs.writeFileSync(wtTask, readText(taskPath)); }
-  fs.writeFileSync(wtTask, setStatus(readText(wtTask), "in_progress"));
-  journal("start " + idOf(file), path.join(wt, LOC.conv));  // usage windows belong to the worktree board
-  return { branch, wt };
 }
 function inWorktreeFor(branch) { return inGitRepo() && primaryRoot() !== path.resolve(ROOT) && currentBranch(ROOT) === branch; }
 function openOrUpdatePr(branch, base, brief, draft, dryRun) {
@@ -288,48 +229,6 @@ function ensureTaskRoot() {
 }
 
 function cmdInit() { const created = ensureTaskRoot(); say((created ? "Created" : "Already set up:") + " " + relRoot(TASK_ROOT) + "/"); say("Folders: " + STATES.join("/  ") + "/"); }
-
-function startInWorktree(state, p, file, base) {
-  const { branch, wt } = makeWorktree(state, p, file, base);
-  const id = idOf(file);
-  say("Task " + id + " → worktree on branch '" + branch + "' (off " + base + ")");
-  say("  worktree:  " + wt);
-  say("  work here: cd " + wt);
-  say("  the worktree's task is in_progress; the gate guards it independently.");
-  say("  finish:    node ~/.claude/task-system/task.js move " + id + " closed   # pushes + opens a PR");
-}
-
-// The in_progress slot is a lock shared by every session in this checkout. The start command used to
-// demote whatever held it silently; that stole the lock from a peer mid-edit three times in one
-// week. Now they refuse unless --take, and a take is journaled so the steal is on record.
-function refuseToSteal(a, verb) {
-  const held = activeTask();
-  if (!held) return;
-  const heldId = idOf(held.file);
-  if (a.take) { journal("take " + verb + " (lock taken from " + heldId + ")"); say("  (taking the lock from task " + heldId + " — journaled)"); return; }
-  die("task " + heldId + " is in_progress and holds the lock. Finish it (task.js move " + heldId + " pending_review|closed),\n" +
-      "or pass --take to steal the lock on purpose (journaled). Peers in this directory share the lock.");
-}
-
-function cmdStart(a) {
-  const t = findTask(a.id);
-  if (!t) die("no task with id " + a.id);
-  if (t.state !== "open") die("task " + a.id + " is in " + t.state + "/, not open/. Move it back first:  task.js move " + a.id + " open");
-  if (!a.worktree && !(activeTask() && activeTask().path === t.path)) refuseToSteal(a, "start " + a.id);
-  const reviewRefusal = require(path.join(SCRIPT_DIR, "guards.js")).startRefusal(readText(t.path), a.id);  // HIGH/CRITICAL need a PASS plan review
-  if (reviewRefusal) { if (!a.force) die(reviewRefusal); journal("force-start " + a.id + " without a PASS plan review"); }
-    const over = SIZE.oversizedReservations(readText(t.path), ROOT);
-  if (over.length) {
-    say("Warning: " + over.length + " reserved file(s) exceed " + SIZE.LIMIT + " lines.");
-    for (const o of over.slice(0, 6)) say("  " + o.path + "  (" + o.lines + " lines)");
-    if (over.length > 6) say("  ... +" + (over.length - 6) + " more");
-    say("  Put new code in a new module under " + SIZE.LIMIT + " lines. If this task is splitting one of them,");
-    say("  add that path under a shrinks: key in " + relRoot(t.path) + ".");
-  }
-  if (a.worktree) return startInWorktree(t.state, t.path, t.file, a.base || DEFAULT_BASE);
-  makeActive(t);
-  say("Now working on task " + idOf(t.file) + ": " + titleOf(t.path, frontmatter(readText(t.path))) + "  (status: in_progress)");
-}
 
 function cmdCurrent() { const t = activeTask(); if (!t) return say("none"); say(idOf(t.file) + " — " + titleOf(t.path, frontmatter(readText(t.path))) + "  [" + t.state + "/" + t.file + "]"); }
 
@@ -426,7 +325,7 @@ function cmdReview(a) {
   fs.writeFileSync(t.path, text);
   journal("review " + idOf(t.file) + " " + verdict);
   say("Recorded plan review for task " + idOf(t.file) + ": " + verdict);
-  if (verdict === "FAIL") say("  fix the plan, re-review, then re-stamp PASS before task.js start.");
+  if (verdict === "FAIL") say("  fix the plan, re-review, then record the new verdict.");
 }
 
 function cmdCleanup(a) {
@@ -453,12 +352,10 @@ function parse(argv) {
   for (let i = 0; i < argv.length; i++) {
     const tok = argv[i];
     if (tok === "--all") a.all = true;
-    else if (tok === "--worktree") a.worktree = true;
     else if (tok === '--commit') a.commit = true;
     else if (tok === "--force") a.force = true;
     else if (tok === "--local-merge") a.localMerge = true;
     else if (tok === "--dry-run") a.dryRun = true;
-    else if (tok === "--take") a.take = true;
     else if (FLAG_WITH_VALUE.has(tok)) { a[tok.slice(2)] = argv[++i]; }
     else if (tok.startsWith("--")) die("unknown flag " + tok + " — nothing was changed. Run: task.js help");
     else a._.push(tok);
@@ -469,8 +366,6 @@ function parse(argv) {
 const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; the JS gates read the same state)
 
   init                          create the task folder here  (lean: begin "<title>" --files a,b --goal "<line>" --plan "<steps>" | finish --checked "<command> -> <result>" --left "<text>" | files add <path>[,<path>] | adopt <id>)
-  start <id> [--worktree --base B]   make an existing open task the active (in_progress) one
-      (refuses while another task is in_progress; --take steals the lock and journals it)
   current                       show the active task
   list [state] [--all]          list tasks (default open; * marks the in_progress one)
   show <id>                     print a task in full
@@ -478,7 +373,6 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
       --force (close w/o receipts)  --base B  --local-merge  --dry-run
   close <id> [--commit]                    alias for: move <id> closed
   review <id> PASS|FAIL         stamp plan_reviewed: <date> <verdict> into frontmatter + journal it
-                                (run after task-plan-lint + the plan-reviewer agent, before start)
   cleanup <id> [--force]        remove a worktree + branch after its PR merged
 
   Growth past 800 lines triggers a warning.
@@ -494,7 +388,6 @@ function main() {
   if (a.commit && !(cmd === 'close' || (cmd === 'move' && a._[1] === 'closed'))) die('--commit is only valid for close or move closed.');
   switch (cmd) {
     case "init": return cmdInit();
-    case "start": if (!a._[0]) die("start needs a task id"); a.id = a._[0]; return cmdStart(a);
     case "current": return cmdCurrent();
     case "list": a.state = a.state || a._[0]; return cmdList(a);
     case "show": if (!a._[0]) die("show needs a task id"); a.id = a._[0]; return cmdShow(a);
