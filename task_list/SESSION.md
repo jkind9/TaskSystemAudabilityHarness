@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 11 waiting, 12 done. So far: 12 items, 1,203 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 11 waiting, 13 done. So far: 13 items, 1,206 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -32,6 +32,7 @@ Queue: 1 ready, 0 taken, 11 waiting, 12 done. So far: 12 items, 1,203 min, token
 
 ## Done, newest first
 
+- **build-hold Step 6: hold back work after an unclear result**: adopted (2026-12-25 14:00, task 193, 3 min). Keep 62d7101. Failed and unclear results held dependent work. All 13 scripted behaviours now pass. Results: docs/harness-investigation/build/build-hold.md.
 - **build-resume Step 5: resume interrupted work**: adopted (2026-12-25 13:57, task 192, 3 min). Keep f55c319. All three recoveries needed the page and preserved the saved work. Results: docs/harness-investigation/build/build-resume.md.
 - **build-flatten Limit every function to three nested levels**: adopted (2026-12-25 13:55, task 191, 55 min). Keep fa2831a. No function exceeds three levels across 1,844 functions. Storage and assignment are separate. Results: docs/harness-investigation/build/build-flatten.md.
 - **build-cut-commands Step 4: retire the eight old commands**: adopted (2026-12-25 13:00, task 190, 29 min). Keep the eight command cuts and retire 48 unused hooks through 043f2a8. Production code fell from 26,366 to 18,028 lines. Results: docs/harness-investigation/build/build-cut-commands.md.
@@ -47,7 +48,7 @@ Queue: 1 ready, 0 taken, 11 waiting, 12 done. So far: 12 items, 1,203 min, token
 
 ## Next
 
-1. build-hold Step 6: hold back work after an unclear result
+- nothing ready
 
 ## Waiting on you
 
@@ -59,7 +60,7 @@ Queue: 1 ready, 0 taken, 11 waiting, 12 done. So far: 12 items, 1,203 min, token
 
 ## Waiting on other items
 
-- build-lists Step 7: load a saved list as queue items: waits on build-hold (needs adopted)
+- build-lists Step 7: load a saved list as queue items: waits on build-hold (needs adopted: docs/harness-investigation/build/build-hold.md is not committed yet)
 - gate-text Compare with dev without a model, then freeze: waits on build-lists (needs adopted), build-links-replay (needs adopted), build-reports-read (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
 - gate-audit Trace both builds from reports to saved evidence: waits on gate-answers (needs a result)
