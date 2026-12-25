@@ -92,15 +92,41 @@ function skillOverrides(current = {}) {
   for (const name of hiddenNames()) next[name] ??= HIDDEN;
   return next;
 }
+// Dev linked approvals into its own checkout. Keep only the currently active rules in the user's home.
+function keepCodexRules(previous, restore) {
+  const rules = path.join(home, '.codex', 'rules');
+  const older = restore && path.join(restore, '.codex', 'rules');
+  if (older && fs.lstatSync(older, { throwIfNoEntry: false })) {
+    console.error('Review older Codex rules before removal. They remain inactive in ' + older);
+  }
+  if (!previous?.home || path.resolve(previous.home) !== home) return;
+  if (!fs.lstatSync(rules, { throwIfNoEntry: false })?.isSymbolicLink()) return;
+  const tasks = path.join(home, '.codex', 'task-system');
+  if (!fs.existsSync(tasks) || !fs.existsSync(rules)) return;
+  const dev = path.dirname(fs.realpathSync(tasks));
+  if (path.relative(path.join(dev, 'rules'), fs.realpathSync(rules))) return;
+
+  const active = fs.readdirSync(rules).filter(name => name.endsWith('.rules'));
+  if (!active.length) return preserve(rules);
+  const copy = path.join(backup, '.active-rules');
+  fs.mkdirSync(copy, { recursive: true });
+  for (const name of active) fs.copyFileSync(path.join(rules, name), path.join(copy, name));
+  preserve(rules);
+  fs.renameSync(copy, rules);
+  undo.push(() => fs.renameSync(rules, copy));
+}
 try {
+  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
+  // A reinstall must restore the first backup, even after an earlier failed attempt.
+  const restore = previous && path.resolve(previous.home) === home ? previous.restore : backup;
+  keepCodexRules(previous, restore);
   snapshotInstructions();
   const revision = render(home);
   preserve(path.join(home, ".claude", "AGENTS.md"));
-  for (const dir of ['scripts', 'rules', 'skills', 'commands', 'task-system', 'output-styles']) {
-    for (const provider of ['claude', 'codex']) if (!(dir === 'rules' && provider === 'claude')) link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
+  for (const dir of ['scripts', 'skills', 'commands', 'task-system', 'output-styles']) {
+    for (const provider of ['claude', 'codex']) link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
   }
-  // v2 loads no general rules: Claude would read every .md under ~/.claude/rules, so that link is
-  // moved into the backup. ~/.codex/rules stays: it holds Codex's own approvals (rules/default.rules).
+  // Claude would load every Markdown file in the old shared rules folder.
   const claudeRules = path.join(home, '.claude', 'rules');
   if (fs.lstatSync(claudeRules, { throwIfNoEntry: false })) preserve(claudeRules);
   link(path.join(home, '.agents', 'skills'), path.join(root, 'skills'), true);
@@ -133,11 +159,6 @@ try {
   // Existing native plugin integrations and approval settings are preserved.
   saveConfig(configFile, config);
   fs.mkdirSync(backup, { recursive: true });
-  // restore names the backup that holds the home as it was before the harness: this install's, or the
-  // one a reinstall carries forward. A failed install also leaves a folder, so uninstall.cjs cannot pick
-  // by date. A record from before this field has none, and uninstall.cjs then picks by date as before.
-  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
-  const restore = previous && path.resolve(previous.home) === home ? previous.restore : backup;
   fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: Object.keys(policyEnv), skillOverrides: hiddenNames(), revision }, null, 2) + '\n');
   console.log(JSON.stringify({ installed: root, backup, ...revision }));
 } catch (error) {

@@ -31,9 +31,12 @@ function firstAfterUninstall() {
   return name && path.join(backups, name);
 }
 const original = restore || firstAfterUninstall();
+const olderRules = original && fs.lstatSync(path.join(original, '.codex/rules'), { throwIfNoEntry: false });
 const saved = path.join(backups, new Date().toISOString().replace(/[:.]/g, '-') + '-uninstall');
 fs.mkdirSync(saved, { recursive: true });
 for (const relative of touched) {
+  // Only replace personal approvals when restoring a folder the old installer set aside.
+  if (relative === '.codex/rules' && !olderRules) continue;
   const target = path.join(home, relative);
   const stat = fs.lstatSync(target, { throwIfNoEntry: false });
   if (!stat) continue;

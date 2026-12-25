@@ -65,7 +65,7 @@ test('v2 installs core, --version v1 installs v1 in place, and going back retire
   for (const provider of ['claude', 'codex']) for (const name of ['skills', 'commands', 'scripts', 'task-system']) assert.ok(same(path.join(home, '.' + provider, name), path.join(clone, name)), provider + '/' + name);
   assert.ok(!fs.existsSync(path.join(home, '.claude/agents')), 'custom agents are linked per project');
   assert.ok(!fs.existsSync(path.join(home, '.claude/rules')), 'v2 does not link ~/.claude/rules');
-  assert.ok(same(path.join(home, '.codex/rules'), path.join(clone, 'rules')), '~/.codex/rules keeps Codex approvals');
+  assert.ok(!fs.existsSync(path.join(home, '.codex/rules')), 'a fresh home does not inherit approvals from the checkout');
   const installed = JSON.parse(fs.readFileSync(record, 'utf8'));
   assert.ok(fs.existsSync(path.join(installed.backup, '.claude/rules')), 'the old rules link is kept in the backup');
   assert.match(fs.readFileSync(path.join(home, '.claude/CLAUDE.md'), 'utf8'), /Write the record twice, one command each/);

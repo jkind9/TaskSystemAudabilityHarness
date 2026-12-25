@@ -31,6 +31,56 @@ function listing(home) {
   return out;
 }
 
+test('a personal Codex approval folder stays active during install and after removal', () => {
+  const home = path.join(DIR, 'personal'), record = path.join(DIR, 'personal.json');
+  const rules = path.join(home, '.codex/rules'), file = path.join(rules, 'default.rules');
+  fs.mkdirSync(rules, { recursive: true });
+  fs.writeFileSync(file, '# personal');
+  assert.equal(run('install.cjs', home, record).status, 0);
+  assert.equal(fs.readFileSync(file, 'utf8'), '# personal');
+  fs.appendFileSync(file, '\n# new');
+  assert.equal(run('uninstall.cjs', home, record).status, 0);
+  assert.equal(fs.readFileSync(file, 'utf8'), '# personal\n# new');
+});
+
+test('upgrade keeps active rules and flags original rules until removal', () => {
+  const home = path.join(DIR, 'upgrade'), record = path.join(DIR, 'upgrade.json');
+  const codex = path.join(home, '.codex'), dev = path.join(DIR, 'dev');
+  const restore = path.join(home, '.agents/harness-backups/first');
+  const old = path.join(restore, '.codex/rules');
+  fs.mkdirSync(old, { recursive: true });
+  fs.writeFileSync(path.join(old, 'default.rules'), '# original');
+  fs.writeFileSync(record, JSON.stringify({ home, restore }));
+  fs.mkdirSync(codex);
+  for (const part of ['rules', 'task-system']) {
+    fs.mkdirSync(path.join(dev, part), { recursive: true });
+    fs.symlinkSync(path.join(dev, part), path.join(codex, part), 'junction');
+  }
+  fs.writeFileSync(path.join(dev, 'rules/default.rules'), '# current');
+  fs.writeFileSync(path.join(dev, 'rules/guide.md'), 'bundled');
+  const file = path.join(codex, 'rules/default.rules');
+  const settings = path.join(home, '.claude/settings.json');
+  fs.mkdirSync(path.dirname(settings));
+  fs.writeFileSync(settings, '{broken');
+  assert.equal(run('install.cjs', home, record).status, 1);
+  assert.ok(fs.lstatSync(path.dirname(file)).isSymbolicLink());
+  assert.equal(fs.readFileSync(file, 'utf8'), '# current');
+  fs.writeFileSync(settings, '{}');
+  for (let pass = 0; pass < 2; pass++) {
+    const r = run('install.cjs', home, record);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /Review.*rules/);
+    assert.equal(fs.readFileSync(file, 'utf8'), '# current');
+    assert.ok(!fs.existsSync(path.join(codex, 'rules/guide.md')));
+    assert.ok(!fs.lstatSync(path.dirname(file)).isSymbolicLink());
+  }
+  const removed = run('uninstall.cjs', home, record);
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.equal(fs.readFileSync(file, 'utf8'), '# original');
+  const saved = JSON.parse(removed.stdout).saved;
+  assert.equal(fs.readFileSync(path.join(saved, '.codex/rules/default.rules'), 'utf8'), '# current');
+});
+
 test('uninstall puts the home back as it was, keeps the harness files it moved, and runs once', { timeout: 600000 }, () => {
   const home = path.join(DIR, 'home-owned'), record = path.join(DIR, 'owned.json');
   const own = { '.claude/settings.json': '{"env":{"OWNER_KEY":"keep"}}', '.claude/CLAUDE.md': 'mine\n', '.claude/skills/own/SKILL.md': 'own\n', '.codex/config.toml': 'model = "x"\n' };
