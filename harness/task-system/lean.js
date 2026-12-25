@@ -24,8 +24,7 @@ const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
 const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { receiptFile, saveReceipt } = require("./usage-receipt.js");
-const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
-const { BLOCK, describeBlock } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
+const { describeBlock } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
 const plain = require("./plain-english.js");
 const queue = require("./queue.js");
 const context = require("./board-context.js");
@@ -193,9 +192,6 @@ function checkedLines(checked, c) {
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...c.overLimit.map(f => "- Warning: " + f.path + " is " + f.lines + " lines (was " + f.was + ")."),
-    ...(c.structure ? ["- " + structureLine(c.structure.before, c.structure.after, c.since)] : []),
-    ...(c.structure?.after.repeatedLines > c.structure?.before.repeatedLines && !c.duplicates.count
-      ? ["- repo repetition counts matching lines across the checkout. The duplicate check needs " + BLOCK + " meaningful added lines in one run."] : []),
   ];
 }
 function finish(a, { root, taskRoot }) {
@@ -354,14 +350,12 @@ function cost(taskRoot, id) {
   return { line: "- cost: " + time + "; " + tokens, minutes, priced, sessions, requests, observedAt: Date.now() };
 }
 /** The measures the optional report and the session page read for a queue item: what it cost, what finish
- *  refused before accepting it, what the checks found, and how it changed the repository's structure. */
+ *  refused before accepting it, and what the checks found. */
 function measures(taskRoot, id, spent, c) {
   const refused = journalText(taskRoot).split(/\r?\n/).filter(l => new RegExp(" finish-(refused|unchecked) " + id + "(\\s|$)").test(l)).length;
-  const { before, after } = c.structure || {};
-  const structure = before && after ? Object.fromEntries(FIELDS.map(([k]) => [k, after[k] - before[k]])) : null;
   return { minutes: spent.minutes, priced: spent.priced, sessions: spent.sessions, finishRefusals: refused,
     files: c.files.length, added: c.files.reduce((s, f) => s + f.added, 0), removed: c.files.reduce((s, f) => s + f.removed, 0),
-    duplicates: c.duplicates?.count ?? null, nestedFunctions: c.nesting?.length ?? null, prosePatterns: c.prose?.hits.length ?? null, structure };
+    duplicates: c.duplicates?.count ?? null, nestedFunctions: c.nesting?.length ?? null, prosePatterns: c.prose?.hits.length ?? null, structure: null };
 }
 
 // --checked must name a check that ran ("<command> -> <result>", any ;-separated part) or say

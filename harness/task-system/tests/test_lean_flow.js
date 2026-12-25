@@ -96,7 +96,7 @@ test('finish compares with the checkout at begin: a commit during the task count
   const record = doneRecord(root);
   assert.match(filesOfRecord(record), /pkg\/core\.py \(\+1 -1/);
   assert.doesNotMatch(filesOfRecord(record), /old\.py/);
-  assert.match(record, /repo structure, begin → now/);
+  assert.doesNotMatch(record, /repo structure/);
   assert.ok(!fs.existsSync(path.join(root, '.git/harness-task-baselines/00.json')), 'finish removes the baseline');
 });
 
@@ -204,8 +204,7 @@ test('finish records the check, the numbers and what is left, then moves the tas
   assert.doesNotMatch(text, /complexity share|Warning: .*nested/);
   assert.match(text, /dead code on added lines: /);
   assert.match(text, /prose patterns: /);
-  const [, before, after] = text.match(/^- repo structure, begin → now: code files 1 → 2; lines (\d+) → (\d+); /m);
-  assert.equal(after - before, 7, 'the whole repository grew by the 3 lines added to core.py and the 4-line test');
+  assert.doesNotMatch(text, /repo structure/);
   assert.match(text, /## Left over\n\nDivision \(next session\)\./);
 });
 
@@ -429,7 +428,7 @@ test('begin --from takes the item; finish needs a verdict, then writes the row f
   assert.match(ok(cli(root, 'next')), /^Next: E2 /, 'E2 is ready once E1 is done');
 });
 
-test('a queue item keeps the measures finish takes: cost, refusals, changes, checks and structure', t => {
+test('a queue item keeps the measures finish takes: cost, refusals, changes and checks', t => {
   const root = queued(t);
   ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
   fs.appendFileSync(path.join(root, 'pkg/core.py'), '\ndef sub(a, b):\n    return a - b\n');
@@ -440,7 +439,7 @@ test('a queue item keeps the measures finish takes: cost, refusals, changes, che
   assert.equal(typeof metrics.minutes, 'number');
   assert.equal(metrics.priced, null, 'no Claude transcript in the scratch home');
   assert.deepEqual({ files: metrics.files, added: metrics.added, duplicates: metrics.duplicates }, { files: 2, added: 4, duplicates: 0 }, 'pkg/core.py and the results file');
-  assert.deepEqual({ codeFiles: metrics.structure.codeFiles, lines: metrics.structure.lines }, { codeFiles: 0, lines: 3 });
+  assert.equal(metrics.structure, null);
   const page = fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
   assert.doesNotMatch(page, /So far:/);
   assert.match(page, /\*\*E1 Try a wider window\*\*: measured \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min, finish refused 1 time\)/);

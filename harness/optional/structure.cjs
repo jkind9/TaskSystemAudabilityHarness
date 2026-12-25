@@ -1,13 +1,11 @@
 'use strict';
-// Repository structure over whole code files, so a task record shows whether the work left the code
-// longer, deeper, more repetitive or more tangled than it found it. `task.js finish` measures the last
-// commit and the working tree; `node optional/report.js --history` measures one commit per week.
+// The optional report measures the current tree and one commit per week with --history.
 // Imports are read with patterns, not a parser: relative JS/TS imports (require, import, export ...
 // from) and Python imports that name a file in the repository, from its top folder or src/. An import
 // built at run time, such as require(path.join(__dirname, 'x.js')), is not seen.
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { BLOCK, clean, windows } = require('./duplicates.cjs');
+const { BLOCK, clean, windows } = require('../checks/duplicates.cjs');
 
 const p = path.posix;
 const lineCount = text => (text ? text.replace(/\n$/, '').split('\n').length : 0);

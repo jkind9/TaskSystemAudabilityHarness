@@ -1,13 +1,13 @@
 'use strict';
-// Repository structure measure (checks/structure.cjs): file lengths, folders, repeated lines,
+// Repository structure measure (optional/structure.cjs): file lengths, folders, repeated lines,
 // imports and import cycles, the record line and its parser, and reading a past commit.
-// Run: node --test task-system/tests/test_structure.js
+// Run: node --test optional/tests/test_structure.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { snapshot, snapshotAt, structureLine, parseStructureLine, importsOf } = require(path.resolve(__dirname, '..', '..', 'checks', 'structure.cjs'));
+const { snapshot, snapshotAt, structureLine, parseStructureLine, importsOf } = require('../structure.cjs');
 
 const lines = (n, word = 'x') => Array.from({ length: n }, (_, i) => 'const ' + word + i + ' = ' + i + ';').join('\n') + '\n';
 
