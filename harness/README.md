@@ -4,7 +4,7 @@ This is harness **v2**. `core/` holds what every session loads: `core/AGENTS.md`
 (what is enforced, the four task commands, a short style card for code and
 writing) and `core/policy.json` (five hooks). Notes for one machine go in
 `~/.agents/harness-local.md`, outside the harness, and load after `core/AGENTS.md`
-when that file exists. `skills/`, `agents/`, `scripts/` and `task-system/` are the
+when that file exists. `agents/`, `scripts/` and `task-system/` are the
 rest of the maintained source. Authentication, permissions, sessions and project
 task records remain in their original locations.
 
@@ -63,11 +63,8 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
   Tests: `test_lean_checks.js`, `test_lean_flow.js`.
 
 **Not yet tagged (27 November 2026, task 52 of the study repository): the everyday profile.**
-- `install.cjs` sets each shared skill to `user-invocable-only`
-  in Claude's `skillOverrides`, except the 17 stock names in `core/skills.json`.
-  Use `task.js queue --help` for ordered work. To invoke a hidden skill, use `/<name>`.
-  The owner's own overrides are kept, and a reinstall retires only the unchanged ones the last
-  install set (`installation.json` `skillOverrides`).
+- Use `task.js queue --help` for ordered work. The installer leaves personal skills alone.
+  It retires links to shared skills and clears only unchanged overrides from the earlier install.
 - Custom agents are no longer linked into `~/.claude/agents`; an earlier install's link moves into
   the backup. A project that uses them runs `node tools/agents.cjs <project> [<agent> ...]`.
   `uninstall.cjs` leaves a real `~/.claude/agents` folder alone. Codex's agents are unchanged.

@@ -183,7 +183,7 @@ try {
       assert(!fs.existsSync(path.join(install.home, '.claude', 'AGENTS.md')), 'duplicate ~/.claude/AGENTS.md');
     });
     check('Both homes share tools and keep Codex approvals separate', () => {
-      for (const dir of ['skills', 'scripts', 'task-system']) for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
+      for (const dir of ['scripts', 'task-system']) for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
       const rules = path.join(install.home, '.codex', 'rules');
       if (fs.existsSync(rules)) assert.notEqual(fs.realpathSync(rules).toLowerCase(), path.join(root, 'rules').toLowerCase());
       assert(!fs.existsSync(path.join(install.home, '.claude', 'rules')), 'v2 does not link ~/.claude/rules');

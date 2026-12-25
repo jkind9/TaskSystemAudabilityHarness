@@ -13,7 +13,6 @@ fs.cpSync(path.resolve(__dirname, '..', '..'), COPY, { recursive: true, filter: 
 const run = (tool, ...args) => spawnSync(process.execPath, [path.join(COPY, 'tools', tool), ...args],
   { env: { ...process.env, USERPROFILE: SAFE_HOME, HOME: SAFE_HOME }, encoding: 'utf8', windowsHide: true, timeout: 300000 });
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
-const profileFile = path.join(COPY, 'core/skills.json'), profile = JSON.parse(fs.readFileSync(profileFile, 'utf8'));
 
 test('install keeps personal commands and overrides and retires old command links', { timeout: 600000 }, () => {
   const home = path.join(DIR, 'home'), record = path.join(DIR, 'installation.json');
@@ -23,39 +22,27 @@ test('install keeps personal commands and overrides and retires old command link
   fs.writeFileSync(path.join(personal, 'mine.md'), 'mine');
   fs.mkdirSync(path.join(home, '.codex'));
   const previous = path.join(DIR, 'dev');
-  for (const dir of ['task-system', 'commands']) {
+  for (const dir of ['task-system', 'commands', 'skills']) {
     fs.mkdirSync(path.join(previous, dir), { recursive: true });
     fs.symlinkSync(path.join(previous, dir), path.join(home, '.codex', dir), 'junction');
   }
-  fs.writeFileSync(record, JSON.stringify({ home, skillOverrides: ['plan', 'tdd'] }));
-  fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: { plan: 'user-invocable-only', tdd: 'on', 'own-skill': 'name-only' } }));
+  fs.writeFileSync(record, JSON.stringify({ home, skillOverrides: ['plan', 'tdd', 'agent-sort'] }));
+  const overrides = { plan: 'user-invocable-only', tdd: 'on', 'own-skill': 'name-only', 'agent-sort': 'user-invocable-only' };
+  fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: overrides }));
   fs.symlinkSync(path.join(COPY, 'agents'), path.join(home, '.claude/agents'), 'junction');
-  let r = run('install.cjs', home, record);
-  assert.equal(r.status, 0, r.stderr);
-  let s = settings(home).skillOverrides;
-  for (const name of [...profile.listed, ...profile.stockSkills]) assert.equal(s[name], undefined, name + ' stays listed');
-  assert.equal(s.plan, undefined);
-  assert.equal(s['source-command-plan'], undefined);
-  assert.equal(s['agent-sort'], 'user-invocable-only');
-  assert.equal(fs.readFileSync(path.join(personal, 'mine.md'), 'utf8'), 'mine');
-  assert.equal(fs.lstatSync(path.join(home, '.codex/commands'), { throwIfNoEntry: false }), undefined);
-  assert.ok(!fs.readdirSync(path.join(COPY, 'skills')).some(name => name.startsWith('source-command-')));
-  assert.equal(s.tdd, 'on', 'the owner\'s value is kept');
-  assert.equal(s['own-skill'], 'name-only');
-  const installed = JSON.parse(fs.readFileSync(record, 'utf8'));
-  assert.ok(!installed.skillOverrides.includes('plan'));
-  assert.deepEqual(profile.listed, []);
-  assert.ok(!fs.existsSync(path.join(home, '.claude/agents')), 'the earlier install\'s agents link is gone');
-  assert.ok(fs.lstatSync(path.join(installed.backup, '.claude/agents')).isSymbolicLink(), 'and kept in the backup');
-
-  // A name moved to the listed set loses the override the last install set, and only that one.
-  fs.writeFileSync(profileFile, JSON.stringify({ ...profile, listed: [...profile.listed, 'agent-sort'] }));
-  r = run('install.cjs', home, record);
-  assert.equal(r.status, 0, r.stderr);
-  s = settings(home).skillOverrides;
-  assert.equal(s['agent-sort'], undefined);
-  assert.equal(s.tdd, 'on');
-  fs.writeFileSync(profileFile, JSON.stringify(profile));
+  for (let pass = 0; pass < 2; pass++) {
+    const r = run('install.cjs', home, record);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(settings(home).skillOverrides, { tdd: 'on', 'own-skill': 'name-only' });
+    assert.equal(fs.readFileSync(path.join(personal, 'mine.md'), 'utf8'), 'mine');
+    for (const name of ['commands', 'skills']) {
+      assert.equal(fs.lstatSync(path.join(home, '.codex', name), { throwIfNoEntry: false }), undefined);
+    }
+    const installed = JSON.parse(fs.readFileSync(record, 'utf8'));
+    assert.deepEqual(installed.skillOverrides ?? [], []);
+    assert.ok(!fs.existsSync(path.join(home, '.claude/agents')));
+    if (!pass) assert.ok(fs.lstatSync(path.join(installed.backup, '.claude/agents')).isSymbolicLink());
+  }
 });
 
 test('agents.cjs links named agents into a project, keeps its own files and refuses unknown names', () => {

@@ -98,7 +98,7 @@ test('uninstall puts the home back as it was, keeps the harness files it moved, 
   const { saved } = JSON.parse(r.stdout);
   assert.ok(JSON.parse(fs.readFileSync(path.join(saved, '.claude/settings.json'), 'utf8')).hooks, 'the harness settings are kept');
   assert.ok(!fs.existsSync(record));
-  assert.ok(fs.readdirSync(path.join(COPY, 'skills')).length > 0, 'the links were removed, not followed');
+  assert.ok(fs.readdirSync(path.join(COPY, 'scripts')).length > 0, 'the links were removed without following them');
   r = run('uninstall.cjs', home, record);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /nothing to undo/);
@@ -136,18 +136,18 @@ test('uninstall uses the recorded home and refuses a different one', { timeout: 
 
 test('install replaces a dangling junction and uninstall restores it', { timeout: 600000 }, () => {
   const home = path.join(DIR, 'home-dangling'), record = path.join(DIR, 'dangling.json');
-  const skills = path.join(home, '.claude/skills');
-  const target = path.join(DIR, 'missing-skills');
-  fs.mkdirSync(path.dirname(skills), { recursive: true });
-  fs.symlinkSync(target, skills, 'junction');
-  assert.ok(!fs.existsSync(skills));
+  const scripts = path.join(home, '.claude/scripts');
+  const target = path.join(DIR, 'missing-scripts');
+  fs.mkdirSync(path.dirname(scripts), { recursive: true });
+  fs.symlinkSync(target, scripts, 'junction');
+  assert.ok(!fs.existsSync(scripts));
   const installed = run('install.cjs', home, record);
   assert.equal(installed.status, 0, installed.stderr);
-  assert.equal(fs.realpathSync(skills), fs.realpathSync(path.join(COPY, 'skills')));
+  assert.equal(fs.realpathSync(scripts), fs.realpathSync(path.join(COPY, 'scripts')));
   const removed = run('uninstall.cjs', home, record);
   assert.equal(removed.status, 0, removed.stderr);
-  assert.ok(fs.lstatSync(skills).isSymbolicLink());
-  assert.equal(fs.readlinkSync(skills), target);
+  assert.ok(fs.lstatSync(scripts).isSymbolicLink());
+  assert.equal(fs.readlinkSync(scripts), target);
 });
 
 test('after a failed install and a retry, uninstall restores the home from before the retry', { timeout: 600000 }, () => {

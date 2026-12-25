@@ -63,7 +63,8 @@ test('v2 installs core, --version v1 installs v1 in place, and going back retire
   let r = install(clone, home, record);
   assert.equal(r.status, 0, r.stderr);
   for (const provider of ['claude', 'codex']) {
-    for (const name of ['skills', 'scripts', 'task-system']) assert.ok(same(path.join(home, '.' + provider, name), path.join(clone, name)), provider + '/' + name);
+    for (const name of ['scripts', 'task-system']) assert.ok(same(path.join(home, '.' + provider, name), path.join(clone, name)), provider + '/' + name);
+    assert.ok(!fs.existsSync(path.join(home, '.' + provider, 'skills')));
     assert.ok(!fs.existsSync(path.join(home, '.' + provider, 'commands')));
   }
   assert.ok(!fs.existsSync(path.join(home, '.claude/agents')), 'custom agents are linked per project');

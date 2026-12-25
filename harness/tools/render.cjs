@@ -34,7 +34,7 @@ function instructionTexts(home = installedHome()) {
   const source = root.replace(/\\/g, '/');
   const text = '# Shared harness (v2)\n\nInstalled from ' + source + '; both assistants use this copy. After it changes, run `node tools/render.cjs` there.\n\n'
     + read('core/AGENTS.md') + localNotes(home)
-    + '\n\n# Tool adapters\n\nUse the available skill loader or read the named SKILL.md directly. Use the native agent tool for delegation.\n';
+    + '\n\nUse the native agent tool for delegation.\n';
   return { claude: text, codex: text };
 }
 function instructionText() { return instructionTexts().codex; }

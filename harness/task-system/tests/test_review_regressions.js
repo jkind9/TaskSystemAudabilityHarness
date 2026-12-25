@@ -53,7 +53,7 @@ function installFixture(t, style) {
   const dir = temp(t), source = path.join(dir, 'source'), home = path.join(dir, 'home');
   fs.mkdirSync(path.join(source, 'tools'), { recursive: true });
   for (const name of ['install.cjs', 'install-version.cjs']) fs.copyFileSync(path.join(root, 'tools', name), path.join(source, 'tools', name));
-  for (const name of ['scripts', 'rules', 'skills', 'commands', 'task-system', 'output-styles', 'agents', 'generated/codex-agents']) fs.mkdirSync(path.join(source, name), { recursive: true });
+  for (const name of ['scripts', 'rules', 'task-system', 'output-styles', 'agents', 'generated/codex-agents']) fs.mkdirSync(path.join(source, name), { recursive: true });
   fs.writeFileSync(path.join(source, 'output-styles/plain-language.md'), '---\nname: plain-language\n---\nPlain prose.');
   for (const provider of ['claude', 'codex']) fs.mkdirSync(path.join(home, '.' + provider), { recursive: true });
   fs.writeFileSync(path.join(source, 'generated/CLAUDE.md'), 'old Claude bytes');
@@ -67,7 +67,6 @@ function installFixture(t, style) {
   for (const provider of ['claude', 'codex']) fs.writeFileSync(path.join(source, 'generated/' + provider + '-hooks.json'), '{"hooks":{}}');
   fs.mkdirSync(path.join(source, 'core'), { recursive: true });
   fs.writeFileSync(path.join(source, 'core/policy.json'), '{"env":{}}');
-  fs.writeFileSync(path.join(source, 'core/skills.json'), '{"listed":[],"stockSkills":[]}');
   // Simulate real render writing through previously installed hardlinks.
   fs.writeFileSync(path.join(source, 'tools/render.cjs'), `const fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'..');module.exports={root,POLICY:'core/policy.json',render(){fs.writeFileSync(path.join(root,'generated/CLAUDE.md'),'new Claude bytes');fs.writeFileSync(path.join(root,'generated/INSTRUCTIONS.md'),'new Codex bytes');return {instructionsSha256:'codex',claudeInstructionsSha256:'claude'};}};`);
   return { source, home, run(destination = path.join(dir, 'installed.json')) {

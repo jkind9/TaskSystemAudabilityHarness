@@ -76,25 +76,18 @@ function saveConfig(file, content) {
   } else undo.push(() => removeBinding(file));
   fs.writeFileSync(file, content);
 }
-const HIDDEN = 'user-invocable-only';
-function hiddenNames() {
-  const profile = JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8'));
-  const keep = new Set([...profile.listed, ...profile.stockSkills]);
-  const skills = fs.readdirSync(path.join(root, 'skills')).filter(name => fs.existsSync(path.join(root, 'skills', name, 'SKILL.md')));
-  return skills.filter(name => !keep.has(name)).sort();
+// Discard only unchanged overrides recorded by an earlier installer.
+function retireOverrides(settings, names = []) {
+  for (const name of names) {
+    if (settings.skillOverrides?.[name] === 'user-invocable-only') delete settings.skillOverrides[name];
+  }
 }
-/** The owner's overrides kept, a previous install's unchanged ones retired, then this install's added. */
-function skillOverrides(current = {}) {
-  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')).skillOverrides || [] : [];
-  const next = Object.fromEntries(Object.entries(current).filter(([name, value]) => !(previous.includes(name) && value === HIDDEN)));
-  for (const name of hiddenNames()) next[name] ??= HIDDEN;
-  return next;
-}
+
 // An earlier install can point to another checkout. Leave unrelated links and real folders alone.
 function retireLink(client, name) {
   const target = path.join(home, client, name);
   if (!fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()) return;
-  const tasks = path.join(home, client, 'task-system');
+  const tasks = path.join(home, client === '.agents' ? '.codex' : client, 'task-system');
   if (!fs.existsSync(tasks)) return;
   const expected = path.join(path.dirname(fs.realpathSync(tasks)), name);
   const actual = path.resolve(path.dirname(target), fs.readlinkSync(target));
@@ -132,14 +125,17 @@ try {
   snapshotInstructions();
   const revision = render(home);
   preserve(path.join(home, ".claude", "AGENTS.md"));
-  for (const client of ['.claude', '.codex']) retireLink(client, 'commands');
-  for (const dir of ['scripts', 'skills', 'task-system', 'output-styles']) {
+  for (const client of ['.claude', '.codex']) {
+    retireLink(client, 'commands');
+    retireLink(client, 'skills');
+  }
+  retireLink('.agents', 'skills');
+  for (const dir of ['scripts', 'task-system', 'output-styles']) {
     for (const provider of ['claude', 'codex']) link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
   }
   // Claude would load every Markdown file in the old shared rules folder.
   const claudeRules = path.join(home, '.claude', 'rules');
   if (fs.lstatSync(claudeRules, { throwIfNoEntry: false })) preserve(claudeRules);
-  link(path.join(home, '.agents', 'skills'), path.join(root, 'skills'), true);
   // Claude lists every agent in every chat (13,006 bytes for these 50 in Study 6), so a project that
   // uses them links them with tools/agents.cjs. An earlier install's link moves into the backup.
   const claudeAgents = path.join(home, '.claude', 'agents');
@@ -155,7 +151,7 @@ try {
   settings.hooks = JSON.parse(fs.readFileSync(path.join(root, 'generated', 'claude-hooks.json'), 'utf8')).hooks;
   const policyEnv = JSON.parse(fs.readFileSync(path.join(root, POLICY), 'utf8')).env;
   settings.env = { ...retireEnv(settings.env, envKeysOf(installationFile, root, spawnSync), policyEnv), ...policyEnv };
-  settings.skillOverrides = skillOverrides(settings.skillOverrides);
+  if (previous?.home && path.resolve(previous.home) === home) retireOverrides(settings, previous.skillOverrides);
   // Its hooks and assets are now loaded through the shared adapter; avoid double execution.
   if (settings.enabledPlugins) for (const name of Object.keys(settings.enabledPlugins)) if (/^(everything-claude-code|ecc)@/.test(name)) settings.enabledPlugins[name] = false;
   saveConfig(settingsFile, JSON.stringify(settings, null, 2) + '\n');
@@ -169,7 +165,7 @@ try {
   // Existing native plugin integrations and approval settings are preserved.
   saveConfig(configFile, config);
   fs.mkdirSync(backup, { recursive: true });
-  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: Object.keys(policyEnv), skillOverrides: hiddenNames(), revision }, null, 2) + '\n');
+  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: Object.keys(policyEnv), revision }, null, 2) + '\n');
   console.log(JSON.stringify({ installed: root, backup, ...revision }));
 } catch (error) {
   for (const restore of undo.reverse()) { try { restore(); } catch (failure) { console.error('Rollback failed:', failure.message); } }
