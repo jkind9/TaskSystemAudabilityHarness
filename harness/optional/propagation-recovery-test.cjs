@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const assert = require('node:assert/strict');
-const { recover } = require('./propagation-state.cjs');
+const { recover } = require('../tools/propagation-state.cjs');
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-recovery-'));
 for (const dir of ['state', 'core', 'scripts/hooks']) fs.mkdirSync(path.join(fixture, dir), { recursive: true });
 const token = 'HARNESS_PROBE_0123456789abcdef', id = 'harness-propagation-' + token;

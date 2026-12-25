@@ -322,7 +322,9 @@ limit, a Codex probe on 12 October 2026 was refused 251 times and used 12.1M tok
 three cut that to 149k tokens, but Claude Haiku, refused once, edited a task file its prompt had
 told it not to touch. The owner chose one nudge on 13 October 2026.
 
-Run `node tools/validate.cjs` to check parity and behavioural regression tests.
+Run `node optional/validate.cjs` in a disposable copy to compare both clients.
+Use `node optional/propagation-recovery-test.cjs` to check interrupted recovery.
+The optional native checks need a separate decision. The live probes spend tokens.
 Run `node tools/install.cjs` to install the generated adapters and directory links;
 the installer preserves replaced files under `~/.agents/harness-backups/`.
 Run `node tools/uninstall.cjs` to undo it (harness task 27). It removes the links,

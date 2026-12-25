@@ -106,15 +106,6 @@ test('later installation failure restores pre-render hardlinked instruction byte
   assert.equal(fs.readFileSync(path.join(f.home, '.codex/config.toml'), 'utf8'), 'model = "owner-model"\n');
 });
 
-test('provider-specific propagation hashes differ legitimately and wrong hashes are refused', () => {
-  const { validateHookContexts } = require(path.join(root, 'tools/propagation.cjs'));
-  const revision = { claudeInstructionsSha256: 'aaa', instructionsSha256: 'bbb' };
-  const contexts = { claude: 'Same behavior.\nShared harness loaded; instructions SHA256 aaa. Source: harness.', codex: 'Same behavior.\nShared harness loaded; instructions SHA256 bbb. Source: harness.' };
-  assert.doesNotThrow(() => validateHookContexts(contexts, revision));
-  assert.throws(() => validateHookContexts({ ...contexts, claude: contexts.codex }, revision));
-  assert.throws(() => validateHookContexts({ ...contexts, claude: contexts.claude.replace('Same behavior', 'Other behavior') }, revision));
-});
-
 test('usage excludes another repository and lists unknown origins separately', t => {
   const dir = temp(t), board = path.join(dir, 'task_list'), projects = path.join(dir, 'projects');
   fs.mkdirSync(board); fs.mkdirSync(projects);

@@ -5,8 +5,8 @@ const os = require('node:os');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { root, render, hash } = require('./render.cjs');
-const { begin, recover, atomicWrite } = require('./propagation-state.cjs');
+const { root, render, hash } = require('../tools/render.cjs');
+const { begin, recover, atomicWrite } = require('../tools/propagation-state.cjs');
 // Provider hashes differ because Claude loads its rules and style natively.
 function validateHookContexts(contexts, revision) {
   const behavior = {};
@@ -45,7 +45,7 @@ try {
   report.changed = render();
   assert.notEqual(report.before.instructionsSha256, report.changed.instructionsSha256);
   assert.notEqual(report.before.claudeInstructionsSha256, report.changed.claudeInstructionsSha256);
-  const { isClaudeInstructionFile } = require('./render.cjs');
+  const { isClaudeInstructionFile } = require('../tools/render.cjs');
   for (const file of installation.instructions) assert.equal(hash(fs.readFileSync(file)), isClaudeInstructionFile(file) ? report.changed.claudeInstructionsSha256 : report.changed.instructionsSha256);
   report.checks.push('One instruction source edit reaches both installed instruction files');
   const hookResults = {};
@@ -62,7 +62,7 @@ try {
   assert.equal(prompt.status, 0, prompt.stderr); assert(prompt.stdout.includes(token));
   report.checks.push('Native Codex prompt loader contains the changed instruction token');
   for (const provider of ['claude', 'codex']) {
-    const live = spawnSync(process.execPath, [path.join(root, 'tools/live-probe.cjs'), provider, 'Return only the Harness validation token stated in your loaded global instructions. Do not use tools.', codex], { encoding: 'utf8', timeout: 120000, windowsHide: true });
+    const live = spawnSync(process.execPath, [path.join(__dirname, 'live-probe.cjs'), provider, 'Return only the Harness validation token stated in your loaded global instructions. Do not use tools.', codex], { encoding: 'utf8', timeout: 120000, windowsHide: true });
     assert.equal(live.status, 0, live.stderr);
     const native = JSON.parse(fs.readFileSync(path.join(root, 'state/' + provider + '-live.json')));
     assert.equal(native.response.trim(), token);

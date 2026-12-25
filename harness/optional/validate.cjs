@@ -4,9 +4,9 @@ const path = require('node:path');
 const os = require('node:os');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const { root, render, hash } = require('./render.cjs');
-const { editsFromPatch } = require('./patch.cjs');
-const { inputsFor } = require('./dispatch.cjs');
+const { root, render, hash } = require('../tools/render.cjs');
+const { editsFromPatch } = require('../tools/patch.cjs');
+const { inputsFor } = require('../tools/dispatch.cjs');
 const results = [];
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'shared-harness-test-'));
 function check(name, fn) { fn(); results.push({ name, pass: true }); }
@@ -177,7 +177,7 @@ try {
   if (fs.existsSync(installationFile)) {
     const install = JSON.parse(fs.readFileSync(installationFile));
     check('Installed global instructions are byte-identical to their generated source', () => {
-      const { isClaudeInstructionFile } = require('./render.cjs');
+      const { isClaudeInstructionFile } = require('../tools/render.cjs');
       for (const file of install.instructions) {
         const generated = isClaudeInstructionFile(file) ? 'generated/CLAUDE.md' : 'generated/INSTRUCTIONS.md';
         assert(fs.readFileSync(file).equals(fs.readFileSync(path.join(root, generated))), file);

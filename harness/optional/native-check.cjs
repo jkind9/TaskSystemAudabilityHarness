@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { root } = require('./render.cjs');
+const { root } = require('../tools/render.cjs');
 const binary = process.argv[2] || 'codex.exe';
 const cwd = process.argv[3] || root;
 const child = spawn(binary, ['app-server', '--stdio'], { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });

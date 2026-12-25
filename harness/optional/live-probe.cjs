@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
-const { root } = require('./render.cjs');
+const { root } = require('../tools/render.cjs');
 const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-native-'));
 const config = path.join(root, 'state/empty-mcp.json');
 fs.mkdirSync(path.dirname(config), { recursive: true });
