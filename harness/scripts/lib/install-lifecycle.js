@@ -247,26 +247,9 @@ function deepRemoveJsonSubset(currentValue, managedValue) {
         continue;
       }
 
-      if (isPlainObject(value)) {
-        const nestedValue = deepRemoveJsonSubset(nextValue[key], value);
-        if (nestedValue === JSON_REMOVE_SENTINEL) {
-          delete nextValue[key];
-        } else {
-          nextValue[key] = nestedValue;
-        }
-        continue;
-      }
-
-      if (Array.isArray(value)) {
-        if (Array.isArray(nextValue[key]) && jsonContainsSubset(nextValue[key], value)) {
-          delete nextValue[key];
-        }
-        continue;
-      }
-
-      if (nextValue[key] === value) {
-        delete nextValue[key];
-      }
+      const remaining = deepRemoveJsonSubset(nextValue[key], value);
+      if (remaining === JSON_REMOVE_SENTINEL) delete nextValue[key];
+      else nextValue[key] = remaining;
     }
 
     return Object.keys(nextValue).length === 0 ? JSON_REMOVE_SENTINEL : nextValue;
