@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2a92b-341d-7a80-a925-eee8d35020a9
+task: 196
 id: fix-result-help
 title: Explain when a result can release dependent work
-status: queued
+status: done
 rank: 11
 waits_on: review-intake:adopted
 adopt_if: Help and README exclude failed and inconclusive verdicts. Ten queue cases pass three times. The final comparison with dev passes.

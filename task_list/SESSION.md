@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 20 waiting, 1 done. So far: 1 item, 7 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 19 waiting, 2 done. So far: 2 items, 16 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -35,11 +35,12 @@ Queue: 0 ready, 0 taken, 20 waiting, 1 done. So far: 1 item, 7 min, token usage 
 
 ## Done, newest first
 
+- **fix-result-help Explain when a result can release dependent work**: adopted (2026-12-26 09:29, task 196, 9 min). Keep f908598. Both guides and queue help explain the hold. The final script passed against dev. Results: docs/harness-investigation/build/fix-result-help.md.
 - **review-intake Validate the parallel review of the isolated build**: adopted (2026-12-26 09:20, task 195, 7 min). Verified the review of 8c2176d and queued the corrections. The comparison stopped on wording. Do not deploy. Results: docs/harness-investigation/build/review-intake.md.
 
 ## Next
 
-- nothing ready
+1. test-list-loader Document and test the saved list loader
 
 ## Waiting on you
 
@@ -54,13 +55,12 @@ Queue: 0 ready, 0 taken, 20 waiting, 1 done. So far: 1 item, 7 min, token usage 
 
 ## Waiting on other items
 
-- fix-result-help Explain when a result can release dependent work: waits on review-intake (needs adopted: docs/harness-investigation/build/review-intake.md is not committed yet)
-- test-list-loader Document and test the saved list loader: waits on fix-result-help
 - fix-install-guide Correct the installation and update instructions: waits on test-list-loader
 - fix-style-upgrade Retire only the old managed writing style on a folder change: waits on fix-install-guide
 - retry-reports Retry action-first reports in isolation: waits on fix-style-upgrade
 - check-tagged Check both skipped version tests on a copy with the real tags: waits on retry-reports
-- review-ready Verify every correction before requesting a freeze: waits on fix-result-help (needs adopted), test-list-loader (needs adopted), fix-install-guide (needs adopted), fix-style-upgrade (needs adopted), retry-reports (needs adopted), check-tagged (needs adopted), review-inventory (needs adopted), retry-reports-read (needs adopted), build-links-replay (needs adopted)
+- audit-old-suite Classify failures from the old tests: waits on check-tagged
+- review-ready Verify every correction before requesting a freeze: waits on fix-result-help (needs adopted: docs/harness-investigation/build/fix-result-help.md is not committed yet), test-list-loader (needs adopted), fix-install-guide (needs adopted), fix-style-upgrade (needs adopted), retry-reports (needs adopted), check-tagged (needs adopted), review-inventory (needs adopted), retry-reports-read (needs adopted), build-links-replay (needs adopted)
 - gate-text Compare with dev without a model, then freeze: waits on build-links-replay (needs adopted), build-reports-read (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
 - gate-audit Trace both builds from reports to saved evidence: waits on gate-answers (needs a result)
