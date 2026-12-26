@@ -138,7 +138,7 @@ node "$task" queue add "Time the buffered reader" --id BUFFER --rank 2 --waits-o
 node "$task" queue
 ```
 
-`BASE:result` requires baseline evidence. A `failed` or `inconclusive` verdict blocks it. A plain `BASE` waits for BASE to finish even if it failed. `BASE:adopted` requires a decision to keep the change. Both `:result` and `:adopted` check that Git contains the result exactly as recorded. For a file Git ignores, the harness checks its contents on disk. Use `--waits-on "owner: <decision>"` for an item only the owner can unblock. Use `--adopt-if` to say what evidence would justify keeping a change.
+`BASE:result` requires baseline evidence and any verdict except `failed`. A plain `BASE` waits for BASE to finish even if it failed. `BASE:adopted` requires a decision to keep the change. Both `:result` and `:adopted` check that Git contains the result exactly as recorded. For a file Git ignores, the harness checks its contents on disk. Use `--waits-on "owner: <decision>"` for an item only the owner can unblock. Use `--adopt-if` to say what evidence would justify keeping a change.
 
 </details>
 
