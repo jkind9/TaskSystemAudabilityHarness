@@ -76,3 +76,25 @@ test('old goal text works with or without an embedded explanation and a changed 
   task('finish', '--item', 'old', '--verdict', 'failed', '--summary', 'The third result never arrived.', '--checked', 'wait -> failed');
   assert.match(read(), /The third result never arrived/);
 });
+
+test('headings pasted into a finding or limit cannot replace record sections', t => {
+  const root = repo(t);
+  writeGoal(root);
+  const task = (...args) => ok(as(root, 'worker', ...args));
+  const read = name => fs.readFileSync(path.join(root, 'task_list', name), 'utf8');
+  const summary = 'Wait.\n## Files\nThe check failed.';
+  const left = 'One day.\n## Checked\nTwo missing.';
+  task('queue', 'add', 'Review', '--id', 'r', '--goal', 'Compare days.', '--english', reason);
+  task('begin', '--from', 'r', '--files', 'a.py');
+  task('finish', '--item', 'r', '--checked', 'first -> failed', '--summary', summary, '--left', left, ...measured(root));
+  const record = read('done/00_review.md');
+  const body = section(record, 'In plain English');
+  assert.ok(body.includes(reason));
+  assert.ok(body.includes('Wait.\n\\## Files\nThe check failed. One day.\n\\## Checked\nTwo missing.'));
+  assert.equal(section(read('queue/r.md'), 'In plain English'), body);
+  assert.match(section(record, 'Checked'), /first -> failed/);
+  assert.equal(section(record, 'Left over'), 'One day.\n\\## Checked\nTwo missing.');
+  const row = JSON.parse(read('results.jsonl'));
+  assert.equal(row.summary, summary);
+  assert.equal(row.left, left);
+});

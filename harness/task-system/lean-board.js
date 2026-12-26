@@ -14,6 +14,8 @@ const { sessionId, ownerOf, owns } = require("./claim.js");
 const section = (text, name) => (text.match(new RegExp("^## " + name + "[ \\t]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))", "m")) || [])[1]?.trim() || "";
 /** The text with section `name` holding `body`, appended at the end when it has no such section. */
 function replaceSection(text, name, body) {
+  // A pasted heading must not become the target of the next section update.
+  body = body.replace(/^## /gm, "\\## ");
   const pattern = new RegExp("(^## " + name + ")[ \\t]*\\n[\\s\\S]*?(?=^## |(?![\\s\\S]))", "m");
   if (pattern.test(text)) return text.replace(pattern, (_, heading) => heading + "\n\n" + body + "\n\n");
   return text.replace(/\n*$/, "") + "\n\n## " + name + "\n\n" + body + "\n";
