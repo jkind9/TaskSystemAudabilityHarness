@@ -659,6 +659,8 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
 const USAGE = [
   'usage:  task.js queue            (list the items)',
   '        task.js queue --help     (show the commands)',
+  '        node "$HOME/.claude/task-system/add-flow.js" <list.json>   (run from the project folder)',
+  'Use a JSON array with id, title, model and optional after. Retry the same list to resume. Use fresh IDs for a new run.',
   '        task.js queue add "<title>" --id <id> [--rank <n>] [--goal <goal>] [--english <explanation>] [--plan <steps>]',
   '            [--model <label>] [--lane <worker>] [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--proposed]',
   '        task.js next [<id>] [--model <label>] [--brief [--compact]]',

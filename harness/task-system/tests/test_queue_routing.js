@@ -14,6 +14,33 @@ function observation(root, id, value) {
   return [...result, '--checked', 'node -e "' + program + '" ' + file + ' ' + value + ' -> exit 0'];
 }
 
+test('queue help gives a list command that resumes matching IDs and rejects changed waits', t => {
+  const root = repo(t);
+  writeGoal(root);
+  const help = ok(as(root, 'OWNER', 'queue', '--help'));
+  assert.match(help, /add-flow\.js" <list\.json>/);
+  const file = path.join(root, 'list.json');
+  const first = { id: 'A', title: 'Count', model: 'luna' };
+  const next = { id: 'B', title: 'Check', model: 'haiku', after: 'A:result' };
+  function load(steps) {
+    fs.writeFileSync(file, JSON.stringify(steps));
+    return spawnSync(process.execPath, [path.join(__dirname, '..', 'add-flow.js'), file],
+      { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: 'OWNER' }, encoding: 'utf8' });
+  }
+  ok(load([first]));
+  const dir = path.join(root, 'task_list/queue');
+  const read = id => fs.readFileSync(path.join(dir, id + '.md'), 'utf8');
+  const original = read('A');
+  ok(load([{ ...first, id: 'a' }, next]));
+  assert.equal(read('A'), original);
+  const second = read('B');
+  assert.match(second, /^waits_on: A:result$/m);
+  assert.match(second, /^model: haiku$/m);
+  assert.equal(load([first, { ...next, after: 'A' }]).status, 1);
+  assert.equal(read('B'), second);
+  assert.deepEqual(fs.readdirSync(dir).filter(name => /^[ab]\.md$/i.test(name)).sort(), ['A.md', 'B.md']);
+});
+
 test('two independent confirmations go to their assigned workers and release one merge', t => {
   const root = repo(t);
   writeGoal(root);
