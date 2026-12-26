@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 0 ready, 1 taken, 20 waiting, 0 done.
+Queue: 0 ready, 0 taken, 20 waiting, 1 done. So far: 1 item, 7 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -31,11 +31,11 @@ Queue: 0 ready, 1 taken, 20 waiting, 0 done.
 
 ## Now
 
-- review-intake Validate the parallel review of the isolated build (task 195)
+- nothing running
 
 ## Done, newest first
 
-- nothing yet
+- **review-intake Validate the parallel review of the isolated build**: adopted (2026-12-26 09:20, task 195, 7 min). Verified the review of 8c2176d and queued the corrections. The comparison stopped on wording. Do not deploy. Results: docs/harness-investigation/build/review-intake.md.
 
 ## Next
 
@@ -54,7 +54,7 @@ Queue: 0 ready, 1 taken, 20 waiting, 0 done.
 
 ## Waiting on other items
 
-- fix-result-help Explain when a result can release dependent work: waits on review-intake (needs adopted)
+- fix-result-help Explain when a result can release dependent work: waits on review-intake (needs adopted: docs/harness-investigation/build/review-intake.md is not committed yet)
 - test-list-loader Document and test the saved list loader: waits on fix-result-help
 - fix-install-guide Correct the installation and update instructions: waits on test-list-loader
 - fix-style-upgrade Retire only the old managed writing style on a folder change: waits on fix-install-guide

@@ -1,9 +1,10 @@
 ---
+verdict: adopted
 session: 01a2a92b-341d-7a80-a925-eee8d35020a9
 task: 195
 id: review-intake
 title: Validate the parallel review of the isolated build
-status: taken
+status: done
 rank: 10
 waits_on: build-lists:adopted
 adopt_if: Account for every claim with direct evidence or a named gap. Preserve the original failure and all existing holds.
