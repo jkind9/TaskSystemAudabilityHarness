@@ -24,7 +24,7 @@ function close(text, args) {
   const outcomes = args.checked?.split(/; (?=[^;]+? -> )/).map(check => check.match(/ -> (.+)$/)?.[1]).filter(Boolean);
   const summary = args.summary?.trim() || (args.run ? "The check passed." : outcomes?.join(". "));
   const result = [summary, /^none\.?$/i.test(left) ? "" : left].filter(Boolean).join(" ");
-  return result ? replaceSection(text, heading, result + "\n\n" + start) : text;
+  return result ? replaceSection(text, heading, start + "\n\n" + result) : text;
 }
 
 function copyExplanation(card, record) {

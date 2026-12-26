@@ -18,17 +18,15 @@ function figures(data, summary = "") {
   return shown.length ? " Saved: " + shown.join(", ") + "." : "";
 }
 
+/** The main limit: its first clause. The record keeps the rest. */
+const mainLimit = left => sentence(String(left).split(/;|(?<=[a-z0-9)][.])\s+(?=[A-Z])/)[0]);
+
 function report(rows, taskRoot, page) {
   const root = repoTop(taskRoot);
-  const lines = rows.slice(-MOST).map(row => {
-    const limit = !row.left || /^none\.?$/i.test(row.left.trim()) ? "" : " Limit: " + sentence(row.left);
-    const finding = (sentence(row.summary) || "No summary.") + limit + figures(row.result?.data, row.summary);
-    const source = row.title + " (" + row.verdict + ", " + checkedBy(row) + ")";
-    const commit = savedIn(root, taskRoot, row) || "not committed";
-    return ["-", finding, source, fault(root, rows, row), "[" + commit + "]"].filter(Boolean).join(" ");
-  });
+  const lines = rows.slice(-MOST).map(r => "- " + r.title + " (" + r.verdict + ", " + checkedBy(r) + "): " + (sentence(r.summary) || "no summary.") + figures(r.result?.data, r.summary)
+    + (!r.left || /^none\.?$/i.test(r.left.trim()) ? "" : " Limit: " + mainLimit(r.left)) + " " + (fault(root, rows, r) + " [" + (savedIn(root, taskRoot, r) || "not committed") + "]").trim());
   if (!lines.length) return "";
-  return lines.join("\n")
+  return "Send this as your closing message. Correct anything that is wrong:\n\n" + lines.join("\n")
     + (rows.length > MOST ? "\n- " + (rows.length - MOST) + " earlier items are on the page." : "") + "\nRecords: " + page;
 }
 
@@ -36,7 +34,7 @@ function report(rows, taskRoot, page) {
 function dense(summary) {
   const text = String(summary || ""), numbers = (text.match(/(?<![\w.])\d[\d,]*(?:\.\d+)?/g) || []).length, words = text.split(/\s+/).filter(Boolean).length;
   const why = [numbers > 5 && numbers + " numbers", words > 50 && words + " words"].filter(Boolean);
-  return why.length ? "The summary has " + why.join(" and ") + ". Start with the next action and why. Keep details in the result file." : "";
+  return why.length ? "The summary has " + why.join(" and ") + ". The owner reads it as the report: lead with the main result, and leave detail in the result file." : "";
 }
 
 module.exports = { report, dense, figures };

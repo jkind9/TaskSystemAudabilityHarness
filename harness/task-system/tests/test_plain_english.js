@@ -7,7 +7,7 @@ const { repo, writeGoal, as, ok, measured } = require('./queue-fixture.js');
 const { section } = require('../lean-board.js');
 
 const reason = 'Reviewers can miss a "late" result, worth $& or $$.\nWait for both checks. Try each order \u2014 caf\u00e9.';
-const finding = 'Wait for a retest. The first check failed. The second passed.';
+const finding = 'The first check failed. The second passed.';
 const limit = 'Keep the review on hold until both pass.';
 function explanation(text, expected) {
   assert.equal(text.match(/^## In plain English$/gm)?.length, 1);
@@ -27,7 +27,7 @@ test('an ordinary record keeps the purpose and the failed check when a later che
   explanation(read('open'), reason);
   task('finish', '--checked', 'first -> failed', '--checked', 'second -> passed', '--summary', finding, '--left', limit);
   const text = read('done');
-  explanation(text, finding + ' ' + limit + '\n\n' + reason);
+  explanation(text, reason + '\n\n' + finding + ' ' + limit);
   const observations = [...section(text, 'Checked').matchAll(/-> (failed|passed)/g)].map(m => m[1]);
   assert.deepEqual(observations, ['failed', 'passed']);
   const supported = claim => observations.every(outcome => claim.includes(outcome));
@@ -51,11 +51,11 @@ test('one explanation reaches both briefs, the task, the result and the archive'
   assert.notEqual(as(root, 'worker', ...args, '--verdict', 'adopted').status, 0);
   explanation(read('queue/r.md'), reason);
   task(...args, ...measured(root));
-  for (const name of ['done/00_review.md', 'queue/r.md']) explanation(read(name), finding + ' ' + limit + '\n\n' + reason);
+  for (const name of ['done/00_review.md', 'queue/r.md']) explanation(read(name), reason + '\n\n' + finding + ' ' + limit);
   assert.ok(read('SESSION.md').includes(finding) && read('SESSION.md').includes('[Results](../out.json)'));
   assert.ok(!read('SESSION.md').includes(reason));
   task('queue', 'goal', '--goal', 'New project', '--target', 'New trial', '--done', 'New observation');
-  explanation(read('queue/archive/r.md'), finding + ' ' + limit + '\n\n' + reason);
+  explanation(read('queue/archive/r.md'), reason + '\n\n' + finding + ' ' + limit);
 });
 
 test('old goal text works with or without an embedded explanation and a changed goal replaces stale wording', t => {
