@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2a92b-341d-7a80-a925-eee8d35020a9
+task: 199
 id: fix-style-upgrade
 title: Retire only the old managed writing style on a folder change
-status: queued
+status: done
 rank: 14
 waits_on: fix-install-guide
 adopt_if: Both previous builds upgrade in separate folders without a stale managed style. Keep personal choices and restore the earlier setup on removal. Check claims against saved files.
