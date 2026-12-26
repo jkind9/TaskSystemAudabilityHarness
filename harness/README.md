@@ -100,7 +100,7 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
 - `queue rank` refuses to accept a proposal in the session that proposed it.
 - `next --brief` prints the waiting proposals and no brief, so a dispatcher decides
   them before the next worker starts.
-- `--waits-on <id>:result` needs a results file and a verdict other than failed;
+- `--waits-on <id>:result` requires saved evidence. A failed or inconclusive verdict blocks it.
   `<id>:adopted` needs an adopted verdict. A plain id still waits only for the item
   to finish, so an item can run after a failure.
 - Tests: `test_queue_claims.js` (tests 6-9).
