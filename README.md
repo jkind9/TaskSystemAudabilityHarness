@@ -7,9 +7,9 @@
 
 <p align="center"><strong>The harness gives Claude Code and Codex the same working rules.</strong></p>
 
-**dev | Live PC testing** | [Published main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main) | [Candidate results and release rules](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/candidate/docs/qualification.md)
+**Isolated redesign | Under test** | [Published main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main) | [Candidate results and release rules](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/candidate/docs/qualification.md)
 
-Compared with main, dev verifies queue handoffs against checked inputs, records worker token use and keeps reused outputs with their hashes. Candidate changes the shared installer, skill selection and queue instructions. Keep dev installed while those changes are tested.
+Keep dev while the redesign is under test. Use a separate checkout and disposable home for these installation checks. Keep the earlier checkout in place for rollback.
 
 For a coding task, it saves the goal, changes and test results in your repository. For a queue, it also saves the order of work and gives you a live page where you can follow each result.
 
@@ -37,27 +37,27 @@ For the four-profile Windows comparison, use the [December test runner](follow-u
 
 ## Install
 
-You need Git, Node.js (tested on 22) and Claude Code, Codex or both. On Windows, macOS or Linux, check out the revision containing this guide on the same filesystem as your home folder so the installer can create hard links. Run these commands from the top of the checkout.
+You need Git, Node.js (tested on 22) and Claude Code, Codex or both. On Windows, macOS or Linux, check out the revision containing this guide on the same filesystem as your home folder so the installer can create hard links. These commands use the current account's home. For a trial, use a disposable account or isolated home. Start at the top of the separate checkout.
 
 ```sh
 cd harness
 node tools/install.cjs
-node tools/validate.cjs
+node optional/validate.cjs
 ```
 
-Look for `"status":"pass"` in the validation output. Restart your assistant. Codex may ask you to review the hooks. Keep the checkout in place while it is installed. [Installation details](harness/README.md)
+Look for `"status":"pass"` in the validation output. Stop if validation fails. Restart the test assistant only after it passes. Codex may ask you to review the hooks. Keep the checkout in place while it is installed. [Installation details](harness/README.md)
 
 > **Running the examples.** The assistant runs task commands from the root of the project you are changing. The tables use short names such as `begin`. The shell examples use `node "$task"`. Set `$task = "$HOME/.claude/task-system/task.js"` in PowerShell or `task="$HOME/.claude/task-system/task.js"` in Bash or Zsh.
 
 <details>
 <summary><strong>What the installer changes, how to update and how to uninstall</strong></summary>
 
-The installer connects the shared instructions, tools and skills to the assistant settings under `~/.claude/` and `~/.codex/`. Hooks are small programs the assistant runs at events such as an edit or the start of a session. The installer prints its backup path under `~/.agents/harness-backups/`.
+The installer connects the shared instructions, scripts and task system to the assistant settings under `~/.claude/` and `~/.codex/`. Hooks are small programs the assistant runs at events such as an edit or the start of a session. The installer prints its backup path under `~/.agents/harness-backups/`.
 
-- **Python projects.** Installing Python 3 lets `finish` measure Python code complexity from its syntax. Without Python, the harness estimates it.
-- **Update.** Update your checkout to the revision you want, then run `node tools/install.cjs` and `node tools/validate.cjs` from `harness/`.
+- **Python projects.** Python 3.11 or later lets `finish` measure nesting from Python syntax. Without Python the estimate uses indentation.
+- **Update.** Update your checkout to the revision you want, then run `node tools/install.cjs` and `node optional/validate.cjs` from `harness/`.
 - **Machine-specific instructions.** Put them in `~/.agents/harness-local.md` and run `node tools/render.cjs` from `harness/`.
-- **Uninstall.** Run `node tools/uninstall.cjs` from `harness/` and restart your assistant. It restores the previous setup and saves the settings that were in use at uninstall. Codex command approvals made during the install are in `harness/rules/default.rules`.
+- **Uninstall.** Run `node tools/uninstall.cjs` from `harness/` and restart your assistant. It restores the previous setup and saves the settings that were in use at uninstall. Check your active Codex rules before and after removal. Review any earlier approval rules before reactivating them.
 
 </details>
 
@@ -77,7 +77,7 @@ An ordinary coding task starts with `begin`. When the work comes from a queue, `
 
 Open `task_list/README.md` for work in progress and the 25 most recently finished records. Ordinary `begin`, `finish` and `adopt` update the index. Older finished tasks stay in `done/`. For a real record with the plan, changed files and test results, see [Add an uninstaller](harness/task_list/done/27_add_an_uninstaller.md).
 
-**What the harness checks.** The assistant's edit tools check file ownership and block growth past 800 lines. Shell writes bypass those edit-time checks. At `finish` the harness compares the checkout with the state saved at `begin`. A new duplicate block of six or more meaningful code lines, or a code file that grew past 800 lines, keeps the task open for correction. The record also reports added tests, complexity, signs of unused code and flagged wording.
+**What the harness checks.** The assistant's edit tools check file ownership and warn when code grows past 800 lines. Shell writes bypass those edit-time checks. At `finish` the harness compares the checkout with the state saved at `begin`. A new copy of six or more meaningful lines involving production code keeps the task open. Functions nested more than three levels trigger warnings. Run optional checks separately for unused code and wording.
 
 **If another session is involved.** When two records list the same files, agree which session edits them first. A session ending with an open task gets one reminder. Once the owner confirms that session has ended, its successor can take the open record with `adopt <task-number>`.
 
@@ -266,7 +266,7 @@ Use `queue note "<stage>" "<update>"` for a timing, blocker or progress update b
 - **Hand over.** Once the owner confirms a session has ended, `queue lane --replace <ended-lane>` transfers its runner role. Separately, `adopt <task-number>` transfers its open task and item. `queue leave` removes this session from the runner list. A claim it already holds still needs to be finished or adopted.
 - **Start another run.** A fresh start moves closed items to `queue/archive/`. After a completed run, supplying all three `queue goal` fields starts a new plan. The page's **History** links to archived sessions, stage notes and the results ledger.
 
-For the full command list, run `node "$HOME/.claude/task-system/task.js" queue --help`. [Queue operating guide](harness/skills/experiment-queue/SKILL.md)
+For the full command list, run `node "$HOME/.claude/task-system/task.js" queue --help`.
 
 </details>
 
@@ -301,8 +301,8 @@ task_list/
 | [harness/core/](harness/core/) | The shared working rules, hook settings and task record template. |
 | [harness/task-system/](harness/task-system/) | `task.js` and the code that manages records, queue items, session pages and reports. Its `tests/` exercise those workflows. |
 | [harness/scripts/hooks/](harness/scripts/hooks/) and [harness/checks/](harness/checks/) | Checks that run during an assistant session and checks that run when a task finishes. |
-| [harness/skills/](harness/skills/), [agents/](harness/agents/) and [commands/](harness/commands/) | Reusable workflows, optional specialist roles and command definitions. |
-| [harness/tools/](harness/tools/) | Install, render, validate and uninstall the shared harness. |
+| [harness/optional/](harness/optional/) | Offline validation, diagrams, usage reports and project checks. |
+| [harness/tools/](harness/tools/) | Install, render and uninstall the shared harness. |
 | `harness/generated/` and `harness/state/` | Files created locally when the harness is rendered or used, including assistant settings and hook logs. |
 | [tools/](tools/) and [.github/workflows/](.github/workflows/) | Repository-level study and deployment tools, plus the cross-platform test workflow. |
 | [docs/](docs/), [experiments/](experiments/), [follow-up/](follow-up/) and [archives/](archives/) | Maintenance guides, study designs, test cases and historical results. `protocol.json` describes the original study. |
