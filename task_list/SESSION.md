@@ -28,6 +28,7 @@ Queue: 0 ready, 0 taken, 14 waiting, 8 done. So far: 8 items, 52 min, token usag
 - Validate the review on the isolated build. Queue verified corrections before freeze. Keep all owner and evidence holds. Do not deploy or spend benchmark tokens.
 - Test a separate report retry. A new timed read depends on a retained retry and the existing owner hold. Preserve the failed attempts.
 - List the removed skills, agents, commands and styles before the owner decides what to keep. No restoration or removal on this PC.
+- Use reviewers and progress eligible private work autonomously. Keep the inventory choice, timed reading, first PC replay and all spending and deployment holds.
 
 ## Now
 
