@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 16 waiting, 5 done. So far: 5 items, 32 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 15 waiting, 6 done. So far: 6 items, 45 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -35,6 +35,7 @@ Queue: 1 ready, 0 taken, 16 waiting, 5 done. So far: 5 items, 32 min, token usag
 
 ## Done, newest first
 
+- **retry-reports Retry action-first reports in isolation**: adopted (2026-12-26 10:00, task 200, 13 min). Keep b7b0d04 for timing. Reverted the first retry after losing a purpose. Fixed pasted headings and retained all limits. Results: docs/harness-investigation/build/retry-reports.md.
 - **fix-style-upgrade Retire only the old managed writing style on a folder change**: adopted (2026-12-26 09:46, task 199, 10 min). Keep f7f8aa2. All six upgrades cleared the obsolete default. Personal styles and rollback passed. Results: docs/harness-investigation/build/fix-style-upgrade.md.
 - **fix-install-guide Correct the installation and update instructions**: adopted (2026-12-26 09:36, task 198, 3 min). Keep 9a77de8. The install and update commands resolve and passed validation in three disposable homes. Results: docs/harness-investigation/build/fix-install-guide.md.
 - **test-list-loader Document and test the saved list loader**: adopted (2026-12-26 09:33, task 197, 3 min). Keep c29a7a3. The documented command worked from a scratch installation and the new test covers conflicting waits. Results: docs/harness-investigation/build/test-list-loader.md.
@@ -43,7 +44,7 @@ Queue: 1 ready, 0 taken, 16 waiting, 5 done. So far: 5 items, 32 min, token usag
 
 ## Next
 
-1. retry-reports Retry action-first reports in isolation
+1. check-tagged Check both skipped version tests on a copy with the real tags
 
 ## Waiting on you
 
@@ -58,9 +59,8 @@ Queue: 1 ready, 0 taken, 16 waiting, 5 done. So far: 5 items, 32 min, token usag
 
 ## Waiting on other items
 
-- check-tagged Check both skipped version tests on a copy with the real tags: waits on retry-reports
 - audit-old-suite Classify failures from the old tests: waits on check-tagged
-- review-ready Verify every correction before requesting a freeze: waits on fix-style-upgrade (needs adopted: docs/harness-investigation/build/fix-style-upgrade.md is not committed yet), retry-reports (needs adopted), check-tagged (needs adopted), review-inventory (needs adopted), retry-reports-read (needs adopted), build-links-replay (needs adopted)
+- review-ready Verify every correction before requesting a freeze: waits on retry-reports (needs adopted: docs/harness-investigation/build/retry-reports.md is not committed yet), check-tagged (needs adopted), review-inventory (needs adopted), retry-reports-read (needs adopted), build-links-replay (needs adopted)
 - gate-text Compare with dev without a model, then freeze: waits on build-links-replay (needs adopted), build-reports-read (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
 - gate-audit Trace both builds from reports to saved evidence: waits on gate-answers (needs a result)

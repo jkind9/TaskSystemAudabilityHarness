@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2a92b-341d-7a80-a925-eee8d35020a9
+task: 200
 id: retry-reports
 title: Retry action-first reports in isolation
-status: queued
+status: done
 rank: 15
 waits_on: fix-style-upgrade
 adopt_if: The gate says PASS and the harness tests pass. The opening states the action and reason. Preserve limits, faults, evidence and uncertainty. Add no unsupported alarms.
