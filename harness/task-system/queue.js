@@ -679,7 +679,7 @@ const USAGE = [
   "Use one task for one change. Queue three or more results, priorities, dependencies or work while the owner is away. Say which you chose.",
   "Set all three goals. Pause before adding items if the owner wants to review the order. Save standing rules in queue/RULES.md.",
   "Use the owner's order and IDs. Give each result a plan and a decision rule. Omit --adopt-if for measurements.",
-  "A plain wait accepts any finish. a:result needs committed evidence and a verdict other than failed. a:adopted needs adoption.",
+  "A plain wait accepts any finish. a:result needs committed evidence. A failed or inconclusive result blocks it. a:adopted needs adoption.",
   "Show the queue. Start when the owner has authorized the run. Release a pause only on their word.",
   "",
   "Run task.js next. Rank or skip proposals first. For a stuck queue, skip or correct each item it names and try next again.",
