@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 15 waiting, 6 done. So far: 6 items, 45 min, token usage unmeasured.
+Queue: 1 ready, 0 taken, 14 waiting, 7 done. So far: 7 items, 48 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -35,6 +35,7 @@ Queue: 1 ready, 0 taken, 15 waiting, 6 done. So far: 6 items, 45 min, token usag
 
 ## Done, newest first
 
+- **check-tagged Check both skipped version tests on a copy with the real tags**: adopted (2026-12-26 10:03, task 201, 3 min). Accept both version checks. Each passed in three tagged copies per runtime. One wrapper misread the Node 24 output. Results: docs/harness-investigation/build/check-tagged.md.
 - **retry-reports Retry action-first reports in isolation**: adopted (2026-12-26 10:00, task 200, 13 min). Keep b7b0d04 for timing. Reverted the first retry after losing a purpose. Fixed pasted headings and retained all limits. Results: docs/harness-investigation/build/retry-reports.md.
 - **fix-style-upgrade Retire only the old managed writing style on a folder change**: adopted (2026-12-26 09:46, task 199, 10 min). Keep f7f8aa2. All six upgrades cleared the obsolete default. Personal styles and rollback passed. Results: docs/harness-investigation/build/fix-style-upgrade.md.
 - **fix-install-guide Correct the installation and update instructions**: adopted (2026-12-26 09:36, task 198, 3 min). Keep 9a77de8. The install and update commands resolve and passed validation in three disposable homes. Results: docs/harness-investigation/build/fix-install-guide.md.
@@ -44,7 +45,7 @@ Queue: 1 ready, 0 taken, 15 waiting, 6 done. So far: 6 items, 45 min, token usag
 
 ## Next
 
-1. check-tagged Check both skipped version tests on a copy with the real tags
+1. audit-old-suite Classify failures from the old tests
 
 ## Waiting on you
 
@@ -59,8 +60,7 @@ Queue: 1 ready, 0 taken, 15 waiting, 6 done. So far: 6 items, 45 min, token usag
 
 ## Waiting on other items
 
-- audit-old-suite Classify failures from the old tests: waits on check-tagged
-- review-ready Verify every correction before requesting a freeze: waits on retry-reports (needs adopted: docs/harness-investigation/build/retry-reports.md is not committed yet), check-tagged (needs adopted), review-inventory (needs adopted), retry-reports-read (needs adopted), build-links-replay (needs adopted)
+- review-ready Verify every correction before requesting a freeze: waits on check-tagged (needs adopted: docs/harness-investigation/build/check-tagged.md is not committed yet), review-inventory (needs adopted), retry-reports-read (needs adopted), build-links-replay (needs adopted)
 - gate-text Compare with dev without a model, then freeze: waits on build-links-replay (needs adopted), build-reports-read (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
 - gate-audit Trace both builds from reports to saved evidence: waits on gate-answers (needs a result)
