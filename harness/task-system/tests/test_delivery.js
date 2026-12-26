@@ -35,7 +35,7 @@ test('the first commit carries the work, explanation and one result to a new che
   assert.match(ok(as(reader, 'new', 'next', '--brief')), /The total was five/);
   for (const file of ['queue/build.md', 'done/00_count.md']) {
     const text = fs.readFileSync(path.join(reader, 'task_list', file), 'utf8');
-    assert.match(text, /## In plain English\s+Readers need the sum\..+[\s\S]+The total was five/);
+    assert.match(text, /## In plain English\s+The total was five\.\s+Readers need the sum\. Compare it with five\./);
   }
   assert.equal(fs.readFileSync(path.join(reader, 'task_list/results.jsonl'), 'utf8').trim().split('\n').length, 1);
   ok(git(reader, 'rm', '--cached', 'sum.cjs'));

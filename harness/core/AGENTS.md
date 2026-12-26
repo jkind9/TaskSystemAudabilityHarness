@@ -7,12 +7,12 @@
 One record per piece of work, on the board in `task_list/`. A one-file change needs none. From the second code file you change in a session, an open task must list the file. Write the record twice, one command each:
 
     T begin "<title>" --files a.py,tests/test_a.py --goal "<goal>" --english "<why and how to check>" --plan "1. ... 2. ..."
-    T finish --checked "<command> -> <result>" --summary "<what happened>" --left "<limit and safe next step, or none>"
+    T finish --checked "<command> -> <result>" --summary "<next action and why>" --left "<limits or none>"
 
 - Wait for the claim before editing. Group `begin` with independent reads.
 - `--english` is two to five plain sentences: who could be affected, what could go wrong, how the change helps and how to check it. A clear goal can do both jobs.
 - `--checked` names a check you ran and what it showed. "Not run" is not a check. With nothing to test, write `no test exists: <why>`.
-- `--summary` gives the observed result, including any failed check.
+- Start `--summary` with the next action, why and what could change it. Give the observed result, including any failed check.
 - More files: `T files add b.py`. Do not begin a second record for the same work.
 - A separate request mid-task is new work. Finish your record first, then begin one for it.
 - Leave another session's records alone. If `begin` says another session lists your file, ask the user which goes first. Take over with `T adopt <id>` only when the user says that session ended.
