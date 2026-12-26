@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2a92b-341d-7a80-a925-eee8d35020a9
+task: 202
 id: audit-old-suite
 title: Classify failures from the old tests
-status: queued
+status: done
 rank: 17
 waits_on: check-tagged
 adopt_if: Full diagnostics account for the old failure count. Trace changed expectations to decisions and retained tests. Hold unexplained failures for review.
