@@ -57,6 +57,41 @@ test('install keeps personal commands and overrides and retires old command link
   }
 });
 
+test('an upgrade in a separate checkout retires only the managed style and can undo the switch', () => {
+  for (const choice of ['default', 'dedicated', 'personal', 'unknown', 'custom']) {
+    const home = path.join(DIR, choice), prior = path.join(DIR, choice + '-prior');
+    const restore = path.join(home, '.agents/harness-backups/original');
+    const current = path.join(home, '.claude/settings.json');
+    const record = choice === 'dedicated' ? path.join(home, '.agents/harness-installation.json') : path.join(prior, 'installation.json');
+    fs.mkdirSync(path.dirname(current), { recursive: true });
+    fs.mkdirSync(path.join(restore, '.claude'), { recursive: true });
+    for (const name of ['task-system', 'output-styles']) {
+      fs.mkdirSync(path.join(prior, name), { recursive: true });
+      fs.symlinkSync(path.join(prior, name), path.join(home, '.claude', name), 'junction');
+    }
+    const selected = choice === 'custom' ? 'my-style' : 'plain-language';
+    const keep = choice !== 'default' && choice !== 'dedicated';
+    const style = path.join(home, '.claude/output-styles', selected + '.md');
+    fs.writeFileSync(style, 'prior style');
+    const bytes = JSON.stringify({ outputStyle: selected, other: 7 });
+    fs.writeFileSync(current, bytes);
+    if (choice === 'personal') fs.writeFileSync(path.join(restore, '.claude/settings.json'), bytes);
+    if (choice !== 'unknown') fs.writeFileSync(record, JSON.stringify({ home, restore }));
+    for (let pass = 0; pass < 2; pass++) {
+      const result = run('install.cjs', home);
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(settings(home).other, 7);
+      assert.equal(settings(home).outputStyle, keep ? selected : undefined);
+      assert.equal(fs.existsSync(style), keep);
+      if (keep && !pass) assert.match(result.stderr, /Kept the previous style link/);
+    }
+    const removed = run('uninstall.cjs', home);
+    assert.equal(removed.status, 0, removed.stderr);
+    assert.equal(fs.readFileSync(current, 'utf8'), bytes);
+    assert.equal(fs.readFileSync(style, 'utf8'), 'prior style');
+  }
+});
+
 test('personal agents and rules survive install and removal', () => {
   const home = path.join(DIR, 'personal-agents'), record = path.join(DIR, 'personal.json');
   const files = ['.claude/agents/planner.md', '.codex/agents/planner.toml', '.claude/rules/mine.md'].map(name => path.join(home, name));

@@ -84,7 +84,7 @@ function retireOverrides(settings, names = []) {
 }
 
 // An earlier install can point to another checkout. Leave unrelated links and real folders alone.
-function retireLink(client, name, source = name) {
+function managedLink(client, name, source = name) {
   const target = path.join(home, client, name);
   if (!fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()) return;
   const tasks = path.join(home, client === '.agents' ? '.codex' : client, 'task-system');
@@ -92,8 +92,43 @@ function retireLink(client, name, source = name) {
   const expected = path.join(path.dirname(fs.realpathSync(tasks)), source);
   const actual = path.resolve(path.dirname(target), fs.readlinkSync(target));
   if (path.relative(expected, actual)) return;
+  return target;
+}
+
+function retireLink(client, name, source) {
+  const target = managedLink(client, name, source);
+  if (target) preserve(target);
+}
+
+// The old record identifies a default. Only this checkout's backup can undo the upgrade.
+function styleBackup(prior, restore) {
+  if (restore !== backup) return restore;
+  const records = [path.join(prior, 'installation.json'), path.join(home, '.agents', 'harness-installation.json')];
+  for (const file of records) {
+    if (!fs.existsSync(file)) continue;
+    const record = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (record.home && !path.relative(home, record.home) && record.restore) return record.restore;
+  }
+}
+
+function installedDefault(target, restore) {
+  const prior = path.dirname(path.resolve(path.dirname(target), fs.readlinkSync(target)));
+  const original = styleBackup(prior, restore);
+  if (!original || !fs.existsSync(original)) return false;
+  const file = path.join(original, '.claude', 'settings.json');
+  const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  return !Object.hasOwn(saved, 'outputStyle');
+}
+
+function retireClaudeStyles(target, settings, restore) {
+  if (!target) return;
+  if (!settings.outputStyle) return preserve(target);
+  if (settings.outputStyle !== 'plain-language' || !installedDefault(target, restore)) {
+    console.error('Kept the previous style link. Check your selected style before retiring that folder.');
+    return;
+  }
   preserve(target);
-  return true;
+  delete settings.outputStyle;
 }
 
 // Dev linked approvals into its own checkout. Keep only the currently active rules in the user's home.
@@ -131,7 +166,7 @@ try {
     retireLink(client, 'commands');
     retireLink(client, 'skills');
   }
-  const sharedStyle = retireLink('.claude', 'output-styles');
+  const styleLink = managedLink('.claude', 'output-styles');
   retireLink('.codex', 'output-styles');
   retireLink('.agents', 'skills');
   retireLink('.claude', 'agents');
@@ -146,11 +181,7 @@ try {
   link(instructions[1], path.join(root, 'generated', 'INSTRUCTIONS.md'), false);
   const settingsFile = path.join(home, '.claude', 'settings.json');
   const settings = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')) : {};
-  if (sharedStyle && restore && restore !== backup && settings.outputStyle === 'plain-language') {
-    const original = path.join(restore, '.claude', 'settings.json');
-    const saved = fs.existsSync(original) ? JSON.parse(fs.readFileSync(original, 'utf8')) : {};
-    if (!Object.hasOwn(saved, 'outputStyle')) delete settings.outputStyle;
-  }
+  retireClaudeStyles(styleLink, settings, restore);
   settings.hooks = JSON.parse(fs.readFileSync(path.join(root, 'generated', 'claude-hooks.json'), 'utf8')).hooks;
   const policyEnv = JSON.parse(fs.readFileSync(path.join(root, POLICY), 'utf8')).env;
   settings.env = { ...retireEnv(settings.env, envKeysOf(installationFile, root, spawnSync), policyEnv), ...policyEnv };
