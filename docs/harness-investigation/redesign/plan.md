@@ -56,6 +56,31 @@ Work on a copy. Commit each change separately. Revert that commit on any miss. R
 | 7. Load flows | Interrupt loading, resume by ID and fail review two. Require review three, a visible gap and each agreed action exactly once. |
 | 8. Move boards last | Pause writers. Import a copy. Require identical IDs, history, claims, drafts, holds, proofs and next item. On any difference reopen the untouched original. |
 
+## Proposed trial · 26 December 2026
+
+Test whether one lead can finish more verified work per unattended hour by handing off selected tasks. Use [The Conductor Method v2.0 by Alaster Sagar](The-Conductor-Method-v2.0.md) as a reference. Keep the shared Claude Code and Codex guide. Leave the installation block in the reference file. Run the trial in an experiment folder after steps 5–7 and before moving boards. Keep the paused queue separate.
+
+### How the lead works
+
+1. Write down the outcome and the check that would disprove success. Work alone on small or tightly coupled changes. Only the lead delegates. Give each helper a distinct ready item, the files it owns, the minimum context and a check. Require a successful claim before writing. If delegation is unavailable, work alone and label any self-check.
+2. When a costly decision rests on weak evidence, ask for the strongest objection and the cheapest test that could settle it. Keep dissent until the evidence settles it. In the [review trial](7-ready-made-flows.md), voting lost 13 of 27 correct findings on one table. Keep one check as the default.
+3. The lead tests the combined change against the original request. Check for incompatible interfaces, duplicated work and changes outside the request. Rerun the relevant test on the combined tree. Record the command, result and remaining uncertainty once on the board.
+4. On failure, retry only the affected work after identifying a cause. If the same failure returns, try a different diagnostic check or mark the result inconclusive. Hold dependants and continue unrelated work. After a restart, follow the takeover and owner rules above.
+
+### First test without model calls
+
+On published `main` at `0c3e9d1`, a scratch queue accepted a worker's “adopted” verdict for error 9 against a limit of 2. Committing the result released the dependent item. The file was intact, but the decision was wrong. Replay this on the redesign build before drawing conclusions about it.
+
+Use the existing queue. Have A save the measurement, VERIFY wait on `A:result` and independently compare the saved number with the limit, and B wait on `VERIFY:adopted`. In the scratch replay, B started at 2 and stayed blocked at 9 or a missing value. Unrelated C could start in all three cases. Check both the offered item and a direct claim. Also try a stale result, a conflicting measurement and an interrupted verifier. A worker's verdict alone must never release B. Use a deterministic check wherever the rule permits one.
+
+### Decide what earns a place
+
+Compare the same redesign build four ways. Start with its usual workflow, then add the lead instructions alone, then selective delegation, then independent acceptance and recovery. Compare adjacent versions on matched tasks in random order, separately for each client. Include a small solo fix, independent changes that clash when combined, a misleading success report, a worker interruption and an owner pause. Keep the inputs, model, effort and external grader fixed within each comparison. Record which helpers actually ran.
+
+Count objectives the independent grader accepts per unattended hour. Include failures, retries, waiting and all helpers. Report owner interventions, incorrect acceptances, regressions, unnecessary additions and total tokens and cost per accepted objective. Mark incomplete meters explicitly. [Set a worthwhile gain](1-change-or-luck.md) before the first run. Record why each expense was needed.
+
+Reject any version that accepts a seeded failure, violates a hold, overwrites peer work or loses a claim. Keep a change only if it meets the agreed gain without more regressions or owner interventions. Keep the simpler workflow if the result is inconclusive. Save each decision and its evidence in the experiment folder. No installation or merge is part of this trial.
+
 ## What the owner decided
 
 23 December 2026. Where these differ from anything above, follow these.
