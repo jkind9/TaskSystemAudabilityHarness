@@ -65,10 +65,11 @@ function items(taskRoot) {
   return itemFiles(taskRoot).map(({ file, text, archived }) => {
     const waits = waitsOf(field(text, "waits_on"));
     const deps = waits.filter(w => !ownerWait.test(w)).map(w => w.split(":").map(s => s.trim()));
+    const check = field(text, "check"), rule = [field(text, "adopt_if"), check && "finish --run " + check + " passes"];
     return {
       id: field(text, "id") || path.basename(file, ".md"), path: file, text, title: field(text, "title"), hold, archived, current: !archived || field(text, "plan") === "open",
       status: field(text, "status") || "queued", rank: Number(field(text, "rank")) || 0, task: field(text, "task"),
-      verdict: field(text, "verdict"), adoptIf: field(text, "adopt_if"),
+      verdict: field(text, "verdict"), adoptIf: rule.filter(Boolean).join("; "), check,
       model: field(text, "model"), lane: field(text, "lane"),
       owner: waits.filter(w => ownerWait.test(w)).map(w => w.replace(ownerWait, "")),
       after: deps.map(d => d[0]), needs: Object.fromEntries(deps.map(([id, need]) => [id.toLowerCase(), need || "done"])),
@@ -203,7 +204,7 @@ function laneOnly(taskRoot, item, verb, changingWait = false) {
 
 function add(a, { taskRoot }) {
   const title = a._[1];
-  if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--proposed]');
+  if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--check "<command>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--proposed]');
   if (!/^[0-9A-Za-z][0-9A-Za-z._-]*$/.test(a.id)) die("--id may hold letters, digits, dots, dashes and underscores only.");
   if (find(taskRoot, a.id)) die("item " + a.id + " is already in the queue. Nothing was changed.");
   const waits = waitsOf(a["waits-on"] || "");
@@ -215,7 +216,7 @@ function add(a, { taskRoot }) {
   const active = items(taskRoot).filter(i => i.current);
   const rank = a.rank || String(active.length ? Math.max(...active.map(i => i.rank)) + 1 : 1);
   const { english, goal } = plain.opening(a, title);
-  const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""),
+  const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""), ...(a.check ? ["check: " + a.check] : []),
     ...route.fields(a), ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
   fs.mkdirSync(queueDir(taskRoot), { recursive: true });
   fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), recordDirection("---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## In plain English\n\n" + english + "\n\n## Goal\n\n" + goal + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", a.steer, "Queued " + a.id), { flag: "wx" });
@@ -600,6 +601,8 @@ function checkVerdict(a, record, taskRoot, taskId, pendingCheck = false) {
     die("This task has no queue item, so --verdict would close none" + (named ? " (its title names " + named.id + ")" : "") + ". Add --item <id> for the item it ran, or leave --verdict out if it ran none.");
   }
   if (!VERDICTS.includes(a.verdict)) die("finish needs --verdict " + VERDICTS.join(", ") + (itemId ? " for queue item " + itemId : "") + ". failed and inconclusive are allowed; never write numbers you did not measure.");
+  // A verifier adopted an error of 9 against a limit of 2, once without running its check and once with an empty script.
+  if (item?.check && a.verdict === "adopted" && a.run?.join(" ") !== item.check.replace(/["']/g, "")) die("item " + item.id + " is adopted only by its own check. End finish with --run " + item.check + ". Nothing was changed.");
   // A verdict that reports a measurement names the file holding it; one that reports no measurement
   // says why. The audit adopted an item with neither, and its dependent started.
   if (!["failed", "inconclusive"].includes(a.verdict) && !a.result) die("--verdict " + a.verdict + " needs --result <the results file the run wrote>: an item that builds on this one reads it. A run with no results file finishes failed or inconclusive, with the cause in --summary. To close a coding item on its test, end the command with --run <program> [args] in place of --checked. Nothing was changed.");
@@ -662,7 +665,7 @@ const USAGE = [
   '        node "$HOME/.claude/task-system/add-flow.js" <list.json>   (run from the project folder)',
   'Use a JSON array with id, title, model and optional after. Retry the same list to resume. Use fresh IDs for a new run.',
   '        task.js queue add "<title>" --id <id> [--rank <n>] [--goal <goal>] [--english <explanation>] [--plan <steps>]',
-  '            [--model <label>] [--lane <worker>] [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--proposed]',
+  '            [--model <label>] [--lane <worker>] [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--check "<command>"] [--proposed]',
   '        task.js next [<id>] [--model <label>] [--brief [--compact]]',
   '        task.js queue skip <id> "<why>"',
   '        task.js queue rank <id> <n> [--remove-wait "<one complete wait entry>"] [--steer "<owner words>"]',
@@ -680,7 +683,7 @@ const USAGE = [
   '',
   "Use one task for one change. Queue three or more results, priorities, dependencies or work while the owner is away. Say which you chose.",
   "Set all three goals. Pause before adding items if the owner wants to review the order. Save standing rules in queue/RULES.md.",
-  "Use the owner's order and IDs. Give each result a plan and a decision rule. Omit --adopt-if for measurements.",
+  "Use the owner's order and IDs. Give each result a plan and a decision rule. Omit --adopt-if for measurements. Name the command that decides adoption with --check.",
   "Use A for any finish. A:result needs saved evidence. Failed and inconclusive verdicts block it. Use A:adopted for acceptance.",
   "Show the queue. Start when the owner has authorized the run. Release a pause only on their word.",
   "",

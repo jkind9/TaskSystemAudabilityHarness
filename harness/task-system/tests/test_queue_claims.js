@@ -128,6 +128,21 @@ test('next --brief gives no brief while a proposal waits', t => {
   assert.match(out, /R1 Threshold 0\.45[\s\S]*Decide these before the next worker starts/);
 });
 
+test('an item with a named check is adopted only by running that check', t => {
+  const root = board(t);
+  fs.writeFileSync(path.join(root, 'check.cjs'), "process.exitCode = require('./out.json').error <= 2 ? 0 : 1;\n");
+  ok(as(root, 'owner', 'queue', 'add', 'Check the error', '--id', 'V', '--check', 'node check.cjs'));
+  assert.match(ok(as(root, 'lane', 'begin', '--from', 'V', '--files', 'check.cjs,out.json')), /finish --run node check\.cjs passes/);
+  measured(root, 'out.json', { error: 9 });
+  const adopt = (...proof) => as(root, 'lane', 'finish', '--item', 'V', '--verdict', 'adopted', '--summary', 'Within the limit.', ...proof);
+  for (const proof of [['--checked', 'read it -> fine', '--result', 'out.json'], ['--run', 'node', '-e', '0']]) {
+    assert.match(adopt(...proof).stderr, /adopted only by its own check\. End finish with --run node check\.cjs/);
+  }
+  assert.match(adopt('--run', 'node', 'check.cjs').stderr, /Check failed/);
+  measured(root, 'out.json', { error: 2 });
+  ok(adopt('--run', 'node', 'check.cjs'));
+});
+
 test('a dependency can need a result or an adoption; a plain id still runs after a failure', t => {
   const root = board(t);
   ok(as(root, 'owner', 'queue', 'add', 'Needs a result', '--id', 'E3', '--waits-on', 'E1:result'));
