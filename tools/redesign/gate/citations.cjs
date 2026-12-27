@@ -14,7 +14,8 @@ const git = (repo, ...args) => spawnSync('git', ['-c', 'safe.directory=*', ...ar
 
 /** Commit IDs in a text. An ID counts if the repository knows it, or if the text itself calls it a commit. */
 function cited(text, repo) {
-  const found = [...text.matchAll(/(?<![\w/\\.-])[0-9a-f]{7,40}(?![\w-])/g)].filter(m => /[a-f]/.test(m[0]) && /\d/.test(m[0]));
+  // About 4% of short IDs hold no letter, so a plain number can be one. The repository decides.
+  const found = [...text.matchAll(/(?<![\w/\\.-])[0-9a-f]{7,40}(?![\w-])/g)];
   const isCommit = id => git(repo, 'cat-file', '-e', id + '^{commit}').status === 0;
   return [...new Set(found.filter(m => isCommit(m[0]) || /\bcommit(?:ted)?\W{0,4}$/i.test(text.slice(0, m.index))).map(m => m[0]))];
 }

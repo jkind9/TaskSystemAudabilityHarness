@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 14 waiting, 8 done. So far: 8 items, 85 min, 6,672,531 priced tokens from 7 of 8 items.
+Queue: 1 ready, 2 taken, 14 waiting, 9 done. So far: 9 items, 85 min, 6,672,531 priced tokens from 7 of 9 items.
 
 ## Latest changes
 
@@ -39,6 +39,7 @@ Queue: 1 ready, 2 taken, 14 waiting, 8 done. So far: 8 items, 85 min, 6,672,531 
 
 ## Done, newest first
 
+- **fix-citations Find commit IDs that hold no letter**: adopted (2026-12-27 12:24, task 219, 0 min). The citation check now finds commit IDs made of digits only. It had skipped about 4% of short IDs Results: task_list/checks/219.json.
 - **prep-audit Write the freeze and citation checks before the runs**: adopted (2026-12-27 12:23, task 218, 2 min, 314,883 priced tokens). The freeze and citation checks are scripts fixed before any comparison run. On the first look, all 18 runs are accounted for with no wrong link Results: task_list/checks/218.json.
 - **fix-group-turns Ask workers to group steps in one turn**: adopted (2026-12-27 12:20, task 216, 0 min, 131,973 priced tokens, finish refused 1 time). The rules now ask for a script and its run in one turn. It costs 30 tokens of reading. second-look decides whether it stays Results: docs/harness-investigation/build/fix-group-turns.md.
 - **fix-finish-turns End a finished item in fewer turns**: adopted (2026-12-27 12:19, task 214, 11 min, 1,160,877 priced tokens). The last finish ends the queue itself, or prints one command that commits the work and then the report Results: docs/harness-investigation/build/fix-finish-turns.md.

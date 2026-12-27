@@ -1,0 +1,27 @@
+{
+  "task": "219",
+  "item": "fix-citations",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "tools/redesign/gate/audit.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "✔ a right commit opens the answer; an earlier, unknown or missing one is told apart (1033.928ms)\n✔ a commit ID without a letter is still found (50.8053ms)\n✔ the freeze names whatever changed, and line endings alone are no change (4.2696ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1149.7346\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "docs/harness-investigation/build/fix-citations.md",
+      "139d78eb270129494ccbd3c74955dc0c1f021d9d41f080dfb7b3abc51ad8abc6"
+    ],
+    [
+      "tools/redesign/gate/audit.test.cjs",
+      "86c3c313ad7496a2e252bc068837f3391aec103c68f09f3c527f11e8032d1ba3"
+    ],
+    [
+      "tools/redesign/gate/citations.cjs",
+      "4af19a2d9a4c6afb1f0bf0abc187f7850ec66ac05b810ceff752bac4146ffbf1"
+    ]
+  ]
+}

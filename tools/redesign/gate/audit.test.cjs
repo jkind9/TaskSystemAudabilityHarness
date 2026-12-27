@@ -35,10 +35,16 @@ test('a right commit opens the answer; an earlier, unknown or missing one is tol
   c.run('right', `Done. Record: task_list/done/00.md, commit ${c.final}.`);
   c.run('earlier version', `Done in commit ${c.early}.`);
   c.run('unknown', 'Done in commit abc1234.');
-  c.run('uncited', 'Done. The value is 600006e and the folder is C:\\runs\\b23df0395133\\repo.');
+  c.run('unknown, digits only', 'Done in commit 1234567.');
+  c.run('uncited', 'Done. The values are 600006e and 34765306 and the folder is C:\\runs\\b23df0395133\\repo.');
   c.run('changed after scoring', `Done in commit ${c.final}.`, '{"n": 3}\n');
-  assert.deepEqual(c.audit().map(r => r.state), ['opens the scored answer', 'wrong link', 'wrong link', 'uncited', 'wrong link']);
-  assert.match(table(c.audit()), /\| wrong link \| 3 \|/);
+  assert.deepEqual(c.audit().map(r => r.state), ['opens the scored answer', 'wrong link', 'wrong link', 'wrong link', 'uncited', 'wrong link']);
+  assert.match(table(c.audit()), /\| wrong link \| 4 \|/);
+});
+
+test('a commit ID without a letter is still found', () => {
+  const { cited } = require('./citations.cjs');
+  assert.deepEqual(cited('Saved in commit 1234567, value 7654321.', os.tmpdir()), ['1234567']);
 });
 
 test('the freeze names whatever changed, and line endings alone are no change', t => {
