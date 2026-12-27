@@ -1,7 +1,10 @@
 ---
+verdict: not-adopted
+session: 632b3925-1f18-4ede-a963-fe4262ae8520
+task: 207
 id: trial-gate
 title: Test whether a wrong verdict can release dependent work
-status: queued
+status: done
 rank: 27
 waits_on: 
 adopt_if: In three identical runs B can start only after a valid saved 2. It stays held for the 9 and for the missing, stale, conflicting and interrupted cases. C can start in every case. Any miss is not adopted and names the gap.

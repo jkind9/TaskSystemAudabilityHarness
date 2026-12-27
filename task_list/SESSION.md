@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 4 ready, 1 taken, 15 waiting, 1 done. So far: 1 item, 3 min, 306,779 priced tokens.
+Queue: 3 ready, 1 taken, 15 waiting, 2 done. So far: 2 items, 10 min, 645,936 priced tokens.
 
 ## Latest changes
 
@@ -38,14 +38,14 @@ Queue: 4 ready, 1 taken, 15 waiting, 1 done. So far: 1 item, 3 min, 306,779 pric
 
 ## Done, newest first
 
+- **trial-gate Test whether a wrong verdict can release dependent work**: not-adopted (2026-12-27 11:33, task 207, 7 min, 339,158 priced tokens). A separate scripted check held B in all six bad cases. But a verifier that skips its script, or runs one that checks nothing, still released B after a 9 against a limit of 2 Results: docs/harness-investigation/build/trial-gate.md.
 - **keep-list Record which removed features stay out**: adopted (2026-12-27 11:25, task 206, 3 min, 306,779 priced tokens). 239 skill folders, 50 agents, 83 commands and 1 style stay out; the add-back instruction showed 7 of 7 items in both assistants in a throwaway home, 0 of 7 before Results: task_list/checks/206.json.
 
 ## Next
 
 1. style-pilot Find the report wording that readers understand best
-2. trial-gate Test whether a wrong verdict can release dependent work
-3. trial-cases Build the trial cases and an outside grader
-4. coding-grader Find a coding grader that runs without admin rights
+2. trial-cases Build the trial cases and an outside grader
+3. coding-grader Find a coding grader that runs without admin rights
 
 ## Waiting on you
 
@@ -58,7 +58,7 @@ Queue: 4 ready, 1 taken, 15 waiting, 1 done. So far: 1 item, 3 min, 306,779 pric
 - trial-plan Fix the trial plan and estimate its cost: waits on trial-gate (needs adopted), trial-cases (needs adopted), trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- freeze-check Check every correction and settle the build to freeze: waits on early-look, style-pilot, trial-gate
+- freeze-check Check every correction and settle the build to freeze: waits on early-look, style-pilot
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
