@@ -1,9 +1,10 @@
 ---
+verdict: adopted
 session: 632b3925-1f18-4ede-a963-fe4262ae8520
 task: 211
 id: fix-bom
 title: Read Python files that start with a byte-order mark
-status: taken
+status: done
 rank: 18
 waits_on: 
 adopt_if: A deep function in a file with the marker is reported with its true depth. The new test fails on the parent. The step comparison and the full suite pass.
