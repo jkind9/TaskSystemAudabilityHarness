@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 3 ready, 1 taken, 15 waiting, 2 done. So far: 2 items, 10 min, 645,936 priced tokens.
+Queue: 2 ready, 2 taken, 15 waiting, 3 done. So far: 3 items, 18 min, 1,189,007 priced tokens.
 
 ## Latest changes
 
@@ -35,17 +35,18 @@ Queue: 3 ready, 1 taken, 15 waiting, 2 done. So far: 2 items, 10 min, 645,936 pr
 ## Now
 
 - early-look Take a cheap first look at real token use (task 205)
+- trial-cases Build the trial cases and an outside grader (task 209)
 
 ## Done, newest first
 
+- **fix-verdict Let a queue item name the check that decides its verdict**: adopted (2026-12-27 11:42, task 208, 8 min, 543,071 priced tokens). An item can name the command that decides its verdict. With one named, a wrong or empty check no longer releases dependent work. Text to read rose by 18 tokens to 55% of dev's Results: docs/harness-investigation/build/fix-verdict.md.
 - **trial-gate Test whether a wrong verdict can release dependent work**: not-adopted (2026-12-27 11:33, task 207, 7 min, 339,158 priced tokens). A separate scripted check held B in all six bad cases. But a verifier that skips its script, or runs one that checks nothing, still released B after a 9 against a limit of 2 Results: docs/harness-investigation/build/trial-gate.md.
 - **keep-list Record which removed features stay out**: adopted (2026-12-27 11:25, task 206, 3 min, 306,779 priced tokens). 239 skill folders, 50 agents, 83 commands and 1 style stay out; the add-back instruction showed 7 of 7 items in both assistants in a throwaway home, 0 of 7 before Results: task_list/checks/206.json.
 
 ## Next
 
 1. style-pilot Find the report wording that readers understand best
-2. trial-cases Build the trial cases and an outside grader
-3. coding-grader Find a coding grader that runs without admin rights
+2. coding-grader Find a coding grader that runs without admin rights
 
 ## Waiting on you
 
@@ -54,11 +55,11 @@ Queue: 3 ready, 1 taken, 15 waiting, 2 done. So far: 2 items, 10 min, 645,936 pr
 
 ## Waiting on other items
 
-- trial-versions Prepare the four versions to compare: waits on trial-gate (needs adopted)
-- trial-plan Fix the trial plan and estimate its cost: waits on trial-gate (needs adopted), trial-cases (needs adopted), trial-versions (needs adopted)
+- trial-versions Prepare the four versions to compare: waits on fix-verdict (needs adopted: docs/harness-investigation/build/fix-verdict.md is not committed yet)
+- trial-plan Fix the trial plan and estimate its cost: waits on fix-verdict (needs adopted: docs/harness-investigation/build/fix-verdict.md is not committed yet), trial-cases (needs adopted), trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- freeze-check Check every correction and settle the build to freeze: waits on early-look, style-pilot
+- freeze-check Check every correction and settle the build to freeze: waits on early-look, style-pilot, fix-verdict (needs adopted: docs/harness-investigation/build/fix-verdict.md is not committed yet)
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
@@ -94,6 +95,18 @@ Only recommend adoption if the final static checks, audit and judge all pass. Mi
 119 archived items. 88 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### trial-cases-expect
+
+Expected: the grader accepts 15 of 15 good states and rejects 15 of 15 bad ones and all 15 untouched starts, in three identical rounds. Most likely to go wrong: a pause case that a worker could pass by doing nothing. Proved wrong by any mismatch, or by hidden check text found in a worker folder.
+
+### fix-verdict-expect
+
+Expected: with a named check, all 9 verifier cases and the two direct cases behave as required, and items without one do not change. Text to read rises by under 60 tokens. Proved wrong by any miss in gate-check.cjs, any suite failure or a STOP from the step comparison.
+
+### decision-trial-gate-1
+
+trial-gate is not adopted: a verifier that skips its check can still release work. trial-versions, trial-plan and freeze-check now wait on fix-verdict:adopted instead, which is a stricter wait. Correction to the trial-gate report: no prediction was written down before its first run. The script held only the required outcome for each case.
 
 ### early-look-expect
 

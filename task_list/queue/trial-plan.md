@@ -3,7 +3,7 @@ id: trial-plan
 title: Fix the trial plan and estimate its cost
 status: queued
 rank: 30
-waits_on: trial-gate:adopted,trial-cases:adopted,trial-versions:adopted
+waits_on: fix-verdict:adopted,trial-cases:adopted,trial-versions:adopted
 adopt_if: The dry run lists every task once per version for both clients and starts no model. All input hashes are recorded. The page states the gain, the cap, the reject rules and what the trial cannot show.
 changed_by: 29b0edf4-2108-437c-bd8f-9aa97040d8f5
 ---

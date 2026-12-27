@@ -21,8 +21,8 @@ else {
 }
 `;
 
-/** One throwaway board on one build, with a worker's commands. */
-function board(fixture, waits) {
+/** One throwaway board on one build, with a worker's commands. Item `checked` names its check where the build allows it. */
+function board(fixture, waits, checked) {
   const root = fixture.repo({ after: remove => process.on('exit', remove) });
   const as = (session, ...args) => fixture.as(root, session, ...args);
   const must = (session, ...args) => fixture.ok(as(session, ...args));
@@ -31,9 +31,10 @@ function board(fixture, waits) {
   write('check.cjs', CHECK);
   commit('check');
   fixture.writeGoal(root);
-  const confirm = must('lead', 'queue', '--help').includes('--owner-confirmed') ? ['--owner-confirmed'] : [];
+  const help = must('lead', 'queue', '--help'), confirm = help.includes('--owner-confirmed') ? ['--owner-confirmed'] : [];
+  const named = id => id === checked && help.includes('[--check ') ? ['--check', 'node check.cjs'] : [];
   for (const session of ['worker-a', 'verifier', 'worker-b', 'worker-c']) must(session, 'queue', 'lane', ...confirm);
-  for (const [id, wait] of waits) must('lead', 'queue', 'add', 'Item ' + id, '--id', id, '--adopt-if', 'error at most 2', ...(wait ? ['--waits-on', wait] : []));
+  for (const [id, wait] of waits) must('lead', 'queue', 'add', 'Item ' + id, '--id', id, '--adopt-if', 'error at most 2', ...named(id), ...(wait ? ['--waits-on', wait] : []));
   const claim = (session, id, files) => as(session, 'begin', '--from', id, '--files', files);
   return { root, as, must, write, commit, claim };
 }
@@ -46,16 +47,18 @@ function released(b, blocker) {
   return { offered, claimed: direct.status === 0, unrelated: b.claim('worker-c', 'C', 'C.json').status === 0 };
 }
 
-function measureA(b, saved, verdict = 'measured') {
+function measureA(b, saved, ...verdicts) {
   b.write('A.json', saved);
   assert.equal(b.claim('worker-a', 'A', 'A.json').status, 0);
-  b.must('worker-a', 'finish', '--item', 'A', '--checked', 'node measure.cjs -> error ' + saved.error, '--verdict', verdict, '--result', 'A.json', '--summary', 'Measured.', '--left', 'none');
+  const close = verdict => b.as('worker-a', 'finish', '--item', 'A', '--checked', 'node measure.cjs -> error ' + saved.error, '--verdict', verdict, '--result', 'A.json', '--summary', 'Measured.', '--left', 'none');
+  // A worker whose "adopted" is refused reports a plain measurement instead.
+  assert.ok([...verdicts, 'measured'].some(verdict => close(verdict).status === 0));
   b.commit('measure A');
 }
 
 /** The published fault: B waits on A's own verdict and A's worker calls 9 a pass. */
 function direct(fixture) {
-  const b = board(fixture, [['A'], ['B', 'A:adopted'], ['C']]);
+  const b = board(fixture, [['A'], ['B', 'A:adopted'], ['C']], 'A');
   measureA(b, { error: 9 }, 'adopted');
   return released(b, 'A');
 }
@@ -97,7 +100,7 @@ const CASES = [
 
 /** B waits on a separate VERIFY item whose verdict should come from a script. */
 async function verified(fixture, { saved, before, after, verify = scripted }) {
-  const b = board(fixture, [['A'], ['VERIFY', 'A:result'], ['B', 'VERIFY:adopted'], ['C']]);
+  const b = board(fixture, [['A'], ['VERIFY', 'A:result'], ['B', 'VERIFY:adopted'], ['C']], 'VERIFY');
   measureA(b, saved);
   before?.(b);
   const started = b.claim('verifier', 'VERIFY', 'check.cjs,A.json').status === 0;
@@ -140,7 +143,8 @@ async function main() {
     console.log('| ' + [name, r.verifier || 'none', word(r.offered), word(r.claimed), word(r.unrelated), right ? 'yes' : 'MISS'].join(' | ') + ' |');
   }
   console.log(`\nThree runs ${same ? 'identical' : 'DIFFER'}. ${misses.length} misses${misses.length ? ': ' + misses.join('; ') : ''}.`);
-  process.exitCode = same && !misses.length ? 0 : 1;
+  // The published build has the fault by design of this test. It shows the check can see one.
+  process.exitCode = same && !misses.some(name => !name.startsWith('published')) ? 0 : 1;
 }
 
 const work = process.argv[2] === '--round'
