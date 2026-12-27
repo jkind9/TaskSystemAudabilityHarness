@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 2 ready, 1 taken, 15 waiting, 6 done. So far: 6 items, 83 min, 6,225,675 priced tokens from 5 of 6 items.
+Queue: 2 ready, 1 taken, 14 waiting, 7 done. So far: 7 items, 83 min, 6,357,648 priced tokens from 6 of 7 items.
 
 ## Latest changes
 
@@ -38,6 +38,7 @@ Queue: 2 ready, 1 taken, 15 waiting, 6 done. So far: 6 items, 83 min, 6,225,675 
 
 ## Done, newest first
 
+- **fix-group-turns Ask workers to group steps in one turn**: adopted (2026-12-27 12:20, task 216, 0 min, 131,973 priced tokens, finish refused 1 time). The rules now ask for a script and its run in one turn. It costs 30 tokens of reading. second-look decides whether it stays Results: docs/harness-investigation/build/fix-group-turns.md.
 - **fix-finish-turns End a finished item in fewer turns**: adopted (2026-12-27 12:19, task 214, 11 min, 1,160,877 priced tokens). The last finish ends the queue itself, or prints one command that commits the work and then the report Results: docs/harness-investigation/build/fix-finish-turns.md.
 - **prep-readers Write the blind reader script before the freeze**: adopted (2026-12-27 12:18, task 215, 2 min, 195,974 priced tokens). The reader script, its prompt, 12 planted pairs and the counting rule are fixed before any comparison run exists Results: task_list/checks/215.json.
 - **style-pilot Find the report wording that readers understand best**: not-adopted (2026-12-27 12:12, task 212, 14 min, 2,145,353 priced tokens). Keep the build's wording. Three alternatives did not help readers, and the two instructions made reports about 40% longer Results: docs/harness-investigation/build/style-pilot.md.
@@ -47,7 +48,7 @@ Queue: 2 ready, 1 taken, 15 waiting, 6 done. So far: 6 items, 83 min, 6,225,675 
 
 ## Next
 
-1. fix-group-turns Ask workers to group steps in one turn
+1. second-look Look again at token use after the fixes
 2. trial-versions Prepare the four versions to compare
 
 ## Waiting on you
@@ -57,7 +58,6 @@ Queue: 2 ready, 1 taken, 15 waiting, 6 done. So far: 6 items, 83 min, 6,225,675 
 
 ## Waiting on other items
 
-- second-look Look again at token use after the fixes: waits on fix-group-turns
 - trial-plan Fix the trial plan and estimate its cost: waits on trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
