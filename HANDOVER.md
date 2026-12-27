@@ -37,6 +37,17 @@ Each finished item has a page in [docs/harness-investigation/build/](docs/harnes
 
 One clue: a session that looks like Codex by its ID, `01a2b787`, wrote a note on this board at 12:45 on 27 December. So at least one queue command got through.
 
+**Codex has never been tested as a lead that hands work to others.** What the records do show:
+
+| Tested | Result |
+|---|---|
+| Codex runs a queue alone, on GPT-6 Luna ([task 76](task_list/done/76_queue_runs_on_the_fixed_candidate.md), 6 December) | Worked in part. In three runs all 10 results were reproduced, saved and cited, but only 5 of 12 owner controls held in each. |
+| Two Codex workers share one board (December comparison) | Ran, but a test script started both workers. No Codex session led. |
+| A lead gives each item to a fresh helper (November, study 3) | Claude Code only. |
+| Astra, or any Codex model except Luna, on a queue | No record. |
+
+**Those tests could not have shown this block.** They started Codex with approvals switched off (`approvalPolicy: 'never'`). To reproduce it, use the approval settings a normal Codex session has.
+
 If you are a Codex session and get blocked, copy the refusal word for word into the `codex-lead-bug` report, with the command and your approval and sandbox settings. Do not loosen approvals on a live profile without the owner.
 
 **What the owner wants:** Claude Code and Codex must each be able to lead, and use the other as a helper. Work should go to the most suitable model and be spread so that neither runs out of usage. This is the item `cross-routing`. Until it is done, the only approved helper models are Claude Haiku 5.5 and GPT-6 Luna.
