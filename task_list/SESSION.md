@@ -107,9 +107,9 @@ Only recommend adoption if the final static checks, audit and judge all pass. Mi
 
 ## Stage updates
 
-### claude-resume-2026-12-27
+### handover-2026-12-27
 
-Claude stopped at the five-hour limit. Logs give 15:00 London as the reset on 27 Dec. On return check queue status --full and git status. Keep the uncommitted files and prior attempts. Resume the existing records in task_list/open. If the previous session has ended, adopt each by ID as needed. Logs below are under private/redesign-logs/. No final reports found for these three items. Start with model-free task 221 trial-versions. private/conductor-trial/versions.json exists. trial-versions/suite-2.log through suite-4.log each show 369 passed, 2 skipped, 0 failed. Check baseline evidence, adjacent diffs, both clients in throwaway homes and reading costs before reporting. Preserve the untracked trial.cjs. For 217 second-look, run.log ended with no complete pairs on c423e6b vs 2f06f5c. Check saved campaigns and remaining budget before any retry. Account for all 18 sessions. For 210 coding-grader, calibrate-2.log, practice.log and grade-1.log exited 0. practice-2.log stopped at the limit on etl_pipeline and file_backup for both builds. Check saved results before retrying incomplete practice work. Keep the eight reserved problems closed. Respect existing spending and owner holds.
+Read HANDOVER.md first. Work on the branch candidate. Nothing is running and no item is claimed. The three records named in the archived note claude-resume-2026-12-27 are closed: 221 and 210 adopted, 217 inconclusive because it never ran. Next is codex-lead-bug, then practice-again, then second-look-2.
 
 ### trial-versions-expect
 

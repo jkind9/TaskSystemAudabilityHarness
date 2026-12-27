@@ -35,6 +35,8 @@ Each finished item has a page in [docs/harness-investigation/build/](docs/harnes
 
 **The owner reports that Astra, a Codex model, could not run an orchestration queue. It was apparently blocked by the environment's approval restrictions.** Nobody has reproduced this yet, and the exact message is not recorded. The cause could be Codex's own approval or sandbox settings, our hooks or our task command.
 
+One clue: a session that looks like Codex by its ID, `01a2b787`, wrote a note on this board at 12:45 on 27 December. So at least one queue command got through.
+
 If you are a Codex session and get blocked, copy the refusal word for word into the `codex-lead-bug` report, with the command and your approval and sandbox settings. Do not loosen approvals on a live profile without the owner.
 
 **What the owner wants:** Claude Code and Codex must each be able to lead, and use the other as a helper. Work should go to the most suitable model and be spread so that neither runs out of usage. This is the item `cross-routing`. Until it is done, the only approved helper models are Claude Haiku 5.5 and GPT-6 Luna.
