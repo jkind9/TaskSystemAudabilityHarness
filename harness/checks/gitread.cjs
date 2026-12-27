@@ -196,6 +196,16 @@ function workingFiles(root, tracked = new Set()) {
   return out;
 }
 
+/** The unreadable folders that hide a tracked file or a path the task lists. Any other, such as one a test
+ *  left behind, cannot change what the task is judged on. */
+function hiding(skipped, tracked, listed = []) {
+  const inside = (folder, name) => {
+    const fixed = name.split('*')[0];
+    return name === folder || fixed.startsWith(folder + '/') || (name.includes('**') && (folder + '/').startsWith(fixed));
+  };
+  return skipped.filter(folder => [...tracked, ...listed].some(name => inside(folder, name)));
+}
+
 /** workingFiles without git: reads .gitignore files and .git/info/exclude, not global excludes. */
 function scannedFiles(root, tracked = new Set()) {
   const exclude = path.join(gitDir(root), 'info', 'exclude');
@@ -223,4 +233,4 @@ function scannedFiles(root, tracked = new Set()) {
   return out;
 }
 
-module.exports = { gitDir, headFiles, workingFiles, scannedFiles, applyDelta, packOffset };
+module.exports = { gitDir, headFiles, workingFiles, hiding, scannedFiles, applyDelta, packOffset };

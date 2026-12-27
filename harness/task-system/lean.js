@@ -199,8 +199,8 @@ function finish(a, { root, taskRoot }) {
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
   const skip = claimedElsewhere(otherTaskFiles(taskRoot, t.id), scope);
-  const c = runChecks({ root, skip, baseline: snapshot });
-  if (certify && (!c.git || c.unreadable.length)) die("Required checks incomplete. Task stays open. " + (c.reason || c.unreadable.join(", ")));
+  const c = runChecks({ root, skip, baseline: snapshot, listed: scope });
+  if (certify && (!c.git || c.hidden.length)) die("Required checks incomplete. Task stays open. " + (c.reason || "Cannot read " + c.hidden.join(", ")));
   // Journaled so the optional report can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
   if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");

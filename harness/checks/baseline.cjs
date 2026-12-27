@@ -6,7 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { gitDir, headFiles, workingFiles } = require('./gitread.cjs');
+const { gitDir, headFiles, hiding, workingFiles } = require('./gitread.cjs');
 
 const BOARD = /^(task_list|docs\/tasks)\//;
 // Larger or binary files are kept as a hash: finish can tell whether they changed, not how.
@@ -22,7 +22,8 @@ const unchanged = (buf, sha) => blobSha(buf) === sha || (buf.includes('\r\n') &&
 function capture(root, id) {
   const head = headFiles(root);
   const files = workingFiles(root, new Set(head.files.keys()));
-  if (files.skipped.length) throw new Error('Cannot read ' + files.skipped.join(', '));
+  const hidden = hiding(files.skipped, head.files.keys());
+  if (hidden.length) throw new Error('Cannot read ' + hidden.join(', '));
   const present = files.filter(name => !BOARD.test(name));
   const changed = {};
   for (const name of present) {

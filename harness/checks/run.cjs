@@ -11,7 +11,7 @@ const { spawnSync } = require('node:child_process');
 const { findPython } = require('./python.cjs');
 const { newDuplicateBlocks, describeBlock } = require('./duplicates.cjs');
 const { functionComplexity, PYTHON, SCRIPT } = require('./complexity.cjs');
-const { headFiles, workingFiles } = require('./gitread.cjs');
+const { headFiles, hiding, workingFiles } = require('./gitread.cjs');
 const { textAtBegin, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
 const { addedTests } = require('./tests.cjs');
@@ -41,7 +41,7 @@ const readText = file => { try { return fs.readFileSync(file, 'utf8').replace(/\
 
 /** Changed files outside the task board, with their text before and after and their added lines.
  *  baseline is what `begin` saved (baseline.cjs), or null to compare with the last commit. */
-function changes(root, baseline = null) {
+function changes(root, baseline = null, listed = []) {
   const head = lastCommit(root, baseline && baseline.commit);
   if (!head.ok) return head;
   const tracked = new Set(head.names);
@@ -60,14 +60,14 @@ function changes(root, baseline = null) {
     const diff = lineDiff(before, after);
     files.push({ path: name, before, after, addedRuns: diff.addedRuns, addedLines: new Set(diff.addedLines), added: diff.addedLines.length, removed: diff.removed });
   }
-  return { ok: true, files, unreadable: present.skipped, code, since: baseline ? 'begin' : 'last commit' };
+  return { ok: true, files, unreadable: present.skipped, hidden: hiding(present.skipped, tracked, listed), code, since: baseline ? 'begin' : 'last commit' };
 }
 
 /** Everything `finish` records.
- *  skip(path) is true for a changed file that belongs to another session's open task. */
-function runChecks({ root, pythonExe = findPython(), skip = () => false, baseline = null }) {
-  const collected = changes(root, baseline);
-  const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [], since: collected.since };
+ *  skip(path) is true for a changed file that belongs to another session's open task. `listed` is what the task's record lists. */
+function runChecks({ root, pythonExe = findPython(), skip = () => false, baseline = null, listed = [] }) {
+  const collected = changes(root, baseline, listed);
+  const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], hidden: collected.hidden || [], files: [], refusals: [], since: collected.since };
   if (!collected.ok) return { ...result, duplicates: null, nesting: null, overLimit: [] };
   const files = collected.files.filter(f => !skip(f.path));
   const code = files.filter(f => CODE.test(f.path) && f.after);

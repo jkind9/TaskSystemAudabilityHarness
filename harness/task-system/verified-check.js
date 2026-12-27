@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { workingFiles, headFiles } = require('../checks/gitread.cjs');
+const { workingFiles, headFiles, hiding } = require('../checks/gitread.cjs');
 const { BOARD } = require('../checks/baseline.cjs');
 const { section, tasks, filesOf, globMatch, field, readText } = require('./lean-board.js');
 const { safePath, safeRelative } = require('./result-shapes.js');
@@ -27,7 +27,7 @@ function fileNames(declared, list) {
   const globs = declared.filter(name => name.includes('*'));
   if (globs.length) {
     const visible = list();
-    if (visible.skipped?.length) throw new Error('Cannot verify file patterns while a project folder is unreadable.');
+    if (hiding(visible.skipped || [], [], globs).length) throw new Error('Cannot verify file patterns while a project folder is unreadable.');
     for (const name of visible) if (!BOARD.test(name) && globs.some(pattern => globMatch(pattern, name))) names.add(name);
   }
   return [...names].sort();
