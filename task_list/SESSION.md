@@ -7,17 +7,17 @@ Make the harness easier to read and maintain. Trace each decision to checked evi
 
 ## Session target
 
-After release, test steps 1 to 7 in isolation. Freeze the build, compare with dev c423e6b and audit both. Rehearse step 8 only after adoption and owner approval.
+Finish the model-free part of the Conductor trial. Clear the owner checks on steps 1 to 7. Freeze the build, compare it with dev c423e6b and audit both. Rehearse step 8 only after adoption and owner approval.
 
 ## Done looks like
 
-Report the scores, audit, costs, limitations and one recommendation. Require a passing final check, verified evidence and ADOPT. Otherwise keep dev. Deployment needs separate approval.
+Report the scores, audit, costs, limitations and one recommendation. Require a passing final check, verified evidence and ADOPT. Otherwise keep dev. Deployment needs separate approval. The trial ends with a keep or drop decision for each addition.
 
 <!-- task.js plan: end -->
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 14 waiting, 8 done. So far: 8 items, 52 min, token usage unmeasured.
+Queue: 2 ready, 0 taken, 19 waiting, 8 done. So far: 8 items, 52 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +29,8 @@ Queue: 0 ready, 0 taken, 14 waiting, 8 done. So far: 8 items, 52 min, token usag
 - Test a separate report retry. A new timed read depends on a retained retry and the existing owner hold. Preserve the failed attempts.
 - List the removed skills, agents, commands and styles before the owner decides what to keep. No restoration or removal on this PC.
 - Use reviewers and progress eligible private work autonomously. Keep the inventory choice, timed reading, first PC replay and all spending and deployment holds.
+- Merged the remote plan in 79b66cb. Queued the Conductor trial as seven trial items. The first four use no model. Model runs wait for an approved gain and token cap and PC. The trial never changes the build compared with dev.
+- Owner holds become recorded decisions by the lead. Judge on accuracy then token use then style. Reading time is dropped. Luna and Haiku runs are approved on this PC. Installing on a live home and merging to main stay with the owner.
 
 ## Now
 
@@ -47,7 +49,8 @@ Queue: 0 ready, 0 taken, 14 waiting, 8 done. So far: 8 items, 52 min, token usag
 
 ## Next
 
-- nothing ready
+1. trial-gate Test whether a wrong verdict can release dependent work
+2. trial-cases Build the trial cases and an outside grader
 
 ## Waiting on you
 
@@ -55,6 +58,8 @@ Queue: 0 ready, 0 taken, 14 waiting, 8 done. So far: 8 items, 52 min, token usag
 - build-links-replay Step 1: replay the 85 saved records: run this on the first PC, which holds the private records
 - build-reports-read Step 2: the owner times the paired reports: time the eight reports on a private copy of tools/redesign/2-language/read.md and record the actions
 - retry-reports-read Time the eight reports after the retry: time the eight reports on a private copy of tools/redesign/2-language/read.md and record the actions
+- trial-claude Run the four versions on Claude Haiku 5.5: approve the trial's worthwhile gain and token cap and PC
+- trial-codex Run the four versions on GPT-6 Luna: approve the trial's worthwhile gain and token cap and PC
 - gate-setup Check the benchmark set-up: confirm first PC and approve both Luna launch thresholds (60M and 55M) including in-flight usage
 - gate-reading The owner compares eight hidden pairs: read private/gate-reading.md and write A, B or tie after each pair
 - build-boards Step 8: rehearse the board move: approve a board migration rehearsal after adoption
@@ -62,6 +67,9 @@ Queue: 0 ready, 0 taken, 14 waiting, 8 done. So far: 8 items, 52 min, token usag
 
 ## Waiting on other items
 
+- trial-versions Prepare the four versions to compare: waits on trial-gate (needs adopted)
+- trial-plan Fix the trial plan and estimate its cost: waits on trial-gate (needs adopted), trial-cases (needs adopted), trial-versions (needs adopted)
+- trial-decision Decide which trial additions to keep: waits on trial-claude, trial-codex
 - review-ready Verify every correction before requesting a freeze: waits on review-inventory (needs adopted), retry-reports-read (needs adopted), build-links-replay (needs adopted)
 - gate-text Compare with dev without a model, then freeze: waits on build-links-replay (needs adopted), build-reports-read (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
@@ -72,17 +80,20 @@ Queue: 0 ready, 0 taken, 14 waiting, 8 done. So far: 8 items, 52 min, token usag
 ## Standing rules
 
 Read PROJECT_PLAN.md, this page and the item brief before claiming work. Record any conflict and hold the affected work.
-Only one PC runs this queue. Wait for explicit release and a decision on final-owner-read, next-decision, r2-analysis and r2-decision. Never start these closed-round items.
-Use the installed task command in candidate for the board. Make build changes only in private/redesign-build on redesign from 1c82b25. Leave the live harness and unrelated changes alone.
+Only one PC runs this queue. The owner released it on 24 December 2026 and closed final-owner-read, next-decision, r2-analysis and r2-decision. Never start those four.
+Use the installed task command in candidate for the board. Make build changes only in private/redesign-build on redesign from 1c82b25. Keep Conductor trial scripts in tools/redesign/8-conductor and its output in private/conductor-trial. The trial never changes the redesign branch. Leave the live harness and unrelated changes alone.
 While the owner is away, limit work to research, tests in experiment folders, documentation and visualisations. Installation, moving live boards, pushing and merging each need permission.
 Take one build change at a time. Commit it in the private copy. Run the step comparison against its parent, the full suite and the direct test. Repeat order or timing checks three times. Keep all outcomes.
 On a regression or unclear change, revert only that change and verify the retained tree. Missing setup or evidence holds the decision. Never revert the starting point or a frozen build.
-A plain wait orders work. Check actual prerequisite verdicts and committed bytes. The live tool can offer an inconclusive :result. Never bypass a failed check by removing a wait.
+A plain wait orders work. Check actual prerequisite verdicts and committed bytes. The live tool can offer an inconclusive :result. Never bypass a failed check by removing a wait. An adopted verdict is a claim. Where a saved number meets a limit, finish with --run on a script that reads the saved file.
 For each item save docs/harness-investigation/build/<id>.md. Give the action, reason and limit first. Link the request, inputs, exact commits, commands, exits, outputs, counts and keep or revert decision. Separate verified facts, claims and gaps.
 Write one idea per sentence. Name versions by role. Cite counts with denominators. Keep diagnostics in logs. Use the four required closing lines. Never publish credentials or private inputs.
 Give each part one job. Use direct names, early returns and at most three nested decisions or loops in new code. Test behaviour and observed faults. Keep production duplication blocking. Size warnings apply only to the experimental build.
 Follow tools/redesign/gate/README.md. Freeze the protocol before runs. Keep rules.json unchanged. Use the same inputs and limits for both builds. Keep answers, grades and reader keys away from workers.
 Test workers use GPT-6 Luna or Claude Haiku 5.5 only. The comparison uses Luna only. Start at most four workers in total and none below 3.5 GiB free. Run the campaigns in sequence.
+One lead session owns the plan and checks the combined result. Only the lead delegates. Give each helper one ready item, its own files and one check. It must claim the item before writing.
+After a failure name the cause before retrying the affected work. If the same failure returns, try a different check or record it inconclusive. Continue unrelated work.
+The Conductor trial needs its own approved gain, token cap and PC before any model run.
 No paid work before the first PC passes setup and the owner approves both launch thresholds and in-flight usage. Estimate 102M tokens. Launch thresholds total 115M. Record all usage, failures, exclusions and retries.
 Only recommend adoption if the final static checks, audit and judge all pass. Missing proof or disputed findings keep dev. A recommendation grants no deployment permission.
 

@@ -1,13 +1,17 @@
-The plan is docs/harness-investigation/next-version-plan.md. If an item and the plan disagree, stop and record it.
-Workers and readers use GPT-6 Luna or Claude Haiku 5.5 only. No Opus workers.
-Nothing is installed, pushed or merged. Build only on branch next in private/candidate-overnight, started from fa2be3b. Never edit the live harness folder.
-Token cap for the whole queue: 40 million raw worker and reader tokens. Before each run, add up what this queue has used. Do not start a run whose most-allowed figure in the plan would pass the cap.
-One change per commit. A change that misses its rule is reverted before the next item starts. Do not change a rule after seeing its result. Report misses as misses.
-Do not open or run held-back DISCERN tasks (CRISPR, enhancer activity, single cell) before final-setup. After next-freeze, do not change the build.
-Do not add wording that names DISCERN's faults or answers.
-Results go in docs/harness-investigation/next-version/, one page per item, in plain English. Commit named files only, and leave other sessions' files alone.
-At most four workers at once, and none while less than 3.5 GB of memory is free. FYLD work comes first.
-If a service limit stops a run, note it and go on to the next item that needs no model. Resume the run later by its campaign name.
-If an item is skipped, take it out of the waits of every later item: task.js queue rank <later id> <its rank> --remove-wait "<complete wait entry>". Otherwise the queue sticks.
-Second round (items r2-*): the plan is docs/harness-investigation/next-version/round-2-plan.md. It has its own cap of 27 million raw worker and reader tokens. The 40 million cap above covers the first round only.
-In the second round the build stays 1c82b25 unless r2-reviewer is adopted (r2-report missed its rule and was taken out). An adopted change is one commit on branch next after 1c82b25, tested before r2-coding and r2-analysis start.
+Read PROJECT_PLAN.md, this page and the item brief before claiming work. Record any conflict and hold the affected work.
+Only one PC runs this queue. The owner released it on 24 December 2026 and closed final-owner-read, next-decision, r2-analysis and r2-decision. Never start those four.
+Use the installed task command in candidate for the board. Make build changes only in private/redesign-build on redesign from 1c82b25. Keep Conductor trial scripts in tools/redesign/8-conductor and its output in private/conductor-trial. The trial never changes the redesign branch. Leave the live harness and unrelated changes alone.
+While the owner is away, limit work to research, tests in experiment folders, documentation and visualisations. Installation, moving live boards, pushing and merging each need permission.
+Take one build change at a time. Commit it in the private copy. Run the step comparison against its parent, the full suite and the direct test. Repeat order or timing checks three times. Keep all outcomes.
+On a regression or unclear change, revert only that change and verify the retained tree. Missing setup or evidence holds the decision. Never revert the starting point or a frozen build.
+A plain wait orders work. Check actual prerequisite verdicts and committed bytes. The live tool can offer an inconclusive :result. Never bypass a failed check by removing a wait. An adopted verdict is a claim. Where a saved number meets a limit, finish with --run on a script that reads the saved file.
+For each item save docs/harness-investigation/build/<id>.md. Give the action, reason and limit first. Link the request, inputs, exact commits, commands, exits, outputs, counts and keep or revert decision. Separate verified facts, claims and gaps.
+Write one idea per sentence. Name versions by role. Cite counts with denominators. Keep diagnostics in logs. Use the four required closing lines. Never publish credentials or private inputs.
+Give each part one job. Use direct names, early returns and at most three nested decisions or loops in new code. Test behaviour and observed faults. Keep production duplication blocking. Size warnings apply only to the experimental build.
+Follow tools/redesign/gate/README.md. Freeze the protocol before runs. Keep rules.json unchanged. Use the same inputs and limits for both builds. Keep answers, grades and reader keys away from workers.
+Test workers use GPT-6 Luna or Claude Haiku 5.5 only. The comparison uses Luna only. Start at most four workers in total and none below 3.5 GiB free. Run the campaigns in sequence.
+One lead session owns the plan and checks the combined result. Only the lead delegates. Give each helper one ready item, its own files and one check. It must claim the item before writing.
+After a failure name the cause before retrying the affected work. If the same failure returns, try a different check or record it inconclusive. Continue unrelated work.
+The Conductor trial needs its own approved gain, token cap and PC before any model run.
+No paid work before the first PC passes setup and the owner approves both launch thresholds and in-flight usage. Estimate 102M tokens. Launch thresholds total 115M. Record all usage, failures, exclusions and retries.
+Only recommend adoption if the final static checks, audit and judge all pass. Missing proof or disputed findings keep dev. A recommendation grants no deployment permission.
