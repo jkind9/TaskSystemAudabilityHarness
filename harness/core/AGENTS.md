@@ -9,7 +9,8 @@ One record per piece of work, on the board in `task_list/`. A one-file change ne
     T begin "<title>" --files a.py,tests/test_a.py --goal "<goal>" --english "<why and how to check>" --plan "1. ... 2. ..."
     T finish --checked "<command> -> <result>" --summary "<next action and why>" --left "<limits or none>"
 
-- Wait for the claim before editing. Group `begin` with independent reads.
+- Wait for the claim before editing.
+- Every turn rereads the whole conversation. Send a script and the command that runs it together, and group independent reads and commands, `begin` included.
 - `--english` is two to five plain sentences: who could be affected, what could go wrong, how the change helps and how to check it. A clear goal can do both jobs.
 - `--checked` names a check you ran and what it showed. "Not run" is not a check. With nothing to test, write `no test exists: <why>`.
 - Start `--summary` with the next action, why and what could change it. Give the observed result, including any failed check.
