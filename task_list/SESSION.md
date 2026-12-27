@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 5 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 52 min, token usage unmeasured.
+Queue: 6 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 52 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -49,11 +49,12 @@ Queue: 5 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 52 min, token usag
 
 ## Next
 
-1. keep-list Record which removed features stay out
-2. style-pilot Find the report wording that readers understand best
-3. trial-gate Test whether a wrong verdict can release dependent work
-4. trial-cases Build the trial cases and an outside grader
-5. coding-grader Find a coding grader that runs without admin rights
+1. early-look Take a cheap first look at real token use
+2. keep-list Record which removed features stay out
+3. style-pilot Find the report wording that readers understand best
+4. trial-gate Test whether a wrong verdict can release dependent work
+5. trial-cases Build the trial cases and an outside grader
+6. coding-grader Find a coding grader that runs without admin rights
 
 ## Waiting on you
 
@@ -66,7 +67,7 @@ Queue: 5 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 52 min, token usag
 - trial-plan Fix the trial plan and estimate its cost: waits on trial-gate (needs adopted), trial-cases (needs adopted), trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- freeze-check Check every correction and settle the build to freeze: waits on keep-list (needs adopted), style-pilot, trial-gate
+- freeze-check Check every correction and settle the build to freeze: waits on early-look, keep-list (needs adopted), style-pilot, trial-gate
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
@@ -90,7 +91,8 @@ Queue: 5 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 52 min, token usag
 Read PROJECT_PLAN.md, this page and the item brief before claiming work. Record any conflict and hold the affected work.
 Only one PC runs this queue. The owner released it on 24 December 2026 and closed final-owner-read, next-decision, r2-analysis and r2-decision. Never start those four.
 Use the installed task command in candidate for the board. Make build changes only in private/redesign-build on redesign from 1c82b25. Keep Conductor trial scripts in tools/redesign/8-conductor and its output in private/conductor-trial. The trial never changes the redesign branch. Leave the live harness and unrelated changes alone.
-While the owner is away, limit work to research, tests in experiment folders, documentation and visualisations. Installation, moving live boards, pushing and merging each need permission.
+Judge on accuracy first, then token use, then style. The owner delegated every other decision on 27 December 2026. Record each one with its reason. Installing on a live home, moving a live board and merging to main still need the owner.
+Push candidate and builds/redesign after each finished item. The repository is public. Search the new commits for keys, sign-in tokens and private text first.
 Take one build change at a time. Commit it in the private copy. Run the step comparison against its parent, the full suite and the direct test. Repeat order or timing checks three times. Keep all outcomes.
 On a regression or unclear change, revert only that change and verify the retained tree. Missing setup or evidence holds the decision. Never revert the starting point or a frozen build.
 A plain wait orders work. Check actual prerequisite verdicts and committed bytes. The live tool can offer an inconclusive :result. Never bypass a failed check by removing a wait. An adopted verdict is a claim. Where a saved number meets a limit, finish with --run on a script that reads the saved file.
@@ -98,11 +100,11 @@ For each item save docs/harness-investigation/build/<id>.md. Give the action, re
 Write one idea per sentence. Name versions by role. Cite counts with denominators. Keep diagnostics in logs. Use the four required closing lines. Never publish credentials or private inputs.
 Give each part one job. Use direct names, early returns and at most three nested decisions or loops in new code. Test behaviour and observed faults. Keep production duplication blocking. Size warnings apply only to the experimental build.
 Follow tools/redesign/gate/README.md. Freeze the protocol before runs. Keep rules.json unchanged. Use the same inputs and limits for both builds. Keep answers, grades and reader keys away from workers.
-Test workers use GPT-6 Luna or Claude Haiku 5.5 only. The comparison uses Luna only. Start at most four workers in total and none below 3.5 GiB free. Run the campaigns in sequence.
+Test workers use Claude Haiku 5.5 or GPT-6 Luna only. The comparison with dev uses Haiku. Luna may read and judge text but not run a build, because its normal profile loads the live guide. Start at most four workers in total and none below 3.5 GiB free. Run the campaigns in sequence.
 One lead session owns the plan and checks the combined result. Only the lead delegates. Give each helper one ready item, its own files and one check. It must claim the item before writing.
 After a failure name the cause before retrying the affected work. If the same failure returns, try a different check or record it inconclusive. Continue unrelated work.
-The Conductor trial needs its own approved gain, token cap and PC before any model run.
-No paid work before the first PC passes setup and the owner approves both launch thresholds and in-flight usage. Estimate 102M tokens. Launch thresholds total 115M. Record all usage, failures, exclusions and retries.
+Set a token cap before every model run and stop at it. Haiku and Luna use is approved. No other paid model may be a test worker.
+Record all usage, failures, exclusions and retries.
 Only recommend adoption if the final static checks, audit and judge all pass. Missing proof or disputed findings keep dev. A recommendation grants no deployment permission.
 
 ## History
