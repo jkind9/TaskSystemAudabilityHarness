@@ -1,9 +1,10 @@
 ---
+verdict: inconclusive
 session: 632b3925-1f18-4ede-a963-fe4262ae8520
 task: 217
 id: second-look
 title: Look again at token use after the fixes
-status: taken
+status: done
 rank: 20
 waits_on: fix-bom:adopted,fix-new-files,fix-finish-turns,fix-group-turns,fix-unreadable:adopted,style-pilot
 adopt_if: All 18 runs are accounted for. The report gives tokens, scores, refusals and turns per session beside the first look. Nine tasks can warn but cannot prove a win.

@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 1 taken, 13 waiting, 12 done. So far: 12 items, 1,064 min, 9,756,825 priced tokens from 10 of 12 items.
+Queue: 2 ready, 0 taken, 12 waiting, 13 done. So far: 13 items, 1,541 min, 9,852,392 priced tokens from 11 of 13 items.
 
 ## Latest changes
 
@@ -34,10 +34,11 @@ Queue: 1 ready, 1 taken, 13 waiting, 12 done. So far: 12 items, 1,064 min, 9,756
 
 ## Now
 
-- second-look Look again at token use after the fixes (task 217)
+- nothing running
 
 ## Done, newest first
 
+- **second-look Look again at token use after the fixes**: inconclusive (2026-12-27 20:17, task 217, 477 min, 3,427,721 priced tokens). The second look did not run. The usage limit refused all four sessions that started
 - **coding-grader Find a coding grader that runs without admin rights**: adopted (2026-12-27 20:16, task 210, 510 min, 8,108,757 priced tokens). The official coding grader runs in a sandbox without Docker or admin rights and tells good programs from broken ones Results: docs/harness-investigation/build/coding-grader.md.
 - **trial-versions Prepare the four versions to compare**: adopted (2026-12-27 20:15, task 221, 466 min, 1,791,816 priced tokens). Four versions that differ by one added section each. All pass the suite and both clients load and use each one Results: task_list/checks/221.json.
 - **fix-unreadable Do not let a stray unreadable folder stop the queue**: adopted (2026-12-27 12:28, task 220, 3 min, 245,550 priced tokens). A stray unreadable folder no longer stops the queue. One that hides tracked or listed files still does Results: docs/harness-investigation/build/fix-unreadable.md.
@@ -54,6 +55,7 @@ Queue: 1 ready, 1 taken, 13 waiting, 12 done. So far: 12 items, 1,064 min, 9,756
 ## Next
 
 1. trial-plan Fix the trial plan and estimate its cost
+2. freeze-check Check every correction and settle the build to freeze
 
 ## Waiting on you
 
@@ -64,7 +66,6 @@ Queue: 1 ready, 1 taken, 13 waiting, 12 done. So far: 12 items, 1,064 min, 9,756
 
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- freeze-check Check every correction and settle the build to freeze: waits on second-look
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
