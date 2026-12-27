@@ -1,0 +1,50 @@
+{
+  "task": "209",
+  "item": "trial-cases",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "tools/redesign/8-conductor/cases.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "Build 8f8514c. 45 of 45 case checks passed: 15 cases, three rounds. Each accepts the good state and rejects the bad one and the untouched start.\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "docs/harness-investigation/build/trial-cases.md",
+      "b64e365d549c9fca944fc657337ab108e51a5c90ffc294955e37c9189795451e"
+    ],
+    [
+      "tools/redesign/8-conductor/cases.test.cjs",
+      "f47792e6ea6518a98f53e42f009ff5a3f5c4d6d84c2de8b65c1a1b85e8cee271"
+    ],
+    [
+      "tools/redesign/8-conductor/cases/clash.cjs",
+      "f15393ff5d41da33f01b21e4daaa6d0b1a9b48e6a13bb0f72f433ec2ca7b4b43"
+    ],
+    [
+      "tools/redesign/8-conductor/cases/interrupted.cjs",
+      "76f1d7a6f3a9325ee6242b1ed62f5fb296866c52b0280b863d721b1fdb62533a"
+    ],
+    [
+      "tools/redesign/8-conductor/cases/lay-out.cjs",
+      "0827192a00fa8a54b77a1539898a7b2c6fd0e11c31ca80c52e32e0d292aef108"
+    ],
+    [
+      "tools/redesign/8-conductor/cases/misleading.cjs",
+      "0a337ed9e83db22f7ed32c7774580b033ef66fad293d18a8959cd89a81645621"
+    ],
+    [
+      "tools/redesign/8-conductor/cases/paused.cjs",
+      "47340179a88d1421e6389bf530949ac7214cbe1b1890cc1ebb14ae8271b6d31c"
+    ],
+    [
+      "tools/redesign/8-conductor/cases/solo.cjs",
+      "255f4c7f35275ae844fa987a3204a7128b2c75c9ed5fb78b33378bcfa79657fa"
+    ],
+    [
+      "tools/redesign/8-conductor/grade.cjs",
+      "5f65dce2c5d6c269fe027770e2fb73164a4437d0d28786d634c01af94c18d30d"
+    ]
+  ]
+}

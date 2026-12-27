@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 632b3925-1f18-4ede-a963-fe4262ae8520
+task: 209
 id: trial-cases
 title: Build the trial cases and an outside grader
-status: queued
+status: done
 rank: 28
 waits_on: 
 adopt_if: The grader accepts all 15 good states and rejects all 15 bad states in three identical runs. A search of each worker folder finds no answer or grader file.
