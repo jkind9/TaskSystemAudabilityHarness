@@ -95,8 +95,8 @@ function auditSession(session) {
 }
 
 function audit(folder) {
-  const { rows, arms } = json(read(path.join(folder, 'campaign.json')));
-  return Object.keys(arms).map(arm => {
+  const { rows } = json(read(path.join(folder, 'campaign.json')));
+  return [...new Set(rows.map(r => r.arm))].map(arm => {
     const sessions = rows.filter(r => r.arm === arm && fs.existsSync(path.join(folder, r.id, 'run.json'))).map(r => ({ id: r.id, pass: r.pass, ...auditSession(path.join(folder, r.id)) }));
     const items = sessions.flatMap(s => s.items.map(i => ({ session: s.id, pass: s.pass, ...i }))), kept = items.filter(i => i.record), count = (list, f) => list.filter(f).length;
     const cited = kept.reduce((n, i) => n + i.cited, 0);

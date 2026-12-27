@@ -1,9 +1,10 @@
 ---
+verdict: measured
 session: 632b3925-1f18-4ede-a963-fe4262ae8520
 task: 205
 id: early-look
 title: Take a cheap first look at real token use
-status: taken
+status: done
 rank: 17
 waits_on: 
 adopt_if: All 18 runs are accounted for. The report gives tokens and scores per pair and names the cause of any extra use from the logs. Nine tasks can warn but cannot prove a win.

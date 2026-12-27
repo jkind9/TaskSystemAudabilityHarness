@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 4 taken, 15 waiting, 4 done. So far: 4 items, 28 min, 1,364,181 priced tokens.
+Queue: 1 ready, 3 taken, 18 waiting, 1 done. So far: 1 item, 44 min, 4,926,723 priced tokens.
 
 ## Latest changes
 
@@ -34,17 +34,13 @@ Queue: 1 ready, 4 taken, 15 waiting, 4 done. So far: 4 items, 28 min, 1,364,181 
 
 ## Now
 
-- early-look Take a cheap first look at real token use (task 205)
 - fix-bom Read Python files that start with a byte-order mark (task 211)
 - style-pilot Find the report wording that readers understand best (task 212)
 - coding-grader Find a coding grader that runs without admin rights (task 210)
 
 ## Done, newest first
 
-- **trial-cases Build the trial cases and an outside grader**: adopted (2026-12-27 11:45, task 209, 10 min, 526,360 priced tokens). The grader accepts all 15 good states and rejects all 15 bad ones and all 15 untouched starts in three rounds, and no worker folder holds an answer Results: task_list/checks/209.json.
-- **fix-verdict Let a queue item name the check that decides its verdict**: adopted (2026-12-27 11:42, task 208, 8 min, 543,071 priced tokens). An item can name the command that decides its verdict. With one named, a wrong or empty check no longer releases dependent work. Text to read rose by 18 tokens to 55% of dev's Results: docs/harness-investigation/build/fix-verdict.md.
-- **trial-gate Test whether a wrong verdict can release dependent work**: not-adopted (2026-12-27 11:33, task 207, 7 min, 339,158 priced tokens). A separate scripted check held B in all six bad cases. But a verifier that skips its script, or runs one that checks nothing, still released B after a 9 against a limit of 2 Results: docs/harness-investigation/build/trial-gate.md.
-- **keep-list Record which removed features stay out**: adopted (2026-12-27 11:25, task 206, 3 min, 306,779 priced tokens). 239 skill folders, 50 agents, 83 commands and 1 style stay out; the add-back instruction showed 7 of 7 items in both assistants in a throwaway home, 0 of 7 before Results: task_list/checks/206.json.
+- **early-look Take a cheap first look at real token use**: measured (2026-12-27 12:06, task 205, 44 min, 4,926,723 priced tokens). No proven saving yet. The candidate used 0.87 times dev's tokens, but one pair carries it. Nine write refusals and extra turns after the finish are general waste to fix first Results: docs/harness-investigation/build/early-look.md.
 
 ## Next
 
@@ -58,10 +54,13 @@ Queue: 1 ready, 4 taken, 15 waiting, 4 done. So far: 4 items, 28 min, 1,364,181 
 ## Waiting on other items
 
 - fix-new-files List a new file on the open task without a command: waits on fix-bom
+- fix-finish-turns End a finished item in fewer turns: waits on fix-new-files
+- fix-group-turns Ask workers to group steps in one turn: waits on fix-finish-turns
+- second-look Look again at token use after the fixes: waits on fix-bom (needs adopted), fix-new-files, fix-finish-turns, fix-group-turns, style-pilot
 - trial-plan Fix the trial plan and estimate its cost: waits on trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- freeze-check Check every correction and settle the build to freeze: waits on early-look, fix-bom (needs adopted), fix-new-files, style-pilot
+- freeze-check Check every correction and settle the build to freeze: waits on second-look, style-pilot
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
@@ -94,7 +93,7 @@ Only recommend adoption if the final static checks, audit and judge all pass. Mi
 
 ## History
 
-119 archived items. 88 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+123 archived items. 92 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
 
