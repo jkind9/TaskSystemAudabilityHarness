@@ -1,15 +1,11 @@
-type: docker
-name: python3.12-scbench-pilot
-docker:
-  image: ghcr.io/astral-sh/uv:python3.12-trixie-slim@sha256:a3fdff607889036fef414975e3701d14a2b6734ffec10cbdd5ce60d2b6c8853a
-  workdir: /workspace
-  mount_workspace: true
-  network: bridge
+# The runner's own local environment. coding_grade.py starts it inside a bubblewrap sandbox without network.
+type: local
+name: python3.12-scbench-sandbox
 environment:
+  include_os_env: true
   env:
-    UV_CACHE_DIR: /tmp/uv-cache
-    PIP_CACHE_DIR: /tmp/pip-cache-dir
-    PIP_CONFIG_FILE: /tmp/pip-conf
+    UV_OFFLINE: "1"
+    UV_PYTHON: "3.12"
 setup:
   eval_commands:
     - uv init

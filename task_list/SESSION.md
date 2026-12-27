@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 13 waiting, 11 done. So far: 11 items, 554 min, 8,709,897 priced tokens from 9 of 11 items.
+Queue: 1 ready, 1 taken, 13 waiting, 12 done. So far: 12 items, 1,064 min, 9,756,825 priced tokens from 10 of 12 items.
 
 ## Latest changes
 
@@ -35,10 +35,10 @@ Queue: 1 ready, 2 taken, 13 waiting, 11 done. So far: 11 items, 554 min, 8,709,8
 ## Now
 
 - second-look Look again at token use after the fixes (task 217)
-- coding-grader Find a coding grader that runs without admin rights (task 210)
 
 ## Done, newest first
 
+- **coding-grader Find a coding grader that runs without admin rights**: adopted (2026-12-27 20:16, task 210, 510 min, 8,108,757 priced tokens). The official coding grader runs in a sandbox without Docker or admin rights and tells good programs from broken ones Results: docs/harness-investigation/build/coding-grader.md.
 - **trial-versions Prepare the four versions to compare**: adopted (2026-12-27 20:15, task 221, 466 min, 1,791,816 priced tokens). Four versions that differ by one added section each. All pass the suite and both clients load and use each one Results: task_list/checks/221.json.
 - **fix-unreadable Do not let a stray unreadable folder stop the queue**: adopted (2026-12-27 12:28, task 220, 3 min, 245,550 priced tokens). A stray unreadable folder no longer stops the queue. One that hides tracked or listed files still does Results: docs/harness-investigation/build/fix-unreadable.md.
 - **fix-citations Find commit IDs that hold no letter**: adopted (2026-12-27 12:24, task 219, 0 min). The citation check now finds commit IDs made of digits only. It had skipped about 4% of short IDs Results: task_list/checks/219.json.
@@ -69,7 +69,7 @@ Queue: 1 ready, 2 taken, 13 waiting, 11 done. So far: 11 items, 554 min, 8,709,8
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
 - gate-audit Trace both builds from reports to saved evidence: waits on gate-answers (needs a result)
-- gate-coding Compare coding with dev: waits on gate-setup (needs adopted), coding-grader
+- gate-coding Compare coding with dev: waits on gate-setup (needs adopted)
 - gate-readers Have models read the eight hidden pairs: waits on gate-audit (needs a result)
 - gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
 - build-boards Step 8: rehearse the board move: waits on gate-decision (needs adopted)

@@ -90,19 +90,25 @@ A check whose script already holds the answer's main number does not count as me
 
 ## Coding
 
-[SlopCodeBench](https://github.com/SprocketLab/slop-code-bench) is a public benchmark where one program is changed in steps. We use the first two steps of each problem: four for practice, and `sith` and `eve_jump_planner` for the final of 23 December. Each runs as two items in one session, with its prompts and grader unchanged. Codex only.
+[SlopCodeBench](https://github.com/SprocketLab/slop-code-bench) is a public benchmark where one program is changed in steps. We use the first two steps of each problem: four for practice, two that were used on 23 December and eight reserved for the comparison with dev. Each runs as two items in one session, with its prompts and grader unchanged. Workers use Haiku unless you add `--client codex`.
 
 ```sh
 node tools/discern/coding.cjs check <build>                                    # no model: does every problem lay out?
 node tools/discern/coding.cjs run --name <name> --arms stock,<old>,<new>
-node tools/discern/coding.cjs grade <name>                                     # needs Docker running; stop it again afterwards
+node tools/discern/coding.cjs grade <name>
 ```
 
-Docker answers Windows a few seconds before Ubuntu can use it. If grading fails at once on `docker image inspect`, wait and repeat it. A program that hangs is reported as `grader timeout` after 6 minutes.
+The report gives official checks passed, and how many of the first change's checks still pass after the second. It also gives tangled code, repeated lines, size and tokens for the program itself, without its tests. A program that hangs is reported as `grader timeout` after 6 minutes.
 
-The report gives official checks passed, and how many of the first change's checks still pass after the second. It also gives tangled code, repeated lines, size and tokens for the program itself, without its tests.
+**The grader runs in WSL without Docker or admin rights.** Each graded program runs in a [bubblewrap](https://github.com/containers/bubblewrap) sandbox. It has no network and cannot see the Windows drives or your home folder. Packages a program asks for are downloaded before any of its code runs. Scores from the Docker grader used in November and December should not be compared with these.
 
-To set up the grader, clone the runner and [its problems](https://github.com/gabeorlanski/scb-problems) into `~/scbench/runner` and `~/scbench/catalog` in WSL, at the commits in [coding_grade.py](coding_grade.py). Run `uv sync` in the runner. Then write the prompts with `coding_grade.py render <WSL path of private/discern/coding/inputs>`. The Docker image was built for the November study and is checked by its ID.
+To set it up, put [uv](https://github.com/astral-sh/uv/releases) 0.9.18 (`uv` and `uvx`) in `~/scbench/bin` in WSL. Clone the runner and [its problems](https://github.com/gabeorlanski/scb-problems) into `~/scbench/runner` and `~/scbench/catalog`, at the commits in [coding_grade.py](coding_grade.py). In the runner, with `UV_CACHE_DIR=~/scbench/uv-cache` and `UV_PYTHON_INSTALL_DIR=~/scbench/python`, run `~/scbench/bin/uv sync --managed-python --python 3.12`. Then, with the runner's Python:
+
+```sh
+coding_grade.py render <WSL path of private/discern/coding/inputs>   # write the prompts
+coding_grade.py check                                                # must say blocked four times and network blocked
+coding_grade.py calibrate <out.json>                                 # three gradings each of good, older and broken practice programs
+```
 
 ## How a run works
 

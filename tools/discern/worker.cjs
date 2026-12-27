@@ -350,4 +350,4 @@ function keepTable(folder, answer, target, given) {
   if (fs.existsSync(file) && fs.statSync(file).isFile()) fs.copyFileSync(file, target);
 }
 
-module.exports = { build, resolve, place, codexTurn, finishProject, boardQueue, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };
+module.exports = { build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };
