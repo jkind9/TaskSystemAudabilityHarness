@@ -146,6 +146,7 @@ test('task gate: another session\'s open task neither blocks a write nor uses up
   as('B', root, 'begin', 'E10', '--files', 'b.py,c.py');
   assert.equal(hook('task-gate.js', root, 'B', write(root, 'c.py')).status, 0);
   assert.equal(hook('task-gate.js', root, 'A', write(root, 'a.py')).status, 0, 'A keeps writing under its own task');
+  fs.writeFileSync(path.join(root, 'd.py'), 'z = 1\n');
   const off = hook('task-gate.js', root, 'B', write(root, 'd.py'));
   assert.equal(off.status, 2);
   assert.match(off.stderr, /not in open task "?01"?'s files/);

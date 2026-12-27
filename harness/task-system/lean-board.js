@@ -71,8 +71,16 @@ function globMatch(glob, file) {
   const re = g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/?|\*/g, m => (m === "*" ? "[^/]*" : ".*"));
   try { return g === f || new RegExp("^" + re + "$", "i").test(f); } catch { return false; }
 }
+/** Adds paths to the files: list of an open record. Returns the ones it did not list yet. */
+function addFiles(taskRoot, { id, path: record }, paths) {
+  const text = readText(record), block = text.match(FILES_BLOCK), listed = filesOf(text);
+  const added = [...new Set(paths)].filter(p => !listed.includes(p));
+  fs.writeFileSync(record, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
+  journal(taskRoot, "files add " + id + " " + (added.join(",") || "(none new)"));
+  return added;
+}
 /** A test for paths listed only by other records. */
 const claimedElsewhere = (theirs, mine) => file => theirs.some(g => globMatch(g, file)) && !mine.some(g => globMatch(g, file));
 
-module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
+module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, addFiles, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
   boardOf, openHere, openElsewhere, lastDone, globMatch, claimedElsewhere, repoTop };

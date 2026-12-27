@@ -13,7 +13,7 @@ One record per piece of work, on the board in `task_list/`. A one-file change ne
 - `--english` is two to five plain sentences: who could be affected, what could go wrong, how the change helps and how to check it. A clear goal can do both jobs.
 - `--checked` names a check you ran and what it showed. "Not run" is not a check. With nothing to test, write `no test exists: <why>`.
 - Start `--summary` with the next action, why and what could change it. Give the observed result, including any failed check.
-- More files: `T files add b.py`. Do not begin a second record for the same work.
+- New code files join your one open record by themselves. For an existing file run `T files add b.py` first. Do not begin a second record for the same work.
 - A separate request mid-task is new work. Finish your record first, then begin one for it.
 - Leave another session's records alone. If `begin` says another session lists your file, ask the user which goes first. Take over with `T adopt <id>` only when the user says that session ended.
 - Do not edit a record by hand.

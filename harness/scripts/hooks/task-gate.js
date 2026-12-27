@@ -6,6 +6,7 @@
 //           session's working folder, so a session in repo A cannot be blocked by repo B's task.
 //   pass  - first code file in the session (single-file trivial escape)
 //   block - 2nd+ code file and NO task is in_progress         -> open a task
+//   pass  - a file that does not exist yet, in a session with one open task -> the gate lists it there (lean)
 //   block - no open task in this session lists the file        -> add it to the right task
 //   pass  - this file matches any open task's `files:` in this session
 //   NOTE  - a record belongs to this session when its session: is the hook's session_id,
@@ -20,7 +21,8 @@ const fs = require('fs');
 const path = require('path');
 const { isCode } = require('../../task-system/file-size.js');
 const { bashReader } = require('../../task-system/running-script.js');
-const { frontOf, ownerOf, owns, globMatch, claimedElsewhere } = require('../../task-system/lean-board.js');
+const { frontOf, ownerOf, owns, globMatch, claimedElsewhere, addFiles } = require('../../task-system/lean-board.js');
+const { withBoardLock } = require('../../task-system/queue-claim.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -88,6 +90,13 @@ process.stdin.on('end', () => {
       const select = active.length > 1 ? ' --task <id>' : '';
       block(['This write (' + rel + ') is listed by open task ' + others.find(a => a.files.some(g => globMatch(g, rel))).id + ', which belongs to another session. Ask the user first.',
         'If the user agrees, list it in your own task (task.js files add ' + rel + select + ', or begin one with --files ' + rel + '), then re-issue the write.']);
+    }
+    // Workers spent up to five turns a session listing scripts they were about to create.
+    const only = active.length === 1 ? active[0] : null, isNew = !fs.existsSync(absTarget);
+    if (process.env.ECC_TASK_FLOW === 'lean' && isNew && only?.files.length && !only.files.some(g => globMatch(g, rel))) {
+      const record = path.join(root, only.path), taskRoot = path.dirname(path.dirname(record));
+      withBoardLock(taskRoot, 'files', () => addFiles(taskRoot, { id: only.id, path: record }, [rel]));
+      only.files.push(rel);
     }
     // The free first file is one per session, not one per commit. A long session commits after each
     // task, and the clean tree made its next code file free again (FYLD, 24 November 2026).

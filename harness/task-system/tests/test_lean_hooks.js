@@ -114,7 +114,7 @@ test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the d
 test('task gate: under ECC_TASK_FLOW=lean a write outside the open task names task.js files add', t => {
   const root = repo(t);
   cli(root, 'begin', 'Change x', '--files', 'a.py');
-  fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
+  for (const file of ['a.py', 'b.py']) fs.writeFileSync(path.join(root, file), 'x = 2\n');
   const write = { tool_name: 'Write', tool_input: { file_path: path.join(root, 'b.py'), content: 'y = 1\n' } };
   const lean = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, write);
   assert.equal(lean.status, 2);
@@ -123,6 +123,22 @@ test('task gate: under ECC_TASK_FLOW=lean a write outside the open task names ta
   const plain = hook('task-gate.js', root, {}, write);
   assert.equal(plain.status, 2);
   assert.match(plain.stderr, /add b\.py to that task's "files:"/);
+});
+
+test('task gate: a new file joins the only open task; an existing file, a second task or a peer\'s file does not', t => {
+  const root = repo(t);
+  const as = (session, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: session }, encoding: 'utf8', windowsHide: true });
+  const write = file => hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, { session_id: 'mine', tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'y = 1\n' } });
+  const listed = () => fs.readFileSync(path.join(root, 'task_list/open', fs.readdirSync(path.join(root, 'task_list/open')).find(name => /mine/.test(name))), 'utf8').match(/^files:\n((?: {2}- .*\n)*)/m)[1].match(/[\w.]+(?=\n)/g);
+  as('mine', 'begin', 'Mine', '--files', 'out.json');
+  as('peer', 'begin', 'Theirs', '--files', 'peer.py');
+  fs.writeFileSync(path.join(root, 'old.py'), 'x = 1\n');
+  for (const file of ['one.py', 'two.py', 'two.py']) assert.equal(write(file).status, 0, file);
+  assert.deepEqual(listed(), ['out.json', 'one.py', 'two.py']);
+  for (const file of ['one.py', 'two.py']) fs.writeFileSync(path.join(root, file), 'y = 1\n');
+  assert.match(write('old.py').stderr, /files add old\.py/);
+  assert.match(write('peer.py').stderr, /belongs to another session/);
+  assert.deepEqual(listed(), ['out.json', 'one.py', 'two.py']);
 });
 
 test('task gate: a commit does not give the session a new free code file; another session still has one', t => {

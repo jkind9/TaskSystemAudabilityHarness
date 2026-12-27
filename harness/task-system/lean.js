@@ -22,7 +22,7 @@ const { prepareRecord, saveRecord } = require("./board.js");
 const { claimId } = require("./claim.js");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
-const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
+const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, addFiles, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { receiptFile, saveReceipt } = require("./usage-receipt.js");
 const { describeBlock } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
@@ -361,14 +361,9 @@ function filesAdd(a, { taskRoot }) {
   const session = sessionId();
   const t = selectedTask(a, openIn(taskRoot, session));
   if (!t) die("no open task in this session. Start one with:  task.js begin \"<title>\" --files " + paths.join(",") + " --goal \"<one line>\" --plan \"<steps>\"" + elsewhereNote(taskRoot, session));
-  const text = t.text;
-  const block = text.match(FILES_BLOCK);
-  if (!block) die("task " + t.id + " has no files: list to add to (" + t.file + ").");
-  const listed = filesOf(text);
-  const added = [...new Set(paths)].filter(p => !listed.includes(p));
-  fs.writeFileSync(t.path, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
-  journal(taskRoot, "files add " + t.id + " " + (added.join(",") || "(none new)"));
-  say("Task " + t.id + " files: " + [...listed, ...added].join(", "));
+  if (!FILES_BLOCK.test(t.text)) die("task " + t.id + " has no files: list to add to (" + t.file + ").");
+  const added = withBoardLock(taskRoot, "files", () => addFiles(taskRoot, t, paths));
+  say("Task " + t.id + " files: " + filesOf(readText(t.path)).join(", "));
   warnShared(taskRoot, t.id, session, added);
 }
 
