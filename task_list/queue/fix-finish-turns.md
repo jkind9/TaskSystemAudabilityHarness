@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 632b3925-1f18-4ede-a963-fe4262ae8520
+task: 214
 id: fix-finish-turns
 title: End a finished item in fewer turns
-status: queued
+status: done
 rank: 19
 waits_on: fix-new-files
 adopt_if: When the last item closes, finish prints the end report itself. When the work is not committed it prints one command that commits everything. Tests show both. The step comparison and the full suite pass.

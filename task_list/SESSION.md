@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 16 waiting, 5 done. So far: 5 items, 72 min, 5,874,583 priced tokens from 4 of 5 items.
+Queue: 2 ready, 1 taken, 15 waiting, 6 done. So far: 6 items, 83 min, 6,225,675 priced tokens from 5 of 6 items.
 
 ## Latest changes
 
@@ -34,11 +34,11 @@ Queue: 1 ready, 2 taken, 16 waiting, 5 done. So far: 5 items, 72 min, 5,874,583 
 
 ## Now
 
-- fix-finish-turns End a finished item in fewer turns (task 214)
 - coding-grader Find a coding grader that runs without admin rights (task 210)
 
 ## Done, newest first
 
+- **fix-finish-turns End a finished item in fewer turns**: adopted (2026-12-27 12:19, task 214, 11 min, 1,160,877 priced tokens). The last finish ends the queue itself, or prints one command that commits the work and then the report Results: docs/harness-investigation/build/fix-finish-turns.md.
 - **prep-readers Write the blind reader script before the freeze**: adopted (2026-12-27 12:18, task 215, 2 min, 195,974 priced tokens). The reader script, its prompt, 12 planted pairs and the counting rule are fixed before any comparison run exists Results: task_list/checks/215.json.
 - **style-pilot Find the report wording that readers understand best**: not-adopted (2026-12-27 12:12, task 212, 14 min, 2,145,353 priced tokens). Keep the build's wording. Three alternatives did not help readers, and the two instructions made reports about 40% longer Results: docs/harness-investigation/build/style-pilot.md.
 - **fix-new-files List a new file on the open task without a command**: adopted (2026-12-27 12:07, task 213, 0 min). A new code file joins the session's only open task by itself. Existing files, several open tasks and other sessions' files are still refused Results: docs/harness-investigation/build/fix-new-files.md.
@@ -47,7 +47,8 @@ Queue: 1 ready, 2 taken, 16 waiting, 5 done. So far: 5 items, 72 min, 5,874,583 
 
 ## Next
 
-1. trial-versions Prepare the four versions to compare
+1. fix-group-turns Ask workers to group steps in one turn
+2. trial-versions Prepare the four versions to compare
 
 ## Waiting on you
 
@@ -56,8 +57,7 @@ Queue: 1 ready, 2 taken, 16 waiting, 5 done. So far: 5 items, 72 min, 5,874,583 
 
 ## Waiting on other items
 
-- fix-group-turns Ask workers to group steps in one turn: waits on fix-finish-turns
-- second-look Look again at token use after the fixes: waits on fix-finish-turns, fix-group-turns
+- second-look Look again at token use after the fixes: waits on fix-group-turns
 - trial-plan Fix the trial plan and estimate its cost: waits on trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
