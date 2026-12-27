@@ -22,16 +22,30 @@ function ignored(root, files) {
   return r.status === 0 ? r.stdout.split(/\r?\n/).filter(Boolean).map(f => path.resolve(root, f)) : [];
 }
 
-/** Commits the changed files the record lists, and `board`. Anything already staged for other work stays staged.
+/** The changed files the record lists and `board`, as absolute paths, and a note on the changed files it does not list. */
+function toSave(root, changed, scope, board) {
+  const listed = changed.filter(f => scope.some(g => globMatch(g, f)));
+  const wanted = [...new Set([...listed.map(f => path.resolve(root, f)), ...board])], hidden = new Set(ignored(root, wanted));
+  const others = changed.filter(f => !wanted.includes(path.resolve(root, f)));
+  const more = others.length > 5 ? " and " + (others.length - 5) + " more" : "";
+  return { files: wanted.filter(f => !hidden.has(f)), note: others.length ? " Left out, because the record does not list them: " + others.slice(0, 5).join(", ") + more + "." : "" };
+}
+
+/** One command that saves the same files, for a worker that did not use --commit. It works in Bash and PowerShell. */
+function byHand(root, changed, scope, board, then) {
+  const { files, note } = toSave(root, changed, scope, board);
+  const names = files.map(f => path.relative(process.cwd(), f).replace(/\\/g, "/")).map(f => /^[\w./-]+$/.test(f) ? f : '"' + f + '"');
+  return "Commit the work and its records:  git add -- " + names.join(" ") + '; git commit -qm "<message>"' + (then ? "; " + then : "")
+    + (note && "\n" + note.trim());
+}
+
+/** Commits the same files. Anything already staged for other work stays staged.
  *  Returns what to tell the worker. A commit that fails leaves the item closed and says why. */
 function commit(root, message, changed, scope, board) {
-  const listed = changed.filter(f => scope.some(g => globMatch(g, f))), others = changed.filter(f => !listed.includes(f));
-  const wanted = [...new Set([...listed.map(f => path.resolve(root, f)), ...board])], hidden = new Set(ignored(root, wanted));
-  const files = wanted.filter(f => !hidden.has(f)).map(f => path.relative(root, f));
+  const { files: wanted, note } = toSave(root, changed, scope, board), files = wanted.map(f => path.relative(root, f));
   const added = git(root, "add", "-A", "--", ...files), saved = added.status === 0 ? git(root, "commit", "-q", "-m", message, "--", ...files) : added;
   if (saved.status !== 0) return "NOT COMMITTED: " + (saved.stderr || saved.stdout).trim().split("\n")[0] + " The item is closed. Commit its files yourself.";
-  return "Committed " + git(root, "rev-parse", "--short", "HEAD").stdout.trim() + " with " + files.length + " files."
-    + (others.length ? " Left out, because the record does not list them: " + others.slice(0, 5).join(", ") + (others.length > 5 ? " and " + (others.length - 5) + " more" : "") + "." : "");
+  return "Committed " + git(root, "rev-parse", "--short", "HEAD").stdout.trim() + " with " + files.length + " files." + note;
 }
 
 /** Every task board file that differs from the last commit, the journal aside (a local log), after
@@ -85,4 +99,4 @@ function stateDiffers(root, state, rel) {
   } catch { return present; }
 }
 
-module.exports = { blobId, boardChanges, commit, ignored };
+module.exports = { blobId, boardChanges, byHand, commit, ignored };

@@ -378,6 +378,9 @@ function nextReady(taskRoot, model) {
   return readHold(taskRoot) || proposalNote(all) || cannotStart(taskRoot, all) ? undefined : all.find(i => !blocker(i, all) && !route.mismatch(i, model));
 }
 
+/** Whether every item on the page is closed. */
+const finished = taskRoot => items(taskRoot).filter(i => i.current).every(i => ["done", "skipped"].includes(i.status));
+
 /** Keep the words for running workers; the live page shows the resulting change. */
 function steer(a, { taskRoot }) {
   const words = a._.slice(1).join(" ").trim();
@@ -787,4 +790,4 @@ function reassign(taskRoot, itemId, session) {
   if (item) setFields(item, { session });
 }
 
-module.exports = { run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, giveBack, reassign, checkVerdict, recordResult, claimed, nextReady, forgetCommits: () => heads.clear(), stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };
+module.exports = { TASK, finished, run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, giveBack, reassign, checkVerdict, recordResult, claimed, nextReady, forgetCommits: () => heads.clear(), stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };

@@ -254,9 +254,9 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   const meterFiles = [receiptFile(taskRoot, usageReceipt)].filter(Boolean);
   if (result) {
     const board = saveWork.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);
-    if (a.commit) say(saveWork.commit(root, a.commit, c.git ? c.files.map(f => f.path) : [], filesOf(text), [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]));
-    else if (board.mine.length) say("Commit these task board files with the work: " + board.mine.map(rel).join(", ")
-      + (a.result ? ". Commit " + rel(path.resolve(a.result)) + " too: an item that needs this result starts once it is committed" : ""));
+    const work = [root, c.git ? c.files.map(f => f.path) : [], filesOf(text), [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]];
+    if (a.commit) say(saveWork.commit(root, a.commit, ...work.slice(1)));
+    else if (board.mine.length) say(saveWork.byHand(...work, queue.finished(taskRoot) && queue.TASK + " next") + (a.result ? "\nWork that needs this result starts once it is committed." : ""));
     const hidden = saveWork.ignored(root, [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]);
     if (hidden.length) say("Git ignores " + hidden.map(rel).join(", ") + ". To save a file that others must check, commit it with git add -f.");
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
@@ -422,7 +422,8 @@ function command(cmd, a, board) {
   if (cmd === "next" || cmd === "queue") return queue.run(cmd, a, board);
   if (cmd === "files") return filesAdd(a, board);
   const queued = { adopt, begin, finish }[cmd](a, board);
-  if (cmd === "finish" && a.next) goOn(a, board);
+  // The last item's report comes with its finish. Uncommitted work first needs the command finish printed.
+  if (cmd === "finish" && (a.next || queued && a.commit && queue.finished(board.taskRoot))) goOn(a, board);
   if (queued) return;
   // The record is already saved, so a page that cannot be written must not read as a failed command.
   try { require("./board-page.js").update(board.taskRoot); }

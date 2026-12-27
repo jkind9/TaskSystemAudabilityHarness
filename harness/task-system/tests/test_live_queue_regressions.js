@@ -79,7 +79,7 @@ test('finish leaves an owner-held board README out of the commit instructions', 
   ok(as(root, 'worker', 'queue', 'lane', '--owner-confirmed'));
   ok(as(root, 'worker', 'begin', '--from', 'NEXT', '--files', 'a.py'));
   const finished = ok(as(root, 'worker', 'finish', ...checked, ...inconclusive));
-  assert.doesNotMatch(finished.match(/^Commit these task board files.*$/m)?.[0] || '', /task_list\/README\.md/);
+  assert.doesNotMatch(finished.match(/^Commit the work.*$/m)?.[0] || '', /task_list\/README\.md/);
   assert.match(finished, /^Board files reserved by .*RULES\.md: task_list\/README\.md$/m);
   assert.equal(fs.readFileSync(boardFile(root, 'README.md'), 'utf8'), ownerPage);
 });
@@ -113,6 +113,6 @@ test('finish credits a tracked STATE deletion to the session that released it', 
   assert.match(peerFinish, /^Also changed on the board.*task_list\/queue\/STATE/m);
   ok(as(root, 'owner', 'begin', '--from', 'NEXT', '--files', 'a.py'));
   const finished = ok(as(root, 'owner', 'finish', ...checked, ...inconclusive));
-  assert.match(finished, /^Commit these task board files.*task_list\/queue\/STATE/m);
+  assert.match(finished, /^Commit the work.*task_list\/queue\/STATE/m);
   assert.doesNotMatch(finished, /^Also changed on the board.*task_list\/queue\/STATE/m);
 });
