@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 3 ready, 1 taken, 14 waiting, 4 done. So far: 4 items, 28 min, 1,364,181 priced tokens.
+Queue: 1 ready, 4 taken, 15 waiting, 4 done. So far: 4 items, 28 min, 1,364,181 priced tokens.
 
 ## Latest changes
 
@@ -35,6 +35,9 @@ Queue: 3 ready, 1 taken, 14 waiting, 4 done. So far: 4 items, 28 min, 1,364,181 
 ## Now
 
 - early-look Take a cheap first look at real token use (task 205)
+- fix-bom Read Python files that start with a byte-order mark (task 211)
+- style-pilot Find the report wording that readers understand best (task 212)
+- coding-grader Find a coding grader that runs without admin rights (task 210)
 
 ## Done, newest first
 
@@ -45,9 +48,7 @@ Queue: 3 ready, 1 taken, 14 waiting, 4 done. So far: 4 items, 28 min, 1,364,181 
 
 ## Next
 
-1. style-pilot Find the report wording that readers understand best
-2. trial-versions Prepare the four versions to compare
-3. coding-grader Find a coding grader that runs without admin rights
+1. trial-versions Prepare the four versions to compare
 
 ## Waiting on you
 
@@ -56,10 +57,11 @@ Queue: 3 ready, 1 taken, 14 waiting, 4 done. So far: 4 items, 28 min, 1,364,181 
 
 ## Waiting on other items
 
+- fix-new-files List a new file on the open task without a command: waits on fix-bom
 - trial-plan Fix the trial plan and estimate its cost: waits on trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- freeze-check Check every correction and settle the build to freeze: waits on early-look, style-pilot
+- freeze-check Check every correction and settle the build to freeze: waits on early-look, fix-bom (needs adopted), fix-new-files, style-pilot
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
@@ -95,6 +97,18 @@ Only recommend adoption if the final static checks, audit and judge all pass. Mi
 119 archived items. 88 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### style-pilot-expect
+
+Expected: the four wordings score within 5 points of each other, because Haiku already leads with the result, so the build stays as it is. Proved wrong if a wording beats the current one on a paired sign-flip test across the 12 cases, after correcting for three comparisons, with no more wrong actions and no more lost limits. Cap 8 million tokens.
+
+### fix-bom-expect
+
+Expected: no change in the text to read and no other test affected. Proved wrong if a marked file still comes back unread, or if any suite test changes.
+
+### coding-grader-expect
+
+Expected: the runner's local environment works in WSL without Docker or root, and an unprivileged namespace can cut off the network and the Windows drives. Three gradings of each practice program give the same counts. Proved wrong if counts differ, if a good and a broken program score alike, or if graded code can read a Windows file or open a connection.
 
 ### trial-cases-expect
 

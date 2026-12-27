@@ -1,0 +1,1 @@
+{"name":"fix-bom-expect","text":"Expected: no change in the text to read and no other test affected. Proved wrong if a marked file still comes back unread, or if any suite test changes.","at":"2026-12-27T11:54:44.672Z","session":"632b3925-1f18-4ede-a963-fe4262ae8520"}

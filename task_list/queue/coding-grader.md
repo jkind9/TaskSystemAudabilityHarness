@@ -1,7 +1,9 @@
 ---
+session: 632b3925-1f18-4ede-a963-fe4262ae8520
+task: 210
 id: coding-grader
 title: Find a coding grader that runs without admin rights
-status: queued
+status: taken
 rank: 34
 waits_on: 
 adopt_if: The grader gives the same counts in three runs on the practice problems, separates good from broken programs and needs no admin rights. If no safe route exists record not-adopted. gate-coding is then reported as unmeasured.

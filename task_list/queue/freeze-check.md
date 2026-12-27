@@ -3,7 +3,7 @@ id: freeze-check
 title: Check every correction and settle the build to freeze
 status: queued
 rank: 35
-waits_on: early-look,keep-list:adopted,style-pilot,fix-verdict:adopted
+waits_on: early-look,fix-bom:adopted,fix-new-files,keep-list:adopted,style-pilot,fix-verdict:adopted
 adopt_if: All checks pass on one named commit and every earlier result on it is either verified or listed as unproven.
 changed_by: 29b0edf4-2108-437c-bd8f-9aa97040d8f5
 ---
