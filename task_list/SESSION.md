@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 2 ready, 2 taken, 17 waiting, 2 done. So far: 2 items, 56 min, 4,998,485 priced tokens.
+Queue: 2 ready, 2 taken, 16 waiting, 3 done. So far: 3 items, 56 min, 4,998,485 priced tokens from 2 of 3 items.
 
 ## Latest changes
 
@@ -39,12 +39,13 @@ Queue: 2 ready, 2 taken, 17 waiting, 2 done. So far: 2 items, 56 min, 4,998,485 
 
 ## Done, newest first
 
+- **fix-new-files List a new file on the open task without a command**: adopted (2026-12-27 12:07, task 213, 0 min). A new code file joins the session's only open task by itself. Existing files, several open tasks and other sessions' files are still refused Results: docs/harness-investigation/build/fix-new-files.md.
 - **fix-bom Read Python files that start with a byte-order mark**: adopted (2026-12-27 12:07, task 211, 12 min, 2,235,201 priced tokens). The nesting check now reads Python files saved by PowerShell. It had skipped every script in 4 of 9 candidate sessions Results: docs/harness-investigation/build/fix-bom.md.
 - **early-look Take a cheap first look at real token use**: measured (2026-12-27 12:06, task 205, 44 min, 4,926,723 priced tokens). No proven saving yet. The candidate used 0.87 times dev's tokens, but one pair carries it. Nine write refusals and extra turns after the finish are general waste to fix first Results: docs/harness-investigation/build/early-look.md.
 
 ## Next
 
-1. fix-new-files List a new file on the open task without a command
+1. fix-finish-turns End a finished item in fewer turns
 2. trial-versions Prepare the four versions to compare
 
 ## Waiting on you
@@ -54,9 +55,8 @@ Queue: 2 ready, 2 taken, 17 waiting, 2 done. So far: 2 items, 56 min, 4,998,485 
 
 ## Waiting on other items
 
-- fix-finish-turns End a finished item in fewer turns: waits on fix-new-files
 - fix-group-turns Ask workers to group steps in one turn: waits on fix-finish-turns
-- second-look Look again at token use after the fixes: waits on fix-new-files, fix-finish-turns, fix-group-turns, style-pilot
+- second-look Look again at token use after the fixes: waits on fix-finish-turns, fix-group-turns, style-pilot
 - trial-plan Fix the trial plan and estimate its cost: waits on trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude

@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 632b3925-1f18-4ede-a963-fe4262ae8520
+task: 213
 id: fix-new-files
 title: List a new file on the open task without a command
-status: queued
+status: done
 rank: 18
 waits_on: fix-bom
 adopt_if: A session's only open task gains each new code file by itself. A write to an existing unlisted file, a second open task or another session's file is still refused. The tests show each case. The step comparison and the full suite pass.
