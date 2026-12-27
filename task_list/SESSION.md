@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 2 ready, 2 taken, 16 waiting, 3 done. So far: 3 items, 56 min, 4,998,485 priced tokens from 2 of 3 items.
+Queue: 1 ready, 2 taken, 16 waiting, 4 done. So far: 4 items, 70 min, 5,678,609 priced tokens from 3 of 4 items.
 
 ## Latest changes
 
@@ -34,19 +34,19 @@ Queue: 2 ready, 2 taken, 16 waiting, 3 done. So far: 3 items, 56 min, 4,998,485 
 
 ## Now
 
-- style-pilot Find the report wording that readers understand best (task 212)
+- fix-finish-turns End a finished item in fewer turns (task 214)
 - coding-grader Find a coding grader that runs without admin rights (task 210)
 
 ## Done, newest first
 
+- **style-pilot Find the report wording that readers understand best**: not-adopted (2026-12-27 12:12, task 212, 14 min, 2,145,353 priced tokens). Keep the build's wording. Three alternatives did not help readers, and the two instructions made reports about 40% longer Results: docs/harness-investigation/build/style-pilot.md.
 - **fix-new-files List a new file on the open task without a command**: adopted (2026-12-27 12:07, task 213, 0 min). A new code file joins the session's only open task by itself. Existing files, several open tasks and other sessions' files are still refused Results: docs/harness-investigation/build/fix-new-files.md.
 - **fix-bom Read Python files that start with a byte-order mark**: adopted (2026-12-27 12:07, task 211, 12 min, 2,235,201 priced tokens). The nesting check now reads Python files saved by PowerShell. It had skipped every script in 4 of 9 candidate sessions Results: docs/harness-investigation/build/fix-bom.md.
 - **early-look Take a cheap first look at real token use**: measured (2026-12-27 12:06, task 205, 44 min, 4,926,723 priced tokens). No proven saving yet. The candidate used 0.87 times dev's tokens, but one pair carries it. Nine write refusals and extra turns after the finish are general waste to fix first Results: docs/harness-investigation/build/early-look.md.
 
 ## Next
 
-1. fix-finish-turns End a finished item in fewer turns
-2. trial-versions Prepare the four versions to compare
+1. trial-versions Prepare the four versions to compare
 
 ## Waiting on you
 
@@ -56,11 +56,11 @@ Queue: 2 ready, 2 taken, 16 waiting, 3 done. So far: 3 items, 56 min, 4,998,485 
 ## Waiting on other items
 
 - fix-group-turns Ask workers to group steps in one turn: waits on fix-finish-turns
-- second-look Look again at token use after the fixes: waits on fix-finish-turns, fix-group-turns, style-pilot
+- second-look Look again at token use after the fixes: waits on fix-finish-turns, fix-group-turns
 - trial-plan Fix the trial plan and estimate its cost: waits on trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- freeze-check Check every correction and settle the build to freeze: waits on second-look, style-pilot
+- freeze-check Check every correction and settle the build to freeze: waits on second-look
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
@@ -96,6 +96,14 @@ Only recommend adoption if the final static checks, audit and judge all pass. Mi
 123 archived items. 92 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### fix-group-turns-expect
+
+Expected: about 25 more tokens to read and one to three fewer turns per session in second-look, with no fall in scores. Proved wrong if second-look shows as many turns as the first look after allowing for the removed refusals, or a lower mean score than dev.
+
+### fix-finish-turns-expect
+
+Expected: the text to read in the scenario falls or rises by under 60 tokens, because the end report moves from next to finish. Sessions should need one or two turns after finish instead of up to four. Proved wrong if the scenario text rises by more, or if second-look still shows git status or next after finish in most sessions.
 
 ### style-pilot-expect
 

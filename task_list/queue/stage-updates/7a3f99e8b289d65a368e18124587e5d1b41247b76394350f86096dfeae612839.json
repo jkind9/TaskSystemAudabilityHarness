@@ -1,0 +1,1 @@
+{"name":"fix-group-turns-expect","text":"Expected: about 25 more tokens to read and one to three fewer turns per session in second-look, with no fall in scores. Proved wrong if second-look shows as many turns as the first look after allowing for the removed refusals, or a lower mean score than dev.","at":"2026-12-27T12:11:34.497Z","session":"632b3925-1f18-4ede-a963-fe4262ae8520"}

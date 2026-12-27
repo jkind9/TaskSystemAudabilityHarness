@@ -1,9 +1,10 @@
 ---
+verdict: not-adopted
 session: 632b3925-1f18-4ede-a963-fe4262ae8520
 task: 212
 id: style-pilot
 title: Find the report wording that readers understand best
-status: taken
+status: done
 rank: 19
 waits_on: 
 adopt_if: Keep a wording only if readers score higher with no more wrong actions or lost limits, on a paired test across the 12 cases, and the build stays within 60% of dev's text. An unclear result keeps the build as it is.
