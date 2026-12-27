@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 2 ready, 0 taken, 12 waiting, 13 done. So far: 13 items, 1,541 min, 9,852,392 priced tokens from 11 of 13 items.
+Queue: 3 ready, 0 taken, 15 waiting, 13 done. So far: 13 items, 1,541 min, 9,852,392 priced tokens from 11 of 13 items.
 
 ## Latest changes
 
@@ -31,6 +31,7 @@ Queue: 2 ready, 0 taken, 12 waiting, 13 done. So far: 13 items, 1,541 min, 9,852
 - Use reviewers and progress eligible private work autonomously. Keep the inventory choice, timed reading, first PC replay and all spending and deployment holds.
 - Merged the remote plan in 79b66cb. Queued the Conductor trial as seven trial items. The first four use no model. Model runs wait for an approved gain and token cap and PC. The trial never changes the build compared with dev.
 - Owner holds become recorded decisions by the lead. Judge on accuracy then token use then style. Reading time is dropped. Luna and Haiku runs are approved on this PC. Installing on a live home and merging to main stay with the owner.
+- Queued codex-lead-bug, to be settled before the freeze, and cross-routing after it. Astra's report that it was blocked by the environment's approval restrictions is recorded as reported and not yet reproduced.
 
 ## Now
 
@@ -54,8 +55,9 @@ Queue: 2 ready, 0 taken, 12 waiting, 13 done. So far: 13 items, 1,541 min, 9,852
 
 ## Next
 
-1. trial-plan Fix the trial plan and estimate its cost
-2. freeze-check Check every correction and settle the build to freeze
+1. codex-lead-bug Find out why Codex could not run the queue
+2. practice-again Repeat the practice coding run after the unreadable-folder fix
+3. trial-plan Fix the trial plan and estimate its cost
 
 ## Waiting on you
 
@@ -64,8 +66,11 @@ Queue: 2 ready, 0 taken, 12 waiting, 13 done. So far: 13 items, 1,541 min, 9,852
 
 ## Waiting on other items
 
+- second-look-2 Look again at token use after the fixes, second try: waits on practice-again
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
+- cross-routing Let Claude Code and Codex each lead and use the other as a helper: waits on codex-lead-bug
+- freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2, codex-lead-bug
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)

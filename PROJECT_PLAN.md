@@ -1,6 +1,6 @@
 # A smaller harness for Claude Code and Codex
 
-**27 December 2026 · One session can now finish this without the owner.** Start it with the [orchestrator prompt](docs/harness-investigation/redesign/orchestrator.md). Judge everything on accuracy first, then token use, then style. Steps 1 to 7 are built on `builds/redesign` at `b7b0d04`, which passes the final check against dev. The aim is better wording and code at lower token cost, with answers as good as dev. [Five of 85 records](kept-data/redesign/5-records/results.txt) pointed to the wrong file version.
+**27 December 2026 · To carry on, on any PC, read [HANDOVER.md](HANDOVER.md) first. Work happens on the branch `candidate`.** Start a session with the [orchestrator prompt](docs/harness-investigation/redesign/orchestrator.md). Judge everything on accuracy first, then token use, then style. Steps 1 to 7 are built on `builds/redesign`. `b7b0d04` passed the final check against dev. The tip is now `2f06f5c`, with six more fixes, and `freeze-check` repeats that check. The aim is better wording and code at lower token cost, with answers as good as dev. [Five of 85 records](kept-data/redesign/5-records/results.txt) pointed to the wrong file version.
 
 Use the board for work someone must check or resume. Add a queue when one result changes the next step. Skip both for questions, disposable trials and one-file fixes without handover. No build clearly improved answer accuracy, so the redesign only has to match dev. The comparison with dev waits for the final static checks.
 
@@ -75,6 +75,21 @@ The audit is a separate condition for recommending adoption. It does not change 
 **Reusable lists.** Preview JSON rows with `id`, `title`, `model` and optional `after`. Default to one check. Only run a panel on request. Wait for every reviewer to finish, keep minority findings and hold disputes. Voting lost 13 of 27 correct findings on one table.
 
 **Cuts.** Move diagrams, usage totals, project checks, worktree tools, prose and dead-code scans, release tools and benchmarks out of routine use. Put queue guidance in help. Remove bundled skills, agents, commands, unused hooks, rules and styles. Retire `night-shift` and other callers before dropping `new`, `start`, `move`, `ready`, `verify`, `audit`, `renumber` and `lint`. Transfer tests for scope, staging, failed commits, bad flags, missing Git and personal settings first.
+
+## Possible later step: install as a plugin
+
+**This is an idea noted on 27 December 2026. It is not approved or queued.** Consider it only if `gate-decision` adopts the smaller build. Changing how the instructions load before then would disturb the comparison with dev.
+
+A plugin is a package the assistant installs, updates and turns off itself. The smaller build suits one because only hooks, `task.js` and 3.8 KB of instructions remain. Plugin hooks load beside the owner's own hooks, while `install.cjs` replaces the whole `hooks` block in `settings.json`. A plugin added from GitHub runs from its own copy, so editing this checkout would no longer change the live tools.
+
+| To solve | Why | Likely answer |
+|---|---|---|
+| Instructions | Claude Code [does not load](https://code.claude.com/docs/en/plugins-reference) a plugin's `CLAUDE.md`. | Send the text from the session-start hook. Test that helper agents still receive it. |
+| Paths | 13 lines in seven files name `$HOME/.claude/task-system/task.js`, and one more names `add-flow.js` beside it. A plugin's folder changes with each version. | In Claude Code, add a [`task` command](https://code.claude.com/docs/en/plugins/components). In Codex, have the hook print the path. |
+| Saved state | `dispatch.cjs` and `propagation-state.cjs` use `harness/state`, which an update would leave behind. | Use the plugin's data folder. |
+| Codex trust | Codex [skips plugin hooks](https://developers.openai.com/codex/plugins/build) until the user trusts them, so no edit is checked before that. Support in the Codex command line is unconfirmed. | Keep the current installer for Codex until a test shows a plugin hook refusing an edit. |
+
+Start with Claude Code in a throwaway home folder. Test install, a refused edit, update and removal. Keep one repository with a thin wrapper for each assistant. Never run the plugin and the current install in the same assistant, because every hook would fire twice.
 
 ## Owner rules
 

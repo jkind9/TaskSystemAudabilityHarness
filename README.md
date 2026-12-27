@@ -6,7 +6,7 @@
 
 The harness gives Claude Code and Codex the same working rules. For a coding task it saves the goal, the changes and the test results in your repository. For a list of jobs (a queue) it also saves the order of work and keeps a page where you can follow each result.
 
-This is the `candidate` branch, where a smaller version is being built. [PROJECT_PLAN.md](PROJECT_PLAN.md) holds every current decision and the planned work. [task_list/SESSION.md](task_list/SESSION.md) shows where that work stands. The published version is on [main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main).
+This is the `candidate` branch, where a smaller version is being built. To carry on that work, read [HANDOVER.md](HANDOVER.md). [PROJECT_PLAN.md](PROJECT_PLAN.md) holds every current decision and the planned work. [task_list/SESSION.md](task_list/SESSION.md) shows where that work stands. The published version is on [main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main).
 
 ## Install
 
