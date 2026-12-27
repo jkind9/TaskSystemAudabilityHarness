@@ -1,0 +1,1 @@
+{"name":"fix-unreadable-expect","text":"Expected: no change in the text to read. A practice session with a stray unreadable folder closes both items. Proved wrong if begin or finish still refuses for an untracked, unlisted folder, or if either accepts one that hides a tracked or listed file.","at":"2026-12-27T12:26:15.171Z","session":"632b3925-1f18-4ede-a963-fe4262ae8520"}

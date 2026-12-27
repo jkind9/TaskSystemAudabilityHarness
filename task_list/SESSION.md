@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 14 waiting, 9 done. So far: 9 items, 85 min, 6,672,531 priced tokens from 7 of 9 items.
+Queue: 1 ready, 2 taken, 14 waiting, 10 done. So far: 10 items, 88 min, 6,918,080 priced tokens from 8 of 10 items.
 
 ## Latest changes
 
@@ -39,6 +39,7 @@ Queue: 1 ready, 2 taken, 14 waiting, 9 done. So far: 9 items, 85 min, 6,672,531 
 
 ## Done, newest first
 
+- **fix-unreadable Do not let a stray unreadable folder stop the queue**: adopted (2026-12-27 12:28, task 220, 3 min, 245,550 priced tokens). A stray unreadable folder no longer stops the queue. One that hides tracked or listed files still does Results: docs/harness-investigation/build/fix-unreadable.md.
 - **fix-citations Find commit IDs that hold no letter**: adopted (2026-12-27 12:24, task 219, 0 min). The citation check now finds commit IDs made of digits only. It had skipped about 4% of short IDs Results: task_list/checks/219.json.
 - **prep-audit Write the freeze and citation checks before the runs**: adopted (2026-12-27 12:23, task 218, 2 min, 314,883 priced tokens). The freeze and citation checks are scripts fixed before any comparison run. On the first look, all 18 runs are accounted for with no wrong link Results: task_list/checks/218.json.
 - **fix-group-turns Ask workers to group steps in one turn**: adopted (2026-12-27 12:20, task 216, 0 min, 131,973 priced tokens, finish refused 1 time). The rules now ask for a script and its run in one turn. It costs 30 tokens of reading. second-look decides whether it stays Results: docs/harness-investigation/build/fix-group-turns.md.
@@ -99,6 +100,10 @@ Only recommend adoption if the final static checks, audit and judge all pass. Mi
 123 archived items. 92 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### fix-unreadable-expect
+
+Expected: no change in the text to read. A practice session with a stray unreadable folder closes both items. Proved wrong if begin or finish still refuses for an untracked, unlisted folder, or if either accepts one that hides a tracked or listed file.
 
 ### second-look-expect
 
