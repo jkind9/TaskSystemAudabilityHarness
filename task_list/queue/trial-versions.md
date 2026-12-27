@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 632b3925-1f18-4ede-a963-fe4262ae8520
+task: 221
 id: trial-versions
 title: Prepare the four versions to compare
-status: queued
+status: done
 rank: 29
 waits_on: fix-verdict:adopted
 adopt_if: The diff between neighbouring versions shows only the named addition. Each version passes the harness suite. In a throwaway home each claims and finishes one item for both clients. The added reading cost of each version is recorded.

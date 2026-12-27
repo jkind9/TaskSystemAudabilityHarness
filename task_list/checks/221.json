@@ -1,0 +1,35 @@
+{
+  "task": "221",
+  "item": "trial-versions",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "tools/redesign/8-conductor/versions.cjs",
+    "check"
+  ],
+  "exit": 0,
+  "stdout": "version 1, claude: loads the text, claims and finishes an item\nversion 1, codex: loads the text, claims and finishes an item\nversion 2, claude: loads the text, claims and finishes an item\nversion 2, codex: loads the text, claims and finishes an item\nversion 3, claude: loads the text, claims and finishes an item\nversion 3, codex: loads the text, claims and finishes an item\nversion 4, claude: loads the text, claims and finishes an item\nversion 4, codex: loads the text, claims and finishes an item\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "docs/harness-investigation/build/trial-versions.md",
+      "585d42ecafaf8d04408e3312fd1ccb9da464558e16159b9f98b2d697b12194b3"
+    ],
+    [
+      "tools/redesign/8-conductor/versions.cjs",
+      "6ef9a13b41acf48f09251209665c5a60ac4daa9eba21ea5443edfb646e0c5470"
+    ],
+    [
+      "tools/redesign/8-conductor/versions/2-lead.md",
+      "75468b9e8041c85904ea1000c3fe1f950f6e50329541562babd326add080c120"
+    ],
+    [
+      "tools/redesign/8-conductor/versions/3-helpers.md",
+      "ec7bfb48e7eecddd0a3f8c60545b6d2d72e94d8f7d5db29137c415d2e2bfd361"
+    ],
+    [
+      "tools/redesign/8-conductor/versions/4-acceptance.md",
+      "182bb3545736894cff3e525676cdc06d65a88d1ce8e3ab148b8aca45ce20ee2a"
+    ]
+  ]
+}

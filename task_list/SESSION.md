@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 14 waiting, 10 done. So far: 10 items, 88 min, 6,918,080 priced tokens from 8 of 10 items.
+Queue: 1 ready, 2 taken, 13 waiting, 11 done. So far: 11 items, 554 min, 8,709,897 priced tokens from 9 of 11 items.
 
 ## Latest changes
 
@@ -39,6 +39,7 @@ Queue: 1 ready, 2 taken, 14 waiting, 10 done. So far: 10 items, 88 min, 6,918,08
 
 ## Done, newest first
 
+- **trial-versions Prepare the four versions to compare**: adopted (2026-12-27 20:15, task 221, 466 min, 1,791,816 priced tokens). Four versions that differ by one added section each. All pass the suite and both clients load and use each one Results: task_list/checks/221.json.
 - **fix-unreadable Do not let a stray unreadable folder stop the queue**: adopted (2026-12-27 12:28, task 220, 3 min, 245,550 priced tokens). A stray unreadable folder no longer stops the queue. One that hides tracked or listed files still does Results: docs/harness-investigation/build/fix-unreadable.md.
 - **fix-citations Find commit IDs that hold no letter**: adopted (2026-12-27 12:24, task 219, 0 min). The citation check now finds commit IDs made of digits only. It had skipped about 4% of short IDs Results: task_list/checks/219.json.
 - **prep-audit Write the freeze and citation checks before the runs**: adopted (2026-12-27 12:23, task 218, 2 min, 314,883 priced tokens). The freeze and citation checks are scripts fixed before any comparison run. On the first look, all 18 runs are accounted for with no wrong link Results: task_list/checks/218.json.
@@ -52,7 +53,7 @@ Queue: 1 ready, 2 taken, 14 waiting, 10 done. So far: 10 items, 88 min, 6,918,08
 
 ## Next
 
-1. trial-versions Prepare the four versions to compare
+1. trial-plan Fix the trial plan and estimate its cost
 
 ## Waiting on you
 
@@ -61,7 +62,6 @@ Queue: 1 ready, 2 taken, 14 waiting, 10 done. So far: 10 items, 88 min, 6,918,08
 
 ## Waiting on other items
 
-- trial-plan Fix the trial plan and estimate its cost: waits on trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
 - freeze-check Check every correction and settle the build to freeze: waits on second-look
@@ -100,6 +100,14 @@ Only recommend adoption if the final static checks, audit and judge all pass. Mi
 123 archived items. 92 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### claude-resume-2026-12-27
+
+Claude stopped at the five-hour limit. Logs give 15:00 London as the reset on 27 Dec. On return check queue status --full and git status. Keep the uncommitted files and prior attempts. Resume the existing records in task_list/open. If the previous session has ended, adopt each by ID as needed. Logs below are under private/redesign-logs/. No final reports found for these three items. Start with model-free task 221 trial-versions. private/conductor-trial/versions.json exists. trial-versions/suite-2.log through suite-4.log each show 369 passed, 2 skipped, 0 failed. Check baseline evidence, adjacent diffs, both clients in throwaway homes and reading costs before reporting. Preserve the untracked trial.cjs. For 217 second-look, run.log ended with no complete pairs on c423e6b vs 2f06f5c. Check saved campaigns and remaining budget before any retry. Account for all 18 sessions. For 210 coding-grader, calibrate-2.log, practice.log and grade-1.log exited 0. practice-2.log stopped at the limit on etl_pipeline and file_backup for both builds. Check saved results before retrying incomplete practice work. Keep the eight reserved problems closed. Respect existing spending and owner holds.
+
+### trial-versions-expect
+
+Expected: each addition costs 100 to 200 tokens of reading, only core/AGENTS.md differs between neighbours, and all four versions pass the suite and work for both clients. Proved wrong if any other file differs, a suite test fails or a client does not load the added text.
 
 ### fix-unreadable-expect
 
