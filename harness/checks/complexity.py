@@ -20,7 +20,8 @@ def depth(node):
 
 
 def functions(source):
-    tree = ast.parse(source)
+    # Windows PowerShell saves a byte-order mark. Python skips it when it runs a file, but ast.parse does not.
+    tree = ast.parse(source.removeprefix("\ufeff"))
     return [
         {"name": node.name, "line": node.lineno, "depth": depth(node)}
         for node in ast.walk(tree)

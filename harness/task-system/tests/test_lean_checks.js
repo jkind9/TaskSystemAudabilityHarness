@@ -68,6 +68,10 @@ test('nesting distinguishes unparseable files from flat functions', () => {
   assert.equal(scores.functions['u.py'][0].depth, 0);
 });
 
+test('nesting reads a Python file that Windows PowerShell saved with a byte-order mark', () => {
+  const { ok, functions } = functionComplexity({ 'a.py': '\uFEFFdef f(x):\n    if x:\n        for y in x:\n            print(y)\n' });
+  assert.deepEqual([ok, functions['a.py'][0].depth], [true, 2]);
+});
 test('nesting ignores decisions inside callbacks for the enclosing function', () => {
   const js = 'function f(a) { if (a) a.map(x => { if (x) while(x()) break; }); }';
   assert.deepEqual(functionComplexity({ 'f.js': js }).functions['f.js'].map(f => f.depth), [1, 2]);
