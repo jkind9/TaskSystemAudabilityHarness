@@ -1,0 +1,36 @@
+{
+  "task": "215",
+  "item": "prep-readers",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "tools/redesign/gate/readers.test.cjs",
+    "tools/redesign/gate/gate.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "✔ nesting counts four levels, and else-if and early returns stay flat (266.5576ms)\n✔ a step stops on a lost behaviour or worse code, and passes when nothing got worse (0.408ms)\n✔ the final build must hold every behaviour and beat dev on text, wording and code (0.1947ms)\n✔ equal answers at 20 percent fewer tokens meet both rules (19.3968ms)\n✔ a cheaper build that answers worse is missed, and a short run is unclear (18.3807ms)\n✔ uneven passes, invalid scores and partial meters cannot produce a win (0.3723ms)\n✔ a small saving is unclear, a dearer build is missed, and unmetered runs are not free (0.4597ms)\n✔ a hung program scores zero, and any other grading fault leaves the result unclear (0.9334ms)\n✔ the owner has to answer all eight pairs and pick the new build in seven (0.4576ms)\n✔ worse answers reject the build whatever it saved, and unclear keeps dev (0.292ms)\n✔ pack hides the builds, and decide reads saved campaigns through to a verdict (4318.6751ms)\n✔ a report wins only when it leads in both orders (0.7232ms)\n✔ a choice is turned back when the reports were swapped, and an unreadable reply is no vote (0.1648ms)\n✔ readers who always pick the sound report fill the page, and only its Choice lines change (204.8985ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4704.5971\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "docs/harness-investigation/build/prep-readers.md",
+      "e9afb5eaa2a1712fe30b918b9a75db82ca864d2e77c46d501fbdcd0ebfa1ac66"
+    ],
+    [
+      "tools/redesign/9-style/pilot.cjs",
+      "9732a9c9dac33b2eba38f60e645e91480a0f25bfc246c9d8d870b24ef3656fec"
+    ],
+    [
+      "tools/redesign/gate/planted.json",
+      "571ffe2ee9f87fa89cad85cbc3caa043270120a799bebd878c05f159e25aeb78"
+    ],
+    [
+      "tools/redesign/gate/readers.cjs",
+      "39bcbd6bf897ee619d29830533edbd04491a43daefc0f06853916c15c0eeb212"
+    ],
+    [
+      "tools/redesign/gate/readers.test.cjs",
+      "73ee8599a8760b8b3b0728ec7be8e95cc7410b80bb3d8d0f0407a57d07ca661c"
+    ]
+  ]
+}

@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 16 waiting, 4 done. So far: 4 items, 70 min, 5,678,609 priced tokens from 3 of 4 items.
+Queue: 1 ready, 2 taken, 16 waiting, 5 done. So far: 5 items, 72 min, 5,874,583 priced tokens from 4 of 5 items.
 
 ## Latest changes
 
@@ -39,6 +39,7 @@ Queue: 1 ready, 2 taken, 16 waiting, 4 done. So far: 4 items, 70 min, 5,678,609 
 
 ## Done, newest first
 
+- **prep-readers Write the blind reader script before the freeze**: adopted (2026-12-27 12:18, task 215, 2 min, 195,974 priced tokens). The reader script, its prompt, 12 planted pairs and the counting rule are fixed before any comparison run exists Results: task_list/checks/215.json.
 - **style-pilot Find the report wording that readers understand best**: not-adopted (2026-12-27 12:12, task 212, 14 min, 2,145,353 priced tokens). Keep the build's wording. Three alternatives did not help readers, and the two instructions made reports about 40% longer Results: docs/harness-investigation/build/style-pilot.md.
 - **fix-new-files List a new file on the open task without a command**: adopted (2026-12-27 12:07, task 213, 0 min). A new code file joins the session's only open task by itself. Existing files, several open tasks and other sessions' files are still refused Results: docs/harness-investigation/build/fix-new-files.md.
 - **fix-bom Read Python files that start with a byte-order mark**: adopted (2026-12-27 12:07, task 211, 12 min, 2,235,201 priced tokens). The nesting check now reads Python files saved by PowerShell. It had skipped every script in 4 of 9 candidate sessions Results: docs/harness-investigation/build/fix-bom.md.
