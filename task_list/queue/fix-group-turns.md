@@ -1,7 +1,9 @@
 ---
+session: 632b3925-1f18-4ede-a963-fe4262ae8520
+task: 216
 id: fix-group-turns
 title: Ask workers to group steps in one turn
-status: queued
+status: taken
 rank: 19
 waits_on: fix-finish-turns
 adopt_if: The working rules say it in at most two sentences. The step comparison and the full suite pass. The second look at token use reports the turns per session.
