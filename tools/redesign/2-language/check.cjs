@@ -1,7 +1,9 @@
 'use strict';
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
-const { ownProse } = require('../../../private/lab-2-language/harness/checks/prose.cjs');
+const path = require('node:path');
+const build = process.argv[2] === '--reports' && process.argv[3];
+const { ownProse } = require(path.resolve(build || 'private/lab-2-language', 'harness/checks/prose.cjs'));
 function warnings(line) {
   const prose = ownProse(line);
   const hits = [];

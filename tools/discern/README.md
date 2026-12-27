@@ -72,7 +72,7 @@ Queue mode reports; it does not name a winner. Two passes of three set-ups took 
 
 **Superpowers here is not quite the original.** Its instructions are unchanged, at commit `522986d`. Its five plan helpers are Bash scripts, and Git Bash cannot start inside the sandbox, so [superpowers.cjs](superpowers.cjs) repeats what they do. A test compares its output with theirs. Helper agents are off for every set-up, so Superpowers uses its single-session path.
 
-The bars for calling the benchmark good enough are in [tasks.json](tasks.json) under `adequacy`. The [result](../../docs/harness-investigation/review-2026-12-21.md#other-set-ups) is in the review.
+The bars for calling the benchmark good enough are in [tasks.json](tasks.json) under `adequacy`. The [result](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/91d8576af38f3e5b1d27366615bd92f93693c140/docs/harness-investigation/review-2026-12-21.md#other-set-ups) is in the review.
 
 ## Auditability
 

@@ -31,7 +31,8 @@ function installInProject(profile, folder) {
   fs.copyFileSync(path.join(from, 'AGENTS.md'), path.join(folder, 'AGENTS.md'));
   fs.mkdirSync(path.join(folder, '.codex'));
   fs.copyFileSync(path.join(from, 'hooks.json'), path.join(folder, '.codex', 'hooks.json'));
-  fs.cpSync(path.join(profile.harness, 'skills', 'experiment-queue'), path.join(folder, '.agents', 'skills', 'experiment-queue'), { recursive: true });
+  const guide = path.join(profile.harness, 'skills', 'experiment-queue');
+  if (fs.existsSync(guide)) fs.cpSync(guide, path.join(folder, '.agents', 'skills', 'experiment-queue'), { recursive: true });
   // The sandbox cannot resolve the installed links, so Node looks for the task command's imports beside the link itself.
   for (const name of ['checks', 'core', 'scripts', 'state']) {
     const link = path.join(profile.home, '.claude', name);

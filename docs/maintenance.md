@@ -15,13 +15,13 @@ Notes for the owner. To install or remove the harness, see the [README](../READM
 
 ## Branches
 
-The main checkout at `C:/Users/james/Documents/TaskSystemAudabilityHarness` is on `dev`. Both assistants link to its `harness/` folder.
+Find the live folder first: it is wherever `~/.claude/task-system` links to. The first PC runs `dev` from its main checkout. The second PC runs this `candidate` checkout. The [plan](../PROJECT_PLAN.md#installation) covers moving it to `dev`.
 
 1. Make harness code changes under a task record in an isolated worktree. Run the harness suite and `node tools/validate.cjs` before publishing.
 2. Merge the tested change into `dev` while no lane is mid-item. Run `node tools/render.cjs` from `harness/`. If managed profile settings or bindings changed, also run `node tools/install.cjs` from `harness/`.
-3. Commit docs-only changes directly to `dev`. The owner's weekend review comes before any `main` merge.
+3. Commit docs-only changes directly to `dev`. The owner reviews before any merge to `main`.
 
-Retired studies and local drafts can be recovered from the [archive refs](worktrees.md).
+To recover a removed study, run `git show 91d8576:<path>`.
 
 ## Change the harness
 
@@ -34,7 +34,7 @@ Retired studies and local drafts can be recovered from the [archive refs](worktr
 
    Two tests in `test_install_version.js` need the harness Git history and tags `v1` and `v2`. They run in a clone of `harness-history.bundle` and skip in the product worktree. CI and the separate-install deploy use that history.
 
-3. Update [FINDINGS.md](../FINDINGS.md), then commit.
+3. Update [PROJECT_PLAN.md](../PROJECT_PLAN.md) if a decision changed, then commit.
 4. Update the installed copy using the matching steps below.
 
 ## Deploy to the live harness
@@ -101,6 +101,6 @@ Codex keeps its command approvals in `rules/default.rules` inside the harness fo
 
 ## Other records
 
-- [FINDINGS.md](../FINDINGS.md) is the source of truth for results, design and what was released. Update it first.
+- [PROJECT_PLAN.md](../PROJECT_PLAN.md) holds the current decisions, planned work and evidence. Update it first.
 - `task_list/` holds this study's task records, including harness changes from task 15 on. Earlier harness changes are recorded in `harness/task_list/`.
 - The bundle's history still holds the old `skills/synced` files, which have been untracked since harness task 25.

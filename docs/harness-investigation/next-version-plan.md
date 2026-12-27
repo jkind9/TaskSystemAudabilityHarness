@@ -1,6 +1,6 @@
 # The next version: direction, plan and queue
 
-**23 December 2026 · The current plan.** It combines two reviews of the overnight candidate: [review A](review-2026-12-23.md) (task 147) and [review B](review-2026-12-23-candidate-next.md) (task 148). Where they differ from this page, use this page. The queue is on the [board](../../task_list/SESSION.md). Nothing has been built, run or installed yet.
+**Closed 23 December 2026. [PROJECT_PLAN.md](../../PROJECT_PLAN.md) is the current plan.** This page stays because four paused queue items refer to it. It combines two reviews of the overnight candidate: [review A](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/91d8576af38f3e5b1d27366615bd92f93693c140/docs/harness-investigation/review-2026-12-23.md) (task 147) and [review B](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/91d8576af38f3e5b1d27366615bd92f93693c140/docs/harness-investigation/review-2026-12-23-candidate-next.md) (task 148). Where they differ from this page, use this page. The queue is on the [board](../../task_list/SESSION.md). Nothing has been built, run or installed yet.
 
 ## Direction
 

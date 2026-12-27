@@ -3,8 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
-const fixtures = ['topic6-base', 'lab-6-changing-queue'].map(dir =>
-  require(path.resolve('private', dir, 'harness/task-system/tests/queue-fixture.js')));
+const build = process.argv[2];
+const fixtures = (build ? [build] : ['private/topic6-base', 'private/lab-6-changing-queue']).map(dir =>
+  require(path.resolve(dir, 'harness/task-system/tests/queue-fixture.js')));
 const cases = [
   ['Setup crashed', 'failed', 'check'],
   ['Budget exhausted', 'failed', 'stop'],
@@ -19,7 +20,7 @@ const cases = [
 ];
 
 function run([name, verdict, decision], mode) {
-  const {repo, writeGoal, as, ok} = fixtures[Number(mode === 'tool')];
+  const {repo, writeGoal, as, ok} = fixtures[build ? 0 : Number(mode === 'tool')];
   const root = repo({after() {}}); // Preserve scratch runs for local inspection.
   writeGoal(root);
   const cli = (...args) => ok(as(root, 'lead', ...args));
@@ -45,6 +46,18 @@ function run([name, verdict, decision], mode) {
   };
   const early = ready('B');
   assert.ok(ready('cleanup') && ready('other'));
+  if (build) {
+    cli('queue', 'lane', '--owner-confirmed');
+    const blocked = ['failed', 'inconclusive'].includes(verdict);
+    assert.equal(early, !blocked, name);
+    const offer = cli('next');
+    assert.ok(offer.includes('begin --from ' + (blocked ? 'cleanup' : 'B') + ' '), offer);
+    const claim = as(root, 'lead', 'begin', '--from', 'B', '--files', 'B.json');
+    assert.equal(claim.status === 0, !blocked, name + ' ' + claim.stderr);
+    if (blocked) assert.match(claim.stderr, /waits on|not ready|inconclusive|failed/i);
+    console.log(name, blocked ? 'held' : 'ready', name === 'Hidden conflict' ? 'requires review' : '');
+    return;
+  }
   const act = mode !== 'now' && ['failed','inconclusive'].includes(verdict);
   if (act) {
     const note = 'A -> B ' + decision + ' because ' + name;
@@ -60,13 +73,17 @@ function run([name, verdict, decision], mode) {
   return {early, next, exposed, pass};
 }
 
-const boards = cases.map(c => ({name:c[0], verdict:c[1], decision:c[2],
-  now:run(c,'now'), instruction:run(c,'instruction'), tool:run(c,'tool')}));
-const dir = 'private/discern/campaigns/next-final';
-const saved = JSON.parse(fs.readFileSync(dir + '/result.json')).rows.filter(r => r.arm === '1c82b25').map(r => {
-  const rows = fs.readFileSync(dir + '/' + r.id + '/task_list/results.jsonl','utf8').trim().split('\n').map(JSON.parse);
-  const {verdict} = rows.find(x => x.item === 'ITEM-' + r.item);
-  return {queue:r.queue, item:r.item, score:r.score, verdict, held:['failed','inconclusive'].includes(verdict)};
-});
-assert.equal(saved.length, 9);
-console.log(JSON.stringify({boards,saved}, null, 2));
+if (build) {
+  cases.forEach(c => run(c, 'tool'));
+} else {
+  const boards = cases.map(c => ({name:c[0], verdict:c[1], decision:c[2],
+    now:run(c,'now'), instruction:run(c,'instruction'), tool:run(c,'tool')}));
+  const dir = 'private/discern/campaigns/next-final';
+  const saved = JSON.parse(fs.readFileSync(dir + '/result.json')).rows.filter(r => r.arm === '1c82b25').map(r => {
+    const rows = fs.readFileSync(dir + '/' + r.id + '/task_list/results.jsonl','utf8').trim().split('\n').map(JSON.parse);
+    const {verdict} = rows.find(x => x.item === 'ITEM-' + r.item);
+    return {queue:r.queue, item:r.item, score:r.score, verdict, held:['failed','inconclusive'].includes(verdict)};
+  });
+  assert.equal(saved.length, 9);
+  console.log(JSON.stringify({boards,saved}, null, 2));
+}

@@ -1,3 +1,0 @@
-# The study verifies the original bytes of receipts and cited results with SHA-256.
-*.json -text
-*.md text eol=lf

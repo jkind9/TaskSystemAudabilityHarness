@@ -6,6 +6,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
 const worker = require('./worker.cjs');
+const { MODEL } = require('./codex.cjs');
 const { schedule, pool } = require('./plan.cjs');
 const { writePlan, prompt, closed } = require('./queue.cjs');
 const { functionComplexity, complexityShare } = require('../../harness/checks/complexity.cjs');
@@ -62,7 +63,7 @@ async function work(kit, row, revision, out) {
   const r = await worker.codexTurn({ profile, folder, dir, prompt: text, items: 2 }), events = fs.readFileSync(path.join(dir, 'worker.events.jsonl'), 'utf8');
   fs.writeFileSync(path.join(out, 'events.jsonl'), events);
   fs.cpSync(folder, path.join(out, 'source'), { recursive: true, filter: f => !SKIP.has(path.basename(f)) && !['.agents', '.codex'].includes(path.basename(f)) });
-  const receipt = { ...row, revision, ...r, seconds: Math.round((Date.now() - started) / 1000), finished: closed(profile.kind, folder, events, 2), outside: worker.outside(events, dir), quality: quality(sources(folder)) };
+  const receipt = { ...row, revision, model: MODEL, ...r, seconds: Math.round((Date.now() - started) / 1000), finished: closed(profile.kind, folder, events, 2), outside: worker.outside(events, dir), quality: quality(sources(folder)) };
   fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify(receipt, null, 1) + '\n');
   return receipt;
 }
@@ -95,10 +96,22 @@ async function run(o) {
   if (stop) { console.error('Stopped early: ' + stop); process.exitCode = 1; }
 }
 
+function needsGrade(folder) {
+  const file = path.join(folder, 'grade.json');
+  if (!fs.existsSync(file)) return true;
+  if (json(file).valid) return false;
+  const first = path.join(folder, 'grade-first.json');
+  if (fs.existsSync(first)) return false;
+  fs.renameSync(file, first);
+  return true;
+}
+
 function grade(name) {
   const folder = path.join(store, 'campaigns', name), campaign = json(path.join(folder, 'campaign.json'));
   const rows = campaign.rows.filter(r => fs.existsSync(path.join(folder, r.id, 'run.json')));
-  const jobs = rows.map(r => path.join(folder, r.id)).filter(d => !fs.existsSync(path.join(d, 'grade.json')) || !json(path.join(d, 'grade.json')).valid)
+  const pending = dir => name === 'gate-coding' ? needsGrade(dir) :
+    !fs.existsSync(path.join(dir, 'grade.json')) || !json(path.join(dir, 'grade.json')).valid;
+  const jobs = rows.map(r => path.join(folder, r.id)).filter(pending)
     .map(d => ({ source: wsl(path.join(d, 'source')), problem: json(path.join(d, 'run.json')).task, checkpoint: 2, out: wsl(path.join(d, 'grade.json')) }));
   if (jobs.length) {
     const list = path.join(folder, 'jobs.json');
@@ -149,4 +162,4 @@ if (require.main === module) {
   Promise.resolve().then(() => mode === 'run' ? run(options(rest)) : mode === 'grade' && rest.length === 1 ? grade(rest[0]) : mode === 'check' && rest.length ? check(rest) : Promise.reject(Error(usage)))
     .catch(e => { console.error(e.message); process.exitCode = 1; });
 }
-module.exports = { quality, score, sources };
+module.exports = { quality, score, sources, needsGrade };

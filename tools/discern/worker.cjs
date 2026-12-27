@@ -17,7 +17,7 @@ const PYTHON = path.join(SCRATCH, 'python', 'python.exe');
 const SUPERPOWERS = path.join(repo, 'private/discern/setups/obra');
 // The redesign sessions each commit to a copy of their own, private/lab-<number>-<topic>.
 const LABS = fs.existsSync(path.join(repo, 'private')) ? fs.readdirSync(path.join(repo, 'private')).filter(name => name.startsWith('lab-')).map(name => 'private/' + name) : [];
-const BUILDS = ['.', 'private/release-120', 'private/fixed-88db08d', 'private/candidate-overnight', ...LABS].filter(p => fs.existsSync(path.join(repo, p))).map(p => path.join(repo, p));
+const BUILDS = ['.', 'private/release-120', 'private/fixed-88db08d', 'private/candidate-overnight', 'private/redesign-build', ...LABS].filter(p => fs.existsSync(path.join(repo, p))).map(p => path.join(repo, p));
 const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
 const LIMIT = { seconds: 900, usd: 0.60 };
 
@@ -297,7 +297,11 @@ function rehearse(kit, revision, tasks, bench, client) {
     };
     if (client === 'codex') {
       const seen = codex.skills({ repo, profile, folder });
-      if (seen.length !== 1 || !path.resolve(seen[0]).startsWith(folder)) throw Error('A worker would see the wrong queue skill: ' + JSON.stringify(seen));
+      const guide = path.join(folder, '.agents', 'skills', 'experiment-queue', 'SKILL.md');
+      const expected = fs.existsSync(path.join(profile.harness, 'skills', 'experiment-queue', 'SKILL.md')) ? 1 : 0;
+      if (seen.length !== expected || seen.some(file => path.relative(guide, file))) {
+        throw Error('A worker would see the wrong queue skill: ' + JSON.stringify(seen));
+      }
     }
     if (profile.join === 'lane') step('queue', 'lane', '--owner-confirmed');
     tasks.forEach((_, i) => {

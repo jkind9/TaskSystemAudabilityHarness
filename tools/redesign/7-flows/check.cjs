@@ -5,15 +5,23 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { test } = require('node:test');
 const { as, env, repo, ok, writeGoal, measured, CLI } =
-  require('../../../private/lab-7-flows/harness/task-system/tests/queue-fixture.js');
+  require(path.resolve(process.argv[2] || 'private/lab-7-flows', 'harness/task-system/tests/queue-fixture.js'));
 
 function load(t, name) {
   const root = repo(t);
   writeGoal(root);
   const file = path.join(__dirname, name + '.json');
-  execFileSync(process.execPath, [path.join(path.dirname(CLI), 'add-flow.js'), file],
+  const apply = input => execFileSync(process.execPath, [path.join(path.dirname(CLI), 'add-flow.js'), input],
     { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: 'runner' } });
   const steps = require(file);
+  if (process.argv[2]) {
+    const partial = path.join(root, 'partial.json');
+    fs.writeFileSync(partial, JSON.stringify(steps.slice(0, 1)));
+    apply(partial);
+  }
+  apply(file);
+  const items = fs.readdirSync(path.join(root, 'task_list/queue')).filter(name => name.endsWith('.md') && name !== 'GOAL.md');
+  assert.deepEqual(items.sort(), steps.map(step => step.id + '.md').sort());
   for (const { id, model, after } of steps) {
     const lines = fs.readFileSync(path.join(root, 'task_list/queue', id + '.md'), 'utf8').split(/\r?\n/);
     assert.ok(lines.includes('model: ' + model), lines.slice(0, 10).join('\n'));

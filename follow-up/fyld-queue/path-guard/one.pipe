@@ -1,6 +1,0 @@
-task main {
-    params: {}
-    run: {
-        echo "hi"
-    }
-}

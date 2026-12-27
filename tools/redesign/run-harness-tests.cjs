@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const AT_ONCE = 8;
+const AT_ONCE = 4;
 const TEST_FOLDERS = ['task-system/tests', 'scripts/hooks/tests'];
 // These files are slow, so each is split into this many parts.
 const PARTS = { 'test_lean_flow.js': 5, 'test_close_checkpoint.js': 4, 'test_queue_integrity.js': 3, 'test_board_context.js': 3, 'test_queue_claims.js': 2, 'test_verified_check.js': 2 };

@@ -4,12 +4,12 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const base = path.resolve('private/topic5-base/harness/task-system');
+const base = path.resolve(process.argv[3] || 'private/topic5-base', 'harness/task-system');
 const old = require(base + '/evidence.js');
 const current = require(base + '/closing-report.js');
-const change = require(path.resolve('private/lab-5-records/harness/task-system/evidence.js'));
+const change = require(path.resolve(process.argv[2] || 'private/lab-5-records', 'harness/task-system/evidence.js'));
 const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8', windowsHide: true });
-const root = fs.mkdtempSync(path.resolve('private/records-'));
+const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'records-'));
 function run(...args) {
   const result = git(root, ...args);
   assert.equal(result.status, 0, result.stderr);
@@ -23,6 +23,11 @@ function cite(dir, row, version) {
 }
 function pair(dir, row) {
   return [old, change].map(v => cite(dir, row, v)).join('/');
+}
+function check(label, row, expected) {
+  const outcome = pair(root, row);
+  console.log(label, outcome);
+  assert.equal(outcome.split('/')[1], expected, label);
 }
 run('init', '-q');
 run('config', 'user.name', 'Fixture');
@@ -49,11 +54,11 @@ function views(row) {
 }
 run('commit', '--allow-empty', '-qm', 'start');
 const missing = views(clean);
-console.log('before commit', pair(root, clean));
+check('before commit', clean, 'absent');
 run('add', '--', name, 'other.json');
 run('commit', '-qm', 'count', '--', name, 'other.json');
 const normal = views(clean);
-console.log('original', pair(root, clean));
+check('original', clean, 'exact');
 console.log('draft', Object.values(normal[2]).join(' '));
 console.log('words', Object.values(normal[2]).join(' ').split(/\s+/).length);
 function compare(label, sample) {
@@ -72,16 +77,20 @@ compare('lost instruction', views({ ...clean, owner: 'missing' }));
 fs.writeFileSync(file, '{}\n');
 compare('changed', views(clean));
 run('commit', '-qm', 'replace', '--', name);
-console.log('replaced', pair(root, clean));
+check('replaced', clean, 'exact');
 run('rm', '--', name);
 run('commit', '-qm', 'delete', '--', name);
-console.log('deleted', pair(root, clean));
+check('deleted', clean, 'exact');
 fs.writeFileSync(file, bytes);
 run('add', '--', name);
 run('commit', '-qm', 'restore', '--', name);
-console.log('restored', pair(root, clean));
-console.log('wrong path', pair(root, { result: { ...result, path: 'missing.json' } }));
+check('restored', clean, 'exact');
+check('wrong path', { result: { ...result, path: 'missing.json' } }, 'absent');
 const campaign = path.resolve('private/discern/campaigns/night-final');
+if (!fs.existsSync(path.join(campaign, 'campaign.json'))) {
+  console.error('Replay incomplete. Run on the first PC with the private night-final campaign.');
+  process.exit(2);
+}
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const totals = {};
 let index = 0;
@@ -98,3 +107,4 @@ for (const { id } of read(path.join(campaign, 'campaign.json')).rows) {
   totals[outcome] = (totals[outcome] || 0) + 1;
 }
 console.log(totals);
+assert.deepEqual(totals, { 'absent/absent': 6, 'exact/exact': 74, 'wrong/exact': 5 });

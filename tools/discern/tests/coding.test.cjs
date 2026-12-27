@@ -4,8 +4,42 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { quality, score, sources } = require('../coding.cjs');
+const { quality, score, sources, needsGrade } = require('../coding.cjs');
 const { prompt, writePlan, PLAN } = require('../queue.cjs');
+
+test('a retry preserves the first grading failure and leaves valid grades alone', t => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'grades-'));
+  t.after(() => fs.rmSync(folder, { recursive: true }));
+  const write = grade => fs.writeFileSync(path.join(folder, 'grade.json'), JSON.stringify(grade));
+  assert.ok(needsGrade(folder));
+  write({ valid: true });
+  assert.ok(!needsGrade(folder));
+  const first = { valid: false, error: 'offline' };
+  write(first);
+  assert.ok(needsGrade(folder));
+  write({ valid: false, error: 'grader timeout' });
+  assert.ok(!needsGrade(folder));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(folder, 'grade-first.json'))), first);
+});
+
+test('Codex loads the queue guide only when the build supplies it', t => {
+  const { installInProject } = require('../codex.cjs');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'guide-'));
+  t.after(() => fs.rmSync(home, { recursive: true }));
+  const harness = path.join(home, 'harness'), skill = 'skills/experiment-queue';
+  for (const dir of ['.codex', 'checks', 'core', 'scripts', 'state']) fs.mkdirSync(path.join(home, dir === '.codex' ? '' : '.claude', dir), { recursive: true });
+  for (const f of ['AGENTS.md', 'hooks.json']) fs.writeFileSync(path.join(home, '.codex', f), '{}');
+  for (const present of [false, true]) {
+    const folder = path.join(home, String(present));
+    fs.mkdirSync(folder);
+    if (present) {
+      fs.mkdirSync(path.join(harness, skill), { recursive: true });
+      fs.writeFileSync(path.join(harness, skill, 'SKILL.md'), 'queue');
+    }
+    installInProject({ home, harness }, folder);
+    assert.equal(fs.existsSync(path.join(folder, '.agents', skill, 'SKILL.md')), present);
+  }
+});
 
 test('only the program is measured, not its tests or the set-up', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'coding-'));

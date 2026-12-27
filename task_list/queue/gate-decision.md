@@ -1,0 +1,18 @@
+---
+id: gate-decision
+title: Decide: adopt, reject or keep dev
+status: queued
+rank: 41
+waits_on: gate-answers,gate-audit,gate-coding,gate-reading
+adopt_if: The audit passes, the frozen inputs match and judge.cjs decide prints ADOPT.
+changed_by: 37a3a83d-4ef6-4831-b89b-66890df56f4c
+---
+# Decide: adopt, reject or keep dev
+
+## Goal
+
+Decide: adopt, reject or keep dev
+
+## Plan
+
+1. Recheck the freeze, audit and owner choices. Run judge.cjs decide. Report audit failures separately from scores. 2. Write one page: the table, tokens used, what it cannot show, and one recommendation. 3. Update PROJECT_PLAN.md.

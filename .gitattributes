@@ -1,20 +1,9 @@
-# The Linux probe and its byte-checked fixtures also run from Windows checkouts.
-follow-up/fyld-queue/path-guard/*.sh text eol=lf
-follow-up/fyld-queue/path-guard/*.pipe text eol=lf
-follow-up/fyld-queue/path-guard/probe*.txt text eol=lf
-follow-up/fyld-queue/path-guard/jobs.jsonl text eol=lf
+# Keep evidence and byte-checked inputs exactly as committed on Windows.
 kept-data/2026-12-07-path-guard-jobs-probe.txt -text
 kept-data/2026-12-07-unified-qualification-pin.json -text
 kept-data/unified-*-receipts/*.json -text
 kept-data/2026-12-08-repaired-*.json -text
 kept-data/2026-12-08-unified-*.json -text
-PLAN.md text eol=lf
-follow-up/unification/*.cjs text eol=lf
-follow-up/unification/drivers/**/*.py text eol=lf
-follow-up/unification/drivers/*.py text eol=lf
-follow-up/unification/drivers/*.cjs text eol=lf
-follow-up/fyld-queue/path-guard/compare-jobs.py text eol=lf
-
-# Preserve generated campaign reports byte for byte on Windows.
-docs/benchmarks/*/*.md text eol=lf
-docs/benchmark-results-*.json text eol=lf
+kept-data/redesign/** text eol=lf
+tools/redesign/2-language/read.md text eol=lf
+docs/harness-investigation/redesign/patches/*.patch text eol=lf

@@ -1,5 +1,0 @@
-# The release receipt hashes these inputs as the Windows runner reads them.
-*.cjs text eol=lf
-# A unified diff represents blank context lines with a single space.
-runner.patch text eol=lf whitespace=-blank-at-eol
-trials.json text eol=lf

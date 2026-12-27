@@ -1,0 +1,10 @@
+{
+  "written": "2026-12-23, before any redesign step was built or measured. The starting build 1c82b25 had already been measured with the text check, so its figures are known.",
+  "dev": "c423e6b",
+  "start": "1c82b25",
+  "text": { "tokensAtMost": 0.6 },
+  "answers": { "tasks": 32, "passes": 2, "worstDrop": 0.3 },
+  "tokens": { "ratioAtMost": 0.9 },
+  "coding": { "problems": 8, "worstDrop": 0.05 },
+  "reading": { "pairs": 8, "preferNew": 7 }
+}

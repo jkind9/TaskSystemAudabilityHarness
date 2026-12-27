@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const q = require('../../../private/lab-4-long-work/harness/task-system/tests/queue-fixture.js');
+const q = require(path.resolve(process.argv[2] || 'private/lab-4-long-work', 'harness/task-system/tests/queue-fixture.js'));
 
 function interrupt() {
   const root = q.repo({ after() {} });
@@ -27,6 +27,7 @@ function interrupt() {
   assert.match(q.as(root, 'new', 'adopt', '02').stderr, /owner/);
   run('new', 'queue', 'lane', '--replace', 'old', '--owner-confirmed');
   const reply = run('new', 'adopt', '02', '--ended', 'old', '--owner-confirmed');
+  if (process.argv[2]) assert.match(reply, /SESSION\.md/);
   const page = read('task_list/SESSION.md');
   function resume(route, note) {
     const draft = JSON.parse(read('C.json'));
@@ -99,4 +100,4 @@ interrupt();
 omissions();
 const sample = Buffer.from('scratch');
 compare('scratch', sample, hash(sample));
-replay();
+if (!process.argv[2]) replay();

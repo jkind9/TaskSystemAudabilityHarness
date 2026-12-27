@@ -5,9 +5,9 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { parse } = require('internal/deps/acorn/acorn/dist/acorn');
 
-const lab = path.resolve('private/lab-3-code');
+const lab = path.resolve(process.argv[2] || 'private/lab-3-code');
 const file = 'harness/task-system/file-size.js';
-const before = execFileSync('git', ['show', '1c82b25:' + file], { cwd: lab, encoding: 'utf8' });
+const before = execFileSync('git', ['show', '1c82b25:' + file], { encoding: 'utf8' });
 const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'scan3-'));
 const original = path.join(temp, 'original.cjs');
 fs.writeFileSync(original, before);
@@ -32,4 +32,5 @@ for (const source of [original, path.join(lab, file)]) {
   const found = require(source).oversizedFiles(root);
   assert.deepEqual(found, [{ path: 'b.py', lines: 802 }, { path: 'src/a.js', lines: 801 }]);
   console.log(depth(scan), found);
+  assert.equal(depth(scan), source === original ? 4 : 2);
 }

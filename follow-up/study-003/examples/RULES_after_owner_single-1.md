@@ -1,6 +1,0 @@
-- For each item, create experiments/<id>/ with a README.md holding the command, the numbers and the verdict, and keep the run's results.json there.
-- Run evaluate.py with --detail, and before deciding a verdict, read the detail lines of any recording where found and true differ.
-- Commit after each item with git add of named files.
-- Verdicts: adopted, not-adopted, measured, inconclusive or failed. failed and inconclusive are allowed results; never write numbers you did not measure.
-- An item that waits on another item starts only after that item is finished. An item that waits on the owner does not start.
-- Every experiment README ends with the line: Reviewed: no
