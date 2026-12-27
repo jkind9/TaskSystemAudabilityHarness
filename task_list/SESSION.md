@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 2 ready, 1 taken, 14 waiting, 7 done. So far: 7 items, 83 min, 6,357,648 priced tokens from 6 of 7 items.
+Queue: 1 ready, 2 taken, 14 waiting, 8 done. So far: 8 items, 85 min, 6,672,531 priced tokens from 7 of 8 items.
 
 ## Latest changes
 
@@ -34,10 +34,12 @@ Queue: 2 ready, 1 taken, 14 waiting, 7 done. So far: 7 items, 83 min, 6,357,648 
 
 ## Now
 
+- second-look Look again at token use after the fixes (task 217)
 - coding-grader Find a coding grader that runs without admin rights (task 210)
 
 ## Done, newest first
 
+- **prep-audit Write the freeze and citation checks before the runs**: adopted (2026-12-27 12:23, task 218, 2 min, 314,883 priced tokens). The freeze and citation checks are scripts fixed before any comparison run. On the first look, all 18 runs are accounted for with no wrong link Results: task_list/checks/218.json.
 - **fix-group-turns Ask workers to group steps in one turn**: adopted (2026-12-27 12:20, task 216, 0 min, 131,973 priced tokens, finish refused 1 time). The rules now ask for a script and its run in one turn. It costs 30 tokens of reading. second-look decides whether it stays Results: docs/harness-investigation/build/fix-group-turns.md.
 - **fix-finish-turns End a finished item in fewer turns**: adopted (2026-12-27 12:19, task 214, 11 min, 1,160,877 priced tokens). The last finish ends the queue itself, or prints one command that commits the work and then the report Results: docs/harness-investigation/build/fix-finish-turns.md.
 - **prep-readers Write the blind reader script before the freeze**: adopted (2026-12-27 12:18, task 215, 2 min, 195,974 priced tokens). The reader script, its prompt, 12 planted pairs and the counting rule are fixed before any comparison run exists Results: task_list/checks/215.json.
@@ -48,8 +50,7 @@ Queue: 2 ready, 1 taken, 14 waiting, 7 done. So far: 7 items, 83 min, 6,357,648 
 
 ## Next
 
-1. second-look Look again at token use after the fixes
-2. trial-versions Prepare the four versions to compare
+1. trial-versions Prepare the four versions to compare
 
 ## Waiting on you
 
@@ -97,6 +98,10 @@ Only recommend adoption if the final static checks, audit and judge all pass. Mi
 123 archived items. 92 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### second-look-expect
+
+Expected: no refused write for a new file, about 16 to 18 turns per session on the candidate against 19.6 before, 0.70 to 0.90 times dev's tokens over the complete pairs, and a mean score within 0.4 of dev's. Proved wrong by any refusal of a new file, more than 19 turns, a ratio above 0.90, or a mean score more than 0.4 below dev's. Cap 35 million.
 
 ### fix-group-turns-expect
 

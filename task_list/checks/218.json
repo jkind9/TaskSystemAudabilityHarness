@@ -1,0 +1,31 @@
+{
+  "task": "218",
+  "item": "prep-audit",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "--test",
+    "tools/redesign/gate/audit.test.cjs"
+  ],
+  "exit": 0,
+  "stdout": "✔ a right commit opens the answer; an earlier, unknown or missing one is told apart (987.944ms)\n✔ the freeze names whatever changed, and line endings alone are no change (5.3828ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1060.5681\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "docs/harness-investigation/build/prep-audit.md",
+      "963b1229a82cafb3f3cc9230c9cc98885f067548496072acddf1051fabef154c"
+    ],
+    [
+      "tools/redesign/gate/audit.test.cjs",
+      "e5498a4bf135e7307ae3233115a09c4dc5ae15cd7e39da24818cc537614e1001"
+    ],
+    [
+      "tools/redesign/gate/citations.cjs",
+      "d16061b1e8997feaa1caf4a21612dfc62d17f7e53d60a28c5910485b32332a13"
+    ],
+    [
+      "tools/redesign/gate/freeze.cjs",
+      "cb28d7b84e958235ae15ab27811f1dbb82d36bdf96525e6f44c87fdca2089bef"
+    ]
+  ]
+}
