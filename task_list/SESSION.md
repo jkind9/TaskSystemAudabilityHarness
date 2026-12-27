@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 6 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 52 min, token usage unmeasured.
+Queue: 4 ready, 1 taken, 15 waiting, 1 done. So far: 1 item, 3 min, 306,779 priced tokens.
 
 ## Latest changes
 
@@ -34,27 +34,18 @@ Queue: 6 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 52 min, token usag
 
 ## Now
 
-- nothing running
+- early-look Take a cheap first look at real token use (task 205)
 
 ## Done, newest first
 
-- **audit-old-suite Classify failures from the old tests**: adopted (2026-12-26 10:08, task 202, 4 min, finish refused 1 time). Accept the failure inventory. All 112 old failures across 25 files have identified causes. Ten failures represent whole files. Results: docs/harness-investigation/build/audit-old-suite.md.
-- **check-tagged Check both skipped version tests on a copy with the real tags**: adopted (2026-12-26 10:03, task 201, 3 min). Accept both version checks. Each passed in three tagged copies per runtime. One wrapper misread the Node 24 output. Results: docs/harness-investigation/build/check-tagged.md.
-- **retry-reports Retry action-first reports in isolation**: adopted (2026-12-26 10:00, task 200, 13 min). Keep b7b0d04 for timing. Reverted the first retry after losing a purpose. Fixed pasted headings and retained all limits. Results: docs/harness-investigation/build/retry-reports.md.
-- **fix-style-upgrade Retire only the old managed writing style on a folder change**: adopted (2026-12-26 09:46, task 199, 10 min). Keep f7f8aa2. All six upgrades cleared the obsolete default. Personal styles and rollback passed. Results: docs/harness-investigation/build/fix-style-upgrade.md.
-- **fix-install-guide Correct the installation and update instructions**: adopted (2026-12-26 09:36, task 198, 3 min). Keep 9a77de8. The install and update commands resolve and passed validation in three disposable homes. Results: docs/harness-investigation/build/fix-install-guide.md.
-- **test-list-loader Document and test the saved list loader**: adopted (2026-12-26 09:33, task 197, 3 min). Keep c29a7a3. The documented command worked from a scratch installation and the new test covers conflicting waits. Results: docs/harness-investigation/build/test-list-loader.md.
-- **fix-result-help Explain when a result can release dependent work**: adopted (2026-12-26 09:29, task 196, 9 min). Keep f908598. Both guides and queue help explain the hold. The final script passed against dev. Results: docs/harness-investigation/build/fix-result-help.md.
-- **review-intake Validate the parallel review of the isolated build**: adopted (2026-12-26 09:20, task 195, 7 min). Verified the review of 8c2176d and queued the corrections. The comparison stopped on wording. Do not deploy. Results: docs/harness-investigation/build/review-intake.md.
+- **keep-list Record which removed features stay out**: adopted (2026-12-27 11:25, task 206, 3 min, 306,779 priced tokens). 239 skill folders, 50 agents, 83 commands and 1 style stay out; the add-back instruction showed 7 of 7 items in both assistants in a throwaway home, 0 of 7 before Results: task_list/checks/206.json.
 
 ## Next
 
-1. early-look Take a cheap first look at real token use
-2. keep-list Record which removed features stay out
-3. style-pilot Find the report wording that readers understand best
-4. trial-gate Test whether a wrong verdict can release dependent work
-5. trial-cases Build the trial cases and an outside grader
-6. coding-grader Find a coding grader that runs without admin rights
+1. style-pilot Find the report wording that readers understand best
+2. trial-gate Test whether a wrong verdict can release dependent work
+3. trial-cases Build the trial cases and an outside grader
+4. coding-grader Find a coding grader that runs without admin rights
 
 ## Waiting on you
 
@@ -67,7 +58,7 @@ Queue: 6 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 52 min, token usag
 - trial-plan Fix the trial plan and estimate its cost: waits on trial-gate (needs adopted), trial-cases (needs adopted), trial-versions (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- freeze-check Check every correction and settle the build to freeze: waits on early-look, keep-list (needs adopted), style-pilot, trial-gate
+- freeze-check Check every correction and settle the build to freeze: waits on early-look, style-pilot, trial-gate
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
@@ -76,15 +67,6 @@ Queue: 6 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 52 min, token usag
 - gate-readers Have models read the eight hidden pairs: waits on gate-audit (needs a result)
 - gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
 - build-boards Step 8: rehearse the board move: waits on gate-decision (needs adopted)
-
-## Skipped
-
-- review-inventory Decide which removed features to keep: The owner delegated the choice on 27 December. keep-list records it.
-- build-links-replay Step 1: replay the 85 saved records: The 85 private records are on a PC the owner will not use for this. gate-audit opens every candidate citation in 128 new runs instead. The 79 exact and 6 uncited result stays unverified.
-- build-reports-read Step 2: the owner times the paired reports: The owner will not time reports. It also waited on build-reports, which ended inconclusive. style-pilot measures the reports by reader accuracy instead.
-- retry-reports-read Time the eight reports after the retry: The owner said timing matters less than token use, style and accuracy. style-pilot measures the reports by reader accuracy instead.
-- review-ready Verify every correction before requesting a freeze: Its two owner checks are replaced. freeze-check does the rest.
-- gate-reading The owner compares eight hidden pairs: The owner will not read the eight pairs. gate-readers has models read them blind and reports the choices as model preferences.
 
 ## Standing rules
 
@@ -109,4 +91,11 @@ Only recommend adoption if the final static checks, audit and judge all pass. Mi
 
 ## History
 
-105 archived items. 80 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+119 archived items. 88 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+
+## Stage updates
+
+### early-look-expect
+
+Expected: over the nine pairs the candidate uses 0.95 to 1.15 times dev's tokens, because a session's cost is mostly the conversation being reread each turn, not the guide. Proved wrong if the summed ratio is 0.90 or lower, or above 1.15. Cap 35 million.
+

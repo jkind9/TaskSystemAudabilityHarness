@@ -1,9 +1,10 @@
 ---
+verdict: adopted
 session: 632b3925-1f18-4ede-a963-fe4262ae8520
 task: 206
 id: keep-list
 title: Record which removed features stay out
-status: taken
+status: done
 rank: 18
 waits_on: 
 adopt_if: The decision names all four groups with counts 239, 50, 83 and 1. The add-back instruction works for both clients in a throwaway home.

@@ -1,0 +1,23 @@
+{
+  "task": "206",
+  "item": "keep-list",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "tools/redesign/9-add-back/check.cjs",
+    "b7b0d04"
+  ],
+  "exit": 0,
+  "stdout": "Installed: 0 of 7 seen\nAdded back: 7 of 7 seen\nInstalled again: 7 of 7 seen\nHarness removed: 7 of 7 seen\nThe printed instruction works for both assistants.\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "docs/harness-investigation/build/keep-list.md",
+      "2d95d793718791724b97166a3cb789b27c3e16e6fbfea0b7a98dbbc9523c943e"
+    ],
+    [
+      "tools/redesign/9-add-back/check.cjs",
+      "b4b6edbb92633378ae61a3076f8bf6b76d4fbf38251263896b634c6bc10189ec"
+    ]
+  ]
+}
