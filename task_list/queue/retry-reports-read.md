@@ -1,11 +1,12 @@
 ---
+skipped_because: The owner said timing matters less than token use, style and accuracy. style-pilot measures the reports by reader accuracy instead.
 id: retry-reports-read
 title: Time the eight reports after the retry
-status: queued
+status: skipped
 rank: 25
 waits_on: retry-reports:adopted,owner: time the eight reports on a private copy of tools/redesign/2-language/read.md and record the actions
 adopt_if: The next action is found sooner, with nothing important lost.
-changed_by: 01a2a92b-341d-7a80-a925-eee8d35020a9
+changed_by: 29b0edf4-2108-437c-bd8f-9aa97040d8f5
 ---
 # Time the eight reports after the retry
 

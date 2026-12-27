@@ -1,5 +1,7 @@
 {
   "written": "2026-12-23, before any redesign step was built or measured. The starting build 1c82b25 had already been measured with the text check, so its figures are known.",
+  "amended": "2026-12-27, before any comparison run. The owner will not run the other PC or read the pairs. The runs use Claude Haiku 5.5 on this PC, and blind model readers fill the reading page. Every numerical limit is unchanged.",
+  "model": "claude-haiku-5-5",
   "dev": "c423e6b",
   "start": "1c82b25",
   "text": { "tokensAtMost": 0.6 },

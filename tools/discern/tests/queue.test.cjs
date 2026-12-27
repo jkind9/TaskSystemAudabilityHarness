@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { parseArm, writePlan, prompt, closed, opened, adequacy, PLAN } = require('../queue.cjs');
+const { parseArm, joinMode, writePlan, prompt, closed, opened, adequacy, PLAN } = require('../queue.cjs');
 const { schedule } = require('../plan.cjs');
 const lists = require('../tasks.json');
 
@@ -23,6 +23,15 @@ test('the queues hold exactly the nine quick tasks', () => {
 test('three set-ups each go first once', () => {
   const rows = schedule([{ id: 'a' }, { id: 'b' }, { id: 'c' }], ['x', 'y', 'z'], 1);
   assert.deepEqual(rows.filter((_, i) => i % 3 === 0).map(r => r.arm), ['x', 'y', 'z']);
+});
+
+test('each build is told a join command it accepts', () => {
+  const source = (build, file) => run(__dirname, 'git', ['show', `${build}:harness/task-system/${file}`]).out;
+  const modes = { c423e6b: 'plain', '167ecf8': 'lane', '1c82b25': 'begin' };
+  for (const [build, mode] of Object.entries(modes)) {
+    assert.equal(joinMode(source(build, 'lean.js'), source(build, 'queue.js')), mode);
+    assert.equal(prompt(build, 1, 'analysis', mode).includes('--owner-confirmed'), mode !== 'plain');
+  }
 });
 
 test('a set-up name may carry an effort level', () => {

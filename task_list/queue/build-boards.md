@@ -3,7 +3,7 @@ id: build-boards
 title: Step 8: rehearse the board move
 status: queued
 rank: 42
-waits_on: gate-decision:adopted,owner: approve a board migration rehearsal after adoption
+waits_on: gate-decision:adopted
 adopt_if: IDs, history, claims, drafts, holds, evidence and next item are identical after the move.
 changed_by: 37a3a83d-4ef6-4831-b89b-66890df56f4c
 ---

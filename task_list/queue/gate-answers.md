@@ -11,8 +11,8 @@ changed_by: 37a3a83d-4ef6-4831-b89b-66890df56f4c
 
 ## Goal
 
-Compare answers and tokens with dev
+Compare answers and tokens with dev on Claude Haiku 5.5.
 
 ## Plan
 
-1. Run the 32 tasks twice per build, with the approved 60 million token launch threshold. Commands are in tools/redesign/gate/README.md. 2. Do not judge before both passes finish.
+1. Run the 32 tasks twice per build with the command in tools/redesign/gate/README.md. The estimate is 192 million raw tokens and the cap is 230 million. 2. At a usage limit wait and resume under the same name. Never rerun a valid low score. 3. Do not judge before both passes finish.

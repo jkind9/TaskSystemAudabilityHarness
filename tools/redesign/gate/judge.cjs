@@ -88,7 +88,7 @@ function reading(page, key) {
   const choices = [...page.matchAll(/^Choice:[ \t]*(A|B|tie)[ \t]*\r?$/gim)].map(match => match[1].toUpperCase());
   if (choices.length !== rules.reading.pairs || key.length !== choices.length || (page.match(/^Choice:/gim) || []).length !== choices.length) return verdict('Reports easier to act on', 'unclear', `${choices.length} of ${rules.reading.pairs} pairs answered`);
   const wins = choices.filter((choice, i) => key[i][choice] === 'new').length;
-  return verdict('Reports easier to act on', wins >= rules.reading.preferNew ? 'met' : 'missed', `the owner chose the new build in ${wins} of ${choices.length} pairs`);
+  return verdict('Reports easier to act on', wins >= rules.reading.preferNew ? 'met' : 'missed', `blind model readers chose the new build in ${wins} of ${choices.length} pairs`);
 }
 
 /** Correctness first: a cheaper build that answers worse is rejected whatever else it gained. */

@@ -17,7 +17,7 @@ Report the scores, audit, costs, limitations and one recommendation. Require a p
 
 ## Queue status
 
-Queue: 2 ready, 0 taken, 19 waiting, 8 done. So far: 8 items, 52 min, token usage unmeasured.
+Queue: 5 ready, 0 taken, 15 waiting, 8 done. So far: 8 items, 52 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -49,33 +49,41 @@ Queue: 2 ready, 0 taken, 19 waiting, 8 done. So far: 8 items, 52 min, token usag
 
 ## Next
 
-1. trial-gate Test whether a wrong verdict can release dependent work
-2. trial-cases Build the trial cases and an outside grader
+1. keep-list Record which removed features stay out
+2. style-pilot Find the report wording that readers understand best
+3. trial-gate Test whether a wrong verdict can release dependent work
+4. trial-cases Build the trial cases and an outside grader
+5. coding-grader Find a coding grader that runs without admin rights
 
 ## Waiting on you
 
-- review-inventory Decide which removed features to keep: review the inventory and choose the skills agents commands and style to retain
-- build-links-replay Step 1: replay the 85 saved records: run this on the first PC, which holds the private records
-- build-reports-read Step 2: the owner times the paired reports: time the eight reports on a private copy of tools/redesign/2-language/read.md and record the actions
-- retry-reports-read Time the eight reports after the retry: time the eight reports on a private copy of tools/redesign/2-language/read.md and record the actions
-- trial-claude Run the four versions on Claude Haiku 5.5: approve the trial's worthwhile gain and token cap and PC
-- trial-codex Run the four versions on GPT-6 Luna: approve the trial's worthwhile gain and token cap and PC
-- gate-setup Check the benchmark set-up: confirm first PC and approve both Luna launch thresholds (60M and 55M) including in-flight usage
-- gate-reading The owner compares eight hidden pairs: read private/gate-reading.md and write A, B or tie after each pair
-- build-boards Step 8: rehearse the board move: approve a board migration rehearsal after adoption
+- trial-codex Run the four versions on GPT-6 Luna: sign in to a separate Codex profile for clean Luna runs. This is optional
 - post-review-flow Consider multi-model reviews after adoption: approve a separate review automation project after adoption
 
 ## Waiting on other items
 
 - trial-versions Prepare the four versions to compare: waits on trial-gate (needs adopted)
 - trial-plan Fix the trial plan and estimate its cost: waits on trial-gate (needs adopted), trial-cases (needs adopted), trial-versions (needs adopted)
-- trial-decision Decide which trial additions to keep: waits on trial-claude, trial-codex
-- review-ready Verify every correction before requesting a freeze: waits on review-inventory (needs adopted), retry-reports-read (needs adopted), build-links-replay (needs adopted)
-- gate-text Compare with dev without a model, then freeze: waits on build-links-replay (needs adopted), build-reports-read (needs adopted)
+- trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
+- trial-decision Decide which trial additions to keep: waits on trial-claude
+- freeze-check Check every correction and settle the build to freeze: waits on keep-list (needs adopted), style-pilot, trial-gate
+- gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
+- gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
 - gate-audit Trace both builds from reports to saved evidence: waits on gate-answers (needs a result)
-- gate-coding Compare coding with dev: waits on gate-setup (needs adopted)
-- gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-reading
+- gate-coding Compare coding with dev: waits on gate-setup (needs adopted), coding-grader
+- gate-readers Have models read the eight hidden pairs: waits on gate-audit (needs a result)
+- gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
+- build-boards Step 8: rehearse the board move: waits on gate-decision (needs adopted)
+
+## Skipped
+
+- review-inventory Decide which removed features to keep: The owner delegated the choice on 27 December. keep-list records it.
+- build-links-replay Step 1: replay the 85 saved records: The 85 private records are on a PC the owner will not use for this. gate-audit opens every candidate citation in 128 new runs instead. The 79 exact and 6 uncited result stays unverified.
+- build-reports-read Step 2: the owner times the paired reports: The owner will not time reports. It also waited on build-reports, which ended inconclusive. style-pilot measures the reports by reader accuracy instead.
+- retry-reports-read Time the eight reports after the retry: The owner said timing matters less than token use, style and accuracy. style-pilot measures the reports by reader accuracy instead.
+- review-ready Verify every correction before requesting a freeze: Its two owner checks are replaced. freeze-check does the rest.
+- gate-reading The owner compares eight hidden pairs: The owner will not read the eight pairs. gate-readers has models read them blind and reports the choices as model preferences.
 
 ## Standing rules
 

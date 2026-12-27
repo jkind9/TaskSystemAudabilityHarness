@@ -8,7 +8,7 @@ const { randomBytes } = require('node:crypto');
 
 const codex = require('./codex.cjs');
 const superpowers = require('./superpowers.cjs');
-const { parseArm, writePlan, prompt: queuePrompt, closed, opened, PLAN } = require('./queue.cjs');
+const { parseArm, joinMode, writePlan, prompt: queuePrompt, closed, opened, PLAN } = require('./queue.cjs');
 
 const repo = path.resolve(__dirname, '../..');
 const STUDY = 'refs/archive/2026-11-27/study6-contained-retest';
@@ -62,6 +62,8 @@ function prepare(root) {
   edit(path.join(e2e, 'isolation.cjs'), "grant(path.dirname(tools.python), '(OI)(CI)RX');", '');
   edit(path.join(e2e, 'profile.cjs'), "const PYTHON = 'C:\\\\Users\\\\james\\\\AppData\\\\Roaming\\\\uv\\\\python\\\\cpython-3.11.18-windows-x86_64-none\\\\python.exe';",
     'const PYTHON = ' + JSON.stringify(PYTHON) + ';');
+  // Git for Windows keeps its program in ucrt64 or mingw64, depending on the build.
+  if (!fs.existsSync('C:\\Program Files\\Git\\ucrt64\\bin\\git.exe')) edit(path.join(e2e, 'isolation.cjs'), "path.join(GIT, 'ucrt64', 'bin', 'git.exe')", "path.join(GIT, 'mingw64', 'bin', 'git.exe')");
   // The shim hangs when a check passes an open file as input, which `finish` does for every Python file it scores.
   const shim = path.join(e2e, 'windows-hook-stdio.cjs');
   edit(shim, "stdio.every(entry => entry === undefined || entry === 'pipe' || entry === 'ignore')",
@@ -82,7 +84,7 @@ Save the final JSON object to answer.json in this folder as well.`;
 const QUEUE = `
 
 This task is the ready item ANALYSIS on this project's queue (task_list/SESSION.md). As the queue's owner I confirm that you are its runner: JOIN before you start, and finish it with answer.json as its result file. Stop after this item.`;
-const JOIN_ONE = { lane: 'join with `task.js queue lane --owner-confirmed`. Then claim the item with the installed task command', begin: 'claim the item with `task.js begin --from ANALYSIS --owner-confirmed`' };
+const JOIN_ONE = { plain: 'join with `task.js queue lane`. Then claim the item with the installed task command', lane: 'join with `task.js queue lane --owner-confirmed`. Then claim the item with the installed task command', begin: 'claim the item with `task.js begin --from ANALYSIS --owner-confirmed`' };
 
 /** Puts one task's inputs and DISCERN's preload lines in a folder. Returns the request. */
 function place(folder, task, bench) {
@@ -142,7 +144,7 @@ function installBuild(kit, dir, revision) {
   profile.harness = path.join(dir, 'harness');
   profile.task = path.join(profile.harness, 'task-system', 'task.js');
   archive(found.from, found.commit, 'harness', dir);
-  profile.join = /begin: \[[^\]]*"--owner-confirmed"/.test(fs.readFileSync(path.join(profile.harness, 'task-system', 'lean.js'), 'utf8')) ? 'begin' : 'lane';
+  profile.join = joinMode(...['lean.js', 'queue.js'].map(file => fs.readFileSync(path.join(profile.harness, 'task-system', file), 'utf8')));
   checked(process.execPath, [path.join(profile.harness, 'tools/install.cjs'), profile.home, path.join(dir, 'install.json')],
     { env: kit.study.cleanEnv(kit.study.isolatedEnv(profile.home)) });
   const file = path.join(profile.home, '.claude', 'settings.json'), settings = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -303,7 +305,7 @@ function rehearse(kit, revision, tasks, bench, client) {
         throw Error('A worker would see the wrong queue skill: ' + JSON.stringify(seen));
       }
     }
-    if (profile.join === 'lane') step('queue', 'lane', '--owner-confirmed');
+    if (profile.join !== 'begin') step('queue', 'lane', ...(profile.join === 'lane' ? ['--owner-confirmed'] : []));
     tasks.forEach((_, i) => {
       const id = 'ITEM-' + (i + 1), item = 'items/' + (i + 1), total = i + 3;
       step('begin', '--from', id, '--files', `${item}/analysis.py,${item}/answer.json`, ...(profile.join === 'begin' && i === 0 ? ['--owner-confirmed'] : []));

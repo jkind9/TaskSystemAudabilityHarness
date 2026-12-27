@@ -123,7 +123,7 @@ uv python install 3.11
 # Copy that Python to C:\tmp\h6\discern\python and delete its Lib\EXTERNALLY-MANAGED file. Then:
 uv pip install --python C:/tmp/h6/discern/python/python.exe numpy pandas scipy statsmodels scikit-learn openpyxl pydeseq2 gseapy==1.3.2 scanpy==1.11.5 leidenalg igraph
 # For Superpowers: clone https://github.com/obra/superpowers into private/discern/setups/obra and check out 522986d.
-# Copy claude.exe 2.1.332 to C:\tmp\h6\bin, and any rg.exe to C:\tmp\h6\discern\rg.
+# Copy claude.exe 2.1.332 to C:\tmp\h6\bin. It is in the npm package @anthropic-ai/claude-code-win32-x64 and its hash is checked at each start. Copy any rg.exe to C:\tmp\h6\discern\rg.
 C:/tmp/h6/discern/python/python.exe -X utf8 tools/discern/prepare.py private/discern practice
 C:/tmp/h6/discern/python/python.exe -X utf8 tools/discern/grade.py private/discern --published
 ```

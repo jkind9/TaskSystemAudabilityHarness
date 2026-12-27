@@ -3,7 +3,7 @@ id: trial-decision
 title: Decide which trial additions to keep
 status: queued
 rank: 33
-waits_on: trial-claude,trial-codex
+waits_on: trial-claude
 adopt_if: An addition is kept only if it meets the approved gain with no more regressions or owner interventions. An unclear or missing result keeps the simpler version.
 changed_by: 29b0edf4-2108-437c-bd8f-9aa97040d8f5
 ---

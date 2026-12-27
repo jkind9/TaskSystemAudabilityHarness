@@ -3,10 +3,10 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress:
-- [204](open/204_prepare_this_pc_and_the_queue_for_a_fully_unattend.md) Prepare this PC and the queue for a fully unattended run (session 29b0edf4, begun 2026-12-27 10:35)
+In progress: none.
 
-Finished, newest first (25 of 179 in done/):
+Finished, newest first (25 of 180 in done/):
+- [204](done/204_prepare_this_pc_and_the_queue_for_a_fully_unattend.md) Prepare this PC and the queue for a fully unattended run (2026-12-27 10:58)
 - [203](done/203_bring_in_the_conductor_method_and_queue_its_trial_.md) Bring in the Conductor Method and queue its trial for autonomous work (2026-12-27 10:29)
 - [202](done/202_classify_failures_from_the_old_tests.md) Classify failures from the old tests (2026-12-26 10:08)
 - [201](done/201_check_both_skipped_version_tests_on_a_copy_with_th.md) Check both skipped version tests on a copy with the real tags (2026-12-26 10:03)
@@ -31,9 +31,8 @@ Finished, newest first (25 of 179 in done/):
 - [182](done/182_step_1_repair_commit_links.md) Step 1: repair commit links (2026-12-24 18:09)
 - [181](done/181_fix_the_two_faulty_messages.md) Fix the two faulty messages (2026-12-24 18:04)
 - [180](done/180_make_the_working_copy.md) Make the working copy (2026-12-24 17:57)
-- [179](done/179_align_the_redesign_queue_and_verify_the_comparison.md) Align the redesign queue and verify the comparison evidence (2026-12-23 21:27)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 30 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 35 in queue/.
 <!-- task.js board: end -->
 
 `task.js` keeps the lists above current. Do not edit records by hand.

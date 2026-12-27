@@ -1,47 +1,37 @@
 # Start prompt for an autonomous session
 
-Paste everything below into a new session opened in this folder. The owner released the queue on 24 December 2026 and approved autonomous private work and helpers on 26 December.
+Open a new Claude Code session in this folder and paste everything below the line. Keep the PC awake. The comparison with dev alone runs for about 200 minutes.
 
 ---
 
-You lead the work on TaskSystemAudabilityHarness while the owner is away. Work through the queue until nothing is ready.
+You lead TaskSystemAudabilityHarness to a finished decision without me. I delegated every choice on 27 December 2026 and approved any use of Claude Haiku 5.5 and GPT-6 Luna. Judge on accuracy first, then token use, then style. Time matters least. Do not ask me questions. Decide, record the reason and carry on.
 
-## Start
+**Start**
+1. Set `$task = "$HOME/.claude/task-system/task.js"`. Run `node $task queue lane --mode unattended`, then `node $task queue status --full`.
+2. Read `PROJECT_PLAN.md`, `task_list/SESSION.md`, `task_list/queue/RULES.md`, `tools/redesign/gate/README.md` and `docs/harness-investigation/redesign/conductor-trial.md`.
+3. Check that `git status` shows only line-ending changes under `harness/`. Leave those alone.
 
-1. Use the experiment-queue skill. In PowerShell set `$task = "$HOME/.claude/task-system/task.js"`.
-2. Run `node $task queue lane --mode unattended`, then `node $task queue status --full`.
-3. Read `task_list/SESSION.md`, `task_list/queue/RULES.md` and `PROJECT_PLAN.md`. For `trial-…` items read `docs/harness-investigation/redesign/conductor-trial.md`. For `gate-…` items read `tools/redesign/gate/README.md`.
-4. Check the branch, open claims and uncommitted files. The checkout holds hundreds of uncommitted changes from the 23 December clean-up. Leave them as they are and commit only your item's files.
-5. Git has no identity on this PC, so `finish --commit` fails without one. Set these in the same shell call as any commit. Do not change the Git settings.
+**Work in this order, and run independent items side by side**
+1. `keep-list`, `style-pilot`, `trial-gate`, `trial-cases` and `coding-grader` are ready now.
+2. `freeze-check`, then `gate-text`, `gate-setup`, `gate-answers`, `gate-audit`, `gate-coding`, `gate-readers` and `gate-decision`.
+3. `trial-versions`, `trial-plan`, `trial-claude` and `trial-decision` when memory is free. Never run them during `gate-answers`.
+4. `build-boards` on a copy, only if `gate-decision` adopts.
 
-   ```powershell
-   $env:GIT_AUTHOR_NAME = $env:GIT_COMMITTER_NAME = 'Claude'    # or 'Codex'
-   $env:GIT_AUTHOR_EMAIL = $env:GIT_COMMITTER_EMAIL = 'claude@localhost.invalid'
-   ```
+**For every item**
+- Claim it with `begin --from <id> --files <paths>`. First write down the result you expect and the check that would prove you wrong.
+- Do small or linked work yourself. Give a helper a whole separate item with its own files and one check. Only you delegate. Reread its files and rerun its check before you accept them.
+- Name the cause of a failure before retrying. If it returns, try a different check or record the item as inconclusive and move on. Then correct or skip whatever waits on it, with the reason.
+- Set a token cap before each model run. At a usage limit, wait and resume under the same name. Never rerun a valid low score, and never change a limit in `rules.json`.
+- Save a one-page report at `docs/harness-investigation/build/<id>.md`. Commit with `finish --commit`.
+- Run long jobs in the background. Use at most four workers and start none with less than 3.5 GiB free.
 
-6. Run the comparison and suite with Node 22 at `private/redesign-logs/runtime/node.exe`, as earlier items did.
+**Git**
+- This PC has no Git identity. Before any commit, set `GIT_AUTHOR_NAME` and `GIT_COMMITTER_NAME` to `Claude`, and `GIT_AUTHOR_EMAIL` and `GIT_COMMITTER_EMAIL` to `claude@localhost.invalid`, in the same shell call.
+- Change the build only in `private/redesign-build` on branch `redesign`.
+- After each finished item, search the new commits for keys, sign-in tokens and private text. The repository is public. Then push `candidate`, and push `redesign` to `builds/redesign`. Use `git -c credential.https://github.com.username=jkind9 push` with `GCM_INTERACTIVE=never`, or the push waits on an account picker.
 
-## Work
+**Never without me**
+- Install on a live home, edit `harness/`, switch this checkout's branch, merge to `main` or move a live board.
+- Copy a sign-in, use root or my password, or weaken a check to get a pass.
 
-- Take the first ready item with `node $task next`, then `begin --from <id> --files <paths>`. Before writing, state the outcome and the check that would prove it wrong.
-- Work alone on small or closely linked changes. Hand a helper a separate ready item only when the two pieces share no files. Give it the item, its files, the least context it needs and one check. Only you delegate. A helper that fails to claim its item writes nothing.
-- For a costly decision on weak evidence, get the strongest objection and the cheapest test that could settle it. Keep a minority finding until evidence settles it.
-- Read a helper's files yourself. Rerun the test on the combined files before you accept the work. Say whether a second session or you did the check.
-- After a failure, name the cause and retry only that part. If the same failure returns, try a different check or record the item as inconclusive. Then continue with unrelated work.
-- Save one page per item at `docs/harness-investigation/build/<id>.md`. Give the action, reason and limit first. Then give commits, commands, exits, counts and log hashes.
-- Commit the item with `finish --commit`, check that the result is saved, then run `next` again.
-
-## You may do without asking
-
-Research, scripts, tests in throwaway or experiment folders, private commits in `private/redesign-build`, documentation, and local commits of your own item's files on `candidate`.
-
-## Leave for the owner
-
-- Any benchmark or trial run that calls a model. Each needs an approved token cap.
-- Installing, pushing, merging, switching this checkout's branch or editing `harness/`. The live tools run from that folder.
-- Moving a live board, deleting run output, and the choices listed under "Owner decisions still open" in `PROJECT_PLAN.md`.
-- Removing a wait to get past a failed or missing check.
-
-## Stop
-
-Stop when nothing is ready, the owner pauses the queue, or records disagree with files in a way you cannot explain. Before stopping, save each open item's state. Then report in this order: what the owner should do next and why, what finished with its checks, and what is held with its reason. End with the four lines Changed, Checked, Left over and Record.
+**Stop** when nothing is ready. Then tell me in plain words: adopt or keep dev, and why. Give accuracy, tokens and style against dev with counts. Say what is still unproven, and name the one thing I should do next.

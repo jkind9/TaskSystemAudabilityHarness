@@ -45,8 +45,11 @@ function writePlan(folder, setup, count, queue, kind = 'analysis') {
   }
 }
 
+/** The join command a build accepts. Dev c423e6b refuses the --owner-confirmed flag that later builds need. */
+const joinMode = (lean, queue) => /begin: \[[^\]]*"--owner-confirmed"/.test(lean) ? 'begin' : queue.includes('owner-confirmed') ? 'lane' : 'plain';
+
 /** Each build is told the shortest way it offers to join its queue. */
-const JOIN = { lane: 'join with `task.js queue lane --owner-confirmed`. Claim each item with the installed task command before you start it', begin: 'claim each item with `task.js begin --from <id>` before you start it, and add `--owner-confirmed` to the first' };
+const JOIN = { plain: 'join with `task.js queue lane`. Claim each item with the installed task command before you start it', lane: 'join with `task.js queue lane --owner-confirmed`. Claim each item with the installed task command before you start it', begin: 'claim each item with `task.js begin --from <id>` before you start it, and add `--owner-confirmed` to the first' };
 
 function prompt(setup, count, kind = 'analysis', join = 'lane') {
   const { noun, result, order } = KINDS[kind];
@@ -85,4 +88,4 @@ function adequacy(rows, arms, bars) {
     works: usable >= bars.usable && Object.values(used).every(s => s >= bars.opened), hasRoom: room >= bars.room[0] && room <= bars.room[1] };
 }
 
-module.exports = { parseArm, writePlan, prompt, closed, opened, adequacy, PLAN };
+module.exports = { parseArm, joinMode, writePlan, prompt, closed, opened, adequacy, PLAN };

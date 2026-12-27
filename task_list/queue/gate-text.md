@@ -3,7 +3,7 @@ id: gate-text
 title: Compare with dev without a model, then freeze
 status: queued
 rank: 36
-waits_on: build-lists:adopted,build-links-replay:adopted,build-reports-read:adopted
+waits_on: build-lists:adopted,freeze-check:adopted
 adopt_if: All required build checks have evidence on the retained version. The full suite and gate.cjs --final pass.
 changed_by: 37a3a83d-4ef6-4831-b89b-66890df56f4c
 ---

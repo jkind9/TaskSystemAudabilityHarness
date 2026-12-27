@@ -1,4 +1,5 @@
 'use strict';
+const rules = require('./rules.json');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -123,14 +124,14 @@ test('pack hides the builds, and decide reads saved campaigns through to a verdi
     rows.push({ ...run, score: 2, answered: true });
     write(`analysis/${id}/events.jsonl`, JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text: `Report ${task.slice(1)} from ${arm === dev ? 'left' : 'right'}` } }) + '\n');
   }
-  const plan = { arms, mode: 'long', model: 'gpt-6-luna', passes: 2, rows };
+  const plan = { arms, mode: 'long', model: rules.model, passes: 2, rows };
   write('analysis/campaign.json', plan);
   write('analysis/result.json', { rows });
   const problems = require('../../discern/tasks.json').nextFinal.problems.slice(-8);
   const jobs = schedule(problems.map(id => ({ id })), Object.keys(arms), 1);
   for (const job of jobs) {
     const { id, arm, task } = job;
-    write(`coding/${id}/run.json`, { ...job, revision: arms[arm], model: 'gpt-6-luna', quality: { lines: 100, repeated: 2 } });
+    write(`coding/${id}/run.json`, { ...job, revision: arms[arm], model: rules.model, quality: { lines: 100, repeated: 2 } });
     write(`coding/${id}/grade.json`, { valid: true, passed: 9, collected: 10, problem: task, checkpoint: 2, source: '/runs/' + id + '/source' });
     write(`coding/${id}/source/app.py`, arm === dev ? 'def f():\n if a:\n  if b:\n   if c:\n    if d: pass\n' : 'def f():\n return 1\n');
   }

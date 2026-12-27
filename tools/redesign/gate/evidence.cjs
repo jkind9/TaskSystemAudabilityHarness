@@ -3,7 +3,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const rules = require('./rules.json');
 const { nextFinal } = require('../../discern/tasks.json');
-const { MODEL } = require('../../discern/codex.cjs');
 const { schedule, choose } = require('../../discern/plan.cjs');
 
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -16,7 +15,7 @@ function verifyPlan(plan, dev, next, coding, folder) {
       ids.some((id, i) => !/^[a-f0-9]{40}$/.test(id) || !id.startsWith(builds[i]))) {
     throw Error('Expected dev and a distinct frozen build at the requested commits.');
   }
-  if (!coding && (plan.mode !== 'long' || plan.model !== MODEL || plan.passes !== rules.answers.passes)) {
+  if (!coding && (plan.mode !== 'long' || plan.model !== rules.model || plan.passes !== rules.answers.passes)) {
     throw Error('Wrong analysis campaign, model or pass count.');
   }
   const tasks = coding ? problems.map(id => ({ id })) :
@@ -39,7 +38,7 @@ function campaign(folder, dev, next, coding = false) {
     json(path.join(folder, 'result.json')).rows;
   for (const row of rows) {
     const job = scheduled.get(row.id);
-    if (!job || row.invalid || (coding && row.model !== MODEL) || row.revision !== plan.arms[row.arm] ||
+    if (!job || row.invalid || (coding && row.model !== rules.model) || row.revision !== plan.arms[row.arm] ||
         ['arm', 'task', 'pass'].some(field => row[field] !== job[field])) {
       throw Error('Invalid, duplicate or mismatched receipt ' + row.id);
     }

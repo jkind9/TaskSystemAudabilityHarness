@@ -1,11 +1,12 @@
 ---
+skipped_because: The owner will not time reports. It also waited on build-reports, which ended inconclusive. style-pilot measures the reports by reader accuracy instead.
 id: build-reports-read
 title: Step 2: the owner times the paired reports
-status: queued
+status: skipped
 rank: 25
 waits_on: build-reports:adopted,owner: time the eight reports on a private copy of tools/redesign/2-language/read.md and record the actions
 adopt_if: The next action is found sooner, with nothing important lost.
-changed_by: 37a3a83d-4ef6-4831-b89b-66890df56f4c
+changed_by: 29b0edf4-2108-437c-bd8f-9aa97040d8f5
 ---
 # Step 2: the owner times the paired reports
 

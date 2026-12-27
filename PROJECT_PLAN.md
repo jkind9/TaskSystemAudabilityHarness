@@ -1,36 +1,34 @@
 # A smaller harness for Claude Code and Codex
 
-**27 December 2026 · The queue is released on this PC for work that uses no benchmark tokens and leaves the live tools alone.** Start a session with the [orchestrator prompt](docs/harness-investigation/redesign/orchestrator.md). Steps 1 to 7 are built in the private copy at `b7b0d04`, which passes the final check against dev. The next open work is the [Conductor trial](#conductor-trial). The aim is better wording and code at lower token cost, with answers as good as dev. [Five of 85 records](kept-data/redesign/5-records/results.txt) pointed to the wrong file version.
+**27 December 2026 · One session can now finish this without the owner.** Start it with the [orchestrator prompt](docs/harness-investigation/redesign/orchestrator.md). Judge everything on accuracy first, then token use, then style. Steps 1 to 7 are built on `builds/redesign` at `b7b0d04`, which passes the final check against dev. The aim is better wording and code at lower token cost, with answers as good as dev. [Five of 85 records](kept-data/redesign/5-records/results.txt) pointed to the wrong file version.
 
-Use the board for work someone must check or resume. Add a queue when one result changes the next step. Skip both for questions, disposable trials and one-file fixes without handover. No build clearly improved answer accuracy, so the redesign only has to match dev. Model runs wait for the final static checks and owner approval.
+Use the board for work someone must check or resume. Add a queue when one result changes the next step. Skip both for questions, disposable trials and one-file fixes without handover. No build clearly improved answer accuracy, so the redesign only has to match dev. The comparison with dev waits for the final static checks.
 
-## Owner decisions still open
+## Decisions the owner delegated
 
-Work that needs none of these continues without you.
+On 27 December the owner asked the lead to proceed on its own recommendations and approved any use of Luna and Haiku. Only three things still need the owner: installing on a live home, merging to `main`, and moving a live board.
 
-| Decision | What it unblocks |
-|---|---|
-| Choose which removed skills, agents, commands and style to keep, from the [inventory](docs/harness-investigation/build/review-inventory.md) | `review-inventory` |
-| Time the eight reports on `private/redesign-logs/retry-reports/owner-read.md` | `retry-reports-read` |
-| Say whether `retry-reports-read` replaces `build-reports-read` as the condition for the freeze. The old item waits on `build-reports`, which ended inconclusive, so it can never start. | `gate-text` and every `gate-…` item after it |
-| Save and push the documentation clean-up of 23 December. The first PC needs this plan, the `gate-…` items and `tools/redesign/gate/`, and none of them is in Git yet. | The next two rows |
-| Replay the 85 saved records on the first PC | `build-links-replay` |
-| Fund the comparison with dev on the first PC. The estimate is 102 million Luna tokens. The two commands stop launching work at 60 and 55 million. Work in flight can take the total above 115 million. | `gate-setup` |
-| Approve the Conductor trial's worthwhile gain, token cap and PC. `trial-plan` will propose the figures. | `trial-claude`, `trial-codex` |
-| Move this PC from the older trial build to [dev in its own folder](#installation) | Nothing on the queue. The build here failed 3 of the 13 behaviours. |
+| Question | Decision | Reason |
+|---|---|---|
+| Which removed features return? | None of the 239 skill folders, 50 agents or 83 commands. `style-pilot` decides on the writing style and example. | A small install is the point of the redesign. Nothing measured shows a need for them. |
+| Who times the reports? | Nobody. `style-pilot` tests whether readers answer correctly. | Accuracy matters more than reading time. |
+| How are the 85 old records checked? | They are not. `gate-audit` opens every citation in 128 new runs. | They sit on a PC that is not in use. The result of 79 exact and 6 uncited links stays unverified. |
+| Which model decides? | Claude Haiku 5.5 on this PC | Clean Luna workers need a separate Codex sign-in. |
+| Who reads the eight pairs? | Blind Haiku and Luna readers | The owner will not. It counts as a model preference. |
+| Does copied production code block closure? | Yes | Unchanged. File size only warns in the private build. |
 
-Settled: the four old items are closed. Copied production code still blocks closure. Growth past 800 lines only warns in the private build.
+Two limits stay. Coding cannot be graded until `coding-grader` finds a route without admin rights. If it finds none, the judge cannot recommend adoption. Luna can test wording and reading, but not the builds themselves.
 
 ## Build order
 
-The [queue](task_list/SESSION.md) has these steps as items named `build-…`, with the comparison against dev (`gate-…`) between steps 7 and 8. Use a [separate copy](#working-copy) of `builds/next` at `1c82b25`. Commit one change at a time. After each commit run the [comparison script](tools/redesign/gate/README.md) and the harness tests. Test the changed behaviour directly. Repeat timing and order checks three times. Revert a failed or unclear change. Hold missing inputs for review. The baseline STOP is expected.
+The [queue](task_list/SESSION.md) has these steps as items named `build-…`, with the comparison against dev (`gate-…`) between steps 7 and 8. Use a [separate copy](#working-copy) that starts from `1c82b25`. Commit one change at a time. After each commit run the [comparison script](tools/redesign/gate/README.md) and the harness tests. Test the changed behaviour directly. Repeat timing and order checks three times. Revert a failed or unclear change. Hold missing inputs for review. The baseline STOP is expected.
 
-Steps 1 to 7 are done in the private copy, apart from the 85-record replay and the timed reading. The reports are in [build/](docs/harness-investigation/build/).
+Steps 1 to 7 are done in the private copy. The reports are in [build/](docs/harness-investigation/build/).
 
 | Step | What must pass |
 |---|---|
-| 1. [Repair commit links](docs/harness-investigation/redesign/patches/5-receipt.patch) | After replacement or deletion the link opens the original. Replay 85 records on the first PC. Require 79 exact links and six uncited results. |
-| 2. Shorten reports | Time the owner on a private copy of the [paired reports](tools/redesign/2-language/read.md). The next action must be quicker to find without losing limits, missing faults or raising extra alarms. |
+| 1. [Repair commit links](docs/harness-investigation/redesign/patches/5-receipt.patch) | After replacement or deletion the link opens the original. The 85-record replay is replaced by `gate-audit`. |
+| 2. Shorten reports | Readers must answer more questions correctly without losing limits, missing faults or raising extra alarms. `style-pilot` tests this. |
 | 3. [Simplify the scan](docs/harness-investigation/redesign/patches/3-scan.patch) | Find the same two oversized files among eight. Reduce nesting from four levels to two. Warn above 800 lines. Replace the complexity percentage with a warning above three nested decisions or loops. |
 | 4. Remove one part per commit | Remaining tests pass after each cut. Upgrades and removal preserve personal settings in both assistants. |
 | 5. Restore interrupted work | Refuse takeover until the owner confirms the old session ended. Resume item C with the new colour, amber, and the saved width, 7. Leave A and B untouched. |
@@ -42,9 +40,9 @@ Two items are not in the table. `build-messages` fixes a stack trace and a broke
 
 ## Conductor trial
 
-[The Conductor Method](docs/harness-investigation/redesign/The-Conductor-Method-v2.0.md) has one lead session own the plan and the answer. The lead hands separate pieces to helpers and checks the combined result. The [trial](docs/harness-investigation/redesign/conductor-trial.md) asks whether this finishes more verified work per unattended hour. It adds one part at a time to the same private build: the lead's instructions, then selective helpers, then separate checking and recovery.
+[The Conductor Method](docs/harness-investigation/redesign/The-Conductor-Method-v2.0.md) has one lead session own the plan and the answer. The lead hands separate pieces to helpers and checks the combined result. The [trial](docs/harness-investigation/redesign/conductor-trial.md) asks whether this gets more tasks right for the tokens it uses. It adds one part at a time to the same private build: the lead's instructions, then selective helpers, then separate checking and recovery.
 
-The first four items, `trial-gate`, `trial-cases`, `trial-versions` and `trial-plan`, use no model. The runs on Haiku and Luna wait for the owner to approve the gain and the cap. The trial never changes the build being compared with dev. Parts it keeps join the harness after `gate-decision`.
+The first four items, `trial-gate`, `trial-cases`, `trial-versions` and `trial-plan`, use no model. `trial-claude` then runs them on Haiku. The Luna run is optional and needs a separate Codex sign-in. The trial never changes the build being compared with dev. Parts it keeps join the harness after `gate-decision`.
 
 ## Is it better than dev?
 
@@ -59,8 +57,8 @@ The first four items, `trial-gate`, `trial-cases`, `trial-versions` and `trial-p
 | Equal answers | 32 analysis tasks, twice per build | | | Lower bound of the paired 95% interval above −0.3 on the 0–3 scale |
 | Fewer tokens | The same runs | | | At least 10% fewer on matched, fully metered tasks and a two-sided sign test at 5% |
 | Equal and tidier code | Eight unseen coding problems | | | Mean pass rate down at most 5 percentage points, smaller share of deeply nested functions, no rise in repeated lines per 100 |
-| Clearer reports | The owner reads eight hidden pairs | | | New build chosen in at least seven |
-| Evidence | Audit both builds before the owner reads | | | Account for all 128 runs. Verify each candidate citation against the scored file. Report gaps and wrong claims separately. |
+| Clearer reports | Blind model readers compare eight hidden pairs | | | New build chosen in at least seven |
+| Evidence | Audit both builds before the reading | | | Account for all 128 runs. Verify each candidate citation against the scored file. Report gaps and wrong claims separately. |
 
 The audit is a separate condition for recommending adoption. It does not change the frozen score limits. Report the judge's verdict and the audit outcome even when they disagree. The 32 practice tasks have been used before. Only the eight coding problems are reserved for this comparison.
 
@@ -82,7 +80,7 @@ The audit is a separate condition for recommending adoption. It does not change 
 
 - Readable code comes first. Give each replaceable part one job, its own settings and only the inputs it needs. Keep nesting to three levels. Add parts from successful experiments. Keep tests only for behaviour people use or faults already observed.
 - Record the reason and cost of each essential check. Use the campaign limits above. Any extra paid check needs its own approval. Test workers must use GPT-6 Luna or Claude Haiku 5.5.
-- While the owner is away, limit work to research, tests in experiment folders, documentation and visualisations. Installation of the redesign needs approval after step 8. Merging also waits for the owner.
+- While the owner is away, limit work to research, tests in experiment folders, documentation and visualisations. Installation of the redesign needs approval after step 8. Merging to `main` also waits for the owner.
 - Requests may appear in full in public records. Exclude passwords and sign-in tokens.
 
 <details>
@@ -92,11 +90,11 @@ The audit is a separate condition for recommending adoption. It does not change 
 
 Use Git, Node.js 22 and Python 3.11 or later. On Windows use PowerShell. Start in the `candidate` checkout. On this PC both assistants link into its `harness/` folder, last changed at `1ab06c4`. Editing that folder or switching branches here changes the live tools.
 
-Create both copies once after release. If a folder exists, verify its commit and status before reuse. Keep the detached copy unchanged for the replay. Apply each patch only at its own step.
+Create both copies once. If a folder exists, verify its commit and status before reuse. Keep the detached copy unchanged.
 
 ```powershell
-git clone --branch builds/next https://github.com/jkind9/TaskSystemAudabilityHarness.git private/redesign-build
-git -C private/redesign-build switch -c redesign 1c82b25
+git clone --branch builds/redesign https://github.com/jkind9/TaskSystemAudabilityHarness.git private/redesign-build
+git -C private/redesign-build switch -c redesign
 git -C private/redesign-build worktree add --detach ../redesign-start 1c82b25
 node tools/redesign/gate/gate.cjs c423e6b 1c82b25 --repo private/redesign-build --final
 node tools/redesign/run-harness-tests.cjs private/redesign-build
@@ -104,7 +102,9 @@ node tools/redesign/run-harness-tests.cjs private/redesign-build
 
 Together the four prototypes passed 448 tests with two skips and no failures. The loader still needs restart support.
 
-Only one PC may run the queue. Finish or stop the running item and save the board before changing PCs. Confirm the previous PC has stopped. The 85-record replay needs the first PC’s private `night-final` campaign and its saved repositories. See [replay instructions](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/91d8576af38f3e5b1d27366615bd92f93693c140/docs/harness-investigation/redesign/5-checkable-records.md#how-to-repeat-it) and [private transfer steps](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/91d8576af38f3e5b1d27366615bd92f93693c140/docs/continue-on-another-pc.md#4-restore-the-private-parts).
+Only one PC may run the queue. Finish or stop the running item and push the board before changing PCs.
+
+On 27 December 17 unused branches were removed. Twelve held commits found nowhere else, and each has a tag under `old/`. The remaining branches are `main`, `dev`, `candidate`, `builds/redesign` and `archive/study6-contained-retest`, which the benchmark reads.
 
 ### Installation
 
