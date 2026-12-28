@@ -22,7 +22,7 @@ const fs = require("fs");
 const path = require("path");
 
 const LIMIT = Number(process.env.ECC_FILE_SIZE_LIMIT) > 0 ? Number(process.env.ECC_FILE_SIZE_LIMIT) : 800;
-const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|cpp|c|h|hpp|cs|rb|php|swift|dart|svelte)$/i;
+const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|cpp|c|h|hpp|ps1|psm1|inl|cc|hh|cxx|hxx|cs|rb|php|swift|dart|svelte)$/i;
 // folders never scanned for oversized files (generated, vendored, virtual)
 const SKIP_DIRS = new Set([".git", ".venv", "venv", "node_modules", "dist", "build", "__pycache__", ".worktrees", "graphify-out", ".pytest_cache", ".mypy_cache", ".ruff_cache"]);
 

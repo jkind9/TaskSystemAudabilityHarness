@@ -90,3 +90,14 @@ test('the board lists tracked and public records without piping private names to
   assert.equal(page.includes(encodeURI(names[1])), false);
   assert.doesNotMatch(page, /in nested\//);
 });
+
+test('PowerShell and C++ extensions share the write and finish checks', t => {
+  const root = repo(t);
+  const { isCode } = require('../file-size.js');
+  const files = ['ps1', 'psm1', 'inl', 'cc', 'hh', 'cxx', 'hxx'].map(ext => 'sample.' + ext);
+  for (const name of files) fs.writeFileSync(path.join(root, name), 'value\n'.repeat(801));
+  const checks = require('../../checks/run.cjs').runChecks({ root });
+  assert.deepEqual(checks.overLimit.map(f => f.path), files.sort());
+  assert.ok(files.every(isCode));
+  assert.ok(checks.duplicates.count > 0);
+});
