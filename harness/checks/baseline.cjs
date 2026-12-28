@@ -18,12 +18,18 @@ const normalised = buf => buf.toString('utf8').replace(/\r\n/g, '\n');
 // A checkout with core.autocrlf has CRLF where the commit has LF; that alone is not a change.
 const unchanged = (buf, sha) => blobSha(buf) === sha || (buf.includes('\r\n') && blobSha(Buffer.from(normalised(buf))) === sha);
 
+// A Git LFS commit holds a short pointer naming the real file's size. Equal sizes count as unchanged,
+// so begin does not read gigabytes of assets; an edit that keeps the size is missed.
+const POINTER = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\n[\s\S]*^size (\d+)$/m;
+const samePointer = (inCommit, file) => { const m = inCommit.length < 1024 && inCommit.match(POINTER); return Boolean(m) && Number(m[1]) === fs.statSync(file).size; };
+
 /** Saves the baseline for task `id`; returns the commit it names. */
 function capture(root, id) {
   const head = headFiles(root);
   const present = workingFiles(root, new Set(head.files.keys())).filter(name => !BOARD.test(name));
   const changed = {};
   for (const name of present) {
+    if (head.files.has(name) && samePointer(head.read(name), path.join(root, name))) continue;
     const buf = fs.readFileSync(path.join(root, name));
     if (head.files.has(name) && unchanged(buf, head.files.get(name))) continue;
     changed[name] = buf.length > KEEP_TEXT || buf.includes(0) ? { sha1: sha1(normalised(buf)) } : normalised(buf);
@@ -53,4 +59,4 @@ function textAtBegin(baseline, name, now, inCommit) {
   return sha1(now) === kept.sha1 ? now : inCommit;
 }
 
-module.exports = { capture, load, drop, textAtBegin, BOARD };
+module.exports = { capture, load, drop, textAtBegin, samePointer, BOARD };

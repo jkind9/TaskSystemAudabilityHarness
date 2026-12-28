@@ -7,17 +7,18 @@ In progress:
 - [100](open/100_document_the_before_and_after_and_consolidate_bran.md) Document the before and after and consolidate branches (session 01a22c43, begun 2026-11-30 21:55)
 - [98](open/98_run_the_four_way_gpt_comparison.md) Run the four-way GPT comparison (session 01a22c43, begun 2026-11-30 21:03)
 
-Finished, newest first (25 of 83 in done/):
-- [110](done/110_run_the_two_live_deployment_benchmarks.md) Run the two live deployment benchmarks (2026-12-05 23:45)
-- [109](done/109_verify_the_unattended_fyld_benchmark_setup.md) Verify the unattended Fyld benchmark setup (2026-12-05 21:38)
-- [108](done/108_measure_four_current_harness_profiles_on_gpt_luna.md) Measure four current harness profiles on GPT Luna (2026-12-05 15:19)
-- [107](done/107_measure_the_current_coding_workflow_and_replay_the.md) Measure the current coding workflow and replay the public benchmark (2026-12-05 14:03)
-- [106](done/106_make_the_final_deployment_decision_on_two_benchmar.md) Make the final deployment decision on two benchmarks (2026-12-05 12:52)
-- [105](done/105_repair_the_runner_and_resume_eligible_december_tri.md) Repair the runner and resume eligible December trials (2026-12-05 09:39)
-- [104](done/104_write_the_morning_comparison_and_fyld_issue_list.md) Write the morning comparison and FYLD issue list (2026-12-04 22:25)
-- [103](done/103_freeze_four_profiles_and_verify_overnight_readines.md) Freeze four profiles and verify overnight readiness (2026-12-04 22:23)
-- [102](done/102_prepare_the_smallest_candidate_patches_and_focused.md) Prepare the smallest candidate patches and focused checks (2026-12-04 22:14)
-- [101](done/101_inventory_the_deployed_behavior_and_candidate_inpu.md) Inventory the deployed behavior and candidate inputs (2026-12-04 22:07)
+Finished, newest first (25 of 84 in done/):
+- [111](done/111_stop_begin_and_finish_reading_unchanged_git_lfs_fi.md) Stop begin and finish reading unchanged Git LFS files (2026-12-28 09:34)
+- [110](done/110_run_the_two_live_deployment_benchmarks.md) Run the two live deployment benchmarks (2026-12-05)
+- [109](done/109_verify_the_unattended_fyld_benchmark_setup.md) Verify the unattended Fyld benchmark setup (2026-12-05)
+- [108](done/108_measure_four_current_harness_profiles_on_gpt_luna.md) Measure four current harness profiles on GPT Luna (2026-12-05)
+- [107](done/107_measure_the_current_coding_workflow_and_replay_the.md) Measure the current coding workflow and replay the public benchmark (2026-12-05)
+- [106](done/106_make_the_final_deployment_decision_on_two_benchmar.md) Make the final deployment decision on two benchmarks (2026-12-05)
+- [105](done/105_repair_the_runner_and_resume_eligible_december_tri.md) Repair the runner and resume eligible December trials (2026-12-04)
+- [104](done/104_write_the_morning_comparison_and_fyld_issue_list.md) Write the morning comparison and FYLD issue list (2026-12-04)
+- [103](done/103_freeze_four_profiles_and_verify_overnight_readines.md) Freeze four profiles and verify overnight readiness (2026-12-04)
+- [102](done/102_prepare_the_smallest_candidate_patches_and_focused.md) Prepare the smallest candidate patches and focused checks (2026-12-04)
+- [101](done/101_inventory_the_deployed_behavior_and_candidate_inpu.md) Inventory the deployed behavior and candidate inputs (2026-12-04)
 - [99](done/99_build_and_verify_the_merge_candidate.md) Build and verify the merge candidate (2026-11-30 21:54)
 - [97](done/97_remove_verified_redundant_study_data.md) Remove verified redundant study data (2026-11-30 21:12)
 - [92](done/92_select_daily_and_long_session_defaults.md) Select daily and long-session defaults (2026-11-30 16:35)
@@ -32,9 +33,8 @@ Finished, newest first (25 of 83 in done/):
 - [88](done/88_close_on_the_first_passing_check.md) Close on the first passing check (2026-11-30 09:32)
 - [87](done/87_supply_the_exact_scoped_claim_in_the_assignment.md) Supply the exact scoped claim in the assignment (2026-11-30 09:32)
 - [85](done/85_compare_unchanged_superpowers_with_the_current_can.md) Compare unchanged Superpowers with the current candidate on the three-job coding queue (2026-11-30 09:22)
-- [84](done/84_attribute_benchmark_tokens_to_the_capabilities_the.md) Attribute benchmark tokens to the capabilities they exercised (2026-11-30 08:37)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 13 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 15 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.
