@@ -6,13 +6,22 @@ const { root, render, hash } = require('./render.cjs');
 const { editsFromPatch } = require('./patch.cjs');
 const { now } = require('../task-system/clock.js');
 const { taskCommand } = require('../task-system/command.js');
+const { isCode } = require('../task-system/file-size.js');
 function matches(matcher, name) {
   return !matcher || matcher === '*' || new RegExp('^(?:' + matcher + ')$').test(name);
 }
 function inputsFor(input) {
   // Codex shell tools and Claude's Windows PowerShell tool get the same shell policy as Bash.
-  if (['exec_command', 'functions.exec_command', 'shell', 'shell_command', 'PowerShell'].includes(input.tool_name)) {
-    return [{ ...input, tool_name: 'Bash', tool_input: { ...input.tool_input, command: input.tool_input?.command || input.tool_input?.cmd || '' } }];
+  if (['Bash', 'exec_command', 'functions.exec_command', 'shell', 'shell_command', 'PowerShell'].includes(input.tool_name)) {
+    const command = input.tool_input?.command || input.tool_input?.cmd || '';
+    const bash = { ...input, tool_name: 'Bash', tool_input: { ...input.tool_input, command } };
+    if (input.hook_event_name !== 'PreToolUse' || !input.session_id || typeof command !== 'string') return [bash];
+    const cwd = path.resolve(input.cwd, input.tool_input?.workdir || '.');
+    const files = shellWriteTargets(command, cwd).filter(f => isCode(f) && !/[$*?]/.test(f));
+    const writes = [...new Set(files)].map(file => ({
+      ...input, tool_name: 'Write', tool_input: { file_path: path.resolve(cwd, file) }, shellTarget: true,
+    }));
+    return [bash, ...writes];
   }
   if (input.tool_name === 'apply_patch') {
     if (input.hook_event_name === 'PostToolUse') {
@@ -108,6 +117,11 @@ function shellWriteTargets(command, cwd) {
     const name = path.basename(words[0] || '').toLowerCase();
     const args = words.slice(1).filter(word => !word.startsWith('-'));
     if (name === 'tee') targets.push(...args);
+    if (['set-content', 'add-content', 'out-file'].includes(name)) {
+      const flag = words.findIndex(word => /^-(literalpath|path|filepath)$/i.test(word));
+      const target = words[flag < 0 ? 1 : flag + 1];
+      if (target && !target.startsWith('-')) targets.push(target);
+    }
     if (['cp', 'mv', 'copy-item', 'move-item'].includes(name) && args.length >= 2) {
       const destination = args.at(-1);
       let directory = false;
@@ -238,12 +252,13 @@ function dispatch(provider, event, input) {
   const inputs = inputsFor(input);
   const unrebuilt = inputs.filter(i => i.unrebuilt).map(i => i.tool_input.file_path);
   if (unrebuilt.length) log({ provider, event, session: input.session_id, unrebuilt, note: 'patch context not found; allowed, gates judged the path only' });
-  // Task scope must see all files in a single patch, even in an otherwise clean repo.
-  if (event === 'PreToolUse' && input.tool_name === 'apply_patch') {
-    env.ECC_PENDING_FILES = JSON.stringify(inputs.map(i => path.relative(input.cwd, i.tool_input.file_path).replace(/\\/g, '/')));
+  // Task scope must see all proposed paths before any write lands.
+  if (event === 'PreToolUse' && (input.tool_name === 'apply_patch' || inputs.some(i => i.shellTarget))) {
+    env.ECC_PENDING_FILES = JSON.stringify(inputs.filter(i => i.tool_input.file_path).map(i => path.relative(input.cwd, i.tool_input.file_path).replace(/\\/g, '/')));
   }
   for (const item of inputs) {
     for (const hook of policy.hooks.filter(h => !h.disabled && h.event === event && matches(h.matcher, item.tool_name || '*'))) {
+      if (item.shellTarget && hook.id !== 'task-gate') continue;
       const result = runHook(hook, item, env);
       if (provider === 'codex' && result.stderr) result.stderr = taskCommand(result.stderr);
       const failed = result.error || result.signal || result.status === null;

@@ -78,6 +78,20 @@ test('a code file left uncommitted before the session does not use up its free f
   assert.match(second.stderr, /2nd\+ code file this session and no task is open/);
 });
 
+test('explicit shell writes count only for the session that issued them', () => {
+  const root = repo({ 'base.js': '0\n' });
+  const shell = (tool_name, command) => spawnSync(process.execPath, [path.join(ROOT, 'tools/dispatch.cjs'), 'codex', 'PreToolUse'], {
+    cwd: root, env: base, encoding: 'utf8', windowsHide: true,
+    input: JSON.stringify({ cwd: root, session_id: 'writer', tool_name, tool_input: { command } }),
+  });
+  assert.equal(shell('Bash', 'echo "echo x > example.js"').stdout, '{}');
+  assert.match(shell('Bash', 'echo x > a.py; echo y > b.py').stdout, /TASK GATE/);
+  assert.equal(shell('exec_command', 'echo x > a.py').stdout, '{}');
+  assert.equal(gate(root, 'other', 'b.py').status, 0);
+  assert.equal(gate(root, 'writer', 'b.py').status, 2);
+  assert.match(shell('PowerShell', 'Set-Content -Path c.ps1 -Value 1').stdout, /TASK GATE/);
+});
+
 test('a concurrent unclaimed edit after startup leaves the first write free', () => {
   const root = repo({ 'base.js': '0\n' });
   hook(root, 'docs-snapshot.js', { session_id: 'B' });
