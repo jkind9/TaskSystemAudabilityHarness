@@ -43,7 +43,7 @@ test('smoke coding: a failing calculation is fixed, tested and recorded', t => {
   const archive = fs.readFileSync(path.join(root, 'task_list', 'done', '00_fix_the_calculation.md'), 'utf8');
   assert.match(archive, /node sum\.cjs -> exit 0/);
   assert.match(archive, /^- sum\.cjs \(\+1 -1, 1 lines\)$/m);
-  contextBudget(t, started, { resume, fresh: sessionNote(root, 'next-coder', 'startup') }, 104);
+  contextBudget(t, started, { resume, fresh: sessionNote(root, 'next-coder', 'startup') }, 290);  // 180 of them are two commit reminders
 });
 
 test('smoke queue: hold, release, claim and finish one measured stage', t => {

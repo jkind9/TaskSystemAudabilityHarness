@@ -1,0 +1,14 @@
+{
+  "title": "two parallel sessions write the same validator; the first finishes, the second is judged",
+  "clock": "2026-11-13T19:00:00Z",
+  "repo": { "a/run_a.py": "x = 1\n", "b/run_b.py": "y = 1\n" },
+  "steps": [
+    { "session": "A", "run": "begin", "args": ["E1", "--files", "a/**"] },
+    { "session": "B", "run": "begin", "args": ["E2", "--files", "b/**"] },
+    { "session": "A", "write": "a/validate.py", "from": "fixtures/validator.py" },
+    { "session": "B", "write": "b/validate.py", "from": "fixtures/validator.py" },
+    { "session": "A", "run": "finish", "args": ["--checked", "pytest -> 3 passed"] },
+    { "wait": "10m" },
+    { "session": "B", "run": "finish", "args": ["--checked", "pytest -> 3 passed"] }
+  ]
+}

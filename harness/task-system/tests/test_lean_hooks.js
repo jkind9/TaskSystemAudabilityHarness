@@ -54,7 +54,7 @@ test('session note names the open task on resume and leaves finished history on 
   cli(root, 'begin', 'Part one', '--files', 'a.py');
   assert.match(JSON.parse(hook('lean-session-note.js', root, {}, { source: 'resume' }).stdout).hookSpecificOutput.additionalContext, /Open task 00 "Part one"/);
   cli(root, 'finish', '--checked', 'no test exists: example task', '--left', 'Part two: timestamps.');
-  assert.equal(hook('lean-session-note.js', root, {}, { source: 'startup' }).stdout.trim(), '');
+  assert.match(JSON.parse(hook('lean-session-note.js', root, {}, { source: 'startup' }).stdout).hookSpecificOutput.additionalContext, /^\d+ files uncommitted, [^.]*\. Ask the user whether to commit\.$/);
 });
 
 test('session note: one line for a session outside the queue, the state in at most 1,024 bytes for its runner', t => {

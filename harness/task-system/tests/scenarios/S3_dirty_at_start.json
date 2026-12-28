@@ -1,0 +1,13 @@
+{
+  "title": "a code file is already uncommitted when the session starts",
+  "clock": "2026-11-13T19:00:00Z",
+  "repo": { "src/a.py": "a = 1\n" },
+  "dirty": { "src/old.py": "old = 1\n" },
+  "steps": [
+    { "session": "A", "start": true },
+    { "session": "A", "write": "src/one.py", "content": "one = 1\n" },
+    { "session": "A", "write": "src/two.py", "content": "two = 2\n" },
+    { "session": "A", "run": "begin", "args": ["Add two", "--files", "src/two.py"] },
+    { "session": "A", "write": "src/two.py", "content": "two = 2\n" }
+  ]
+}

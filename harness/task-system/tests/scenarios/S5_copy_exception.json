@@ -1,0 +1,19 @@
+{
+  "title": "a copy that must stay, then an ordinary copy",
+  "clock": "2026-11-13T19:00:00Z",
+  "repo": { "README.md": "# fixture\n" },
+  "steps": [
+    { "session": "A", "run": "begin", "args": ["E30 independent validator", "--files", "experiments/e30/run.py"] },
+    { "session": "A", "write": "experiments/e30/run.py", "from": "fixtures/validator.py" },
+    { "session": "A", "run": "files", "args": ["add", "--copy-ok", "independent validator repeats the scoring on purpose", "experiments/e30/validate.py"] },
+    { "session": "A", "run": "files", "args": ["add", "experiments/e30/validate.py"] },
+    { "session": "A", "write": "experiments/e30/validate.py", "from": "fixtures/validator.py" },
+    { "session": "A", "run": "finish", "args": ["--checked", "python validate.py -> 0.42"] },
+    { "session": "B", "run": "begin", "args": ["Shared helpers", "--files", "src/**"] },
+    { "session": "B", "write": "src/util_a.py", "from": "fixtures/validator.py" },
+    { "session": "B", "write": "src/util_b.py", "from": "fixtures/validator.py" },
+    { "session": "B", "run": "finish", "args": ["--checked", "pytest -> 2 passed"] },
+    { "session": "B", "run": "finish", "args": ["--checked", "pytest -> 2 passed"] },
+    { "session": "A", "run": "files", "args": ["add", "--copy-ok", "", "experiments/e30/other.py"] }
+  ]
+}

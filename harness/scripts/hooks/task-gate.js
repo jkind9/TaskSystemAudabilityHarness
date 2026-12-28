@@ -4,7 +4,8 @@
 //   pass  - non-code file, or a file outside any git repository (scratch, temp)
 //   NOTE  - every check below uses the repository that owns the target file, not the
 //           session's working folder, so a session in repo A cannot be blocked by repo B's task.
-//   pass  - first code file in the session (single-file trivial escape)
+//   pass  - first code file in the session (single-file trivial escape). A code file that was
+//           already uncommitted at session start, and is unchanged since, does not count.
 //   block - 2nd+ code file and NO task is in_progress         -> open a task
 //   block - no open task in this session lists the file        -> add it to the right task
 //   pass  - this file matches any open task's `files:` in this session
@@ -21,6 +22,7 @@ const path = require('path');
 const { isCode } = require('../../task-system/file-size.js');
 const { bashReader } = require('../../task-system/running-script.js');
 const { frontOf, ownerOf, owns, globMatch, claimedElsewhere } = require('../../task-system/lean-board.js');
+const { unchangedSinceStart } = require('../../task-system/session-snapshot.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -49,13 +51,13 @@ process.stdin.on('end', () => {
     const rel = path.relative(root, absTarget).replace(/\\/g, '/');
 
     const codeFiles = changedCodeFiles(root);
+    const ours = new Set([rel]);  // files this session writes now or wrote before
     // A Codex patch can propose several files before any has landed on disk.
     // Pending paths are relative to the session folder; keep those inside the target's repository.
     for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
       const pendingRel = path.relative(root, path.resolve(pending)).replace(/\\/g, '/');
-      if (isCode(pendingRel) && !pendingRel.startsWith('..')) codeFiles.add(pendingRel);
+      if (isCode(pendingRel) && !pendingRel.startsWith('..')) ours.add(pendingRel);
     }
-    codeFiles.add(rel);
 
     // Collect in_progress tasks across both conventions.
     const dirs = ['docs/tasks/open', 'task_list/open'];
@@ -88,8 +90,12 @@ process.stdin.on('end', () => {
     // The free first file is one per session, not one per commit. A long session commits after each
     // task, and the clean tree made its next code file free again (FYLD, 24 November 2026).
     const seen = seenFile(root, session);
-    for (const f of readLines(seen)) codeFiles.add(f);
+    for (const f of readLines(seen)) ours.add(f);
+    for (const f of ours) codeFiles.add(f);
     for (const f of codeFiles) if (elsewhere(f)) codeFiles.delete(f);  // another session's changes
+    // Work left uncommitted before this session started, and unchanged since, is not this session's.
+    const matching = active.find(a => a.files.some(g => globMatch(g, rel)));
+    if (codeFiles.size > 1 && !matching) for (const f of unchangedSinceStart(session, root, [...codeFiles].filter(f => !ours.has(f)))) codeFiles.delete(f);
     if (codeFiles.size <= 1) { remember(seen, rel); console.log(d); process.exit(0); }  // trivial single-file escape
 
     if (active.length === 0 && process.env.ECC_TASK_FLOW === 'lean') {
@@ -105,7 +111,6 @@ process.stdin.on('end', () => {
         'Your NEXT action must be opening a task — not retrying this write.',
       ]);
     }
-    const matching = active.find(a => a.files.some(g => globMatch(g, rel)));
     if (active.length > 1 && !matching) {
       const change = process.env.ECC_TASK_FLOW === 'lean'
         ? 'Run: node "$HOME/.claude/task-system/task.js" files add ' + rel + ' --task <id>'

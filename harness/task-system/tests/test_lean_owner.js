@@ -31,7 +31,7 @@ const doneText = root => fs.readFileSync(path.join(root, 'task_list/done', fs.re
 
 test('globMatch: ** spans folders, * stays in one, regex characters are literal, case is ignored', () => {
   const yes = [['a.py', 'a.py'], ['src/*.py', 'src/a.py'], ['src/**/*.py', 'src/a.py'], ['src/**/*.py', 'src/x/y/a.py'], ['**/*.md', 'docs/A.MD'], ['SRC\\a.py', 'src/a.py'], ['x[1]', 'x[1]']];
-  const no = [['src/*.py', 'src/x/a.py'], ['a.b', 'axb'], ['?x', 'x']];
+  const no = [['lib/**/validator.py', 'lib/notvalidator.py'], ['src/*.py', 'src/x/a.py'], ['a.b', 'axb'], ['?x', 'x']];
   for (const [g, p] of yes) assert.equal(globMatch(g, p), true, g + ' ~ ' + p);
   for (const [g, p] of no) assert.equal(globMatch(g, p), false, g + ' !~ ' + p);
 });
