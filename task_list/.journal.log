@@ -354,3 +354,6 @@
 2026-12-28 13:15:14 finish 115 done/115_run_version_tests_when_the_bundle_matches_dev.md
 2026-12-28 13:15:40 begin 116 open/116_retry_transient_windows_queue_lock_failures.md session 01a2bc21-1134-7100-915c-365f9b5893c7
 2026-12-28 16:11:10 finish 116 done/116_retry_transient_windows_queue_lock_failures.md
+2026-12-28 18:36:19 begin 117 open/117_scope_task_snapshots_and_warn_on_included_c_lines.md session 01a2bdef-d874-7210-a1e1-65609398904d
+2026-12-28 18:38:19 files add 117 harness/task-system/task.js
+2026-12-28 18:42:55 finish 117 done/117_scope_task_snapshots_and_warn_on_included_c_lines.md

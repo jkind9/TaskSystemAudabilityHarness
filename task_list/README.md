@@ -7,7 +7,8 @@ In progress:
 - [100](open/100_document_the_before_and_after_and_consolidate_bran.md) Document the before and after and consolidate branches (session 01a22c43, begun 2026-11-30 21:55)
 - [98](open/98_run_the_four_way_gpt_comparison.md) Run the four-way GPT comparison (session 01a22c43, begun 2026-11-30 21:03)
 
-Finished, newest first (25 of 103 in done/):
+Finished, newest first (25 of 104 in done/):
+- [117](done/117_scope_task_snapshots_and_warn_on_included_c_lines.md) Scope task snapshots and warn on included C++ lines (2026-12-28 18:42)
 - [116](done/116_retry_transient_windows_queue_lock_failures.md) Retry transient Windows queue lock failures (2026-12-28 16:11)
 - [115](done/115_run_version_tests_when_the_bundle_matches_dev.md) Run version tests when the bundle matches dev (2026-12-28 13:15)
 - [114](done/114_fix_task_checks_and_deploy_dev.md) Fix task checks and deploy dev (2026-12-28 13:10)
@@ -32,7 +33,6 @@ Finished, newest first (25 of 103 in done/):
 - [86](done/86_grade_quality_independently_for_every_setup.md) Grade quality independently for every setup (2026-11-30 16:35)
 - [96](done/96_test_five_token_savings_on_the_fyld_hybrid_against.md) Test five token savings on the Fyld hybrid against GPT baselines (2026-11-30 16:34)
 - [91](done/91_repeat_the_deciding_comparison_in_reverse_order.md) Repeat the deciding comparison in reverse order (2026-11-30 16:34)
-- [94](done/94_test_a_superpowers_hybrid_on_the_owner_steered_res.md) Test a Superpowers hybrid on the owner-steered research queue (2026-11-30 11:35)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 15 in queue/.
 <!-- task.js board: end -->
