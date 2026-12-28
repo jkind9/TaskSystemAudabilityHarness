@@ -82,6 +82,19 @@ test('refuses uncommitted changes here or in the live harness', t => {
   assert.match(r.stderr, /live harness has uncommitted changes[\s\S]*core\.md/);
 });
 
+test('deploy finds the live tree on a merged parent even when the merge kept the first parent tree', t => {
+  const { dev, live, git, change, deploy } = setup(t);
+  const branch = git(dev, 'branch', '--show-current');
+  git(dev, 'checkout', '-qb', 'installed');
+  for (const [dir, file] of [[dev, 'harness/core.md'], [live, 'core.md']]) change(dir, file, 'installed\n');
+  git(dev, 'checkout', '-q', branch);
+  change(dev, 'harness/core.md', 'target\n');
+  git(dev, 'merge', '-q', '-s', 'ours', '--no-edit', 'installed');
+  const r = deploy('--check', '--live', live);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /ready to deploy/);
+});
+
 test('a live version on another branch is outside the checked history', t => {
   const { dev, live, git, change, deploy } = setup(t);
   const branch = git(dev, 'branch', '--show-current');
