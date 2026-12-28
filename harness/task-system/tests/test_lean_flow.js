@@ -91,10 +91,74 @@ test('task records preserve dollar signs and template markers in arguments', t =
 const doneRecord = root => read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]);
 const filesOfRecord = text => text.match(/## Files\n\n([\s\S]*?)\n\n## /)[1];
 
+function restrictedBegin(root, denyBoard = false) {
+  const preload = path.join(HOME, 'deny-snapshot.cjs');
+  fs.writeFileSync(preload, [
+    "const fs = require('node:fs'), path = require('node:path'), mkdir = fs.mkdirSync;",
+    "fs.mkdirSync = (dir, options) => {",
+    "  const parts = path.relative(process.cwd(), dir).split(path.sep);",
+    "  if (parts[0] === '.git' || (process.env.DENY_BOARD_CACHE && parts.includes('.baselines')))",
+    "    throw Object.assign(new Error('EPERM ' + dir), { code: 'EPERM' });",
+    "  return mkdir(dir, options);",
+    "};",
+  ].join('\n'));
+  return ok(spawnSync(process.execPath, ['--require', preload, CLI, 'begin', 'Edit core', '--files', 'pkg/*.py'], {
+    cwd: root, env: { ...env, DENY_BOARD_CACHE: denyBoard ? '1' : '' }, encoding: 'utf8', windowsHide: true,
+  }));
+}
+
+test('read-only Git metadata still permits an ignored snapshot', t => {
+  const root = repo(t);
+  fs.writeFileSync(path.join(root, 'pkg/old.py'), 'x = 1\n');
+  assert.doesNotMatch(restrictedBegin(root), /not saved/);
+  const snapshot = 'task_list/.baselines/00.json';
+  assert.ok(fs.existsSync(path.join(root, snapshot)));
+  git(root, 'check-ignore', snapshot);
+  git(root, 'check-ignore', 'task_list/.baselines/.gitignore');
+  fs.appendFileSync(path.join(root, 'pkg/core.py'), 'x = 2\n');
+  ok(cli(root, 'finish', '--checked', 'x -> y'));
+  assert.equal(filesOfRecord(doneRecord(root)), '- pkg/core.py (+1 -0, 3 lines)');
+  assert.ok(!fs.existsSync(path.join(root, snapshot)));
+});
+
+test('with no snapshot finish lists only claimed changes and counts the rest', t => {
+  const root = repo(t);
+  fs.writeFileSync(path.join(root, 'old.txt'), 'old\n');
+  fs.writeFileSync(path.join(root, 'old.py'), 'x = 1\n');
+  assert.match(restrictedBegin(root, true), /not saved.*EPERM/);
+  fs.appendFileSync(path.join(root, 'pkg/core.py'), 'y = 2\n');
+  ok(cli(root, 'finish', '--checked', 'x -> y'));
+  const record = doneRecord(root);
+  assert.equal(filesOfRecord(record), '- pkg/core.py (+1 -0, 3 lines)');
+  assert.match(record, /also changed, not this task's: 2 files/);
+});
+
+test('combined C++ size warns on an .inl edit without blocking finish', t => {
+  const root = repo(t);
+  const write = (file, text) => fs.writeFileSync(path.join(root, file), text);
+  write('pkg/WoodlandStrike.cpp', '#include "a.inl"\n#include "a.inl"\n#include "missing.inl"\n\n');
+  write('pkg/a.inl', '# include "b.inl"\n' + '\n'.repeat(399));
+  write('pkg/b.inl', '#include "a.inl"\n' + '\n'.repeat(395));
+  write('other.cpp', '#include "pkg/a.inl"\n\n\n');
+  git(root, 'add', '.'); git(root, 'commit', '-qm', '800 lines');
+  ok(cli(root, 'begin', 'Edit inline code', '--files', 'pkg/b.inl'));
+  fs.appendFileSync(path.join(root, 'pkg/b.inl'), 'int n;\n');
+  const out = ok(cli(root, 'finish', '--checked', 'x -> y'));
+  const warning = /warning.*pkg\/WoodlandStrike\.cpp.*801 lines.*\.inl/i;
+  assert.match(out, warning);
+  assert.match(doneRecord(root), warning);
+  assert.doesNotMatch(out, /other\.cpp/);
+  assert.match(ok(cli(root, 'audit')), warning);
+});
+
 test('finish compares with the checkout at begin: a commit during the task counts, an earlier change does not', t => {
   const root = repo(t);
   fs.writeFileSync(path.join(root, 'pkg/old.py'), 'x = 1\n');
   assert.equal(cli(root, 'begin', 'Edit core', '--files', 'pkg/core.py').status, 0);
+  // Simulate a task begun before the snapshot location changed.
+  const legacy = path.join(root, '.git/harness-task-baselines/00.json');
+  fs.mkdirSync(path.dirname(legacy));
+  fs.renameSync(path.join(root, 'task_list/.baselines/00.json'), legacy);
   fs.writeFileSync(path.join(root, 'pkg/core.py'), 'def add(a, b):\n    return b + a\n');
   git(root, 'add', 'pkg/core.py'); git(root, 'commit', '-qm', 'mid-task');
   const r = cli(root, 'finish', '--checked', 'x -> y');
@@ -103,7 +167,7 @@ test('finish compares with the checkout at begin: a commit during the task count
   assert.match(filesOfRecord(record), /pkg\/core\.py \(\+1 -1/);
   assert.doesNotMatch(filesOfRecord(record), /old\.py/);
   assert.match(record, /repo structure, begin → now/);
-  assert.ok(!fs.existsSync(path.join(root, '.git/harness-task-baselines/00.json')), 'finish removes the baseline');
+  assert.ok(!fs.existsSync(legacy), 'finish removes the old baseline');
 });
 
 test('finish: moving a block into a new module passes; copying it from an untouched file is refused', t => {

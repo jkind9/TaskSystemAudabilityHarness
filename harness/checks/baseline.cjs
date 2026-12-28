@@ -2,17 +2,18 @@
 // The checkout as it was when a task began, so `task.js finish` judges only the task's own changes:
 // a file committed during the task still counts, and a file already changed before begin does not.
 // Saved by `begin` as the commit HEAD pointed at plus every file that differed from it, in the
-// repository's git folder, so it never shows in git status and each worktree keeps its own.
+// board's ignored cache. Codex can read Git metadata but may not write there.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { gitDir, headFiles, workingFiles } = require('./gitread.cjs');
+const { locate } = require('../task-system/locate.js');
 const { CODE } = require('../task-system/file-size.js');
 
 const BOARD = /^(task_list|docs\/tasks)\//;
 // Larger or binary files are kept as a hash: finish can tell whether they changed, not how.
 const KEEP_TEXT = 1024 * 1024;
-const fileOf = (root, id) => path.join(gitDir(root), 'harness-task-baselines', id + '.json');
+const fileOf = (root, id) => path.join(locate(root).taskRoot, '.baselines', id + '.json');
 const sha1 = data => crypto.createHash('sha1').update(data).digest('hex');
 const blobSha = buf => crypto.createHash('sha1').update('blob ' + buf.length + '\0').update(buf).digest('hex');
 const normalised = buf => buf.toString('utf8').replace(/\r\n/g, '\n');
@@ -45,18 +46,34 @@ function capture(root, id) {
   const now = new Set(present);
   for (const name of head.files.keys()) if (!now.has(name) && !BOARD.test(name)) changed[name] = null;
   const file = fileOf(root, id);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const dir = path.dirname(file);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, '.gitignore'), '*\n');
   fs.writeFileSync(file, JSON.stringify({ commit: head.sha, changed }));
   return head.sha;
 }
 
 /** { commit, changed: { path: text | { sha1 } | null (absent) } }, or null when begin saved none. */
 function load(root, id) {
-  try { return JSON.parse(fs.readFileSync(fileOf(root, id), 'utf8')); }
-  catch (e) { if (e.code === 'ENOENT') return null; throw e; }
+  try { return JSON.parse(fs.readFileSync(savedFile(root, id), 'utf8')); }
+  catch (e) {
+    if (e instanceof SyntaxError || ['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(e.code)) return null;
+    throw e;
+  }
 }
 
-function drop(root, id) { fs.rmSync(fileOf(root, id), { force: true }); }
+// Tasks already open at upgrade can still have a snapshot in the worktree's Git directory.
+function savedFile(root, id) {
+  const file = fileOf(root, id);
+  if (fs.existsSync(file)) return file;
+  const legacy = path.join(gitDir(root), 'harness-task-baselines', id + '.json');
+  return fs.existsSync(legacy) ? legacy : file;
+}
+
+function drop(root, id) {
+  try { fs.rmSync(savedFile(root, id), { force: true }); }
+  catch (e) { if (!['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(e.code)) throw e; }
+}
 
 /** The text a file had at begin, given its text now and in the baseline commit ('' when absent). */
 function textAtBegin(baseline, name, now, inCommit) {

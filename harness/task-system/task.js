@@ -779,10 +779,9 @@ function cmdAudit(a) {
         add("B", "MEDIUM", "board README references " + refItem + " which does not exist (moved or deleted)", relRoot(readmePath));
     }
   }
-  // S — the 800-line rule, repo-wide: every code file over the limit, and whether a live task
-  //     has promised (shrinks:) to make it smaller. An oversized file nobody shrinks is the
-  //     drift this report exists to surface; one with an owner is information.
+  // Combined C++ counts are advisory. Only physical files need a shrink owner.
   for (const f of SIZE.oversizedFiles(ROOT)) {
+    if (f.warning) { add("S", "INFO", f.warning, f.path); continue; }
     const owners = live.filter((t) => SIZE.shrinks(t.text, f.path)).map((t) => t.id);
     if (owners.length) add("S", "INFO", f.path + " is " + f.lines + " lines (limit " + SIZE.LIMIT + "); task " + owners.join(", ") + " shrinks it", f.path);
     else add("S", "HIGH", f.path + " is " + f.lines + " lines (limit " + SIZE.LIMIT + ") and no open task shrinks it", f.path);

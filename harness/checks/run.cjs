@@ -19,7 +19,7 @@ const { textAtBegin, lfsUnchanged, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
 const { addedTests } = require('./tests.cjs');
 const { snapshot } = require('./structure.cjs');
-const { CODE, LIMIT: LONG_FILE, countLines: lineCount } = require('../task-system/file-size.js');
+const { CODE, LIMIT: LONG_FILE, countLines: lineCount, cppWarnings } = require('../task-system/file-size.js');
 
 const DOC = /\.(md|rst|txt)$/i;
 
@@ -85,6 +85,8 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
   result.tests = addedTests(files);
+  result.cppWarnings = code.some(f => /\.(cpp|inl)$/i.test(f.path))
+    ? cppWarnings(collected.code.after, new Set(code.map(f => f.path))) : [];
   // Same rule as the size gate: a file already over the limit before the task may stay or
   // shrink; only growth past max(limit, its size before) refuses.
   result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before) })).filter(f => f.lines > LONG_FILE);

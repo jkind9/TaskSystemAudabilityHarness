@@ -94,9 +94,38 @@ function unreservedShrinks(taskText) {
   return listKey(taskText, "shrinks").filter((s) => !files.some((g) => globMatch(g, s)));
 }
 
-// Every code file under root over LIMIT, as {path (repo-relative, forward slashes), lines}.
+// Count each project fragment once per .cpp, even with nested or circular includes.
+// Only follow paths in the project inventory, never read an include path off disk.
+function cppWarnings(files, changed) {
+  const warnings = [];
+  const key = p => process.platform === "win32" ? p.toLowerCase() : p;
+  const fragments = new Map(files.filter(f => /\.inl$/i.test(f.path)).map(f => [key(f.path), f]));
+  if (!fragments.size) return warnings;
+  for (const source of files) {
+    if (!/\.cpp$/i.test(source.path)) continue;
+    const parts = new Set([source]);
+    let lines = 0, touched = !changed;
+    for (const file of parts) {
+      lines += countLines(file.text);
+      if (changed?.has(file.path)) touched = true;
+      for (const match of file.text.matchAll(/^[ \t]*#[ \t]*include[ \t]*["<]([^">\r\n]+\.inl)[">]/gim)) {
+        const name = key(match[1].replace(/\\/g, "/"));
+        const local = path.posix.join(path.posix.dirname(key(file.path)), name);
+        const part = fragments.get(local) || fragments.get(path.posix.normalize(name));
+        if (part) parts.add(part);
+      }
+    }
+    if (touched && parts.size > 1 && lines > LIMIT) {
+      const warning = "warning: " + source.path + " has " + lines + " lines including project .inl files (limit " + LIMIT + ")";
+      warnings.push({ path: source.path, lines, warning });
+    }
+  }
+  return warnings;
+}
+
+// Keep physical size findings separate from combined warnings.
 function oversizedFiles(root) {
-  const out = [];
+  const out = [], cpp = [];
   const walk = (dir) => {
     let entries = [];
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
@@ -106,14 +135,19 @@ function oversizedFiles(root) {
         walk(path.join(dir, e.name));
       } else if (e.isFile() && isCode(e.name)) {
         const full = path.join(dir, e.name);
-        const n = linesOnDisk(full);
-        if (n > LIMIT) out.push({ path: path.relative(root, full).replace(/\\/g, "/"), lines: n });
+        const rel = path.relative(root, full).replace(/\\/g, "/");
+        let text;
+        try { text = fs.readFileSync(full, "utf8"); } catch { continue; }
+        if (/\.(cpp|inl)$/i.test(rel)) cpp.push({ path: rel, text });
+        const n = countLines(text);
+        if (n > LIMIT) out.push({ path: rel, lines: n });
       }
     }
   };
   walk(root);
+  out.push(...cppWarnings(cpp));
   out.sort((a, b) => b.lines - a.lines);
   return out;
 }
 
-module.exports = { LIMIT, CODE, SKIP_DIRS, isCode, isGlob, countLines, linesOnDisk, globMatch, listKey, shrinks, oversizedReservations, unreservedShrinks, oversizedFiles };
+module.exports = { LIMIT, CODE, SKIP_DIRS, isCode, isGlob, countLines, linesOnDisk, globMatch, listKey, shrinks, oversizedReservations, unreservedShrinks, oversizedFiles, cppWarnings };

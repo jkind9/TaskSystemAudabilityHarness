@@ -105,7 +105,7 @@ function begin(a, { root, taskRoot }) {
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
   try { baseline.capture(root, id); }
-  catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
+  catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare only listed paths with the last commit."); }
   const missing = files.filter(f => !/[*?]/.test(f) && !fs.existsSync(path.resolve(root, f)));
   if (missing.length) say("Missing paths (check spelling unless creating them): " + missing.join(", "));
   warnShared(taskRoot, id, session, files);
@@ -191,6 +191,7 @@ function checkedLines(checked, c) {
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
+    ...c.cppWarnings.map(f => "- " + f.warning),
     ...(c.structure ? ["- " + structureLine(c.structure.before, c.structure.after, c.since)] : []),
     ...(c.structure?.after.repeatedLines > c.structure?.before.repeatedLines && !c.duplicates.count
       ? ["- repo repetition counts matching lines across the checkout. The duplicate check needs " + BLOCK + " meaningful added lines in one run."] : []),
@@ -223,10 +224,11 @@ function finish(a, { root, taskRoot }) {
   if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
-  const skip = claimedElsewhere(otherTaskFiles(taskRoot, t.id), scope);
+  const saved = baseline.load(root, t.id);
+  const skip = saved ? claimedElsewhere(otherTaskFiles(taskRoot, t.id), scope) : file => !scope.some(g => globMatch(g, file));
   const copies = copyOkOf(text);
   const copyReason = file => copies.find(c => globMatch(c.path, file))?.reason || "";
-  const c = runChecks({ root, taskText: text, skip, copyReason, baseline: baseline.load(root, t.id) });
+  const c = runChecks({ root, taskText: text, skip, copyReason, baseline: saved });
   // Journaled so `task.js report` can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
   if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again." + (c.duplicates?.count > c.duplicates?.testOnly ? COPY_HINT : ""));
