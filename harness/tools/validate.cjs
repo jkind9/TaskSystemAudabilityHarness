@@ -30,7 +30,7 @@ function sameDecision(name, event, claudeInput, codexInput, expected) {
     const a = run('claude', event, claudeInput.tool_name, claudeInput.tool_input);
     const b = run('codex', event, codexInput.tool_name, codexInput.tool_input);
     assert.equal(a.status, expected, a.stderr);
-    if (expected === 2) assert.equal(hookLines(codexRefusal(b, event)), hookLines(a.stderr));
+    if (expected === 2) assert.equal(hookLines(codexRefusal(b, event)), require('../task-system/command.js').taskCommand(hookLines(a.stderr)));
     if (expected === 0) { assert.equal(b.status, 0, b.stderr); assert.doesNotThrow(() => JSON.parse(a.stdout)); assert.doesNotThrow(() => JSON.parse(b.stdout)); }
   });
 }
@@ -77,6 +77,9 @@ try {
   });
   const git = (...args) => { const p = spawnSync('git', args, { cwd: fixture, encoding: 'utf8', windowsHide: true }); assert.equal(p.status, 0, p.stderr); };
   git('init'); write('README.md', 'fixture\n'); git('add', 'README.md'); git('-c', 'user.name=Harness Test', '-c', 'user.email=harness-test@example.invalid', 'commit', '-m', 'fixture');
+  sameDecision('The first code file is free in both runtimes', 'PreToolUse',
+    { tool_name: 'Write', tool_input: { file_path: path.join(fixture, 'first.js'), content: 'module.exports = 1;\n' } },
+    { tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Add File: first.js\n+module.exports = 1;\n*** End Patch' } }, 0);
   write('first.js', 'module.exports = 1;\n');
   const edit = { tool_name: 'Write', tool_input: { file_path: path.join(fixture, 'second.js'), content: 'module.exports = 2;\n' } };
   const patch = { tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Add File: second.js\n+module.exports = 2;\n*** End Patch' } };
