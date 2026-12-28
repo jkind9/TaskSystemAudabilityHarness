@@ -41,8 +41,11 @@ const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0,
 function underLock(taskRoot, name, label, fn) {
   const lock = path.join(idsDir(taskRoot), name);
   fs.mkdirSync(idsDir(taskRoot), { recursive: true });
+  let permissionRetries = 0;
   for (let tries = 0; ; tries++) {
     try { fs.mkdirSync(lock); break; } catch (e) {
+      // Windows can briefly deny mkdir while the previous holder's directory is being removed.
+      if (e.code === "EPERM" && permissionRetries++ < 5) { pause(20); continue; }
       if (e.code !== "EEXIST") throw e;
       try { if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) fs.rmdirSync(lock); } catch { /* released meanwhile */ }
       if (tries > 500) throw new Error(label + " stayed locked by another task.js command for 10 seconds. Run the command again.");

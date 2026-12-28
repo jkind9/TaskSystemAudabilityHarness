@@ -80,6 +80,22 @@ test('the ordinary CLI gives each reader changes, keeps the goal and patches onl
   assert.match(page(), /### Timing\n\nElapsed 11 s; tokens 90\./);
 });
 
+test('a transient lock permission error retries, but a persistent one reaches the caller', t => {
+  const board = path.join(repo(t), 'task_list');
+  const { withBoardLock } = require('../queue-claim.js');
+  const mkdir = fs.mkdirSync;
+  const denied = Object.assign(new Error('lock busy'), { code: 'EPERM' });
+  let failures = 1;
+  t.mock.method(fs, 'mkdirSync', (dir, options) => {
+    if (path.basename(dir) === 'lock.queue-page' && failures-- > 0) throw denied;
+    return mkdir(dir, options);
+  });
+  const update = () => withBoardLock(board, 'queue-page', () => 'saved');
+  assert.equal(update(), 'saved');
+  failures = Infinity;
+  assert.throws(update, err => err === denied);
+});
+
 test('two concurrent stage updates survive in the same session page', async t => {
   const root = repo(t);
   const run = (stage, who) => new Promise((resolve, reject) => {
