@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { gitDir, headFiles, workingFiles } = require('./gitread.cjs');
+const { CODE } = require('../task-system/file-size.js');
 
 const BOARD = /^(task_list|docs\/tasks)\//;
 // Larger or binary files are kept as a hash: finish can tell whether they changed, not how.
@@ -20,16 +21,23 @@ const unchanged = (buf, sha) => blobSha(buf) === sha || (buf.includes('\r\n') &&
 
 // A Git LFS commit holds a short pointer naming the real file's size. Equal sizes count as unchanged,
 // so begin does not read gigabytes of assets; an edit that keeps the size is missed.
-const POINTER = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\n[\s\S]*^size (\d+)$/m;
-const samePointer = (inCommit, file) => { const m = inCommit.length < 1024 && inCommit.match(POINTER); return Boolean(m) && Number(m[1]) === fs.statSync(file).size; };
+const POINTER = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\noid sha256:[0-9a-f]{64}\nsize (\d+)\n$/;
+/** A test for unchanged LFS files. Always false without LFS, and for code files, whose text the checks need. */
+function lfsUnchanged(root, names, read) {
+  if (!names.some(n => /(^|\/)\.gitattributes$/.test(n) && /\bfilter=lfs\b/.test(read(n)))) return () => false;
+  return name => {
+    const m = !CODE.test(name) && read(name).match(POINTER);
+    return Boolean(m) && Number(m[1]) === fs.statSync(path.join(root, name), { throwIfNoEntry: false })?.size;
+  };
+}
 
 /** Saves the baseline for task `id`; returns the commit it names. */
 function capture(root, id) {
   const head = headFiles(root);
   const present = workingFiles(root, new Set(head.files.keys())).filter(name => !BOARD.test(name));
-  const changed = {};
+  const changed = {}, sameLfs = lfsUnchanged(root, [...head.files.keys()], head.read);
   for (const name of present) {
-    if (head.files.has(name) && samePointer(head.read(name), path.join(root, name))) continue;
+    if (head.files.has(name) && sameLfs(name)) continue;
     const buf = fs.readFileSync(path.join(root, name));
     if (head.files.has(name) && unchanged(buf, head.files.get(name))) continue;
     changed[name] = buf.length > KEEP_TEXT || buf.includes(0) ? { sha1: sha1(normalised(buf)) } : normalised(buf);
@@ -59,4 +67,4 @@ function textAtBegin(baseline, name, now, inCommit) {
   return sha1(now) === kept.sha1 ? now : inCommit;
 }
 
-module.exports = { capture, load, drop, textAtBegin, samePointer, BOARD };
+module.exports = { capture, load, drop, textAtBegin, lfsUnchanged, BOARD };

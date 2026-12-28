@@ -15,7 +15,7 @@ const { functionComplexity, complexityShare, PYTHON, SCRIPT } = require('./compl
 const { deadCode } = require('./deadcode.cjs');
 const { prosePatterns } = require('./prose.cjs');
 const { headFiles, workingFiles } = require('./gitread.cjs');
-const { textAtBegin, samePointer, BOARD } = require('./baseline.cjs');
+const { textAtBegin, lfsUnchanged, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
 const { addedTests } = require('./tests.cjs');
 const { snapshot } = require('./structure.cjs');
@@ -55,8 +55,9 @@ function changes(root, baseline = null) {
   const atBegin = baseline ? baseline.changed : {};
   const names = [...new Set([...head.names, ...present, ...Object.keys(atBegin)])].filter(n => !BOARD.test(n)).sort();
   const files = [], now = new Set(present), code = { before: [], after: [] };
+  const sameLfs = lfsUnchanged(root, head.names, head.read);
   for (const name of names) {
-    if (!CODE.test(name) && tracked.has(name) && !(name in atBegin) && now.has(name) && samePointer(head.read(name), path.join(root, name))) continue;
+    if (tracked.has(name) && !(name in atBegin) && now.has(name) && sameLfs(name)) continue;
     const after = readText(path.join(root, name));
     const before = textAtBegin(baseline, name, after, tracked.has(name) ? head.read(name).replace(/\r\n/g, '\n') : '');
     const existed = name in atBegin ? atBegin[name] !== null : tracked.has(name);
