@@ -106,6 +106,8 @@ function begin(a, { root, taskRoot }) {
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
   try { baseline.capture(root, id); }
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
+  const missing = files.filter(f => !/[*?]/.test(f) && !fs.existsSync(path.resolve(root, f)));
+  if (missing.length) say("Missing paths (check spelling unless creating them): " + missing.join(", "));
   warnShared(taskRoot, id, session, files);
   const last = !item && lastDoneIn(taskRoot);
   const previous = last && readRecord(last)?.text;

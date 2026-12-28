@@ -41,6 +41,12 @@ test('begin writes goal, plan and files in one call and makes the task active', 
   assert.ok(text.trimEnd().split('\n').length <= 31, 'about 30 lines (31 with the session: line)');
 });
 
+test('begin flags missing literal paths and still permits new files and globs', t => {
+  const root = repo(t);
+  const out = ok(cli(root, 'begin', 'Paths', '--files', 'pkg/croe.py,pkg/core.py,tests/**,new.py'));
+  assert.match(out, /Missing paths.*pkg\/croe\.py, new\.py$/m);
+});
+
 test('begin refuses while another task is open, and needs --files', t => {
   const root = repo(t);
   assert.equal(cli(root, 'begin', 'First', '--files', 'pkg/core.py').status, 0);

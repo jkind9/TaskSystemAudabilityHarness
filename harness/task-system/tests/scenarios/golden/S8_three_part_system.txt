@@ -19,6 +19,7 @@ stdout:
 exit 0
 stdout:
     Task 00 begun: task_list/open/00_train_the_flower_classifier.md (files: ml/**, docs/model-results.md)
+    Missing paths (check spelling unless creating them): docs/model-results.md
 board: open/00_train_the_flower_classifier.md
 journal +:
     2026-11-16 09:00:00 begin 00 open/00_train_the_flower_classifier.md session ML
@@ -31,6 +32,7 @@ git status:
 exit 0
 stdout:
     Task 01 begun: task_list/open/01_serve_predictions_over_http.md (files: api/**, contract/predict.json, docs/api.md)
+    Missing paths (check spelling unless creating them): contract/predict.json, docs/api.md
 board: open/00_train_the_flower_classifier.md, open/01_serve_predictions_over_http.md
 journal +:
     2026-11-16 09:00:00 begin 01 open/01_serve_predictions_over_http.md session API
@@ -44,6 +46,7 @@ git status:
 exit 0
 stdout:
     Task 02 begun: task_list/open/02_prediction_page_and_client.md (files: ui/**, contract/predict.json, docs/frontend.md)
+    Missing paths (check spelling unless creating them): contract/predict.json, docs/frontend.md
     Note: open task 01 in another session also lists contract/predict.json. Session API (last recorded activity: 2026-11-16 09:00). Confirm who owns the edits before writing, or use a worktree.
 board: open/00_train_the_flower_classifier.md, open/01_serve_predictions_over_http.md, open/02_prediction_page_and_client.md
 journal +:
