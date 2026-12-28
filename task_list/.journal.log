@@ -340,3 +340,13 @@
 2026-12-28 09:47:43 begin 113 open/113_merge_the_deployed_line_into_dev.md session 68e727a1-3920-4f15-ab61-95650b3b4325
 2026-12-28 09:59:29 files add 113 harness/task-system/tests/** copy-ok: tests and scripted fixtures copied unchanged from the deployed line
 2026-12-28 09:59:31 finish 113 done/113_merge_the_deployed_line_into_dev.md
+2026-12-28 10:12:11 begin 114 open/114_fix_task_checks_and_deploy_dev.md session 01a2bc21-1134-7100-915c-365f9b5893c7
+2026-12-28 10:12:59 files add 114 harness/task-system/tests/test_lean_flow.js,harness/tools/render.cjs,harness/task-system/tests/test_machine_paths.js,harness/task-system/tests/test_stop_once.js,.github/workflows/harness.yml
+2026-12-28 10:16:42 files add 114 harness/task-system/tests/test_lean_hooks.js,harness/task-system/session-snapshot.js,harness/scripts/hooks/docs-snapshot.js,harness/task-system/tests/test_lean_nospawn.js
+2026-12-28 10:17:36 files add 114 harness/task-system/tests/test_patch_rebuild.js
+2026-12-28 10:19:19 files add 114 harness/task-system/tests/test_instruction_load.js,harness/task-system/tests/scenarios/run.cjs
+2026-12-28 10:19:46 files add 114 harness/task-system/tests/scenarios/golden/S6_stop_reminder.txt,harness/task-system/queue.js,harness/task-system/command.js
+2026-12-28 10:21:10 files add 114 harness/task-system/tests/scenarios/golden/*.txt
+2026-12-28 10:24:09 files add 114 harness/tools/validate.cjs
+2026-12-28 10:28:23 files add 114 harness/scripts/hooks/tests/test_hyperparam_gate.js
+2026-12-28 13:10:13 finish 114 done/114_fix_task_checks_and_deploy_dev.md
