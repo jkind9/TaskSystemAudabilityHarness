@@ -5,6 +5,7 @@ const { spawnSync } = require('node:child_process');
 const { root, render, hash } = require('./render.cjs');
 const { editsFromPatch } = require('./patch.cjs');
 const { now } = require('../task-system/clock.js');
+const { taskCommand } = require('../task-system/command.js');
 function matches(matcher, name) {
   return !matcher || matcher === '*' || new RegExp('^(?:' + matcher + ')$').test(name);
 }
@@ -244,6 +245,7 @@ function dispatch(provider, event, input) {
   for (const item of inputs) {
     for (const hook of policy.hooks.filter(h => !h.disabled && h.event === event && matches(h.matcher, item.tool_name || '*'))) {
       const result = runHook(hook, item, env);
+      if (provider === 'codex' && result.stderr) result.stderr = taskCommand(result.stderr);
       const failed = result.error || result.signal || result.status === null;
       const status = failed ? 2 : result.status;
       records.push({ id: hook.id, status, skipped: result.skipped, scriptSha256: hook.args ? hash(fs.readFileSync(path.join(root, hook.args[1]))) : hash(hook.builtin) });

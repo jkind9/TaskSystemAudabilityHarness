@@ -11,6 +11,13 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const render = require(path.join(ROOT, 'tools', 'render.cjs'));
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 
+test('Codex task commands run without shell variable expansion', () => {
+  const home = path.resolve('home with spaces');
+  const { codex } = render.instructionTexts(home);
+  const command = 'node "' + home.replace(/\\/g, '/') + '/.claude/task-system/task.js"';
+  for (const action of ['begin', 'finish', 'files add', 'adopt']) assert.ok(codex.includes(command + ' ' + action));
+});
+
 test('render exposes a Claude text and a Codex text', () => {
   assert.strictEqual(typeof render.instructionTexts, 'function');
   const texts = render.instructionTexts();
@@ -30,7 +37,8 @@ test('this machine\'s notes come from the home\'s .agents/harness-local.md, and 
 test('both texts carry core/AGENTS.md, and nothing from the v1 instructions or rules', () => {
   const texts = render.instructionTexts();
   for (const [name, text] of Object.entries(texts)) {
-    assert.ok(text.includes(read('core/AGENTS.md')), name + ': core/AGENTS.md');
+    const core = read('core/AGENTS.md');
+    assert.ok(text.includes(name === 'codex' ? require('../command.js').taskCommand(core, os.homedir()) : core), name + ': core/AGENTS.md');
     assert.ok(!text.includes('# Shared rules'), name);
     assert.ok(!text.includes('Task workflow (all projects)'), name);
     assert.ok(!text.includes('Everything Claude Code'), name);

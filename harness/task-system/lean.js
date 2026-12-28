@@ -40,8 +40,9 @@ const { whileRunning } = require("./queue-hold.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task", "--copy-ok"], adopt: [], next: ["--brief", "--compact", "--model"],
   queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
 const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
+const { TASK } = require("./command.js");
 const COPY_HINT = "\nIf a copy must stay (an independent validator, or frozen code bound by hash), record why, then run finish again:\n" +
-  '  node "$HOME/.claude/task-system/task.js" files add --copy-ok "<reason>" <file>';
+  '  ' + TASK + ' files add --copy-ok "<reason>" <file>';
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -209,7 +210,7 @@ function finish(a, { root, taskRoot }) {
   if (!named && !journaled(taskRoot, unchecked)) {
     journal(taskRoot, unchecked);
     die("Task " + t.id + " not finished: --checked names no check that ran. Use -> between the command and its result, for example\n" +
-      '  node "$HOME/.claude/task-system/task.js" finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
+      '  ' + TASK + ' finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
       'or, if this change has nothing to test:  --checked "no test exists: <why>"');
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
