@@ -42,6 +42,11 @@ function lastCommit(root) {
 const readText = file => { try { return fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'); } catch { return ''; } };
 const lineCount = text => (text ? text.replace(/\n$/, '').split('\n').length : 0);
 
+// A Git LFS commit holds a short pointer naming the real file's size. Equal sizes count as unchanged,
+// so finish does not read gigabytes of assets; an edit that keeps the size is missed.
+const POINTER = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\n[\s\S]*^size (\d+)$/m;
+const samePointer = (inCommit, file) => { const m = inCommit.length < 1024 && inCommit.match(POINTER); return Boolean(m) && Number(m[1]) === fs.statSync(file, { throwIfNoEntry: false })?.size; };
+
 /** Changed files outside the task board, with their text before and after and their added lines. */
 function changes(root) {
   const head = lastCommit(root);
@@ -51,6 +56,7 @@ function changes(root) {
   const names = [...new Set([...head.names, ...present])].filter(n => !BOARD.test(n)).sort();
   const files = [];
   for (const name of names) {
+    if (tracked.has(name) && samePointer(head.read(name), path.join(root, name))) continue;
     const before = tracked.has(name) ? head.read(name).replace(/\r\n/g, '\n') : '';
     const after = readText(path.join(root, name));
     if (before === after) continue;
