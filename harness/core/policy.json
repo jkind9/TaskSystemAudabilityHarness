@@ -47,6 +47,16 @@
       "timeout": 30
     },
     {
+      "id": "away-stop",
+      "event": "Stop",
+      "matcher": "*",
+      "args": [
+        "node",
+        "scripts/hooks/away-stop.js"
+      ],
+      "timeout": 10
+    },
+    {
       "id": "lean-stop-gate",
       "event": "Stop",
       "matcher": "*",
@@ -73,6 +83,16 @@
       "args": [
         "node",
         "scripts/hooks/board-changes.js"
+      ],
+      "timeout": 30
+    },
+    {
+      "id": "docs-snapshot",
+      "event": "SessionStart",
+      "matcher": "*",
+      "args": [
+        "node",
+        "scripts/hooks/docs-snapshot.js"
       ],
       "timeout": 30
     },

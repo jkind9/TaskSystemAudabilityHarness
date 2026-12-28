@@ -6,6 +6,7 @@
 // only their own open tasks. A record with no session, or a caller with no session id, matches
 // every session, which is how the board behaved before owners were recorded.
 const fs = require("fs");
+const { now } = require("./clock.js");
 const path = require("path");
 const { locate } = require("./locate.js");
 
@@ -20,6 +21,12 @@ function replaceSection(text, name, body) {
 const title = text => (text.match(/^title:\s*(.*)$/m) || [])[1]?.trim().replace(/^["']|["']$/g, "") || "";
 const FILES_BLOCK = /^files:[ \t]*\n((?:[ \t]+-[^\n]*\n)*)/m;
 const filesOf = text => ((text.match(FILES_BLOCK) || [])[1] || "").split("\n").map(l => l.replace(/^[ \t]+-[ \t]*/, "").trim()).filter(Boolean);
+/** Files a task may fill with copies, each with its written reason (files add --copy-ok):
+ *  copy-ok:
+ *    - experiments/e29/validate_intervals.py  # frozen E29 validator, bound by hash */
+const COPY_OK_BLOCK = /^copy-ok:[ \t]*\n((?:[ \t]+-[^\n]*\n)*)/m;
+const copyOkOf = text => ((text.match(COPY_OK_BLOCK) || [])[1] || "").split("\n")
+  .map(l => l.match(/^[ \t]+-[ \t]*(.+?)[ \t]+#[ \t]*(.+)$/)).filter(Boolean).map(m => ({ path: m[1], reason: m[2].trim() }));
 
 /** The id this process's hooks receive as session_id, or "" outside an agent session. */
 // Codex first: a Codex worker started from a Claude shell also inherits CLAUDE_CODE_SESSION_ID.
@@ -33,7 +40,7 @@ const ownerOf = text => (frontOf(text).match(/^session:[ \t]*["']?([^"'\s]*)/m) 
 const owns = (session, owner) => !session || !owner || owner === session;
 
 const journalFile = taskRoot => path.join(taskRoot, ".journal.log");
-const journal = (taskRoot, line) => fs.appendFileSync(journalFile(taskRoot), new Date().toLocaleString("sv-SE") + " " + line + "\n");
+const journal = (taskRoot, line) => fs.appendFileSync(journalFile(taskRoot), now().toLocaleString("sv-SE") + " " + line + "\n");
 function journalText(taskRoot) {
   try { return fs.readFileSync(journalFile(taskRoot), "utf8"); }
   catch (e) { if (e.code === "ENOENT") return ""; throw e; }
@@ -87,11 +94,11 @@ const lastDone = cwd => { const b = boardOf(cwd); return b ? lastDoneIn(b) : und
 /** A task's files: entry against a repository path: ** spans folders, * stays in one, case-insensitive. */
 function globMatch(glob, file) {
   const [g, f] = [glob, file].map(s => String(s).replace(/\\/g, "/").trim());
-  const re = g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/?|\*/g, m => (m === "*" ? "[^/]*" : ".*"));
+  const re = g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/?|\*/g, m => ({ "*": "[^/]*", "**": ".*", "**/": "(?:.*/)?" })[m]);
   try { return g === f || new RegExp("^" + re + "$", "i").test(f); } catch { return false; }
 }
 /** A test for paths listed only by other records. */
 const claimedElsewhere = (theirs, mine) => file => theirs.some(g => globMatch(g, file)) && !mine.some(g => globMatch(g, file));
 
-module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
+module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, COPY_OK_BLOCK, copyOkOf, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
   boardOf, openHere, openElsewhere, lastDone, globMatch, claimedElsewhere, repoTop };

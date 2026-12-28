@@ -306,3 +306,37 @@
 2026-12-28 09:44:20 begin 112 open/112_tighten_the_git_lfs_check_after_review.md session 68e727a1-3920-4f15-ab61-95650b3b4325
 2026-12-28 09:46:38 finish-unchecked 112
 2026-12-28 09:46:54 finish 112 done/112_tighten_the_git_lfs_check_after_review.md
+2026-11-15 21:11:23 begin 17 open/17_scope_optional_background_watchers_for_documentati.md session be5c6843-14dd-4321-8574-c133e9515648
+2026-11-15 21:14:43 finish 17 done/17_scope_optional_background_watchers_for_documentati.md
+2026-11-15 21:40:02 begin 18 open/18_plan_for_closing_stranded_tasks_a_session_network_.md session be5c6843-14dd-4321-8574-c133e9515648
+2026-11-15 21:40:12 finish 18 done/18_plan_for_closing_stranded_tasks_a_session_network_.md
+2026-11-15 21:56:12 begin 19 open/19_amend_the_plan_after_review_narrow_first_release.md session be5c6843-14dd-4321-8574-c133e9515648
+2026-11-15 21:58:34 finish 19 done/19_amend_the_plan_after_review_narrow_first_release.md
+2026-11-15 22:13:13 begin 20 open/20_clean_test_baseline_fixed_clock_and_scenario_runne.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 22:21:38 finish 20 done/20_clean_test_baseline_fixed_clock_and_scenario_runne.md
+2026-11-15 22:22:17 begin 21 open/21_r1_1_remind_once_per_task_per_session_at_the_stop_.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 22:25:06 finish 21 done/21_r1_1_remind_once_per_task_per_session_at_the_stop_.md
+2026-11-15 22:27:10 begin 22 open/22_r1_2_judge_only_the_task_s_own_files.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 22:31:30 files add 22 harness/task-system/tests/scenarios/golden/S7_commit_reminder.txt
+2026-11-15 22:31:45 finish 22 done/22_r1_2_judge_only_the_task_s_own_files.md
+2026-11-15 22:33:37 begin 23 open/23_r1_3_a_narrow_exception_for_copies_that_must_stay.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 22:37:29 finish 23 done/23_r1_3_a_narrow_exception_for_copies_that_must_stay.md
+2026-11-15 22:39:01 begin 24 open/24_r1_4_two_sentences_on_when_to_close_a_task.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 22:40:22 finish 24 done/24_r1_4_two_sentences_on_when_to_close_a_task.md
+2026-11-15 22:42:26 begin 25 open/25_r1_5_commit_reminder_at_session_start_and_after_fi.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 22:44:23 finish 25 done/25_r1_5_commit_reminder_at_session_start_and_after_fi.md
+2026-11-15 22:47:52 begin 26 open/26_release_1b_away_notice_when_every_session_has_stop.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 22:53:51 finish 26 done/26_release_1b_away_notice_when_every_session_has_stop.md
+2026-11-15 22:55:43 begin 27 open/27_s8_multi_part_system_scenario_api_front_end_and_ml.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 23:01:07 files add 27 harness/task-system/tests/scenarios/fixtures/s8/api/server_first.py copy-ok: S8 fixture: the API server before the CORS change; server.py is the same file after it
+2026-11-15 23:01:08 finish 27 done/27_s8_multi_part_system_scenario_api_front_end_and_ml.md
+2026-11-15 23:03:41 begin 28 open/28_weekly_check_and_token_report_for_measuring_releas.md session 2de9b7c8-83ae-4779-8174-edc0b2f7f55e
+2026-11-15 23:12:44 finish 28 done/28_weekly_check_and_token_report_for_measuring_releas.md
+2026-11-15 23:21:10 begin 29 open/29_review_release_1_and_fix_gaps_found_in_checks.md session 01a1e180-99c4-7363-93b1-bb6acfdf8b78
+2026-11-15 23:38:03 files add 29 tools/deploy-harness.cjs
+2026-11-15 23:43:57 finish 29 done/29_review_release_1_and_fix_gaps_found_in_checks.md
+2026-12-28 09:35:18 begin 30 open/30_stop_finish_reading_unchanged_git_lfs_files.md session 68e727a1-3920-4f15-ab61-95650b3b4325
+2026-12-28 09:36:20 finish 30 done/30_stop_finish_reading_unchanged_git_lfs_files.md
+2026-12-28 09:47:43 begin 113 open/113_merge_the_deployed_line_into_dev.md session 68e727a1-3920-4f15-ab61-95650b3b4325
+2026-12-28 09:59:29 files add 113 harness/task-system/tests/** copy-ok: tests and scripted fixtures copied unchanged from the deployed line
+2026-12-28 09:59:31 finish 113 done/113_merge_the_deployed_line_into_dev.md

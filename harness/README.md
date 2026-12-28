@@ -2,7 +2,7 @@
 
 This is harness **v2**. `core/` holds what every session loads: `core/AGENTS.md`
 (what is enforced, the four task commands, a short style card for code and
-writing) and `core/policy.json` (five hooks). Notes for one machine go in
+writing) and `core/policy.json` (ten hooks). Notes for one machine go in
 `~/.agents/harness-local.md`, outside the harness, and load after `core/AGENTS.md`
 when that file exists. `skills/`, `agents/`, `commands/`, `scripts/` and `task-system/` are the
 rest of the maintained source. Authentication, permissions, sessions and project
@@ -31,6 +31,18 @@ already adjusted; finish with that version's own installer, without `--version`:
 `node tools/install.cjs`. (Rerunning `--version` there would reach v1's installer,
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
+
+**Not yet tagged (28 December 2026, task 113 of the study repository): the deployed line joins dev.**
+- `files add --copy-ok "<reason>" <path>` lets a file hold copies that must stay, such as an independent
+  validator. `finish` lists them with the reason. Copies between other files are still refused.
+- `finish` and the session-start note say how many files are uncommitted and how long ago the last
+  commit was. A project with a queue gets no such line at session start, because its rules cover commits.
+- The write gate no longer counts a file that was already uncommitted when the session started and has
+  not changed since. The `docs-snapshot` session-start hook is back to record those files.
+- The away notice (`task-system/away.js`) can send one message when every session has stopped. It is
+  off until its owner turns it on.
+- `task-system/tests/scenarios/` replays eight scripted sessions against recorded results.
+- Where both lines had changed the same thing, dev's version stays.
 
 **Not yet tagged (27 November 2026, task 55 of the study repository): board text only when it is news.**
 - A reader is a session in `queue/LANE` or holding an item record. At session start, compaction,

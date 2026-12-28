@@ -1,0 +1,14 @@
+{
+  "title": "one session, one task: begin, two edits, finish",
+  "clock": "2026-11-13T19:00:00Z",
+  "repo": { "src/app.py": "def main():\n    return 1\n", "tests/test_app.py": "from src.app import main\n\n\ndef test_main():\n    assert main() == 1\n" },
+  "steps": [
+    { "session": "A", "start": true },
+    { "session": "A", "run": "begin", "args": ["Return a greeting", "--files", "src/app.py,tests/test_app.py", "--goal", "main returns a greeting", "--plan", "1. Test. 2. Code."] },
+    { "session": "A", "write": "tests/test_app.py", "content": "from src.app import main\n\n\ndef test_main():\n    assert main() == \"hello\"\n" },
+    { "session": "A", "write": "src/app.py", "content": "def main():\n    return \"hello\"\n" },
+    { "wait": "5m" },
+    { "session": "A", "run": "finish", "args": ["--checked", "pytest -q -> 1 passed", "--left", "none"] },
+    { "session": "A", "stop": true }
+  ]
+}

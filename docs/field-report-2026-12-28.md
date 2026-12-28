@@ -16,18 +16,16 @@ I reproduced faults 4 to 7 in throwaway repositories, on the installed harness a
 
 An LFS file now counts as unchanged when its size equals the size in its pointer. An edit that keeps the size is missed. The fix is on `dev` (`181b450`) and in the installed version. `candidate` does not have it.
 
+**2. The installed version and `dev` had split.** They parted at `3dc340a` on 13 November. The installed version alone had `files add --copy-ok`, the commit reminder and the away notice. `dev` alone had the queue work. Task 113 joined them, and the installed copy now comes from `dev`.
+
+**3. Installing `dev` would have dropped a PC's own rules.** The old version kept them in `core/machine.md`. `dev` reads `~/.agents/harness-local.md` instead, and that file now exists on this PC. Another PC that still has `core/machine.md` needs the same step first.
+
 ## To fix, most important first
-
-**2. The installed version and `dev` have split.** They parted at `3dc340a` on 13 November. The installed version alone has `files add --copy-ok`, the commit reminder and the away notice. `dev` alone has the queue work. A trial merge conflicts in 17 files. This project used `--copy-ok` 32 times, so installing `dev` as it stands would remove something in use.
-Fix: merge the two on `dev`, then deploy from `dev` only.
-
-**3. Installing `dev` would drop a PC's own rules without a warning.** The installed version keeps them in `core/machine.md`. `dev` deletes that file and reads `~/.agents/harness-local.md` instead.
-Fix: have the deploy refuse when `core/machine.md` exists and the local file does not. On this PC the local file now exists.
 
 **4. PowerShell and `.inl` files are never checked.** The file-type list leaves out `.ps1` and `.inl` (C++ include files). A 900-line file and a copied 14-line block both passed in those types. The same content in `.cpp` was refused. The write gate ignores them too.
 Fix: add `ps1`, `psm1`, `inl`, `cc`, `hh`, `cxx` and `hxx`. The list is repeated in `checks/run.cjs` and `task-system/file-size.js`, so keep one copy.
 
-**5. The write gate blames a session for another session's file.** Session A leaves one code file uncommitted with no open task. Session B's first edit is then refused as "2nd+ code file this session". One Codex worker was stopped by a refusal like this.
+**5. The write gate blames a session for another session's file.** Since task 113 it ignores files that were already uncommitted when the session started. It still blames work another session leaves behind after that. Session A leaves one code file uncommitted with no open task. Session B's first edit is then refused as "2nd+ code file this session". One Codex worker was stopped by a refusal like this.
 Fix: count only the files this session wrote.
 
 **6. `--checked` judges the punctuation and not the result.** "python -m unittest discover passed 326 tests" is refused with "names no check that ran", because it has no `->`. "python -m unittest -> 40 failed" is accepted and closes the task. 15 of the 55 logged commands containing `finish` were refused with this message, and each refusal costs a turn.
@@ -43,6 +41,8 @@ Fix: write "not checked (C++)".
 - The deploy script says the installed copy "has changes that did not come from this repository" when its commit is on another branch here. It searches only the current branch.
 - The prose check reports three sentences in a row that open with "the". At least 59 records carry that note. It never blocks, and I saw nobody act on it.
 - `begin` accepts a misspelt path without comment.
+- `--checked "... 2 skipped"` is refused as "names no check that ran", because the word "skipped" counts as not run.
+- When the harness cannot write its state folder, every tool call is refused.
 
 ## What worked well
 

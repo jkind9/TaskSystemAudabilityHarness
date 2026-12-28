@@ -72,14 +72,16 @@ function changes(root, baseline = null) {
 }
 
 /** Everything `finish` records. taskText is the task file, judged for prose with the changed docs.
- *  skip(path) is true for a changed file that belongs to another session's open task. */
-function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () => false, baseline = null }) {
+ *  skip(path) is true for a changed file that belongs to another session's task; skipped counts those.
+ *  copyReason(path) is the task's written reason why that file may hold copies (--copy-ok), or ''. */
+function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () => false, copyReason = () => '', baseline = null }) {
   const collected = changes(root, baseline);
   const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [], since: collected.since };
   const record = prosePatterns(taskText);
   if (!collected.ok) return { ...result, duplicates: null, complexity: null, deadCode: null, prose: record, overLimit: [], structure: null };
   result.structure = { before: snapshot(collected.code.before), after: snapshot(collected.code.after) };
   const files = collected.files.filter(f => !skip(f.path));
+  result.skipped = collected.files.length - files.length;
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
   result.tests = addedTests(files);
@@ -88,7 +90,11 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before) })).filter(f => f.lines > LONG_FILE);
   // Deleted code files count too: a block moved out of one is not a new copy.
   const changedCode = files.filter(f => CODE.test(f.path));
-  result.duplicates = newDuplicateBlocks(changedCode, collected.code.before);
+  const all = newDuplicateBlocks(changedCode, collected.code.before);
+  const allowed = all.blocks.map(b => b.find(copyReason)).filter(Boolean).map(file => ({ file, reason: copyReason(file) }));
+  // Counted again without the files allowed to hold copies, so they cannot hide copies between the others.
+  const judged = f => !copyReason(f.path);
+  result.duplicates = { ...(allowed.length ? newDuplicateBlocks(changedCode.filter(judged), collected.code.before.filter(judged), all.windows) : all), allowed };
   const scored = files => functionComplexity(Object.fromEntries(files), { pythonExe });
   const scorable = code.filter(f => PYTHON.test(f.path) || SCRIPT.test(f.path));
   const after = scored(scorable.map(f => [f.path, f.after]));

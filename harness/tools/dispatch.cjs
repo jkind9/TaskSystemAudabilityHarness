@@ -4,6 +4,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { root, render, hash } = require('./render.cjs');
 const { editsFromPatch } = require('./patch.cjs');
+const { now } = require('../task-system/clock.js');
 function matches(matcher, name) {
   return !matcher || matcher === '*' || new RegExp('^(?:' + matcher + ')$').test(name);
 }
@@ -162,10 +163,13 @@ function runHook(hook, input, env) {
   }
   return spawnSync(process.execPath, [script, ...args.slice(2)], { input: JSON.stringify(input), encoding: 'utf8', cwd: input.cwd, env, timeout: hook.timeout * 1000, maxBuffer: 8 * 1024 * 1024, windowsHide: true });
 }
+// Scenario tests point HARNESS_STATE at a throwaway folder, so their fixed session ids start with
+// no stop counters and their hook log is their own.
+const stateDir = () => process.env.HARNESS_STATE || path.join(root, 'state');
 function audit(record) {
-  const dir = path.join(root, 'state');
+  const dir = stateDir();
   fs.mkdirSync(dir, { recursive: true });
-  fs.appendFileSync(path.join(dir, 'hook-runs.jsonl'), JSON.stringify({ time: new Date().toISOString(), ...record }) + '\n');
+  fs.appendFileSync(path.join(dir, 'hook-runs.jsonl'), JSON.stringify({ time: now().toISOString(), ...record }) + '\n');
 }
 // Claude enforces exit 2. Codex (probed on 0.162.0-alpha.17.2) ignores exit 2 and enforces only
 // stdout JSON: a PreToolUse deny or a Stop block, each with a non-empty reason.
@@ -184,10 +188,17 @@ function refusal(provider, event, reason) {
 // One small file per session, so sessions never collide. The file keeps the refusal's text, so the
 // same reminder (the same open task) is shown once: a long session ends a turn each time it waits on a
 // job, and resetting after each give-up refused every other turn end (FYLD, 20-24 November 2026: 292
-// refused turns, 286 answered "stays open on purpose").
+// refused turns, 286 answered "stays open on purpose"). Files over 30 days old are removed.
 const STOP_REFUSAL_LIMIT = 1;
 function stopRefusalFile(provider, input) {
-  return path.join(root, 'state', 'stop-refusals', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)) + '.json');
+  return path.join(stateDir(), 'stop-refusals', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)) + '.json');
+}
+function pruneStopRefusals(dir) {
+  const cutoff = now().getTime() - 30 * 24 * 3600 * 1000;
+  for (const name of fs.readdirSync(dir)) {
+    const file = path.join(dir, name);
+    try { if (fs.statSync(file).mtimeMs < cutoff) fs.rmSync(file, { force: true }); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
 }
 function stopRefusal(file) {
   try { const r = JSON.parse(fs.readFileSync(file, 'utf8')); return { count: r.count || 0, reason: r.reason || '' }; } catch (error) {
@@ -200,7 +211,8 @@ function stopRefusal(file) {
 function setStopRefusal(file, count, reason = '') {
   if (count === 0) { fs.rmSync(file, { force: true }); return; }
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify({ count, reason, updatedAt: new Date().toISOString() }));
+  pruneStopRefusals(path.dirname(file));
+  fs.writeFileSync(file, JSON.stringify({ count, reason, updatedAt: now().toISOString() }));
 }
 function dispatch(provider, event, input) {
   if (!['claude', 'codex'].includes(provider)) throw new Error('Unknown provider');
@@ -266,7 +278,7 @@ function dispatch(provider, event, input) {
   // Once per session start, and again on a prompt only when the instructions changed: the line was
   // about 150 bytes on every prompt, which every later step re-reads.
   const loaded = revision && (provider === 'claude' ? revision.claudeInstructionsSha256 : revision.instructionsSha256);
-  const seen = path.join(root, 'state', 'harness-seen', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)));
+  const seen = path.join(stateDir(), 'harness-seen', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)));
   if (loaded && (event === 'SessionStart' || !input.session_id || !fs.existsSync(seen) || fs.readFileSync(seen, 'utf8') !== loaded)) {
     messages.push('Shared harness loaded; instructions SHA256 ' + loaded + '. Source: ' + root.replace(/\\/g, '/') + '.');
     if (input.session_id) { fs.mkdirSync(path.dirname(seen), { recursive: true }); fs.writeFileSync(seen, loaded); }

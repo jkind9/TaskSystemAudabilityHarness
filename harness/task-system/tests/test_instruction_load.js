@@ -38,6 +38,19 @@ test('both texts carry core/AGENTS.md, and nothing from the v1 instructions or r
   }
 });
 
+// 12 of WACV's 192 tasks were left open by their session and closed only by adoption (docs/release-1-plan.md R1.4):
+// 4 sessions waited on purpose for a run, a decision or a reviewer, and 2 read "edit nothing" as
+// covering the record. The budget leaves out this machine's own notes.
+test('the instructions say when to close a task, and stay under 6,300 bytes', t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-no-notes-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const text = render.instructionTexts(home).claude;
+  assert.match(text, /When your part is done and the rest waits on the owner, a run or another session, run `finish` with the rest in `--left`\./);
+  assert.match(text, /Leave a task open only to hand it to a fresh session\./);
+  assert.match(text, /`finish` writes the task record, not project files\. If the user has told you to stop editing, ask once whether you may close the record\./);
+  assert.ok(Buffer.byteLength(text) < 6300, Buffer.byteLength(text) + ' bytes');
+});
+
 test('install no longer targets ~/.claude/AGENTS.md', () => {
   // Upgrade migration may mention the obsolete path, but it is never a live target.
   if (!fs.existsSync(path.join(ROOT, 'installation.json'))) return;

@@ -1,0 +1,17 @@
+{
+  "title": "uncommitted work and the time since the last commit",
+  "clock": "2026-11-12T12:00:00Z",
+  "repo": { "src/a.py": "a = 1\n" },
+  "steps": [
+    { "wait": "31h" },
+    { "session": "A", "start": true },
+    { "put": "src/b.py", "content": "b = 1\n" },
+    { "put": "notes.txt", "content": "draft\n" },
+    { "session": "A", "start": true },
+    { "session": "A", "run": "begin", "args": ["Edit a", "--files", "src/a.py"] },
+    { "session": "A", "write": "src/a.py", "content": "a = 2\n" },
+    { "session": "A", "run": "finish", "args": ["--checked", "python -c 'import src.a' -> ok"] },
+    { "commit": "work" },
+    { "session": "A", "start": true }
+  ]
+}

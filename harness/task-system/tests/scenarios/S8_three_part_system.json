@@ -1,0 +1,39 @@
+{
+  "title": "three sessions build an ML model, an API that serves it and a page that calls it, against one contract",
+  "clock": "2026-11-16T09:00:00Z",
+  "repo": {
+    "README.md": { "from": "fixtures/s8/README.md" },
+    "check_system.py": { "from": "fixtures/s8/check_system.py" },
+    "ml/data.csv": { "from": "fixtures/s8/ml/data.csv" },
+    ".gitignore": "__pycache__/\n"
+  },
+  "steps": [
+    { "session": "API", "start": true },
+    { "session": "UI", "start": true },
+    { "session": "ML", "start": true },
+    { "session": "ML", "run": "begin", "args": ["Train the flower classifier", "--files", "ml/**,docs/model-results.md", "--goal", "A model that labels a flower from petal length and width, with its test results written up", "--plan", "1. predict.py. 2. train.py. 3. Train. 4. Results doc."] },
+    { "session": "API", "run": "begin", "args": ["Serve predictions over HTTP", "--files", "api/**,contract/predict.json,docs/api.md", "--goal", "GET /health and POST /predict serve the model, as the contract says", "--plan", "1. Contract. 2. Server. 3. API doc."] },
+    { "session": "UI", "run": "begin", "args": ["Prediction page and client", "--files", "ui/**,contract/predict.json,docs/frontend.md", "--goal", "A page that sends petal sizes to the API and shows the answer", "--plan", "1. Client. 2. Page. 3. Usage doc."] },
+    { "session": "ML", "write": "ml/predict.py", "from": "fixtures/s8/ml/predict.py" },
+    { "session": "ML", "write": "ml/train.py", "from": "fixtures/s8/ml/train.py" },
+    { "session": "ML", "shell": "python ml/train.py" },
+    { "session": "API", "write": "contract/predict.json", "from": "fixtures/s8/contract/predict.json" },
+    { "session": "API", "write": "api/server.py", "from": "fixtures/s8/api/server_first.py" },
+    { "session": "UI", "write": "ui/client.js", "from": "fixtures/s8/ui/client.js" },
+    { "session": "UI", "write": "ui/check_client.js", "from": "fixtures/s8/ui/check_client.js" },
+    { "session": "UI", "write": "ui/index.html", "from": "fixtures/s8/ui/index.html" },
+    { "session": "UI", "write": "api/server.py", "from": "fixtures/s8/api/server.py" },
+    { "session": "API", "write": "api/server.py", "from": "fixtures/s8/api/server.py" },
+    { "session": "ML", "write": "docs/model-results.md", "from": "fixtures/s8/docs/model-results.md" },
+    { "session": "ML", "run": "finish", "args": ["--checked", "python ml/train.py -> accuracy 0.917 on 12 test rows", "--left", "none"] },
+    { "session": "API", "write": "docs/api.md", "from": "fixtures/s8/docs/api.md" },
+    { "session": "UI", "write": "docs/frontend.md", "from": "fixtures/s8/docs/frontend.md" },
+    { "session": "UI", "shell": "python check_system.py" },
+    { "session": "API", "stop": true },
+    { "session": "API", "run": "finish", "args": ["--checked", "python check_system.py -> 5 checks pass", "--left", "none"] },
+    { "session": "UI", "run": "finish", "args": ["--checked", "python check_system.py -> 5 checks pass; node ui/check_client.js <api> 4.4 1.4 -> versicolor (77% confident)", "--left", "none"] },
+    { "session": "API", "stop": true },
+    { "commit": "flower classifier: model, API and page" },
+    { "session": "UI", "start": true }
+  ]
+}

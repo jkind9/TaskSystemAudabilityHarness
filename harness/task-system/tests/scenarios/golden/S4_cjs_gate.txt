@@ -1,0 +1,103 @@
+# S4_cjs_gate: the task gate and .cjs files
+
+## 1. A: session start
+exit 0
+stdout:
+    {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Shared harness loaded; instructions SHA256 <instructions sha256>. Source: <harness>."}}
+
+## 2. A: write tools/b.cjs
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? tools/b.cjs
+
+## 3. A: write tools/c.cjs
+exit 2
+stderr:
+    [Hook] TASK GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it will block identically.
+    [Hook] 2nd+ code file this session and no task is open. Start one, then re-issue the write:
+    [Hook]   node "$HOME/.claude/task-system/task.js" begin "<title>" --files tools/c.cjs,<other files this work changes> --goal "<one line>" --plan "<steps>"
+written: no
+
+## 4. A: task.js begin Add d --files tools/d.cjs
+exit 0
+stdout:
+    Task 00 begun: task_list/open/00_add_d.md (files: tools/d.cjs)
+board: open/00_add_d.md
+journal +:
+    2026-11-13 19:00:00 begin 00 open/00_add_d.md session A
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/README.md
+    ?? task_list/open/00_add_d.md
+    ?? tools/b.cjs
+
+## 5. A: write tools/d.cjs
+exit 0
+stdout:
+    {}
+written: yes
+git status:
+    ?? task_list/.journal.log
+    ?? task_list/README.md
+    ?? task_list/open/00_add_d.md
+    ?? tools/b.cjs
+    ?? tools/d.cjs
+
+## 6. A: write tools/e.mjs
+exit 2
+stderr:
+    [Hook] TASK GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it will block identically.
+    [Hook] This write (tools/e.mjs) is not in open task "00"'s files. If it belongs to this work, add it, then re-issue the write:
+    [Hook]   node "$HOME/.claude/task-system/task.js" files add tools/e.mjs
+    [Hook] If it is a separate request (a chore, a fix to earlier work), it gets its own record: finish task "00" first, then begin one.
+written: no
+
+# Records at the end
+
+## task_list/open/00_add_d.md
+
+---
+id: "00"
+title: Add d
+status: in_progress
+session: A
+files:
+  - tools/d.cjs
+created: 2026-11-13
+---
+# Add d
+
+## Goal
+
+Add d
+
+## Plan
+
+1. Add d
+
+## Files
+
+(written by task.js finish)
+
+## Checked
+
+(written by task.js finish)
+
+## Left over
+
+(written by task.js finish)
+
+# Hook log
+
+- claude SessionStart A allowed
+- claude PreToolUse A allowed
+- claude PreToolUse A refused
+- claude PreToolUse A allowed
+- claude PreToolUse A refused
+
+# Git log
+
+2026-11-13T19:00:00Z base

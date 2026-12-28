@@ -7,8 +7,10 @@
 //       runs checks/run.cjs once, writes Files, Checked and Left over, sets status: done and moves
 //       the file to task_list/done/. Refuses (task stays open) only for a new duplicate block or a
 //       code file over 800 lines.
-//   files add <path>[,<path>...] [--task <id>]
+//   files add [--copy-ok "<reason>"] <path>[,<path>...] [--task <id>]
 //       adds each path not yet listed to the open task's files: list, so widening scope is one call.
+//       --copy-ok also records why those files may hold copies (a frozen or independent validator):
+//       finish then reports their duplicate blocks with the reason instead of refusing.
 //   adopt <id>
 //       moves an open task to this session, for when the session that began it has ended.
 //   report [--days <n>] [--history] [--json]
@@ -24,8 +26,10 @@ const HARNESS = path.resolve(__dirname, "..");
 const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
-const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
+const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, COPY_OK_BLOCK, copyOkOf, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
+const { now } = require("./clock.js");
+const { gitState, commitNote } = require("./commit-note.js");
 const { receiptFile, saveReceipt } = require("./usage-total.js");
 const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const { BLOCK, describeBlock } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
@@ -33,9 +37,11 @@ const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
-const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief", "--compact", "--model"],
+const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task", "--copy-ok"], adopt: [], next: ["--brief", "--compact", "--model"],
   queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
 const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
+const COPY_HINT = "\nIf a copy must stay (an independent validator, or frozen code bound by hash), record why, then run finish again:\n" +
+  '  node "$HOME/.claude/task-system/task.js" files add --copy-ok "<reason>" <file>';
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -47,8 +53,10 @@ function parse(cmd, argv) {
     if (cmd === "finish" && arg === "--run") { a.run = argv.slice(i + 1); break; }
     if (FLAGS[cmd].includes(arg)) {
       const value = SWITCHES.includes(arg) || argv[++i];
-      if (value === undefined || String(value).startsWith("--")) die(arg + " needs a value.");
-      a[arg.slice(2)] = value;
+      const missing = value === undefined || String(value).startsWith("--");
+      if (missing && arg !== "--copy-ok") die(arg + " needs a value.");
+      if (missing) i--;  // filesAdd asks for the reason
+      a[arg.slice(2)] = missing ? "" : value;
     } else if (arg.startsWith("--")) die("unknown flag " + arg + " for " + cmd + " — nothing was changed.");
     else a._.push(arg);
   }
@@ -70,7 +78,7 @@ function begin(a, { root, taskRoot }) {
     const id = claimId(taskRoot);
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 50) || "task";
     const fields = {
-      ID: id, TITLE: title, CREATED: new Date().toISOString().slice(0, 10), SESSION: session,
+      ID: id, TITLE: title, CREATED: now().toISOString().slice(0, 10), SESSION: session,
       FILES: files.map(f => "  - " + f).join("\n"), GOAL: a.goal || title, PLAN: a.plan || "1. " + title,
     };
     const text = readText(TEMPLATE).replace(/{{([A-Z]+)}}/g, (marker, key) => fields[key] ?? marker);
@@ -166,10 +174,11 @@ function checkedLines(checked, c) {
   const dead = c.deadCode.count === null ? "not checked (" + c.deadCode.note + ")" : c.deadCode.count + (c.deadCode.examples?.length ? " (" + c.deadCode.examples.join("; ") + ")" : "");
   const hits = c.prose.hits.map(h => h.pattern + ' "' + h.text.slice(0, 40) + '"');
   const tests = c.tests.length > 8 ? [...c.tests.slice(0, 8), "and " + (c.tests.length - 8) + " more"] : c.tests;
+  const allowed = [...new Set(c.duplicates.allowed.map(a => a.file + ": " + a.reason))];
   return [
     "- " + checked,
     "- tests the diff adds: " + (tests.join(", ") || "none"),
-    "- new duplicate blocks: " + c.duplicates.count,
+    "- new duplicate blocks: " + c.duplicates.count + (allowed.length ? "; allowed copies: " + c.duplicates.allowed.length + " (" + allowed.join("; ") + ")" : ""),
     ...(c.duplicates.testOnly ? ["- test-only duplicate blocks: " + c.duplicates.testOnly + " (" + c.duplicates.testExamples.map(describeBlock).join("; ") + ")"] : []),
     "- complexity share (functions over 10): " + share(c.complexity.after) + " (was " + share(c.complexity.before) + ")" + (c.complexity.note ? "; " + c.complexity.note : ""),
     "- dead code on added lines: " + dead,
@@ -179,6 +188,7 @@ function checkedLines(checked, c) {
     ...(c.structure ? ["- " + structureLine(c.structure.before, c.structure.after, c.since)] : []),
     ...(c.structure?.after.repeatedLines > c.structure?.before.repeatedLines && !c.duplicates.count
       ? ["- repo repetition counts matching lines across the checkout. The duplicate check needs " + BLOCK + " meaningful added lines in one run."] : []),
+    ...(c.skipped ? ["- also changed, not this task's: " + c.skipped + " file" + (c.skipped === 1 ? "" : "s") + " (not judged)"] : []),
   ];
 }
 function finish(a, { root, taskRoot }) {
@@ -205,10 +215,12 @@ function finish(a, { root, taskRoot }) {
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
   const skip = claimedElsewhere(otherTaskFiles(taskRoot, t.id), scope);
-  const c = runChecks({ root, taskText: text, skip, baseline: baseline.load(root, t.id) });
+  const copies = copyOkOf(text);
+  const copyReason = file => copies.find(c => globMatch(c.path, file))?.reason || "";
+  const c = runChecks({ root, taskText: text, skip, copyReason, baseline: baseline.load(root, t.id) });
   // Journaled so `task.js report` can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
-  if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");
+  if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again." + (c.duplicates?.count > c.duplicates?.testOnly ? COPY_HINT : ""));
   const files = c.git ? c.files.map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)").join("\n") || "- none changed" : "- not listed: " + c.reason;
   const checkedBody = checkedLines(shown, c);
   const spent = cost(taskRoot, t.id);
@@ -257,6 +269,9 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
   say(checkedBody.slice(1).join("\n"));
+  // A queue finish names its board files to commit, and its runner may have nobody to ask.
+  const state = !result && gitState(root), reminder = state && commitNote(state, now());
+  if (reminder) say(reminder);
   return Boolean(itemId);
 }
 
@@ -314,7 +329,9 @@ const journaled = (taskRoot, line) => {
 
 function filesAdd(a, { taskRoot }) {
   const [action, ...words] = a._;
-  if (action !== "add") die('usage:  task.js files add <path>[,<path>...]');
+  if (action !== "add") die('usage:  task.js files add [--copy-ok "<reason>"] <path>[,<path>...]');
+  const copyOk = "copy-ok" in a, reason = String(a["copy-ok"] || "").replace(/\s+/g, " ").trim();
+  if (copyOk && !reason) die('files add --copy-ok needs a reason, for example:  task.js files add --copy-ok "frozen E29 validator, bound by hash" experiments/e29/validate.py. Nothing was changed.');
   const paths = words.flatMap(w => w.split(",")).map(s => s.trim()).filter(Boolean);
   if (!paths.length) die('files add needs a path:  task.js files add tests/test_a.py');
   const session = sessionId();
@@ -325,10 +342,21 @@ function filesAdd(a, { taskRoot }) {
   if (!block) die("task " + t.id + " has no files: list to add to (" + t.file + ").");
   const listed = filesOf(text);
   const added = [...new Set(paths)].filter(p => !listed.includes(p));
-  fs.writeFileSync(t.path, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
-  journal(taskRoot, "files add " + t.id + " " + (added.join(",") || "(none new)"));
+  const widened = text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join(""));
+  fs.writeFileSync(t.path, copyOk ? addCopyOk(widened, [...new Set(paths)], reason) : widened);
+  journal(taskRoot, "files add " + t.id + " " + (copyOk ? [...new Set(paths)].join(",") + " copy-ok: " + reason : added.join(",") || "(none new)"));
   say("Task " + t.id + " files: " + [...listed, ...added].join(", "));
+  if (copyOk) say("Copies in " + paths.join(", ") + " will be reported with this reason, not refused: " + reason);
   warnShared(taskRoot, t.id, session, added);
+}
+
+// The copy-ok: block sits in the frontmatter just after files:, one "  - <path>  # <reason>" per file.
+function addCopyOk(text, paths, reason) {
+  const lines = paths.map(p => "  - " + p + "  # " + reason + "\n").join("");
+  const block = text.match(COPY_OK_BLOCK);
+  if (block) return text.replace(block[0], () => block[0] + lines);
+  const files = text.match(FILES_BLOCK);
+  return text.replace(files[0], () => files[0] + "copy-ok:\n" + lines);
 }
 
 // One task, one session at a time: a task may pass to a later session (the first one ended, or its

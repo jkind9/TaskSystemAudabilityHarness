@@ -1,0 +1,20 @@
+{
+  "title": "turn ends with an open task: two tasks in one Claude session, then a Codex session",
+  "clock": "2026-11-13T19:00:00Z",
+  "repo": { "x.py": "x = 1\n" },
+  "steps": [
+    { "session": "A", "run": "begin", "args": ["First", "--files", "x.py"] },
+    { "session": "A", "stop": true },
+    { "session": "A", "stop": true },
+    { "session": "A", "stop": true },
+    { "session": "A", "run": "finish", "args": ["--checked", "no test exists: fixture"] },
+    { "session": "A", "run": "begin", "args": ["Second", "--files", "x.py"] },
+    { "session": "A", "stop": true },
+    { "session": "A", "stop": true },
+    { "session": "A", "run": "finish", "args": ["--checked", "no test exists: fixture"] },
+    { "session": "C", "provider": "codex", "run": "begin", "args": ["Third", "--files", "x.py"] },
+    { "session": "C", "provider": "codex", "stop": true },
+    { "session": "C", "provider": "codex", "stop": true },
+    { "session": "C", "provider": "codex", "stop": true }
+  ]
+}
