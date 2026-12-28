@@ -63,7 +63,8 @@ const target = git(here, 'rev-parse', 'HEAD:harness');
 const current = git(live, 'rev-parse', 'HEAD^{tree}');
 const head = git(here, 'rev-parse', '--short', 'HEAD');
 if (target === current) { console.log('Nothing to deploy: ' + live + ' already matches harness/ at ' + head + '.'); process.exit(0); }
-const base = git(here, 'rev-list', 'HEAD', '--', 'harness').split('\n').find(c => git(here, 'rev-parse', c + ':harness') === current);
+// A merge that kept one parent's tree can hide the installed tree on the other parent.
+const base = git(here, 'rev-list', '--full-history', 'HEAD', '--', 'harness').split('\n').find(c => git(here, 'rev-parse', c + ':harness') === current);
 if (!base) stop('The live harness at ' + live + ' matches no harness/ version in the history of the current branch. It may be on another branch.\n'
   + 'Check the branch before reconciling any direct edits (docs/maintenance.md, "If the live harness was changed directly").');
 

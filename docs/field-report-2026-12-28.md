@@ -16,11 +16,13 @@ I reproduced faults 4 to 7 in throwaway repositories, on the installed harness a
 
 An LFS file now counts as unchanged when its size equals the size in its pointer. An edit that keeps the size is missed. The fix is on `dev` (`181b450`) and in the installed version. `candidate` does not have it.
 
-**2. The installed version and `dev` had split.** They parted at `3dc340a` on 13 November. The installed version alone had `files add --copy-ok`, the commit reminder and the away notice. `dev` alone had the queue work. Task 113 joined them, and the installed copy now comes from `dev`.
+**2. The installed version and `dev` had split.** They parted at `3dc340a` on 13 November. The installed version alone had `files add --copy-ok`, the commit reminder and the away notice. `dev` alone had the queue work. Task 113 joined the source files. At the time of this report the installed copy was still at `9e692d9`, the rollback point for the first deployment.
 
 **3. Installing `dev` would have dropped a PC's own rules.** The old version kept them in `core/machine.md`. `dev` reads `~/.agents/harness-local.md` instead, and that file now exists on this PC. Another PC that still has `core/machine.md` needs the same step first.
 
-## To fix, most important first
+## Faults reproduced before the fixes
+
+Task 114 updated the shared list of code files and made the gate count writes by session. Anonymous calls still fall back to Git status. The finish command accepts pass and skip counts without an arrow, refuses reported failure counts and labels unsupported checks. The examples below describe the earlier behaviour.
 
 **4. PowerShell and `.inl` files are never checked.** The file-type list leaves out `.ps1` and `.inl` (C++ include files). A 900-line file and a copied 14-line block both passed in those types. The same content in `.cpp` was refused. The write gate ignores them too.
 Fix: add `ps1`, `psm1`, `inl`, `cc`, `hh`, `cxx` and `hxx`. The list is repeated in `checks/run.cjs` and `task-system/file-size.js`, so keep one copy.
@@ -34,7 +36,9 @@ Fix: say that the arrow is missing. Refuse, or mark clearly, a result that repor
 **7. Checks that did not run look like clean results.** A C++ task gets "dead code on added lines: 0" and "complexity: n/a (no functions)", although neither check reads C++. 134 of the 201 records say "no functions".
 Fix: write "not checked (C++)".
 
-## Smaller points
+## Smaller points observed before the fixes
+
+Task 114 also changed Codex task commands to use full paths. It added a spelling reminder for missing paths, clarified the branch check at deployment and kept state logging failures from blocking tools. The Python and prose observations below remain open.
 
 - The documented command uses `$HOME`, which `cmd.exe` does not expand. A Codex worker hit "Cannot find module". Print a full path for Codex.
 - Inside Codex's Windows sandbox, Python could not start in 62 records, so complexity was approximate. 66 records say vulture (the Python dead-code tool) is not installed.
