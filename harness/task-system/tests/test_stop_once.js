@@ -43,7 +43,9 @@ test('unwritable hook state leaves tool decisions intact and lets the session st
   const write = call('PreToolUse', 'Write', { file_path: path.join(dir, 'a.js'), content: 'x\n'.repeat(801) });
   assert.match(write.stdout, /"permissionDecision":"deny"/);
   assert.doesNotMatch(write.stdout, /EEXIST|ENOTDIR/);
-  assert.equal(refused('codex', call('Stop')), false);
+  const stopResult = call('Stop');
+  assert.equal(stopResult.status, 0, stopResult.stderr);
+  assert.equal(refused('codex', stopResult), false);
 });
 
 test('the refusal is one line that names the exact command', t => {
