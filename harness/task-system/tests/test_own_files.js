@@ -1,7 +1,6 @@
 'use strict';
 // A parallel task's work never counts against this task (docs/release-1-plan.md R1.2): finish skips the files
-// other open tasks list, and those of tasks finished since this one began. The free first
-// code file ignores files that were already uncommitted, and unchanged, when the session started.
+// other open tasks list, and those of tasks finished since this one began.
 // The task gate treats .cjs and .mjs as code, the same list checks/run.cjs uses.
 // Run: node --test task-system/tests/test_own_files.js
 const test = require('node:test');
@@ -79,13 +78,24 @@ test('a code file left uncommitted before the session does not use up its free f
   assert.match(second.stderr, /2nd\+ code file this session and no task is open/);
 });
 
+test('a concurrent unclaimed edit after startup leaves the first write free', () => {
+  const root = repo({ 'base.js': '0\n' });
+  hook(root, 'docs-snapshot.js', { session_id: 'B' });
+  assert.equal(gate(root, 'A', 'other.cc').status, 0);
+  write(root, 'other.cc', 'int a;\n');
+  assert.equal(gate(root, 'B', 'mine.ps1').status, 0);
+  assert.equal(gate(root, 'B', 'next.js').status, 2);
+});
+
 test('a code file that was uncommitted at session start counts once this session changes it', () => {
   const root = repo({ 'src/a.py': 'a = 1\n' });
   write(root, 'src/old.py', 'old = 1\n');
   hook(root, 'docs-snapshot.js', { session_id: 'S3b' });
+  assert.equal(gate(root, 'S3b', 'src/old.py').status, 0);
   write(root, 'src/old.py', 'old = 2\n');
   assert.equal(gate(root, 'S3b', 'src/one.py').status, 2);
-  assert.equal(gate(root, 'other-session', 'src/one.py').status, 2, 'no snapshot: every uncommitted code file counts');
+  assert.equal(gate(root, 'other-session', 'src/one.py').status, 0);
+  assert.equal(gate(root, '', 'src/one.py').status, 2, 'anonymous writes still use the working tree');
 });
 
 test('one patch to two files left uncommitted before the session is two files', () => {

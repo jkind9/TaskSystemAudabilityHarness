@@ -3,8 +3,6 @@
 // start, keyed by session_id, so the Stop completion gate (task-complete-gate.js) can tell whether
 // a task's declared `docs:` were updated THIS SESSION — not merely dirty from earlier, uncommitted
 // work (the repo runs a long-lived dirty tree, so "dirty" alone is a false "updated" signal).
-// The lean task gate (task-gate.js) uses the same test, so a code file left over from earlier work
-// does not use up the session's one free code file (task-system/session-snapshot.js).
 //
 // Logic the gate relies on: a declared doc is "updated this session" iff
 //   - it was clean at session start (absent from this snapshot) but is dirty now, OR

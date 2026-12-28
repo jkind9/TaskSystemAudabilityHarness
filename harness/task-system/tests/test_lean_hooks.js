@@ -100,6 +100,7 @@ test('queue mode: a session that took an item is not asked to wait on the owner;
 
 test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the default message is unchanged', t => {
   const root = repo(t);
+  assert.equal(hook('task-gate.js', root, {}, { tool_input: { file_path: path.join(root, 'a.py') } }).status, 0);
   fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
   const write = { tool_name: 'Write', tool_input: { file_path: path.join(root, 'b.py'), content: 'y = 1\n' } };
   const lean = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, write);
@@ -113,6 +114,7 @@ test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the d
 test('task gate: under ECC_TASK_FLOW=lean a write outside the open task names task.js files add', t => {
   const root = repo(t);
   cli(root, 'begin', 'Change x', '--files', 'a.py');
+  assert.equal(hook('task-gate.js', root, {}, { tool_input: { file_path: path.join(root, 'a.py') } }).status, 0);
   fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
   const write = { tool_name: 'Write', tool_input: { file_path: path.join(root, 'b.py'), content: 'y = 1\n' } };
   const lean = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, write);
