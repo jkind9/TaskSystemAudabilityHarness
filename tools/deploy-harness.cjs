@@ -6,8 +6,7 @@
 //
 // Run from this repository: node tools/deploy-harness.cjs [--check] [--live <folder>]
 //   1. Refuse uncommitted changes under harness/ here, or any uncommitted change in the live copy.
-//   2. Find the commit here whose harness/ matches the live copy. Refuse when none does: the live
-//      copy was then changed outside this repository.
+//   2. Require a matching harness/ in the history of the current branch.
 //   3. Apply the difference to a throwaway clone of the live copy, commit it, check the clone's files
 //      match harness/, and run the harness tests in the clone. A failing change never reaches the
 //      running sessions.
@@ -65,8 +64,8 @@ const current = git(live, 'rev-parse', 'HEAD^{tree}');
 const head = git(here, 'rev-parse', '--short', 'HEAD');
 if (target === current) { console.log('Nothing to deploy: ' + live + ' already matches harness/ at ' + head + '.'); process.exit(0); }
 const base = git(here, 'rev-list', 'HEAD', '--', 'harness').split('\n').find(c => git(here, 'rev-parse', c + ':harness') === current);
-if (!base) stop('The live harness at ' + live + ' has changes that did not come from this repository: its files match no commit of harness/ here.\n'
-  + 'Bring those changes into harness/ and commit them, then deploy again (docs/maintenance.md, "If the live harness was changed directly").');
+if (!base) stop('The live harness at ' + live + ' matches no harness/ version in the history of the current branch. It may be on another branch.\n'
+  + 'Check the branch before reconciling any direct edits (docs/maintenance.md, "If the live harness was changed directly").');
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-deploy-'));
 process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));  // stop() exits past any finally
