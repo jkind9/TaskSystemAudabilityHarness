@@ -2,7 +2,7 @@
 
 This covers 201 finished task records from one repository over three days. A Claude Code session led the work and up to five Codex workers ran at once. The repository has about 3,700 tracked files, and 3,005 of them are in Git LFS (Git's storage for large files).
 
-I tested faults 2 to 6 in throwaway repositories, on the installed harness and on `candidate` at `c64275a`. Both behaved the same way. `dev` was not tested separately for those.
+I reproduced faults 4 to 7 in throwaway repositories, on the installed harness and on `candidate` at `c64275a`. Both behaved the same way. `dev` was not tested separately for those. Faults 2 and 3 come from comparing the branches and running the deploy script.
 
 ## Fixed
 
