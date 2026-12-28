@@ -7,7 +7,8 @@ In progress:
 - [100](open/100_document_the_before_and_after_and_consolidate_bran.md) Document the before and after and consolidate branches (session 01a22c43, begun 2026-11-30 21:55)
 - [98](open/98_run_the_four_way_gpt_comparison.md) Run the four-way GPT comparison (session 01a22c43, begun 2026-11-30 21:03)
 
-Finished, newest first (25 of 101 in done/):
+Finished, newest first (25 of 102 in done/):
+- [115](done/115_run_version_tests_when_the_bundle_matches_dev.md) Run version tests when the bundle matches dev (2026-12-28 13:15)
 - [114](done/114_fix_task_checks_and_deploy_dev.md) Fix task checks and deploy dev (2026-12-28 13:10)
 - [113](done/113_merge_the_deployed_line_into_dev.md) Merge the deployed line into dev (2026-12-28 09:59)
 - [112](done/112_tighten_the_git_lfs_check_after_review.md) Tighten the Git LFS check after review (2026-12-28 09:46)
@@ -32,7 +33,6 @@ Finished, newest first (25 of 101 in done/):
 - [91](done/91_repeat_the_deciding_comparison_in_reverse_order.md) Repeat the deciding comparison in reverse order (2026-11-30 16:34)
 - [94](done/94_test_a_superpowers_hybrid_on_the_owner_steered_res.md) Test a Superpowers hybrid on the owner-steered research queue (2026-11-30 11:35)
 - [95](done/95_count_shared_token_usage_once_in_harness_totals.md) Count shared token usage once in harness totals (2026-11-30 11:17)
-- [93](done/93_render_the_queue_as_a_time_and_worker_flow_map.md) Render the queue as a time and worker flow map (2026-11-30 10:16)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 15 in queue/.
 <!-- task.js board: end -->

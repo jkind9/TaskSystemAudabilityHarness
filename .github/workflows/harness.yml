@@ -42,7 +42,7 @@ jobs:
           git -C "$clone" rm -rq .
           git ls-files -- harness | sed 's#^harness/##' | (cd harness && tar -cf - -T -) | (cd "$clone" && tar -xf -)
           git -C "$clone" add -A
-          git -C "$clone" commit -qm "harness/ at $GITHUB_SHA"
+          git -C "$clone" commit --allow-empty -qm "harness/ at $GITHUB_SHA"
           cd "$clone" && node --test task-system/tests/test_install_version.js
 
       - name: Install into a scratch home, validate, uninstall
