@@ -317,8 +317,19 @@ test('finish refuses a check that did not run, once, naming the command to use',
   }
 });
 
+test('finish keeps reported test failures open even after a retry', t => {
+  const root = repo(t);
+  ok(cli(root, 'begin', 'T', '--files', 'pkg/core.py'));
+  for (const checked of ['python -m unittest -> 40 failed', 'lint -> clean; pytest → 3 failed', 'pytest 1 failed']) {
+    const r = cli(root, 'finish', '--checked', checked);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /reported failures/);
+  }
+});
+
 test('finish accepts a check that ran, or a plain statement that no test exists', t => {
-  for (const checked of ['git diff --check -> passed; tests not run', 'python -m pytest -q → 3 failed', 'no test exists: config only']) {
+  for (const checked of ['git diff --check -> passed; tests not run', 'python -m pytest -q → 0 failed', 'no test exists: config only',
+    'python -m unittest discover passed 326 tests', 'pytest -> 2 skipped', 'pytest 40 passed, 2 skipped']) {
     const root = repo(t);
     cli(root, 'begin', 'T', '--files', 'pkg/core.py');
     const r = cli(root, 'finish', '--checked', checked);

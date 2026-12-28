@@ -198,11 +198,14 @@ function finish(a, { root, taskRoot }) {
   const verifier = a.run && require("./verified-check.js");
   if (verifier) Object.assign(a, verifier.describe(a, t, taskRoot));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
+  if (/\b[1-9]\d*\s+(?:failed|failures?)\b|\b(?:failed|failures?)\s*[:=]\s*[1-9]\d*\b/i.test(a.checked)) {
+    die("Task " + t.id + " not finished: --checked reported failures. Fix them and rerun the check.");
+  }
   const named = namesACheck(a.checked);
   const unchecked = "finish-unchecked " + t.id;
   if (!named && !journaled(taskRoot, unchecked)) {
     journal(taskRoot, unchecked);
-    die("Task " + t.id + " not finished: --checked names no check that ran. Run one and say what it showed, for example\n" +
+    die("Task " + t.id + " not finished: --checked names no check that ran. Use -> between the command and its result, for example\n" +
       '  node "$HOME/.claude/task-system/task.js" finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
       'or, if this change has nothing to test:  --checked "no test exists: <why>"');
   }
@@ -316,10 +319,12 @@ const NOT_RUN = /\b(not run|(did|was|were|could) not (run|start)|(didn|wasn|were
 function namesACheck(checked) {
   if (/^\s*no tests? exists?\b/i.test(checked)) return true;
   return checked.split(";").some(part => {
-    const m = part.match(/^(.*?)(?:->|→)(.*)$/);
+    const m = part.match(/^(.*?)(?:->|→)(.*)$/) ||
+      part.match(/^(.*?)\s+((?:passed|succeeded|ok)\b.*|\d+\s+(?:passed|skipped)\b.*)$/i);
     if (!m) return false;
     const command = m[1].replace(/`/g, "").trim(), result = m[2].trim();
-    return Boolean(command && result) && !NOT_A_COMMAND.test(command) && !NOT_RUN.test(command) && !NOT_RUN.test(result);
+    const outcome = result.replace(/\b\d+\s+skipped\b/gi, "");
+    return Boolean(command && result) && !NOT_A_COMMAND.test(command) && !NOT_RUN.test(command) && !NOT_RUN.test(outcome);
   });
 }
 const journaled = (taskRoot, line) => {
