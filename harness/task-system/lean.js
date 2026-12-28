@@ -172,6 +172,8 @@ const share = value => (value === null || value === undefined ? "n/a (no functio
 function checkedLines(checked, c) {
   if (!c.git) return ["- " + checked, "- other checks not run: " + c.reason];
   const dead = c.deadCode.count === null ? "not checked (" + c.deadCode.note + ")" : c.deadCode.count + (c.deadCode.examples?.length ? " (" + c.deadCode.examples.join("; ") + ")" : "");
+  const missing = c.unchecked ? "not checked (" + c.unchecked + ")" : "";
+  const partial = missing && !c.onlyUnsupported ? "; " + missing : "";
   const hits = c.prose.hits.map(h => h.pattern + ' "' + h.text.slice(0, 40) + '"');
   const tests = c.tests.length > 8 ? [...c.tests.slice(0, 8), "and " + (c.tests.length - 8) + " more"] : c.tests;
   const allowed = [...new Set(c.duplicates.allowed.map(a => a.file + ": " + a.reason))];
@@ -180,8 +182,9 @@ function checkedLines(checked, c) {
     "- tests the diff adds: " + (tests.join(", ") || "none"),
     "- new duplicate blocks: " + c.duplicates.count + (allowed.length ? "; allowed copies: " + c.duplicates.allowed.length + " (" + allowed.join("; ") + ")" : ""),
     ...(c.duplicates.testOnly ? ["- test-only duplicate blocks: " + c.duplicates.testOnly + " (" + c.duplicates.testExamples.map(describeBlock).join("; ") + ")"] : []),
-    "- complexity share (functions over 10): " + share(c.complexity.after) + " (was " + share(c.complexity.before) + ")" + (c.complexity.note ? "; " + c.complexity.note : ""),
-    "- dead code on added lines: " + dead,
+    "- complexity share (functions over 10): " + (c.onlyUnsupported ? missing :
+      share(c.complexity.after) + " (was " + share(c.complexity.before) + ")" + (c.complexity.note ? "; " + c.complexity.note : "") + partial),
+    "- dead code on added lines: " + dead + partial,
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),

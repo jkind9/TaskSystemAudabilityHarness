@@ -97,12 +97,17 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   result.duplicates = { ...(allowed.length ? newDuplicateBlocks(changedCode.filter(judged), collected.code.before.filter(judged), all.windows) : all), allowed };
   const scored = files => functionComplexity(Object.fromEntries(files), { pythonExe });
   const scorable = code.filter(f => PYTHON.test(f.path) || SCRIPT.test(f.path));
+  const unsupported = code.filter(f => !PYTHON.test(f.path) && !SCRIPT.test(f.path))
+    .map(f => /\.(cpp|cc|cxx|hpp|hh|hxx|inl)$/i.test(f.path) ? 'C++' : path.extname(f.path).toLowerCase());
+  result.unchecked = [...new Set(unsupported)].join(', ');
+  result.onlyUnsupported = unsupported.length > 0 && !scorable.length;
   const after = scored(scorable.map(f => [f.path, f.after]));
   const before = scored(scorable.filter(f => f.before).map(f => [f.path, f.before]));
   const method = after.method && after.method !== 'python ast' ? after.method : '';
   result.complexity = { before: complexityShare(before.functions), after: complexityShare(after.functions), note: [after.reason, method].filter(Boolean).join('; ') };
   const dead = deadCode({ root, python: scorable.filter(f => PYTHON.test(f.path)).map(f => path.join(root, f.path)), javascript: scorable.filter(f => SCRIPT.test(f.path)).map(f => path.join(root, f.path)) }, { pythonExe });
-  if (dead.count !== null) {
+  if (result.onlyUnsupported) result.deadCode = { count: null, note: result.unchecked };
+  else if (dead.count !== null) {
     const rel = file => path.relative(root, file).replace(/\\/g, '/');
     const added = dead.findings.filter(f => code.find(c => c.path === rel(f.file))?.addedLines.has(f.line));
     result.deadCode = { count: added.length, note: dead.note, examples: added.slice(0, 3).map(f => rel(f.file) + ':' + f.line + ' ' + f.text) };
