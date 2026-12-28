@@ -25,6 +25,7 @@ written: no
 exit 0
 stdout:
     Task 00 begun: task_list/open/00_add_d.md (files: tools/d.cjs)
+    Missing paths (check spelling unless creating them): tools/d.cjs
 board: open/00_add_d.md
 journal +:
     2026-11-13 19:00:00 begin 00 open/00_add_d.md session A

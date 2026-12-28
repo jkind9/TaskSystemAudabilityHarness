@@ -111,21 +111,21 @@ git status:
 ## 11. C (codex): turn end
 exit 0
 stdout:
-    {"decision":"block","reason":"[Hook] Task 02 is still open. Run: node \"$HOME/.claude/task-system/task.js\" finish --checked \"<command> -> <result>\" --left \"<what is left, or none>\". If the owner asks another session to continue, leave it open for task.js adopt 02."}
+    {"decision":"block","reason":"[Hook] Task 02 is still open. Run: node \"<scenario>/home/.claude/task-system/task.js\" finish --checked \"<command> -> <result>\" --left \"<what is left, or none>\". If the owner asks another session to continue, leave it open for task.js adopt 02."}
 stderr:
-    [Hook] Task 02 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt 02.
+    [Hook] Task 02 is still open. Run: node "<scenario>/home/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt 02.
 
 ## 12. C (codex): turn end
 exit 0
 stderr:
-    [Hook] Task 02 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt 02.
-    [Shared harness] Stop gate gave up after 1 consecutive refusals; the session may end with this unresolved: [Hook] Task 02 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt 02.
+    [Hook] Task 02 is still open. Run: node "<scenario>/home/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt 02.
+    [Shared harness] Stop gate gave up after 1 consecutive refusals; the session may end with this unresolved: [Hook] Task 02 is still open. Run: node "<scenario>/home/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt 02.
 
 ## 13. C (codex): turn end
 exit 0
 stderr:
-    [Hook] Task 02 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt 02.
-    [Shared harness] Stop gate gave up after 1 consecutive refusals; the session may end with this unresolved: [Hook] Task 02 is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt 02.
+    [Hook] Task 02 is still open. Run: node "<scenario>/home/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt 02.
+    [Shared harness] Stop gate gave up after 1 consecutive refusals; the session may end with this unresolved: [Hook] Task 02 is still open. Run: node "<scenario>/home/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt 02.
 
 # Records at the end
 

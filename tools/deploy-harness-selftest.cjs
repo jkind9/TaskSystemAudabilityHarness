@@ -82,14 +82,18 @@ test('refuses uncommitted changes here or in the live harness', t => {
   assert.match(r.stderr, /live harness has uncommitted changes[\s\S]*core\.md/);
 });
 
-test('refuses a live harness changed outside this repository', t => {
+test('a live version on another branch is outside the checked history', t => {
   const { dev, live, git, change, deploy } = setup(t);
+  const branch = git(dev, 'branch', '--show-current');
+  git(dev, 'checkout', '-qb', 'other');
+  change(dev, 'harness/core.md', 'edited on the pc\n');
+  git(dev, 'checkout', '-q', branch);
   change(live, 'core.md', 'edited on the pc\n');
   const head = git(live, 'rev-parse', 'HEAD');
   change(dev, 'harness/core.md', 'two\n');
   const r = deploy('--live', live);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /did not come from this repository/);
+  assert.match(r.stderr, /current branch.*another branch/i);
   assert.equal(git(live, 'rev-parse', 'HEAD'), head);
 });
 

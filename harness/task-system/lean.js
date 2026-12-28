@@ -40,8 +40,9 @@ const { whileRunning } = require("./queue-hold.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task", "--copy-ok"], adopt: [], next: ["--brief", "--compact", "--model"],
   queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
 const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
+const { TASK } = require("./command.js");
 const COPY_HINT = "\nIf a copy must stay (an independent validator, or frozen code bound by hash), record why, then run finish again:\n" +
-  '  node "$HOME/.claude/task-system/task.js" files add --copy-ok "<reason>" <file>';
+  '  ' + TASK + ' files add --copy-ok "<reason>" <file>';
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -105,6 +106,8 @@ function begin(a, { root, taskRoot }) {
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
   try { baseline.capture(root, id); }
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
+  const missing = files.filter(f => !/[*?]/.test(f) && !fs.existsSync(path.resolve(root, f)));
+  if (missing.length) say("Missing paths (check spelling unless creating them): " + missing.join(", "));
   warnShared(taskRoot, id, session, files);
   const last = !item && lastDoneIn(taskRoot);
   const previous = last && readRecord(last)?.text;
@@ -172,6 +175,8 @@ const share = value => (value === null || value === undefined ? "n/a (no functio
 function checkedLines(checked, c) {
   if (!c.git) return ["- " + checked, "- other checks not run: " + c.reason];
   const dead = c.deadCode.count === null ? "not checked (" + c.deadCode.note + ")" : c.deadCode.count + (c.deadCode.examples?.length ? " (" + c.deadCode.examples.join("; ") + ")" : "");
+  const missing = c.unchecked ? "not checked (" + c.unchecked + ")" : "";
+  const partial = missing && !c.onlyUnsupported ? "; " + missing : "";
   const hits = c.prose.hits.map(h => h.pattern + ' "' + h.text.slice(0, 40) + '"');
   const tests = c.tests.length > 8 ? [...c.tests.slice(0, 8), "and " + (c.tests.length - 8) + " more"] : c.tests;
   const allowed = [...new Set(c.duplicates.allowed.map(a => a.file + ": " + a.reason))];
@@ -180,8 +185,9 @@ function checkedLines(checked, c) {
     "- tests the diff adds: " + (tests.join(", ") || "none"),
     "- new duplicate blocks: " + c.duplicates.count + (allowed.length ? "; allowed copies: " + c.duplicates.allowed.length + " (" + allowed.join("; ") + ")" : ""),
     ...(c.duplicates.testOnly ? ["- test-only duplicate blocks: " + c.duplicates.testOnly + " (" + c.duplicates.testExamples.map(describeBlock).join("; ") + ")"] : []),
-    "- complexity share (functions over 10): " + share(c.complexity.after) + " (was " + share(c.complexity.before) + ")" + (c.complexity.note ? "; " + c.complexity.note : ""),
-    "- dead code on added lines: " + dead,
+    "- complexity share (functions over 10): " + (c.onlyUnsupported ? missing :
+      share(c.complexity.after) + " (was " + share(c.complexity.before) + ")" + (c.complexity.note ? "; " + c.complexity.note : "") + partial),
+    "- dead code on added lines: " + dead + partial,
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
@@ -198,12 +204,15 @@ function finish(a, { root, taskRoot }) {
   const verifier = a.run && require("./verified-check.js");
   if (verifier) Object.assign(a, verifier.describe(a, t, taskRoot));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
+  if (REPORTED_FAILURE.test(a.checked)) {
+    die("Task " + t.id + " not finished: --checked reported failures. Fix them and rerun the check.");
+  }
   const named = namesACheck(a.checked);
   const unchecked = "finish-unchecked " + t.id;
   if (!named && !journaled(taskRoot, unchecked)) {
     journal(taskRoot, unchecked);
-    die("Task " + t.id + " not finished: --checked names no check that ran. Run one and say what it showed, for example\n" +
-      '  node "$HOME/.claude/task-system/task.js" finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
+    die("Task " + t.id + " not finished: --checked names no check that ran. Use -> between the command and its result, for example\n" +
+      '  ' + TASK + ' finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
       'or, if this change has nothing to test:  --checked "no test exists: <why>"');
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
@@ -312,14 +321,17 @@ function measures(taskRoot, id, spent, c) {
 // --checked must name a check that ran ("<command> -> <result>", any ;-separated part) or say
 // "no test exists". Study 2 lean records accepted "tests not run" as the only check.
 const NOT_A_COMMAND = /^(none|n\/?a|nothing|-+)$/i;
+const REPORTED_FAILURE = /\b[1-9]\d*\s+(?:failed|failures?|errors?)\b|\b(?:fail(?:ed)?|failures?|errors?)\s*[:=]\s*[1-9]\d*\b|#\s*fail\s+[1-9]\d*\b/i;
 const NOT_RUN = /\b(not run|(did|was|were|could) not (run|start)|(didn|wasn|weren|couldn)['’]t (run|start)|skipped|not executed)\b/i;
 function namesACheck(checked) {
   if (/^\s*no tests? exists?\b/i.test(checked)) return true;
   return checked.split(";").some(part => {
-    const m = part.match(/^(.*?)(?:->|→)(.*)$/);
+    const m = part.match(/^(.*?)(?:->|→)(.*)$/) ||
+      part.trim().match(/^(?!\d+\s)(.+?)\s+((?:passed|succeeded|ok)\b.*|exit(?:ed)?\s+0\b.*|\d+\s+(?:passed|skipped)\b.*)$/i);
     if (!m) return false;
     const command = m[1].replace(/`/g, "").trim(), result = m[2].trim();
-    return Boolean(command && result) && !NOT_A_COMMAND.test(command) && !NOT_RUN.test(command) && !NOT_RUN.test(result);
+    const outcome = result.replace(/\b(?:\d+\s+skipped|skipped\s*[:=]\s*\d+)\b/gi, "");
+    return Boolean(command && result) && !NOT_A_COMMAND.test(command) && !NOT_RUN.test(command) && !NOT_RUN.test(outcome);
   });
 }
 const journaled = (taskRoot, line) => {

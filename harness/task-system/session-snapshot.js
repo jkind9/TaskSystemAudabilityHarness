@@ -1,7 +1,6 @@
 "use strict";
 // The session-start snapshot: a content hash of every file already uncommitted when a session
-// started, written by scripts/hooks/docs-snapshot.js. The task gate reads it, so a code file left
-// over from earlier work, and not changed since, does not use up the session's one free code file.
+// started, written by scripts/hooks/docs-snapshot.js for the documentation check.
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -18,14 +17,4 @@ function hashFile(abs) {
   } catch { return "MISSING"; }
 }
 
-/** Those of files (repository paths) that were uncommitted at the session's start and are unchanged
- *  since. Empty with no session id, no snapshot, or a snapshot of another repository. */
-function unchangedSinceStart(session, root, files) {
-  if (!session) return [];
-  let snap;
-  try { snap = JSON.parse(fs.readFileSync(snapshotFile(session), "utf8")); } catch { return []; }
-  if (snap.root !== root || !snap.files) return [];
-  return files.filter(rel => snap.files[rel] && snap.files[rel] === hashFile(path.join(root, rel)));
-}
-
-module.exports = { snapshotFile, hashFile, unchangedSinceStart };
+module.exports = { snapshotFile, hashFile };

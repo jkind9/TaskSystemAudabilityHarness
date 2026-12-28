@@ -32,10 +32,12 @@ function writeChanged(file, value) {
 const POLICY = 'core/policy.json';
 function instructionTexts(home = installedHome()) {
   const source = root.replace(/\\/g, '/');
+  const core = read('core/AGENTS.md');
   const text = '# Shared harness (v2)\n\nInstalled from ' + source + '; both assistants use this copy. After it changes, run `node tools/render.cjs` there.\n\n'
-    + read('core/AGENTS.md') + localNotes(home)
+    + core + localNotes(home)
     + '\n\n# Tool adapters\n\nUse the available skill loader or read the named SKILL.md directly. Use the native agent tool for delegation. Claude slash commands are compatibility entry points; Codex uses the equivalent source-command skills.\n';
-  return { claude: text, codex: text };
+  const { taskCommand } = require('../task-system/command.js');
+  return { claude: text, codex: text.replace(core, () => taskCommand(core, home)) };
 }
 function instructionText() { return instructionTexts().codex; }
 function isClaudeInstructionFile(file) { return /[\\/]\.claude[\\/]CLAUDE\.md$/i.test(file); }

@@ -25,6 +25,11 @@ jobs:
       - name: Git identity for the tests' scratch repositories
         run: git config --global user.name ci && git config --global user.email ci@example.invalid
 
+      # Git expands Windows short names and macOS /var symlinks. Give Node the same paths.
+      - name: Use the real runner temp path for scratch repositories
+        run: |
+          node -e 'const dir = require("fs").realpathSync.native(process.env.RUNNER_TEMP); for (const key of ["TMPDIR", "TMP", "TEMP"]) console.log(key + "=" + dir)' >> "$GITHUB_ENV"
+
       - name: Harness tests
         working-directory: harness
         run: node --test task-system/tests/*.js scripts/hooks/tests/*.js

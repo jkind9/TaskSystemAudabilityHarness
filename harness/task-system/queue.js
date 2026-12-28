@@ -38,7 +38,7 @@ const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, la
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
 const route = require("./queue-routing.js");
 const BRIEF_DECISIONS = 10;
-const TASK = 'node "$HOME/.claude/task-system/task.js"';
+const { TASK } = require("./command.js");
 const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
 const finishItem = id => FINISH + " --item " + id;
 const codingCheck = id => "For a coding fix, run its first full check with task.js finish --item " + id + " --verdict adopted --run <program> [args].";

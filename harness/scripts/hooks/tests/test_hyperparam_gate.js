@@ -128,8 +128,10 @@ function lintTask(name, frontExtra, body) {
 }
 function checkLint(name, r, wantExit, wantOutMatch, wantOutAbsent) {
   let ok = r.status === wantExit;
-  if (ok && wantOutMatch) ok = wantOutMatch.test(r.stdout);
-  if (ok && wantOutAbsent) ok = !wantOutAbsent.test(r.stdout);
+  // The random scratch path printed on the first line can itself contain E6 or E7.
+  const diagnostics = r.stdout.slice(r.stdout.indexOf('\n') + 1);
+  if (ok && wantOutMatch) ok = wantOutMatch.test(diagnostics);
+  if (ok && wantOutAbsent) ok = !wantOutAbsent.test(diagnostics);
   console.log((ok ? 'ok   ' : 'FAIL ') + name + ' (exit=' + r.status + ')');
   if (!ok) failures++;
 }

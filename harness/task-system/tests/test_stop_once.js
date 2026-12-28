@@ -31,6 +31,23 @@ function stop(provider, dir, session) {
 }
 const refused = (provider, r) => provider === 'claude' ? r.status === 2 : r.status === 0 && /"decision":"block"/.test(r.stdout);
 
+test('unwritable hook state leaves tool decisions intact and lets the session stop', t => {
+  const dir = repo(t, '(fill in)');
+  const call = (event, tool_name, tool_input) => spawnSync(process.execPath, [path.join(ROOT, 'tools/dispatch.cjs'), 'codex', event], {
+    input: JSON.stringify({ cwd: dir, session_id: 'no-state', tool_name, tool_input }), encoding: 'utf8', cwd: dir,
+    env: { ...env, HARNESS_STATE: path.join(dir, 'a.js') }, windowsHide: true,
+  });
+  const read = call('PreToolUse', 'Read', {});
+  assert.equal(read.stdout, '{}');
+  assert.match(read.stderr, /state/i);
+  const write = call('PreToolUse', 'Write', { file_path: path.join(dir, 'a.js'), content: 'x\n'.repeat(801) });
+  assert.match(write.stdout, /"permissionDecision":"deny"/);
+  assert.doesNotMatch(write.stdout, /EEXIST|ENOTDIR/);
+  const stopResult = call('Stop');
+  assert.equal(stopResult.status, 0, stopResult.stderr);
+  assert.equal(refused('codex', stopResult), false);
+});
+
 test('the refusal is one line that names the exact command', t => {
   const dir = repo(t, '(fill in)');
   const r = spawnSync(process.execPath, [GATE], { input: JSON.stringify({ session_id: 'x' }), encoding: 'utf8', cwd: dir, env });

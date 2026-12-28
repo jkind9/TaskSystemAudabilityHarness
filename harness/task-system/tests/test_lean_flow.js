@@ -41,6 +41,12 @@ test('begin writes goal, plan and files in one call and makes the task active', 
   assert.ok(text.trimEnd().split('\n').length <= 31, 'about 30 lines (31 with the session: line)');
 });
 
+test('begin flags missing literal paths and still permits new files and globs', t => {
+  const root = repo(t);
+  const out = ok(cli(root, 'begin', 'Paths', '--files', 'pkg/croe.py,pkg/core.py,tests/**,new.py'));
+  assert.match(out, /Missing paths.*pkg\/croe\.py, new\.py$/m);
+});
+
 test('begin refuses while another task is open, and needs --files', t => {
   const root = repo(t);
   assert.equal(cli(root, 'begin', 'First', '--files', 'pkg/core.py').status, 0);
@@ -302,7 +308,7 @@ test('help names files add', t => {
 });
 
 test('finish refuses a check that did not run, once, naming the command to use', t => {
-  for (const checked of ['tests not run', 'pytest -> not run', 'none -> nothing to run', 'not run -> awaiting YAML tests']) {
+  for (const checked of ['tests not run', 'pytest -> not run', 'none -> nothing to run', 'not run -> awaiting YAML tests', '3 passed']) {
     const root = repo(t);
     cli(root, 'begin', 'T', '--files', 'pkg/core.py');
     const first = cli(root, 'finish', '--checked', checked);
@@ -317,8 +323,21 @@ test('finish refuses a check that did not run, once, naming the command to use',
   }
 });
 
+test('finish keeps reported test failures open even after a retry', t => {
+  const root = repo(t);
+  ok(cli(root, 'begin', 'T', '--files', 'pkg/core.py'));
+  for (const checked of ['python -m unittest -> 40 failed', 'lint -> clean; pytest → 3 failed', 'pytest 1 failed',
+    'node --test -> # fail 1', 'python -m unittest -> FAILED (errors=1)', 'pytest -> 2 errors']) {
+    const r = cli(root, 'finish', '--checked', checked);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /reported failures/);
+  }
+});
+
 test('finish accepts a check that ran, or a plain statement that no test exists', t => {
-  for (const checked of ['git diff --check -> passed; tests not run', 'python -m pytest -q → 3 failed', 'no test exists: config only']) {
+  for (const checked of ['git diff --check -> passed; tests not run', 'python -m pytest -q → 0 failed', 'no test exists: config only',
+    'python -m unittest discover passed 326 tests', 'pytest -> 2 skipped', 'pytest 40 passed, 2 skipped',
+    'node --check app.js exited 0', 'pytest -> 40 passed, skipped: 2', 'unittest -> OK (errors=0)']) {
     const root = repo(t);
     cli(root, 'begin', 'T', '--files', 'pkg/core.py');
     const r = cli(root, 'finish', '--checked', checked);

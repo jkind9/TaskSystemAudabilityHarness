@@ -4,6 +4,7 @@
 exit 0
 stdout:
     Task 00 begun: task_list/open/00_e30_independent_validator.md (files: experiments/e30/run.py)
+    Missing paths (check spelling unless creating them): experiments/e30/run.py
 board: open/00_e30_independent_validator.md
 journal +:
     2026-11-13 19:00:00 begin 00 open/00_e30_independent_validator.md session A
