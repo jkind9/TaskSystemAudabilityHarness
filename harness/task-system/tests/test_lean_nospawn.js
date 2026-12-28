@@ -111,15 +111,26 @@ test('finish with git and python unreachable records the same files and checks a
   assert.doesNotMatch(results[0], /__pycache__|not listed|not run/);
 });
 
+test('Git and Node agree on CI scratch paths used for task scope', t => {
+  const root = repo(t);
+  const scratch = process.env.GITHUB_ACTIONS ? root : fs.realpathSync.native(root);
+  assert.equal(path.relative(git(root, 'rev-parse', '--show-toplevel').trim(), scratch), '');
+});
+
 test('a folder the sandbox will not let us read is skipped and reported, not fatal', t => {
   const root = repo(t);
   write(root, 'a.py', 'a = 1\n'); git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
   write(root, 'b.py', 'b = 2\n');
   const locked = path.join(root, 'pytest-cache-files-x');
   write(root, 'pytest-cache-files-x/f.txt', 'x');
-  const user = process.env.USERNAME || os.userInfo().username;
-  const deny = process.platform === 'win32' ? spawnSync('icacls', [locked, '/deny', user + ':(OI)(CI)(RX)']) : spawnSync('chmod', ['000', locked]);
-  assert.equal(deny.status, 0, 'could not lock the folder for the test');
+  // Elevated runners can still read the folder after a permissions change.
+  const read = fs.readdirSync;
+  t.mock.method(fs, 'readdirSync', (dir, options) => {
+    if (dir === locked) throw Object.assign(new Error('locked'), { code: 'EACCES' });
+    return read(dir, options);
+  });
+  const originalPath = process.env.PATH;
+  process.env.PATH = noSpawnEnv.PATH;
   try {
     const listed = workingFiles(root, new Set(['a.py']));
     assert.deepEqual([...listed].sort(), ['a.py', 'b.py']);
@@ -129,7 +140,6 @@ test('a folder the sandbox will not let us read is skipped and reported, not fat
     assert.equal(checked.git, true);
     assert.deepEqual(checked.unreadable, ['pytest-cache-files-x']);
   } finally {
-    // unlock before the folder is deleted by repo()'s cleanup
-    if (process.platform === 'win32') spawnSync('icacls', [locked, '/remove:d', user]); else spawnSync('chmod', ['755', locked]);
+    process.env.PATH = originalPath;
   }
 });
