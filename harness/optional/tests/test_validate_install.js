@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -25,9 +26,22 @@ function installedCopy(t) {
     edit(value);
     write(relative, JSON.stringify(value));
   };
-  return { file, write, run, change, install: () => { const r = run('tools/install.cjs'); assert.equal(r.status, 0, r.stderr); } };
+  return { copy, home, file, write, run, change, install: () => { const r = run('tools/install.cjs'); assert.equal(r.status, 0, r.stderr); } };
 }
 
+// Hash, inode and write time of each file, so a change that is later undone still shows.
+// scripts and task-system are links into the harness copy.
+function homeState(home) {
+  return fs.readdirSync(home, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
+    .map(entry => path.join(entry.parentPath, entry.name))
+    .filter(file => !/^\.(claude|codex)[\\/](scripts|task-system)[\\/]/.test(path.relative(home, file)))
+    .map(file => {
+      const stat = fs.statSync(file, { bigint: true });
+      return [path.relative(home, file), stat.ino, stat.mtimeNs, createHash('sha256').update(fs.readFileSync(file)).digest('hex')].join(' ');
+    }).sort();
+}
+
+const twice = config => config.hooks.Stop.push(config.hooks.Stop[0]);
 const moveCommands = config => { for (const [group] of Object.values(config.hooks)) group.hooks[0].command = group.hooks[0].command.replace('/tools/dispatch.cjs', '/elsewhere/dispatch.cjs'); };
 const FAULTS = [
   ['Claude hooks removed', h => h.change('.claude/settings.json', s => { delete s.hooks; }), /settings\.json has no PreToolUse hook/],
@@ -38,6 +52,13 @@ const FAULTS = [
   ['Codex hook file deleted', h => fs.rmSync(h.file('.codex/hooks.json')), /hooks\.json cannot be read/],
   ['one Codex hook event removed', h => h.change('.codex/hooks.json', c => { delete c.hooks.PreToolUse; }), /hooks\.json has no PreToolUse hook/],
   ['Codex hooks point at another folder', h => h.change('.codex/hooks.json', moveCommands), /hooks\.json has no PreToolUse hook/],
+  ['a Claude hook listed twice', h => h.change('.claude/settings.json', twice), /settings\.json runs the harness 2 times on Stop/],
+  ['a Codex hook listed twice', h => h.change('.codex/hooks.json', twice), /hooks\.json runs the harness 2 times on Stop/],
+  ['a second harness copy hooked beside this one', h => h.change('.claude/settings.json', s => {
+    const other = structuredClone(s.hooks.Stop[0]);
+    other.hooks[0].command = other.hooks[0].command.replace('/tools/', '/older/tools/');
+    s.hooks.Stop.push(other);
+  }), /settings\.json runs the harness 2 times on Stop/],
   ['Codex document limit removed', h => h.write('.codex/config.toml', 'model = "x"\n'), /project_doc_max_bytes/],
   ['Codex document limit inside a table', h => h.write('.codex/config.toml', '[mine]\nproject_doc_max_bytes = 131072\n'), /project_doc_max_bytes/],
   ['Codex instructions altered', h => fs.appendFileSync(h.file('.codex/AGENTS.md'), 'altered\n'), /AGENTS\.md does not hold the current instructions/],
@@ -71,4 +92,36 @@ test('validation passes beside the user\'s own hooks and settings and keeps this
   const result = home.run('optional/validate.cjs');
   assert.equal(result.status, 0, result.stderr);
   for (const file of ['.claude/CLAUDE.md', '.codex/AGENTS.md']) assert.match(fs.readFileSync(home.file(file), 'utf8'), /My machine note/);
+});
+
+test('validation writes nothing in the home, whether it passes or a late check fails', t => {
+  const home = installedCopy(t);
+  home.write('.agents/harness-local.md', 'My machine note\n');
+  home.install();
+  const before = homeState(home.home);
+  assert.equal(home.run('optional/validate.cjs').status, 0);
+  assert.deepEqual(homeState(home.home), before, 'passing run');
+  const patch = path.join(home.copy, 'tools/patch.cjs');
+  fs.writeFileSync(patch, fs.readFileSync(patch, 'utf8').replace('Unsupported patch input', 'planted'));
+  const failed = home.run('optional/validate.cjs');
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr, /planted/, 'the late check is the one that failed');
+  assert.deepEqual(homeState(home.home), before, 'failing run');
+});
+
+test('validation refuses a missing or damaged install record in one sentence', t => {
+  const home = installedCopy(t);
+  home.install();
+  const record = path.join(home.copy, 'installation.json');
+  for (const text of ['{ "home": ', '{}']) {
+    fs.writeFileSync(record, text);
+    const damaged = home.run('optional/validate.cjs');
+    assert.equal(damaged.status, 1, text);
+    assert.match(damaged.stderr.trim(), /^The install record at .*installation\.json is damaged[^\n]*$/);
+  }
+  fs.rmSync(record);
+  const missing = home.run('optional/validate.cjs');
+  assert.equal(missing.status, 1);
+  assert.equal(missing.stdout, '');
+  assert.match(missing.stderr.trim(), /^There is no install record at [^\n]*node tools\/install\.cjs[^\n]*$/);
 });

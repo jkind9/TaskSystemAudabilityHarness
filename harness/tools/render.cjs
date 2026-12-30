@@ -55,6 +55,12 @@ function instructionTexts(home = installedHome()) {
 }
 function instructionText() { return instructionTexts().codex; }
 function isClaudeInstructionFile(file) { return /[\\/]\.claude[\\/]CLAUDE\.md$/i.test(file); }
+function revisionOf(texts) {
+  return {
+    instructionsSha256: hash(texts.codex), bytes: Buffer.byteLength(texts.codex),
+    claudeInstructionsSha256: hash(texts.claude), claudeBytes: Buffer.byteLength(texts.claude),
+  };
+}
 function render(home) {
   require('./propagation-state.cjs').recover(root);
   const texts = instructionTexts(home);
@@ -68,10 +74,7 @@ function render(home) {
   if (fs.existsSync(install)) {
     for (const file of JSON.parse(fs.readFileSync(install, 'utf8')).instructions) writeChanged(file, isClaudeInstructionFile(file) ? texts.claude : texts.codex);
   }
-  return {
-    instructionsSha256: hash(texts.codex), bytes: Buffer.byteLength(texts.codex),
-    claudeInstructionsSha256: hash(texts.claude), claudeBytes: Buffer.byteLength(texts.claude),
-  };
+  return revisionOf(texts);
 }
-module.exports = { root, render, hash, taskCommand, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, hookSettings, POLICY, CODEX_DOC_LIMIT };
+module.exports = { root, render, revisionOf, hash, taskCommand, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, hookSettings, POLICY, CODEX_DOC_LIMIT };
 if (require.main === module) console.log(JSON.stringify(render()));

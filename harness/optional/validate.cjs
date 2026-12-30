@@ -5,7 +5,7 @@ const os = require('node:os');
 const assert = require('node:assert/strict');
 const { isDeepStrictEqual } = require('node:util');
 const { spawnSync } = require('node:child_process');
-const { root, render, hookSettings, instructionTexts, isClaudeInstructionFile, POLICY, CODEX_DOC_LIMIT } = require('../tools/render.cjs');
+const { root, revisionOf, hookSettings, instructionTexts, isClaudeInstructionFile, POLICY, CODEX_DOC_LIMIT } = require('../tools/render.cjs');
 const { editsFromPatch } = require('../tools/patch.cjs');
 const { inputsFor } = require('../tools/dispatch.cjs');
 const results = [];
@@ -39,17 +39,39 @@ function sameDecision(name, event, claudeInput, codexInput, expected) {
     if (expected === 0) { assert.equal(b.status, 0, b.stderr); for (const result of [a, b]) assert(!refusedAsJson(result), result.stdout); }
   });
 }
+function stop(message) { console.error(message); process.exit(1); }
+function installRecord() {
+  const file = path.join(root, 'installation.json');
+  if (!fs.existsSync(file)) stop('There is no install record at ' + file + ', so no home was checked. Run node tools/install.cjs first.');
+  let record;
+  try { record = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* reported below */ }
+  if (typeof record?.home !== 'string' || !Array.isArray(record.instructions)) stop('The install record at ' + file + ' is damaged, so no home was checked.');
+  return record;
+}
+// The installer renders the copy it runs from, and an installed home links to this copy's rendered files.
+function scratchCopy() {
+  const skipped = ['.git', 'state', 'task_list', 'installation.json', 'validation.json'].map(name => path.join(root, name));
+  const copy = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'harness-copy-')), 'harness');
+  fs.cpSync(root, copy, { recursive: true, filter: source => !skipped.includes(source) });
+  return copy;
+}
 function installedJson(home, relative, gaps) {
   try { return JSON.parse(fs.readFileSync(path.join(home, relative), 'utf8')); }
   catch (error) { gaps.push(relative + ' cannot be read: ' + error.message); return {}; }
 }
 // The user's own hooks may sit beside these, so look for each hook and do not compare whole files.
+// Codex runs a hook listed twice two times. Claude promises one run only for copies in separate settings files.
 function hookGaps(file, provider, installed = {}) {
-  const has = (event, wanted) => (installed[event] || []).some(group =>
-    group.matcher === wanted.matcher && wanted.hooks.every(hook => group.hooks?.some(own => isDeepStrictEqual(own, hook))));
-  return Object.entries(hookSettings(provider).hooks)
-    .filter(([event, groups]) => !groups.every(group => has(event, group)))
-    .map(([event, groups]) => file + ' has no ' + event + ' hook that runs ' + groups[0].hooks[0].command);
+  const gaps = [];
+  for (const [event, [wanted]] of Object.entries(hookSettings(provider).hooks)) {
+    const groups = installed[event] || [], [hook] = wanted.hooks;
+    const found = groups.some(group => group.matcher === wanted.matcher && group.hooks?.some(own => isDeepStrictEqual(own, hook)));
+    if (!found) gaps.push(file + ' has no ' + event + ' hook that runs ' + hook.command);
+    const harnessHook = new RegExp('[\\\\/]tools[\\\\/]dispatch\\.cjs"? ' + provider + ' ' + event + '$');
+    const runs = groups.flatMap(group => group.hooks || []).filter(own => harnessHook.test(own.command)).length;
+    if (runs > 1) gaps.push(file + ' runs the harness ' + runs + ' times on ' + event);
+  }
+  return gaps;
 }
 // Below the first table header the key would belong to that table.
 function codexDocLimit(home) {
@@ -75,25 +97,21 @@ function installedGaps({ home, instructions }) {
   }
   return gaps;
 }
+const install = installRecord();
+// Nothing here may write to the installed home. render() would, and would repair the faults this looks for.
 try {
-  const installationFile = path.join(root, 'installation.json');
-  // Before render(), which rewrites linked and altered files and would hide a fault in them.
-  if (fs.existsSync(installationFile)) {
-    const install = JSON.parse(fs.readFileSync(installationFile, 'utf8'));
-    check('Both clients are connected to this copy', () => {
-      const gaps = installedGaps(install);
-      assert(!gaps.length, 'Run node tools/install.cjs to reconnect. Not connected:\n- ' + gaps.join('\n- '));
-      assert(!fs.existsSync(path.join(install.home, '.claude', 'AGENTS.md')), 'duplicate ~/.claude/AGENTS.md');
-    });
-    check('Both homes share tools and keep Codex approvals separate', () => {
-      for (const dir of ['scripts', 'task-system']) for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
-      const rules = path.join(install.home, '.codex', 'rules');
-      if (fs.existsSync(rules)) assert.notEqual(fs.realpathSync(rules).toLowerCase(), path.join(root, 'rules').toLowerCase());
-      const claudeRules = path.join(install.home, '.claude', 'rules');
-      if (fs.existsSync(claudeRules)) assert.notEqual(fs.realpathSync(claudeRules).toLowerCase(), path.join(root, 'rules').toLowerCase());
-    });
-  }
-  const revision = render();
+  check('Both clients are connected to this copy', () => {
+    const gaps = installedGaps(install);
+    assert(!gaps.length, 'Run node tools/install.cjs to reconnect. Not connected:\n- ' + gaps.join('\n- '));
+    assert(!fs.existsSync(path.join(install.home, '.claude', 'AGENTS.md')), 'duplicate ~/.claude/AGENTS.md');
+  });
+  check('Both homes share tools and keep Codex approvals separate', () => {
+    for (const dir of ['scripts', 'task-system']) for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
+    const rules = path.join(install.home, '.codex', 'rules');
+    if (fs.existsSync(rules)) assert.notEqual(fs.realpathSync(rules).toLowerCase(), path.join(root, 'rules').toLowerCase());
+    const claudeRules = path.join(install.home, '.claude', 'rules');
+    if (fs.existsSync(claudeRules)) assert.notEqual(fs.realpathSync(claudeRules).toLowerCase(), path.join(root, 'rules').toLowerCase());
+  });
   const policy = JSON.parse(fs.readFileSync(path.join(root, 'core', 'policy.json'), 'utf8'));
   check('All hook scripts and nested targets exist and JavaScript parses', () => {
     const targets = new Set();
@@ -119,8 +137,7 @@ try {
     assert(fs.readFileSync(path.join(root, 'core/task-template.md'), 'utf8').trimEnd().split('\n').length <= 32, 'task template over about 30 lines');
   });
   check('Native hook adapters have identical event registrations', () => {
-    const a = JSON.parse(fs.readFileSync(path.join(root, 'generated/claude-hooks.json')));
-    const b = JSON.parse(fs.readFileSync(path.join(root, 'generated/codex-hooks.json')));
+    const a = hookSettings('claude'), b = hookSettings('codex');
     assert.deepEqual(Object.keys(a.hooks), Object.keys(b.hooks));
     for (const [provider, config] of [['claude', a], ['codex', b]]) for (const groups of Object.values(config.hooks)) for (const group of groups) for (const handler of group.hooks) handler.command = handler.command.replace(' ' + provider + ' ', ' PROVIDER ');
     assert.deepEqual(a, b);
@@ -219,10 +236,11 @@ try {
     const list = inputsFor({ hook_event_name: 'PostToolUse', tool_name: 'apply_patch', cwd: fixture, tool_input: { command: '*** Begin Patch\n*** Update File: origin.js\n*** Move to: destination.js\n@@\n-old\n+new\n*** End Patch' } });
     assert.equal(list.find(i => i.tool_input.file_path.endsWith('destination.js')).tool_input.content, 'new\n');
   });
+  const copy = scratchCopy(), installer = path.join(copy, 'tools/install.cjs');
   check('Fresh-home install failure rolls back new bindings', () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-install-'));
     fs.mkdirSync(path.join(home, '.claude')); fs.writeFileSync(path.join(home, '.claude/settings.json'), '{ invalid');
-    const result = spawnSync(process.execPath, [path.join(root, 'tools/install.cjs'), home, path.join(home, 'install.json')], { encoding: 'utf8', windowsHide: true });
+    const result = spawnSync(process.execPath, [installer, home, path.join(home, 'install.json')], { encoding: 'utf8', windowsHide: true });
     assert.notEqual(result.status, 0);
     for (const provider of ['claude', 'codex']) for (const dir of ['skills', 'rules', 'scripts', 'agents', 'task-system']) assert(!fs.existsSync(path.join(home, '.' + provider, dir)), provider + '/' + dir);
     assert.equal(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'), '{ invalid');
@@ -230,16 +248,16 @@ try {
   check('Root Codex document limit replaces a final key without a newline', () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-config-'));
     fs.mkdirSync(path.join(home, '.codex')); fs.writeFileSync(path.join(home, '.codex/config.toml'), 'project_doc_max_bytes = 32768');
-    const result = spawnSync(process.execPath, [path.join(root, 'tools/install.cjs'), home, path.join(home, 'install.json')], { encoding: 'utf8', windowsHide: true });
+    const result = spawnSync(process.execPath, [installer, home, path.join(home, 'install.json')], { encoding: 'utf8', windowsHide: true });
     assert.equal(result.status, 0, result.stderr);
     const config = fs.readFileSync(path.join(home, '.codex/config.toml'), 'utf8');
     assert.equal((config.match(/project_doc_max_bytes/g) || []).length, 1); assert.match(config, /131072/);
   });
+  fs.rmSync(path.dirname(copy), { recursive: true, force: true });
   check('Unsupported patches fail visibly', () => {
     const p = run('codex', 'PreToolUse', 'apply_patch', { command: 'unrecognised format' }); assert.match(codexRefusal(p, 'PreToolUse'), /Unsupported patch/);
   });
-  // The installs above rendered this copy's instructions for their scratch homes.
-  render();
+  const revision = revisionOf(instructionTexts());
   const report = { status: 'pass', revision, fixture, checks: results };
   fs.writeFileSync(path.join(root, 'validation.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify({ status: 'pass', checks: results.length, ...revision }));
