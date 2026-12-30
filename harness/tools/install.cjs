@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { root, render, POLICY } = require('./render.cjs');
+const { root, render, POLICY, CODEX_DOC_LIMIT } = require('./render.cjs');
 const { envKeysOf, retireEnv, installVersion } = require('./install-version.cjs');
 const USAGE = 'usage: node tools/install.cjs [--version <tag>] [home] [installation.json]';
 const args = [];
@@ -195,7 +195,7 @@ try {
   const firstTable = config.search(/^\s*\[/m);
   const header = firstTable < 0 ? config : config.slice(0, firstTable);
   config = header.replace(/^[ \t]*(?:project_doc_max_bytes|"project_doc_max_bytes"|'project_doc_max_bytes')\s*=[^\r\n]*(?:\r?\n|$)/gm, '') + (firstTable < 0 ? '' : config.slice(firstTable));
-  config = 'project_doc_max_bytes = 131072\n' + config;
+  config = 'project_doc_max_bytes = ' + CODEX_DOC_LIMIT + '\n' + config;
   // Existing native plugin integrations and approval settings are preserved.
   saveConfig(configFile, config);
   fs.mkdirSync(backup, { recursive: true });

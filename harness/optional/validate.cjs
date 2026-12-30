@@ -3,8 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const assert = require('node:assert/strict');
+const { isDeepStrictEqual } = require('node:util');
 const { spawnSync } = require('node:child_process');
-const { root, render, hash } = require('../tools/render.cjs');
+const { root, render, hookSettings, instructionTexts, isClaudeInstructionFile, POLICY, CODEX_DOC_LIMIT } = require('../tools/render.cjs');
 const { editsFromPatch } = require('../tools/patch.cjs');
 const { inputsFor } = require('../tools/dispatch.cjs');
 const results = [];
@@ -38,7 +39,60 @@ function sameDecision(name, event, claudeInput, codexInput, expected) {
     if (expected === 0) { assert.equal(b.status, 0, b.stderr); for (const result of [a, b]) assert(!refusedAsJson(result), result.stdout); }
   });
 }
+function installedJson(home, relative, gaps) {
+  try { return JSON.parse(fs.readFileSync(path.join(home, relative), 'utf8')); }
+  catch (error) { gaps.push(relative + ' cannot be read: ' + error.message); return {}; }
+}
+// The user's own hooks may sit beside these, so look for each hook and do not compare whole files.
+function hookGaps(file, provider, installed = {}) {
+  const has = (event, wanted) => (installed[event] || []).some(group =>
+    group.matcher === wanted.matcher && wanted.hooks.every(hook => group.hooks?.some(own => isDeepStrictEqual(own, hook))));
+  return Object.entries(hookSettings(provider).hooks)
+    .filter(([event, groups]) => !groups.every(group => has(event, group)))
+    .map(([event, groups]) => file + ' has no ' + event + ' hook that runs ' + groups[0].hooks[0].command);
+}
+// Below the first table header the key would belong to that table.
+function codexDocLimit(home) {
+  const file = path.join(home, '.codex/config.toml');
+  const topLevel = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split(/^\s*\[/m)[0] : '';
+  return Number(topLevel.match(/^\s*["']?project_doc_max_bytes["']?\s*=\s*([\d_]+)/m)?.[1].replaceAll('_', '') || 0);
+}
+/** What an installed home lacks, in words. Reads only. */
+function installedGaps({ home, instructions }) {
+  const gaps = [], policyEnv = JSON.parse(fs.readFileSync(path.join(root, POLICY), 'utf8')).env;
+  const settings = installedJson(home, '.claude/settings.json', gaps);
+  gaps.push(...hookGaps('.claude/settings.json', 'claude', settings.hooks));
+  if (settings.disableAllHooks) gaps.push('.claude/settings.json turns every hook off with disableAllHooks');
+  for (const [key, value] of Object.entries(policyEnv)) {
+    if (settings.env?.[key] !== value) gaps.push('.claude/settings.json env does not set ' + key + ' to ' + value);
+  }
+  gaps.push(...hookGaps('.codex/hooks.json', 'codex', installedJson(home, '.codex/hooks.json', gaps).hooks));
+  if (codexDocLimit(home) < CODEX_DOC_LIMIT) gaps.push('.codex/config.toml does not set project_doc_max_bytes to at least ' + CODEX_DOC_LIMIT);
+  const texts = instructionTexts();
+  for (const file of instructions) {
+    const text = isClaudeInstructionFile(file) ? texts.claude : texts.codex;
+    if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) gaps.push(file + ' does not hold the current instructions');
+  }
+  return gaps;
+}
 try {
+  const installationFile = path.join(root, 'installation.json');
+  // Before render(), which rewrites linked and altered files and would hide a fault in them.
+  if (fs.existsSync(installationFile)) {
+    const install = JSON.parse(fs.readFileSync(installationFile, 'utf8'));
+    check('Both clients are connected to this copy', () => {
+      const gaps = installedGaps(install);
+      assert(!gaps.length, 'Run node tools/install.cjs to reconnect. Not connected:\n- ' + gaps.join('\n- '));
+      assert(!fs.existsSync(path.join(install.home, '.claude', 'AGENTS.md')), 'duplicate ~/.claude/AGENTS.md');
+    });
+    check('Both homes share tools and keep Codex approvals separate', () => {
+      for (const dir of ['scripts', 'task-system']) for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
+      const rules = path.join(install.home, '.codex', 'rules');
+      if (fs.existsSync(rules)) assert.notEqual(fs.realpathSync(rules).toLowerCase(), path.join(root, 'rules').toLowerCase());
+      const claudeRules = path.join(install.home, '.claude', 'rules');
+      if (fs.existsSync(claudeRules)) assert.notEqual(fs.realpathSync(claudeRules).toLowerCase(), path.join(root, 'rules').toLowerCase());
+    });
+  }
   const revision = render();
   const policy = JSON.parse(fs.readFileSync(path.join(root, 'core', 'policy.json'), 'utf8'));
   check('All hook scripts and nested targets exist and JavaScript parses', () => {
@@ -184,25 +238,8 @@ try {
   check('Unsupported patches fail visibly', () => {
     const p = run('codex', 'PreToolUse', 'apply_patch', { command: 'unrecognised format' }); assert.match(codexRefusal(p, 'PreToolUse'), /Unsupported patch/);
   });
-  const installationFile = path.join(root, 'installation.json');
-  if (fs.existsSync(installationFile)) {
-    const install = JSON.parse(fs.readFileSync(installationFile));
-    check('Installed global instructions are byte-identical to their generated source', () => {
-      const { isClaudeInstructionFile } = require('../tools/render.cjs');
-      for (const file of install.instructions) {
-        const generated = isClaudeInstructionFile(file) ? 'generated/CLAUDE.md' : 'generated/INSTRUCTIONS.md';
-        assert(fs.readFileSync(file).equals(fs.readFileSync(path.join(root, generated))), file);
-      }
-      assert(!fs.existsSync(path.join(install.home, '.claude', 'AGENTS.md')), 'duplicate ~/.claude/AGENTS.md');
-    });
-    check('Both homes share tools and keep Codex approvals separate', () => {
-      for (const dir of ['scripts', 'task-system']) for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
-      const rules = path.join(install.home, '.codex', 'rules');
-      if (fs.existsSync(rules)) assert.notEqual(fs.realpathSync(rules).toLowerCase(), path.join(root, 'rules').toLowerCase());
-      const claudeRules = path.join(install.home, '.claude', 'rules');
-      if (fs.existsSync(claudeRules)) assert.notEqual(fs.realpathSync(claudeRules).toLowerCase(), path.join(root, 'rules').toLowerCase());
-    });
-  }
+  // The installs above rendered this copy's instructions for their scratch homes.
+  render();
   const report = { status: 'pass', revision, fixture, checks: results };
   fs.writeFileSync(path.join(root, 'validation.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify({ status: 'pass', checks: results.length, ...revision }));

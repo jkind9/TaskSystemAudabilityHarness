@@ -30,6 +30,17 @@ function writeChanged(file, value) {
 // commands, the style card) and this machine's notes, if it has any. The general rules in
 // rules/ are no longer loaded (v1 loaded them; FINDINGS.md "The lean harness as built (v2)").
 const POLICY = 'core/policy.json';
+const CODEX_DOC_LIMIT = 131072;
+// The hooks the installer gives each client. Validation compares an installed home with the same list.
+function hookSettings(provider) {
+  const policy = JSON.parse(read(POLICY));
+  const events = [...new Set(['SessionStart', 'UserPromptSubmit', ...policy.hooks.map(h => h.event)])];
+  const hooks = {};
+  for (const event of events) {
+    hooks[event] = [{ matcher: '*', hooks: [{ type: 'command', command: 'node "' + path.join(root, 'tools', 'dispatch.cjs').replace(/\\/g, '/') + '" ' + provider + ' ' + event, timeout: event === 'SessionEnd' ? 3 : 300 }] }];
+  }
+  return { hooks };
+}
 function taskCommand(text) {
   return text.replaceAll('node "$HOME/.claude/task-system/task.js"', () => require('../task-system/queue-routing.js').TASK);
 }
@@ -49,14 +60,8 @@ function render(home) {
   const texts = instructionTexts(home);
   writeChanged(path.join(root, 'generated', 'INSTRUCTIONS.md'), texts.codex);
   writeChanged(path.join(root, 'generated', 'CLAUDE.md'), texts.claude);
-  const policy = JSON.parse(read(POLICY));
-  const events = [...new Set(['SessionStart', 'UserPromptSubmit', ...policy.hooks.map(h => h.event)])];
   for (const provider of ['claude', 'codex']) {
-    const hooks = {};
-    for (const event of events) {
-      hooks[event] = [{ matcher: '*', hooks: [{ type: 'command', command: 'node "' + path.join(root, 'tools', 'dispatch.cjs').replace(/\\/g, '/') + '" ' + provider + ' ' + event, timeout: event === 'SessionEnd' ? 3 : 300 }] }];
-    }
-    writeChanged(path.join(root, 'generated', provider + '-hooks.json'), JSON.stringify({ hooks }, null, 2) + '\n');
+    writeChanged(path.join(root, 'generated', provider + '-hooks.json'), JSON.stringify(hookSettings(provider), null, 2) + '\n');
   }
   // Restore instruction parity even if an editor replaced a linked file atomically.
   const install = path.join(root, 'installation.json');
@@ -68,5 +73,5 @@ function render(home) {
     claudeInstructionsSha256: hash(texts.claude), claudeBytes: Buffer.byteLength(texts.claude),
   };
 }
-module.exports = { root, render, hash, taskCommand, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, POLICY };
+module.exports = { root, render, hash, taskCommand, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, hookSettings, POLICY, CODEX_DOC_LIMIT };
 if (require.main === module) console.log(JSON.stringify(render()));
