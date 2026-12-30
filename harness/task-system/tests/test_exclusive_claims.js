@@ -95,13 +95,29 @@ test('--share records the owner\'s decision and covers only the tasks it names',
   assert.equal(listing(root, 'a.py'), 3);
 });
 
+function hook(root, session, file) {
+  const input = JSON.stringify({ cwd: root, session_id: session, tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: '1' } });
+  return spawnSync(process.execPath, [path.join(HARNESS, 'scripts/hooks/task-gate.js')], { cwd: root, input, env: { ...env, ECC_TASK_FLOW: 'lean' }, encoding: 'utf8', windowsHide: true });
+}
+
+test('the commands the write hook advises are accepted as written', t => {
+  const root = repo(t), advice = /\(task\.js (files add .+), or begin one with (--files .+)\), then re-issue the write/;
+  ok(begin(root, 'A', 'a.py'));
+  ok(begin(root, 'B', 'b.py'));
+  ok(as(root, 'B', ...hook(root, 'B', 'a.py').stderr.match(advice)[1].split(' ')));
+  assert.equal(hook(root, 'B', 'a.py').status, 0);
+  // Two tasks hold the file by now, so the advice must name both.
+  ok(as(root, 'C', 'begin', 'Third', ...hook(root, 'C', 'a.py').stderr.match(advice)[2].split(' ')));
+  assert.equal(hook(root, 'C', 'a.py').status, 0);
+});
+
 test('the write hook does not add a new file inside a folder another session claimed', t => {
   const root = repo(t);
   ok(begin(root, 'A', 'src'));
   ok(begin(root, 'B', 'b.py'));
-  const input = JSON.stringify({ cwd: root, session_id: 'B', tool_name: 'Write', tool_input: { file_path: path.join(root, 'src/new.js'), content: '1' } });
-  const run = spawnSync(process.execPath, [path.join(HARNESS, 'scripts/hooks/task-gate.js')], { cwd: root, input, env: { ...env, ECC_TASK_FLOW: 'lean' }, encoding: 'utf8', windowsHide: true });
+  const run = hook(root, 'B', 'src/new.js');
   assert.equal(run.status, 2);
+  assert.doesNotMatch(run.stderr, /^\s+at /m, 'a refusal, not a crash');
   assert.match(run.stderr, /Open task 00 in another session already lists src\/new\.js/);
   assert.equal(listing(root, 'src/new.js'), 0);
 });

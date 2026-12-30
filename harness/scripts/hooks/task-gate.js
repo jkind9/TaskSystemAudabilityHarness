@@ -13,7 +13,7 @@
 //           or it names no session. Files listed only by another session's task do not count
 //           toward this session's free first file.
 //   block - this file is listed by another session's open task and not by this session's
-//           -> ask the user, then `files add` it to this session's task
+//           -> ask the user, then `files add` it to this session's task with `--share <their task>`
 //
 // See ~/.claude/rules/task-management.md §0.
 const { execSync } = require('child_process');
@@ -81,8 +81,10 @@ process.stdin.on('end', () => {
     // A task is held by one session at a time, so even a free first-file edit may not touch its files.
     if (elsewhere(rel)) {
       const select = active.length > 1 ? ' --task <id>' : '';
-      block(['This write (' + rel + ') is listed by open task ' + others.find(a => a.files.some(g => globMatch(g, rel))).id + ', which belongs to another session. Ask the user first.',
-        'If the user agrees, list it in your own task (task.js files add ' + rel + select + ', or begin one with --files ' + rel + '), then re-issue the write.']);
+      const holders = others.filter(a => a.files.some(g => globMatch(g, rel))).map(a => a.id);
+      const share = ' --share ' + holders.join(',').replace(/"/g, '');
+      block(['This write (' + rel + ') is listed by open task ' + holders[0] + ', which belongs to another session. Ask the user first.',
+        'If the user agrees that both may edit it, list it in your own task (task.js files add ' + rel + select + share + ', or begin one with --files ' + rel + share + '), then re-issue the write.']);
     }
     // Workers spent up to five turns a session listing scripts they were about to create.
     const only = active.length === 1 ? active[0] : null, isNew = !fs.existsSync(absTarget);
