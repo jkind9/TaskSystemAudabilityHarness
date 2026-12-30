@@ -65,10 +65,10 @@ const openHere = (cwd, session = "") => { const b = boardOf(cwd); return b ? ope
 const openElsewhere = (cwd, session = "") => { const b = boardOf(cwd); return b ? othersIn(b, session) : []; };
 const lastDone = cwd => { const b = boardOf(cwd); return b ? lastDoneIn(b) : undefined; };
 
-/** A task's files: entry against a repository path: ** spans folders, * stays in one, case-insensitive. */
+// A task's files: entry against a repository path: ** spans folders, **/ is any number of whole ones, * stays in one, case-insensitive.
 function globMatch(glob, file) {
   const [g, f] = [glob, file].map(s => String(s).replace(/\\/g, "/").trim());
-  const re = g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/?|\*/g, m => (m === "*" ? "[^/]*" : ".*"));
+  const re = g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/?|\*/g, m => ({ "*": "[^/]*", "**": ".*", "**/": "(?:.*/)?" })[m]);
   try { return g === f || new RegExp("^" + re + "$", "i").test(f); } catch { return false; }
 }
 /** Adds paths to the files: list of an open record. Returns the ones it did not list yet. Throws when

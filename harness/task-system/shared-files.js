@@ -21,21 +21,37 @@ function place(root, listed, base = root) {
  *  from its top folder may have been typed in a subfolder. Any other path outside the repository stays as typed. */
 function recorded(root, listed) {
   const inside = [root, process.cwd()].map(base => place(root, listed, base)).find(found => !outside(found));
-  return inside ? inside + (/[\\/]$/.test(listed) ? "/" : "") : listed;
+  return inside ? inside + (/[\\/]$/.test(listed) && !inside.endsWith("**") ? "/" : "") : listed;
+}
+
+// Each way to read a pattern's **/ parts: as no folder, or as one or more whole folders.
+function depths(name) {
+  const at = name.lastIndexOf("**/");
+  return at < 0 ? [name] : depths(name.slice(0, at)).flatMap(head => [head + name.slice(at + 3), head + name.slice(at)]);
+}
+
+/** Whether a listed path can hold files. One that does not exist yet is taken for a file when its name has an extension. */
+function isFolder(root, listed, name) {
+  if (/[\\/]$/.test(listed)) return true;
+  if (/[*?]/.test(listed)) return false;
+  try {
+    const found = fs.statSync(path.join(root, name), { throwIfNoEntry: false });
+    return found ? found.isDirectory() : !/[^./]\.[^./]+$/.test(name);
+  } catch { return true; }
 }
 
 /** The patterns one listed path covers. A folder covers what is inside it. Older records can hold absolute paths. */
 function patterns(root, listed) {
-  const name = place(root, listed).toLowerCase(), folder = /[\\/]$/.test(listed) || !/[*?]/.test(listed);
+  const name = place(root, listed);
   if (name === ".") return ["**"];
-  return folder ? [name, name + "/**"] : [name];
+  return depths((isFolder(root, listed, name) ? name + "/**" : name).toLowerCase());
 }
 
 const takes = (part, char) => part === "**" || part === char || (/^[*?]$/.test(part) && char !== "/");
 
 /** Whether some path fits both patterns. As in globMatch, ** spans folders and * stays in one. */
 function meet(one, two) {
-  const [a, b] = [one, two].map(pattern => pattern.match(/\*\*\/?|[^]/g).map(part => (part.startsWith("**") ? "**" : part)));
+  const [a, b] = [one, two].map(pattern => pattern.match(/\*\*|[^]/g));
   const tried = new Set();
   const from = (i, j) => {
     const at = i + " " + j;
@@ -51,8 +67,8 @@ function meet(one, two) {
   return from(0, 0);
 }
 
-/** A test for the files that the `listed` paths cover. */
-function covers(root, listed) {
+/** A test for the typed paths, files or folders, that share a file with the `listed` ones. */
+function overlaps(root, listed) {
   const held = listed.flatMap(name => patterns(root, name));
   return file => {
     const wanted = patterns(root, file);
@@ -60,13 +76,19 @@ function covers(root, listed) {
   };
 }
 
-/** How closely `listed` names a file: the characters its closest path spells out, or -1 when none covers it. */
+/** How closely `listed` names a file: the characters its closest path spells out, or -1 when none covers it. A plain name beats a pattern. */
 function closeness(root, listed) {
-  const held = listed.flatMap(name => patterns(root, name));
+  const held = listed.flatMap(name => patterns(root, name).map(pattern => ({ pattern, spelled: pattern.replace(/[*?]/g, "").length - (/[*?]/.test(name + pattern) ? 0.5 : 0) })));
   return file => {
     const name = place(root, file).toLowerCase();
-    return Math.max(-1, ...held.filter(pattern => meet(pattern, name)).map(pattern => pattern.replace(/[*?]/g, "").length - (/[*?]/.test(pattern) ? 0.5 : 0)));
+    return Math.max(-1, ...held.filter(({ pattern }) => meet(pattern, name)).map(({ spelled }) => spelled));
   };
+}
+
+/** A test for the files that the `listed` paths cover. */
+function covers(root, listed) {
+  const near = closeness(root, listed);
+  return file => near(file) > -1;
 }
 
 /** A path for a printed command. Without quotes the shell splits it at a space and fills in $id. */
@@ -78,7 +100,7 @@ function shellName(name) {
 /** [old, new] for each listed file Git sees as renamed since `commit`, staged or not. */
 function renames(root, commit, listed) {
   // Git refuses the whole question when one path lies outside the repository.
-  const named = listed.map(name => patterns(root, name)[0]).filter(name => !outside(name));
+  const named = listed.map(name => place(root, name).replace(/^\.$/, "**")).filter(name => !outside(name));
   const specs = [...new Set(named.map(name => ":(glob,icase)" + name.replace(/[[\]]/g, "\\$&")))];
   const git = (args, env) => {
     const run = spawnSync("git", args, { cwd: root, env: { ...process.env, ...env }, encoding: "utf8", windowsHide: true });
@@ -100,7 +122,7 @@ function renames(root, commit, listed) {
 /** The paths in `files` that `task` also lists, by any spelling or under a renamed path. */
 function sharedWith(root, task, files) {
   const listed = filesOf(task.text), theirs = covers(root, listed), ours = covers(root, files);
-  const direct = files.filter(theirs);
+  const direct = files.filter(overlaps(root, listed));
   if (direct.length) return direct;
   return renames(root, load(root, task.id)?.commit || "HEAD", [...listed, ...files])
     .filter(([was, now]) => (theirs(was) && ours(now)) || (theirs(now) && ours(was)))
@@ -144,7 +166,7 @@ function recordShare(taskRoot, session, files, record) {
 /** Tasks of one session may share a file, so the overlap is only named. */
 function sameSessionNote(taskRoot, id, session, files) {
   return openTasks(taskRoot).filter(task => task.id !== id && ownerOf(task.text) === session).flatMap(task => {
-    const names = files.filter(covers(rootOf(taskRoot), filesOf(task.text)));
+    const names = files.filter(overlaps(rootOf(taskRoot), filesOf(task.text)));
     return names.length ? ["Note: open task " + task.id + " in this session also lists " + names.join(", ") + ". Agree which task edits the shared files first."] : [];
   }).join("\n");
 }
