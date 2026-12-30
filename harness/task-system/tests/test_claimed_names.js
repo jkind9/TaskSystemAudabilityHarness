@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
-const { HARNESS, CLI, env, as, ok, git, repo } = require('./queue-fixture.js');
+const { HARNESS, CLI, env, as, ok, git, repo, writeGoal } = require('./queue-fixture.js');
 
 const FILE = 'source files/application.js';
 const TARGETS = { file: FILE, folder: 'source files', glob: 'source files/*.js' };
@@ -79,6 +79,53 @@ for (const opened of ['real', 'link']) {
     assert.deepEqual(found, []);
   });
 }
+
+test('Git Bash drive paths name the same file in a claim and in a shell write', { skip: process.platform !== 'win32' && 'only Git Bash on Windows writes C:/ as /c/' }, async t => {
+  const { real } = named(t), shell = name => path.join(real, name).replace(/\\/g, '/').replace(/^([A-Z]):/i, (_, drive) => '/' + drive.toLowerCase());
+  fs.mkdirSync(path.join(real, 'c'));
+  // The shell converts only the first path of a list.
+  ok(as(real, 'A', 'begin', 'Work of A', '--files', [path.join(real, FILE), shell('source files/second.js'), 'c/third.js', '/c/away.js'].join(',')));
+  assert.match(records(real)[0], /\n {2}- source files\/application\.js\n {2}- source files\/second\.js\n {2}- c\/third\.js\n {2}- \/c\/away\.js\n/);
+  assert.match((await claim(real, 'B', shell('source files/second.js'))).stderr, /already lists/);
+  const state = path.join(path.dirname(real), 'state'), saved = env.HARNESS_STATE;
+  t.after(() => { if (saved === undefined) delete env.HARNESS_STATE; else env.HARNESS_STATE = saved; });
+  env.HARNESS_STATE = state;
+  const type = command => run(real, 'B', path.join(HARNESS, 'tools/dispatch.cjs'), ['claude', 'PreToolUse'],
+    JSON.stringify({ cwd: real, session_id: 'B', hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } }));
+  for (const command of [`echo 1 > "${shell(FILE)}"`, `cp x.js "${shell('source files/second.js')}"`, 'echo 1 > c/third.js']) {
+    const result = await type(command);
+    assert.equal(result.status, 2, command);
+    assert.match(result.stderr, /belongs to another session/);
+  }
+  assert.equal((await type(`echo 1 > "${shell('c/free.js')}"`)).status, 0);
+});
+
+test('only Windows reads /c/ as a drive', () => {
+  const { fromShell } = require('../repository-file.js');
+  assert.deepEqual(['/c/x/a.js', '/D/a.js', '/c', 'c/a.js', './c/a.js', '/cc/a.js', '//c/a.js'].map(name => fromShell(name, 'win32')),
+    ['c:/x/a.js', 'D:/a.js', 'c:/', 'c/a.js', './c/a.js', '/cc/a.js', '//c/a.js']);
+  for (const system of ['linux', 'darwin']) assert.equal(fromShell('/c/x/a.js', system), '/c/x/a.js');
+});
+
+test('finish commits the files inside a claimed folder and leaves out a folder another session claimed', t => {
+  const root = repo(t), put = (name, text) => { fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true }); fs.writeFileSync(path.join(root, name), text); };
+  for (const name of ['src/a.js', 'lib/b.js']) put(name, 'old\n');
+  git(root, 'add', '.');
+  git(root, 'commit', '-qm', 'two folders');
+  writeGoal(root);
+  ok(as(root, 'A', 'queue', 'add', 'Item', '--id', 'E1'));
+  ok(as(root, 'A', 'queue', 'lane', '--owner-confirmed'));
+  ok(as(root, 'A', 'begin', '--from', 'E1', '--files', 'src'));
+  ok(as(root, 'B', 'begin', 'Work of B', '--files', 'lib'));
+  for (const name of ['src/a.js', 'src/new.js', 'lib/b.js']) put(name, 'new ' + name + '\n');
+  put('out.json', '{}');
+  const out = ok(as(root, 'A', 'finish', '--checked', 'node x -> ok', '--verdict', 'measured', '--result', 'out.json', '--summary', 's', '--left', 'none', '--commit', 'Save'));
+  assert.doesNotMatch(out, /Left out/);
+  assert.deepEqual(git(root, 'show', '--format=', '--name-only', 'HEAD').stdout.split('\n').filter(name => name.endsWith('.js')), ['src/a.js', 'src/new.js']);
+  const done = fs.readFileSync(path.join(root, 'task_list/done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), 'utf8');
+  assert.match(done, /- src\/a\.js \(/);
+  assert.doesNotMatch(done, /lib\/b\.js/);
+});
 
 test('a record that already holds an absolute path is compared by the file it names', async t => {
   const { real, link, names } = named(t);

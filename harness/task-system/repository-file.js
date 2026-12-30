@@ -3,6 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
+/** Git Bash writes C:/x as /c/x. It converts a whole argument, but not the later paths of a list or a redirect in a hook's input. */
+const fromShell = (name, system = process.platform) => (system === 'win32' ? name.replace(/^\/([a-z])(\/|$)/i, '$1:/') : name);
+
 /** The one real path of `file`, through links and Windows short names. The part that does not exist yet stays as given. */
 function realPath(file) {
   const target = path.resolve(file);
@@ -40,4 +43,4 @@ function pathInside(root, file) {
   return rel;
 }
 
-module.exports = { fromTop, outside, repositoryFile, pathInside };
+module.exports = { fromShell, fromTop, outside, repositoryFile, pathInside };

@@ -5,7 +5,7 @@ const { spawnSync } = require('node:child_process');
 const { root, render, hash, taskCommand } = require('./render.cjs');
 const { editsFromPatch } = require('./patch.cjs');
 const { isCode } = require('../task-system/file-size.js');
-const { repositoryFile } = require('../task-system/repository-file.js');
+const { repositoryFile, fromShell } = require('../task-system/repository-file.js');
 function matches(matcher, name) {
   return !matcher || matcher === '*' || new RegExp('^(?:' + matcher + ')$').test(name);
 }
@@ -130,7 +130,7 @@ function shellWriteTargets(command, cwd) {
       }
     }
     if (!['cp', 'mv', 'copy-item', 'move-item'].includes(name) || args.length < 2) continue;
-    const destination = args.at(-1);
+    const destination = fromShell(args.at(-1));
     let directory = false;
     try { directory = fs.statSync(path.resolve(cwd, destination)).isDirectory(); } catch (error) {
       if (!['ENOENT', 'ENOTDIR'].includes(error.code)) throw error;
@@ -138,7 +138,7 @@ function shellWriteTargets(command, cwd) {
     if (directory) targets.push(...args.slice(0, -1).map(source => path.join(destination, path.basename(source))));
     else targets.push(destination);
   }
-  return targets;
+  return targets.map(target => fromShell(target));
 }
 function builtin(name, input) {
   const p = String(input.tool_input?.file_path || '').replace(/\\/g, '/');

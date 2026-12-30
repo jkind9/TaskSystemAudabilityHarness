@@ -24,7 +24,7 @@ const { prepareRecord, saveRecord } = require("./board.js");
 const { claimId } = require("./claim.js");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
-const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, addFiles, sessionId, field, ownerOf, journal, journalText, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, claimedElsewhere } = require("./lean-board.js");
+const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, addFiles, sessionId, field, ownerOf, journal, journalText, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { receiptFile, saveReceipt } = require("./usage-receipt.js");
 const { describeBlock } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
@@ -32,7 +32,7 @@ const plain = require("./plain-english.js");
 const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
-const { recorded, agreed, conflict, recordShare, sameSessionNote } = require("./shared-files.js");
+const { recorded, covers, agreed, conflict, recordShare, sameSessionNote } = require("./shared-files.js");
 const { whileRunning } = require("./queue-hold.js");
 const saveWork = require("./finish-commit.js");
 const FLAGS = { begin: ["--english", "--files", "--share", "--goal", "--plan", "--from", "--model", "--owner-confirmed"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task", "--share"], adopt: ["--ended", "--owner-confirmed", "--share"], next: ["--brief", "--compact", "--model"],
@@ -214,7 +214,7 @@ function finish(a, { root, taskRoot }) {
   if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
-  const skip = claimedElsewhere(otherTaskFiles(taskRoot, t.id), scope);
+  const mine = covers(root, scope), theirs = covers(root, otherTaskFiles(taskRoot, t.id)), skip = file => theirs(file) && !mine(file);
   const c = runChecks({ root, skip, baseline: snapshot, listed: scope });
   if (certify && (!c.git || c.hidden.length)) die("Required checks incomplete. Task stays open. " + (c.reason || "Cannot read " + c.hidden.join(", ")));
   // Journaled so the optional report can count what finish caught before the work was accepted.

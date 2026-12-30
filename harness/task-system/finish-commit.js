@@ -4,11 +4,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
-const { globMatch, readText, field, sessionId } = require("./lean-board.js");
+const { readText, field, sessionId } = require("./lean-board.js");
 const { stateFile, holdChangedBy } = require("./queue-hold.js");
 const { laneFile } = require("./queue-claim.js");
 const { sessionFile: pageFile } = require("./queue-check.js");
 const { notesDir } = require("./session-page.js");
+const { covers } = require("./shared-files.js");
 
 const GITREAD = path.join(__dirname, "..", "checks", "gitread.cjs");
 const queueDir = taskRoot => path.join(taskRoot, "queue");
@@ -24,7 +25,7 @@ function ignored(root, files) {
 
 /** The changed files the record lists and `board`, as absolute paths, and a note on the changed files it does not list. */
 function toSave(root, changed, scope, board) {
-  const listed = changed.filter(f => scope.some(g => globMatch(g, f)));
+  const listed = changed.filter(covers(root, scope));
   const wanted = [...new Set([...listed.map(f => path.resolve(root, f)), ...board])], hidden = new Set(ignored(root, wanted));
   const others = changed.filter(f => !wanted.includes(path.resolve(root, f)));
   const more = others.length > 5 ? " and " + (others.length - 5) + " more" : "";

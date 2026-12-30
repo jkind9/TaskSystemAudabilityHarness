@@ -84,8 +84,5 @@ function addFiles(taskRoot, { id, path: record }, paths, share) {
   journal(taskRoot, "files add " + id + " " + (added.join(",") || "(none new)"));
   return added;
 }
-/** A test for paths listed only by other records. */
-const claimedElsewhere = (theirs, mine) => file => theirs.some(g => globMatch(g, file)) && !mine.some(g => globMatch(g, file));
-
 module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, addFiles, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
-  boardOf, openHere, openElsewhere, lastDone, globMatch, claimedElsewhere, repoTop };
+  boardOf, openHere, openElsewhere, lastDone, globMatch, repoTop };

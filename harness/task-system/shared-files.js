@@ -7,13 +7,13 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { readText, filesOf, ownerOf, openTasks, sessionActivity, repoTop } = require("./lean-board.js");
 const { load } = require("../checks/baseline.cjs");
-const { fromTop, outside } = require("./repository-file.js");
+const { fromShell, fromTop, outside } = require("./repository-file.js");
 
 const rootOf = taskRoot => repoTop(taskRoot) || path.dirname(taskRoot);
 
 /** A listed path seen from the repository's top folder. A pattern keeps its text from the first wildcard on. */
 function place(root, listed, base = root) {
-  const full = path.resolve(base, listed), wild = full.search(/[^\\/]*[*?]/), at = wild < 0 ? full.length : wild;
+  const full = path.resolve(base, fromShell(listed)), wild = full.search(/[^\\/]*[*?]/), at = wild < 0 ? full.length : wild;
   return [fromTop(root, full.slice(0, at)), full.slice(at).replace(/\\/g, "/")].filter(Boolean).join("/") || ".";
 }
 
@@ -51,9 +51,13 @@ function meet(one, two) {
   return from(0, 0);
 }
 
-function covers(root, listed, file) {
-  const wanted = patterns(root, file);
-  return listed.some(name => patterns(root, name).some(a => wanted.some(b => meet(a, b))));
+/** A test for the files that the `listed` paths cover. */
+function covers(root, listed) {
+  const held = listed.flatMap(name => patterns(root, name));
+  return file => {
+    const wanted = patterns(root, file);
+    return held.some(a => wanted.some(b => meet(a, b)));
+  };
 }
 
 /** [old, new] for each listed file Git sees as renamed since `commit`, staged or not. */
@@ -80,11 +84,11 @@ function renames(root, commit, listed) {
 
 /** The paths in `files` that `task` also lists, by any spelling or under a renamed path. */
 function sharedWith(root, task, files) {
-  const listed = filesOf(task.text);
-  const direct = files.filter(file => covers(root, listed, file));
+  const listed = filesOf(task.text), theirs = covers(root, listed), ours = covers(root, files);
+  const direct = files.filter(theirs);
   if (direct.length) return direct;
   return renames(root, load(root, task.id)?.commit || "HEAD", [...listed, ...files])
-    .filter(([was, now]) => (covers(root, listed, was) && covers(root, files, now)) || (covers(root, listed, now) && covers(root, files, was)))
+    .filter(([was, now]) => (theirs(was) && ours(now)) || (theirs(now) && ours(was)))
     .map(([was, now]) => now + " (renamed from " + was + ")");
 }
 
@@ -122,7 +126,7 @@ function recordShare(taskRoot, session, files, record) {
 /** Tasks of one session may share a file, so the overlap is only named. */
 function sameSessionNote(taskRoot, id, session, files) {
   return openTasks(taskRoot).filter(task => task.id !== id && ownerOf(task.text) === session).flatMap(task => {
-    const names = files.filter(file => covers(rootOf(taskRoot), filesOf(task.text), file));
+    const names = files.filter(covers(rootOf(taskRoot), filesOf(task.text)));
     return names.length ? ["Note: open task " + task.id + " in this session also lists " + names.join(", ") + ". Agree which task edits the shared files first."] : [];
   }).join("\n");
 }
