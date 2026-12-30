@@ -20,7 +20,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { locate } = require('../../task-system/locate.js');
-const { repositoryFile } = require('../../task-system/repository-file.js');
+const { repositoryFile, pathInside } = require('../../task-system/repository-file.js');
 const { ensureCache } = require('../../checks/baseline.cjs');
 const { isCode } = require('../../task-system/file-size.js');
 const { bashReader } = require('../../task-system/running-script.js');
@@ -98,8 +98,8 @@ process.stdin.on('end', () => {
     // A Codex patch can propose several files before any has landed on disk.
     // Pending paths are relative to the session folder; keep those inside the target's repository.
     for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
-      const other = isCode(pending) && repositoryFile(pending);
-      if (other && other.root === root) codeFiles.add(other.rel);
+      const other = isCode(pending) && pathInside(root, pending);
+      if (other) codeFiles.add(other);
     }
     codeFiles.add(rel);
 

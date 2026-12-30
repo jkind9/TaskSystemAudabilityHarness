@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { HARNESS, CLI, env, git, repo } = require('./queue-fixture.js');
+const { pathInside } = require('../repository-file.js');
 
 const { builtin } = require(path.join(HARNESS, 'tools', 'dispatch.cjs'));
 
@@ -62,6 +63,29 @@ test('every file of a patch counts when the folder is a link', t => {
   const r = write('task-gate', link, 'two', 'a.py', code(1), ['a.py', 'c.py']);
   assert.equal(r.status, 2);
   assert.match(r.stderr, /2nd\+ code file/);
+});
+
+test('one file named by two routes counts once in a patch', t => {
+  const { root, link } = linked(t);
+  assert.equal(write('task-gate', link, 'two', 'c.py', code(1), [path.join(root, 'c.py'), path.join(link, 'c.py')]).status, 0);
+});
+
+test('a patch counts a nested repository\'s file for that repository only', t => {
+  const { root, link } = linked(t);
+  fs.mkdirSync(path.join(root, 'nested/deep'), { recursive: true });
+  git(path.join(root, 'nested'), 'init', '-q');
+  assert.equal(write('task-gate', link, 'two', 'a.py', code(1), ['a.py', 'nested/deep/b.py']).status, 0);
+  assert.equal(write('task-gate', link, 'two', 'nested/b.py', code(1), ['a.py', 'nested/b.py']).status, 0);
+  assert.equal(write('task-gate', link, 'three', 'nested/b.py', code(1), ['nested/b.py', 'nested/new/c.py']).status, 2);
+});
+
+test('the files of a patch are placed without starting git', t => {
+  const { root, link } = linked(t), saved = process.env.PATH;
+  t.after(() => { process.env.PATH = saved; });
+  process.env.PATH = '';
+  assert.equal(pathInside(root, path.join(link, 'src/new/b.py')), 'src/new/b.py');
+  assert.equal(pathInside(link, path.join(root, '..names/b.py')), '..names/b.py');
+  assert.equal(pathInside(root, path.join(root, '../b.py')), null);
 });
 
 test('the size warning uses the committed length and the shrinks list through a link', t => {
