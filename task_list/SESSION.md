@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 36 waiting, 1 done. So far: 1 item, 3 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 33 waiting, 2 done. So far: 2 items, 8 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -36,10 +36,12 @@ Queue: 0 ready, 0 taken, 36 waiting, 1 done. So far: 1 item, 3 min, token usage 
 
 ## Now
 
-- nothing running
+- current-dev Identify the installed fixes the smaller build must keep (task 225)
+- codex-lead-bug Find out why Codex could not run the queue (task 226)
 
 ## Done, newest first
 
+- **workflow-spec Define one optional workflow and its specialist inputs**: adopted (2026-12-30 11:39, task 227, 5 min). Traced one lead through a CSV fix and a game change. Both preserve prior decisions and recover a lost picture with one capture. The solo fix needs no helper. Results: docs/harness-investigation/build/workflow-spec.md.
 - **use-cases Define the jobs the harness must support**: adopted (2026-12-30 11:32, task 224, 3 min). Mapped the two reviews to public cases for the core, the lead and both specialist examples. Use the map for workflow design. Costs and performance remain open. Results: docs/harness-investigation/build/use-cases.md.
 
 ## Next
@@ -54,13 +56,10 @@ Queue: 0 ready, 0 taken, 36 waiting, 1 done. So far: 1 item, 3 min, token usage 
 
 ## Waiting on other items
 
-- current-dev Identify the installed fixes the smaller build must keep: waits on use-cases (needs adopted: docs/harness-investigation/build/use-cases.md is not committed yet)
-- codex-lead-bug Find out why Codex could not run the queue: waits on use-cases (needs adopted: docs/harness-investigation/build/use-cases.md is not committed yet)
 - board-integrity Prove that claims and summaries survive interruptions: waits on current-dev (needs adopted), codex-lead-bug
 - core-parity Check and repair regressions against current development: waits on current-dev (needs adopted), board-integrity (needs adopted)
-- workflow-spec Define one optional workflow and its specialist inputs: waits on use-cases (needs adopted: docs/harness-investigation/build/use-cases.md is not committed yet)
-- route-plan Set model selection and fallback rules: waits on workflow-spec (needs adopted)
-- benchmark-plan Choose a separate benchmark for each claim: waits on use-cases (needs adopted: docs/harness-investigation/build/use-cases.md is not committed yet), workflow-spec (needs adopted), route-plan (needs adopted)
+- route-plan Set model selection and fallback rules: waits on workflow-spec (needs adopted: docs/harness-investigation/build/workflow-spec.md is not committed yet)
+- benchmark-plan Choose a separate benchmark for each claim: waits on workflow-spec (needs adopted: docs/harness-investigation/build/workflow-spec.md is not committed yet), route-plan (needs adopted)
 - grader-proof Test the graders before testing models: waits on benchmark-plan (needs adopted)
 - practice-again Repeat the practice coding run after the unreadable-folder fix: waits on core-parity (needs adopted), grader-proof (needs adopted)
 - second-look-2 Look again at token use after the fixes, second try: waits on practice-again
@@ -79,7 +78,7 @@ Queue: 0 ready, 0 taken, 36 waiting, 1 done. So far: 1 item, 3 min, token usage 
 - gate-coding Compare coding with dev: waits on gate-setup (needs adopted)
 - gate-readers Have models read the eight hidden pairs: waits on gate-audit (needs a result)
 - gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
-- workflow-build Assemble the smallest supported workflow in isolation: waits on trial-decision, workflow-spec (needs adopted), route-plan (needs adopted), core-parity (needs adopted), grader-proof (needs adopted), gate-decision
+- workflow-build Assemble the smallest supported workflow in isolation: waits on trial-decision, workflow-spec (needs adopted: docs/harness-investigation/build/workflow-spec.md is not committed yet), route-plan (needs adopted), core-parity (needs adopted), grader-proof (needs adopted), gate-decision
 - specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on workflow-build (needs adopted), grader-proof (needs adopted)
 - routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted), route-plan (needs adopted), cross-routing, grader-proof (needs adopted)
 - long-run Test sustained work through failures and a lead change: waits on workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
