@@ -32,7 +32,7 @@ const plain = require("./plain-english.js");
 const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
-const { recorded, covers, agreed, conflict, recordShare, sameSessionNote } = require("./shared-files.js");
+const { recorded, closeness, agreed, conflict, recordShare, sameSessionNote } = require("./shared-files.js");
 const { whileRunning } = require("./queue-hold.js");
 const saveWork = require("./finish-commit.js");
 const FLAGS = { begin: ["--english", "--files", "--share", "--goal", "--plan", "--from", "--model", "--owner-confirmed"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task", "--share"], adopt: ["--ended", "--owner-confirmed", "--share"], next: ["--brief", "--compact", "--model"],
@@ -160,14 +160,22 @@ function selectedTask(a, active, canSelectItem = false) {
   return active[0];
 }
 
-/** A peer's work can still be in the checkout after the peer finishes. */
-function otherTaskFiles(taskRoot, id) {
+/** Decides whether a changed file is another task's: one that task lists more closely than `scope` does. `apart` holds
+ *  those that `scope` covers too. A peer's work can still be in the checkout after the peer finishes. */
+function othersWork(root, taskRoot, id, scope) {
   const open = openTasks(taskRoot);
   const log = journalText(taskRoot).split("\n");
   const began = log.findIndex(line => line.endsWith(" baseline " + id) || line.includes(" begin " + id + " open/"));
   const ended = new Set(began < 0 ? [] : log.slice(began + 1).map(line => line.match(/^\S+ \S+ finish (\S+) /)?.[1]).filter(Boolean));
   const done = ended.size ? tasks(taskRoot).filter(t => t.folder === "done" && ended.has(t.id)).map(readRecord).filter(Boolean) : [];
-  return [...open, ...done].filter(t => t.id !== id).flatMap(t => filesOf(t.text));
+  const theirs = [...open, ...done].filter(t => t.id !== id).map(t => ({ id: t.id, lists: closeness(root, filesOf(t.text)) }));
+  const mine = closeness(root, scope), apart = new Map();
+  const skip = file => {
+    const own = mine(file), holder = theirs.find(t => t.lists(file) > own);
+    if (holder && own > -1) apart.set(file, holder.id);
+    return Boolean(holder);
+  };
+  return { skip, apart };
 }
 
 function checkedLines(checked, c) {
@@ -214,7 +222,7 @@ function finish(a, { root, taskRoot }) {
   if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
-  const mine = covers(root, scope), theirs = covers(root, otherTaskFiles(taskRoot, t.id)), skip = file => theirs(file) && !mine(file);
+  const { skip, apart } = othersWork(root, taskRoot, t.id, scope);
   const c = runChecks({ root, skip, baseline: snapshot, listed: scope });
   if (certify && (!c.git || c.hidden.length)) die("Required checks incomplete. Task stays open. " + (c.reason || "Cannot read " + c.hidden.join(", ")));
   // Journaled so the optional report can count what finish caught before the work was accepted.
@@ -226,9 +234,9 @@ function finish(a, { root, taskRoot }) {
   const spent = cost(taskRoot, t.id);
   checkedBody.splice(1, 0, spent.line);
   if (a.files && !a.next) die("finish takes --files only with --next, for the item it claims next. Nothing was changed.");
-  return withBoardLock(taskRoot, "finish-" + t.id, () => publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier));
+  return withBoardLock(taskRoot, "finish-" + t.id, () => publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier, apart));
 }
-function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier) {
+function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier, apart) {
   if (!fs.existsSync(t.path)) die("Task " + t.id + " already closed.");
   if (saveCheck) {
     queue.checkVerdict(a, t.text, taskRoot, t.id, !earlier);
@@ -281,6 +289,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
+  if (apart.size) say("Left out, because another task lists them more closely: " + [...apart].map(([file, id]) => file + " (task " + id + ")").join(", ") + ". Commit one yourself only if the change in it is yours.");
   if (result) {
     say(require("./closing-report.js").dense(a.summary));
     say(checkedBody.filter(line => /^- (Warning:|Incomplete nesting check)/.test(line)).join("\n"));

@@ -9,13 +9,14 @@ const { stateFile, holdChangedBy } = require("./queue-hold.js");
 const { laneFile } = require("./queue-claim.js");
 const { sessionFile: pageFile } = require("./queue-check.js");
 const { notesDir } = require("./session-page.js");
-const { covers } = require("./shared-files.js");
+const { covers, shellName } = require("./shared-files.js");
 
 const GITREAD = path.join(__dirname, "..", "checks", "gitread.cjs");
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const blobId = bytes => crypto.createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
 
-const git = (root, ...args) => spawnSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true });
+// Every path here names one file. Without this Git reads app/[id].js as a pattern that also fits app/i.js.
+const git = (root, ...args) => spawnSync("git", ["--literal-pathspecs", ...args], { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true });
 
 /** Files of `files` that git ignores. Absolute paths in and out. */
 function ignored(root, files) {
@@ -35,8 +36,8 @@ function toSave(root, changed, scope, board) {
 /** One command that saves the same files, for a worker that did not use --commit. It works in Bash and PowerShell. */
 function byHand(root, changed, scope, board, then) {
   const { files, note } = toSave(root, changed, scope, board);
-  const names = files.map(f => path.relative(process.cwd(), f).replace(/\\/g, "/")).map(f => /^[\w./-]+$/.test(f) ? f : '"' + f + '"');
-  return "Commit the work and its records:  git add -- " + names.join(" ") + '; git commit -qm "<message>"' + (then ? "; " + then : "")
+  const names = files.map(f => shellName(path.relative(process.cwd(), f).replace(/\\/g, "/")));
+  return "Commit the work and its records:  git " + (names.some(name => /[[*?\]]/.test(name)) ? "--literal-pathspecs " : "") + "add -- " + names.join(" ") + '; git commit -qm "<message>"' + (then ? "; " + then : "")
     + (note && "\n" + note.trim());
 }
 
@@ -46,7 +47,9 @@ function commit(root, message, changed, scope, board) {
   const { files: wanted, note } = toSave(root, changed, scope, board), files = wanted.map(f => path.relative(root, f));
   const added = git(root, "add", "-A", "--", ...files), saved = added.status === 0 ? git(root, "commit", "-q", "-m", message, "--", ...files) : added;
   if (saved.status !== 0) return "NOT COMMITTED: " + (saved.stderr || saved.stdout).trim().split("\n")[0] + " The item is closed. Commit its files yourself.";
-  return "Committed " + git(root, "rev-parse", "--short", "HEAD").stdout.trim() + " with " + files.length + " files." + note;
+  // Counted from the commit: a file to save can be the same as in the last one.
+  const count = git(root, "show", "--format=", "--name-only", "--no-renames", "-z", "HEAD").stdout.split("\0").filter(Boolean).length;
+  return "Committed " + git(root, "rev-parse", "--short", "HEAD").stdout.trim() + " with " + count + " files." + note;
 }
 
 /** Every task board file that differs from the last commit, the journal aside (a local log), after

@@ -25,7 +25,7 @@ const { ensureCache } = require('../../checks/baseline.cjs');
 const { isCode } = require('../../task-system/file-size.js');
 const { bashReader } = require('../../task-system/running-script.js');
 const { frontOf, ownerOf, owns, addFiles } = require('../../task-system/lean-board.js');
-const { covers } = require('../../task-system/shared-files.js');
+const { covers, shellName } = require('../../task-system/shared-files.js');
 const { withBoardLock } = require('../../task-system/queue-claim.js');
 
 let d = '';
@@ -80,8 +80,7 @@ process.stdin.on('end', () => {
     const active = all.filter(a => owns(session, a.owner));
     const others = all.filter(a => !owns(session, a.owner));
     const holding = file => others.filter(a => covers(root, a.files)(file)).map(a => a.id);
-    // Without quotes the shell splits a path at a space and fills in $id.
-    const quoted = /^[\w./-]+$/.test(rel) ? rel : rel.includes("'") ? '"' + rel + '"' : "'" + rel + "'";
+    const quoted = shellName(rel);
     const elsewhere = file => !active.some(a => covers(root, a.files)(file)) && holding(file).length > 0;
     // A task is held by one session at a time, so even a free first-file edit may not touch its files.
     if (elsewhere(rel)) {

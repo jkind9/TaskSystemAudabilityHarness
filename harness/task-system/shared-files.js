@@ -60,6 +60,21 @@ function covers(root, listed) {
   };
 }
 
+/** How closely `listed` names a file: the characters its closest path spells out, or -1 when none covers it. */
+function closeness(root, listed) {
+  const held = listed.flatMap(name => patterns(root, name));
+  return file => {
+    const name = place(root, file).toLowerCase();
+    return Math.max(-1, ...held.filter(pattern => meet(pattern, name)).map(pattern => pattern.replace(/[*?]/g, "").length - (/[*?]/.test(pattern) ? 0.5 : 0)));
+  };
+}
+
+/** A path for a printed command. Without quotes the shell splits it at a space and fills in $id. */
+function shellName(name) {
+  if (/^[\w./-]+$/.test(name)) return name;
+  return name.includes("'") ? '"' + name + '"' : "'" + name + "'";
+}
+
 /** [old, new] for each listed file Git sees as renamed since `commit`, staged or not. */
 function renames(root, commit, listed) {
   // Git refuses the whole question when one path lies outside the repository.
@@ -131,4 +146,4 @@ function sameSessionNote(taskRoot, id, session, files) {
   }).join("\n");
 }
 
-module.exports = { recorded, covers, agreed, conflict, recordShare, sameSessionNote };
+module.exports = { recorded, covers, closeness, shellName, agreed, conflict, recordShare, sameSessionNote };
