@@ -64,6 +64,10 @@ function declaredInTaskDocs(root, file) {
 // Paths a shell command writes: redirect targets (not 2>&1), tee arguments, cp/mv destinations.
 // Paths that are only read (cat, grep, sha256sum) are not targets.
 // Keep quoted words intact so a displayed command is never mistaken for a write.
+function acceptsPathList(tokens) {
+  const start = tokens.findLastIndex(t => t.operator && [';', '|', '||', '&&', '&'].includes(t.value)) + 1;
+  return /^(set|add)-content$/i.test(tokens[start]?.value);
+}
 function shellTokens(command) {
   const tokens = [], backslash = String.fromCharCode(92), backtick = String.fromCharCode(96);
   let word = '', quote = null, wordStarted = false;
@@ -82,6 +86,11 @@ function shellTokens(command) {
     if (char === '"' || char === "'") { quote = char; wordStarted = true; continue; }
     if (char === '\n' || char === '\r') { flush(); tokens.push({ value: ';', operator: true }); continue; }
     if (/\s/.test(char)) { flush(); continue; }
+    if (char === ',' && acceptsPathList(tokens)) {
+      flush();
+      tokens.push({ value: ',', operator: false });
+      continue;
+    }
     if (/[;&|<>]/.test(char)) {
       flush();
       let operator = char;
@@ -116,8 +125,12 @@ function shellWriteTargets(command, cwd) {
     if (name === 'tee') targets.push(...args);
     if (['set-content', 'add-content', 'out-file'].includes(name)) {
       const flag = words.findIndex(word => /^-(literalpath|path|filepath)$/i.test(word));
-      const target = words[flag < 0 ? 1 : flag + 1];
-      if (target && !target.startsWith('-')) targets.push(target);
+      let index = flag < 0 ? 1 : flag + 1;
+      if (words[index] && !words[index].startsWith('-')) targets.push(words[index]);
+      while (words[index + 1] === ',' && words[index + 2]) {
+        index += 2;
+        targets.push(words[index]);
+      }
     }
     if (!['cp', 'mv', 'copy-item', 'move-item'].includes(name) || args.length < 2) continue;
     const destination = args.at(-1);

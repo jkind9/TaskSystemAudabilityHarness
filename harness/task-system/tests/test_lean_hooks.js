@@ -230,6 +230,8 @@ test('explicit shell writes count only for the session that issued them', t => {
   });
   assert.equal(shell('Bash', 'echo "echo x > example.js"').stdout, '{}');
   assert.match(shell('Bash', 'echo x > a.py; echo y > b.py').stdout, /TASK GATE/);
+  assert.match(shell('PowerShell', 'Set-Content -Path a.js,b.js -Value 1').stdout, /TASK GATE/);
+  assert.match(shell('PowerShell', 'Add-Content -LiteralPath "a.js", "b.js" -Value 1').stdout, /TASK GATE/);
   assert.equal(shell('exec_command', 'echo x > a.py').stdout, '{}');
   const gate = session_id => hook('task-gate.js', root, {}, { session_id, tool_input: { file_path: path.join(root, 'b.py') } });
   assert.equal(gate('peer').status, 0);
@@ -289,4 +291,12 @@ test('an explicit claim still permits writes with blocked session tracking', t =
     assert.equal(allowed.stdout, '{}', allowed.stderr);
     assert.match(allowed.stderr, /open task lists this file/);
   }
+});
+
+test('a quoted comma is part of one PowerShell path', t => {
+  const { inputsFor } = require('../../tools/dispatch.cjs');
+  const cwd = repo(t);
+  const inputs = inputsFor({ cwd, tool_name: 'PowerShell', hook_event_name: 'PreToolUse', session_id: 'one',
+    tool_input: { command: 'Set-Content -Path "first.js,second.js" -Value 1' } });
+  assert.deepEqual(inputs.filter(i => i.shellTarget).map(i => i.tool_input.file_path), [path.join(cwd, 'first.js,second.js')]);
 });
