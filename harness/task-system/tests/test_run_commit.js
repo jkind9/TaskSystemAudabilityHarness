@@ -37,7 +37,7 @@ function untouched({ root, file, head, before }) {
 
 /** A printed finish command, with its placeholders filled in the way the sentence below it says. */
 function filled(text) {
-  assert.match(text, /For measured, end with --run <program> \[args\] instead of --checked\./);
+  assert.match(text, /Measured: a final --run can replace --checked\./);
   const printed = /(?:node "[^"]+"|\bT) (finish --\S+ .*--result <file>.*)$/m.exec(text)[1];
   const words = printed.replace(/--checked "[^"]*" /, '').replace(/--verdict <[^>]*>/, '--verdict measured').replace('<file>', 'answer.json').match(/"[^"]*"|\S+/g);
   return [...words.map(word => word.replace(/^"|"$/g, '')), '--run', 'node', 'check.cjs'];
