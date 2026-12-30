@@ -94,11 +94,16 @@ function covers(root, listed) {
   return file => near(file) > -1;
 }
 
-/** A path for a printed command. Without quotes the shell splits it at a space and fills in $id. */
+// PowerShell also ends a quoted name at a curly quote.
+const SINGLE = /['\u2018-\u201b]/;
+/** A path for a printed command. Without quotes the shell splits it at a space and fills in $id. PowerShell splits -d.js at the dot. */
 function shellName(name) {
+  if (name.startsWith("-")) name = "./" + name;
   if (/^[\w./-]+$/.test(name)) return name;
-  return name.includes("'") ? '"' + name + '"' : "'" + name + "'";
+  return SINGLE.test(name) ? '"' + name + '"' : "'" + name + "'";
 }
+/** Whether shellName gives a name that Bash and PowerShell both read back unchanged. */
+const sameInShells = name => !(SINGLE.test(name) && /[$`"\u201c-\u201e]/.test(name));
 
 /** [old, new] for each listed file Git sees as renamed since `commit`, staged or not. */
 function renames(root, commit, listed) {
@@ -174,4 +179,4 @@ function sameSessionNote(taskRoot, id, session, files) {
   }).join("\n");
 }
 
-module.exports = { recorded, covers, closeness, shellName, agreed, conflict, recordShare, sameSessionNote };
+module.exports = { recorded, covers, closeness, shellName, sameInShells, agreed, conflict, recordShare, sameSessionNote };

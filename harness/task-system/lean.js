@@ -201,6 +201,8 @@ function finish(a, { root, taskRoot }) {
   const verifier = a.run && require("./verified-check.js");
   if (verifier) Object.assign(a, verifier.describe(a, t, taskRoot));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
+  const noCommit = a.commit !== undefined && saveWork.blocked(root, a.commit, a.result);
+  if (noCommit) die("Task " + t.id + " not finished: " + noCommit);
   if (!verifier && REPORTED_FAILURE.test(a.checked)) {
     die("Task " + t.id + " not finished: --checked reported failures. Fix them and rerun the check.");
   }
@@ -222,8 +224,8 @@ function finish(a, { root, taskRoot }) {
   if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
-  const { skip, apart } = othersWork(root, taskRoot, t.id, scope);
-  const c = runChecks({ root, skip, baseline: snapshot, listed: scope });
+  const others = othersWork(root, taskRoot, t.id, scope);
+  const c = runChecks({ root, skip: others.skip, baseline: snapshot, listed: scope });
   if (certify && (!c.git || c.hidden.length)) die("Required checks incomplete. Task stays open. " + (c.reason || "Cannot read " + c.hidden.join(", ")));
   // Journaled so the optional report can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
@@ -234,9 +236,9 @@ function finish(a, { root, taskRoot }) {
   const spent = cost(taskRoot, t.id);
   checkedBody.splice(1, 0, spent.line);
   if (a.files && !a.next) die("finish takes --files only with --next, for the item it claims next. Nothing was changed.");
-  return withBoardLock(taskRoot, "finish-" + t.id, () => publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier, apart));
+  return withBoardLock(taskRoot, "finish-" + t.id, () => publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier, others));
 }
-function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier, apart) {
+function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier, { skip, apart }) {
   if (!fs.existsSync(t.path)) die("Task " + t.id + " already closed.");
   if (saveCheck) {
     queue.checkVerdict(a, t.text, taskRoot, t.id, !earlier);
@@ -276,15 +278,15 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
   say("Task " + t.id + " done: " + rel(dest));
   const meterFiles = [receiptFile(taskRoot, usageReceipt)].filter(Boolean);
-  if (result) {
-    const board = saveWork.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);
-    const work = [root, c.git ? c.files.map(f => f.path) : [], filesOf(text), [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]];
+  if (result || a.commit) {
+    const board = saveWork.boardChanges(root, taskRoot, [dest, t.path, ...(result?.files || []), ...meterFiles, ...(saveCheck ? [a.result] : [])]);
+    const work = [root, c.git ? c.files.map(f => f.path) : [], filesOf(text), [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])], skip];
     if (a.commit) {
       say(saveWork.commit(root, a.commit, ...work.slice(1)));
       queue.forgetCommits();
-      queue.writePage(taskRoot);
+      if (result) queue.writePage(taskRoot);
     } else if (board.mine.length) say(saveWork.byHand(...work, queue.finished(taskRoot) && queue.TASK + " next") + (a.result ? "\nWork that needs this result starts once it is committed." : ""));
-    const hidden = saveWork.ignored(root, [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]);
+    const { hidden } = saveWork.toSave(...work);
     if (hidden.length) say("Git ignores " + hidden.map(rel).join(", ") + ". To save a file that others must check, use git add -f and git commit -m \"<message>\" -- <file>.");
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));

@@ -112,7 +112,7 @@ test('a commit that Git refuses says why and what to do, and changes nothing of 
   const { root, staged } = sideBySide(t, 'untracked'), head = git(root, 'rev-parse', 'HEAD').stdout;
   put(root, '.git/index.lock', '');
   const out = finish(root, '--commit', 'Save');
-  assert.match(out, /^NOT COMMITTED: fatal: .*index\.lock.* The item is closed\. Commit its files yourself\.$/m);
+  assert.match(out, /^NOT COMMITTED: fatal: .*index\.lock.* The task is closed\. Commit its files yourself once that is fixed\.\nCommit the work and its records: {2}git /m);
   fs.unlinkSync(path.join(root, '.git/index.lock'));
   assert.equal(git(root, 'rev-parse', 'HEAD').stdout, head);
   for (const line of ['M\tapp/my i.js', 'M\tother.js', 'A\ttheir new.js', 'D\ttheir old.js']) assert.ok(staged().includes(line), line);
