@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 1 ready, 1 taken, 28 waiting, 10 done. So far: 10 items, 101 min, token usage unmeasured.
+Queue: 1 ready, 2 taken, 26 waiting, 11 done. So far: 11 items, 111 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -36,10 +36,12 @@ Queue: 1 ready, 1 taken, 28 waiting, 10 done. So far: 10 items, 101 min, token u
 
 ## Now
 
+- core-parity Check and repair regressions against current development (task 235)
 - practice-meter Stop practice launches on incomplete costs or insufficient allowance (task 234)
 
 ## Done, newest first
 
+- **trial-plan Fix the trial plan and estimate its cost**: adopted (2026-12-30 12:25, task 236, 10 min). Adopt the offline design only. The grader rejected all 120 untouched projects and a second reader confirmed both schedules and the estimates. Both launches remain on hold. Results: task_list/checks/236.json.
 - **grader-proof Test the graders before testing models**: adopted (2026-12-30 12:12, task 232, 16 min). Nine practice groups passed after two reviews. The offline replay matched 1,646 slots and 1,814 invented jobs. Use these checks for rehearsal only. Results: task_list/checks/232.json.
 - **board-integrity Prove that claims and summaries survive interruptions**: adopted (2026-12-30 12:12, task 230, 29 min, finish refused 1 time). Retain isolated build 133014a. It rechecks evidence before claiming work and repairs stale summaries. Two concurrent owners kept their records and drafts. Results: docs/harness-investigation/build/board-integrity.md.
 - **meter-preflight Check launch and spending controls without calling a model**: adopted (2026-12-30 12:08, task 233, 11 min). The offline checks found missing worker tools and a spending control that can start work with unknown charges. Hold benchmark launches. Test practice-meter with synthetic receipts. Results: docs/harness-investigation/build/meter-preflight.md.
@@ -53,7 +55,7 @@ Queue: 1 ready, 1 taken, 28 waiting, 10 done. So far: 10 items, 101 min, token u
 
 ## Next
 
-1. core-parity Check and repair regressions against current development
+1. cross-routing Let Claude Code and Codex each lead and use the other as a helper
 
 ## Waiting on you
 
@@ -63,16 +65,14 @@ Queue: 1 ready, 1 taken, 28 waiting, 10 done. So far: 10 items, 101 min, token u
 
 ## Waiting on other items
 
-- practice-again Repeat the practice coding run after the unreadable-folder fix: waits on core-parity (needs adopted), grader-proof (needs adopted: task_list/checks/232.json is not committed yet)
+- practice-again Repeat the practice coding run after the unreadable-folder fix: waits on core-parity (needs adopted)
 - second-look-2 Look again at token use after the fixes, second try: waits on practice-again
-- language-test Measure what people understand from a report: waits on grader-proof (needs adopted: task_list/checks/232.json is not committed yet), core-parity (needs adopted)
-- coding-test Test small edits and the next change to the same code: waits on grader-proof (needs adopted: task_list/checks/232.json is not committed yet), core-parity (needs adopted)
-- dialogue-test Replay changing requests across sessions: waits on grader-proof (needs adopted: task_list/checks/232.json is not committed yet), core-parity (needs adopted)
-- trial-plan Fix the trial plan and estimate its cost: waits on grader-proof (needs adopted: task_list/checks/232.json is not committed yet)
-- trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
+- language-test Measure what people understand from a report: waits on core-parity (needs adopted)
+- coding-test Test small edits and the next change to the same code: waits on core-parity (needs adopted)
+- dialogue-test Replay changing requests across sessions: waits on core-parity (needs adopted)
+- trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted: task_list/checks/236.json is not committed yet)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- cross-routing Let Claude Code and Codex each lead and use the other as a helper: waits on grader-proof (needs adopted: task_list/checks/232.json is not committed yet)
-- freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2, core-parity (needs adopted), grader-proof (needs adopted: task_list/checks/232.json is not committed yet)
+- freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2, core-parity (needs adopted)
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
@@ -80,9 +80,9 @@ Queue: 1 ready, 1 taken, 28 waiting, 10 done. So far: 10 items, 101 min, token u
 - gate-coding Compare coding with dev: waits on gate-setup (needs adopted)
 - gate-readers Have models read the eight hidden pairs: waits on gate-audit (needs a result)
 - gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
-- workflow-build Assemble the smallest supported workflow in isolation: waits on trial-decision, core-parity (needs adopted), grader-proof (needs adopted: task_list/checks/232.json is not committed yet), gate-decision
-- specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on workflow-build (needs adopted), grader-proof (needs adopted: task_list/checks/232.json is not committed yet)
-- routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted), cross-routing, grader-proof (needs adopted: task_list/checks/232.json is not committed yet)
+- workflow-build Assemble the smallest supported workflow in isolation: waits on trial-decision, core-parity (needs adopted), gate-decision
+- specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on workflow-build (needs adopted)
+- routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted), cross-routing
 - long-run Test sustained work through failures and a lead change: waits on workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
 - replay-audit Reconstruct decisions without the conversation: waits on language-test, coding-test, dialogue-test, trial-decision, gate-decision, specialist-test, routing-test, long-run
 - release-decision Decide separately on the core, orchestration and each skill: waits on replay-audit, gate-decision, core-parity, trial-decision
@@ -116,6 +116,10 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 136 archived items. 105 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### launch-controls
+
+Hold model launches. Offline probes in meter-preflight exposed missing charges, insufficient limits and absent worker tools. The approved clients remain Haiku and Luna only. Require the applicable budget, working isolation, provider allowance and verified usage before launch. Grader proof and trial planning cover rehearsal only. Continue independent offline work.
 
 ### direction-2026-12-30
 
