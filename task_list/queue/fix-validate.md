@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 256
 id: fix-validate
 title: Make the installation check pass on the smaller build
-status: queued
+status: done
 rank: 1
 waits_on: 
 adopt_if: Validation reports pass in a clean clone and home. A planted fault still fails it. Uninstall restores the earlier files. The suite passes.

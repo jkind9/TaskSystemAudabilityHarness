@@ -3,7 +3,7 @@ id: core-freeze
 title: Name the exact build to compare and ship
 status: queued
 rank: 7
-waits_on: fix-validate:adopted,exclusive-claims:adopted,ci-suite:adopted
+waits_on: fix-validate:adopted,exclusive-claims:adopted,ci-suite:adopted,validate-settings:adopted
 adopt_if: Every check passes on one named commit. Any missing dev fix is named with a reason.
 changed_by: 91b5b0a9-96e0-4fc2-9830-0e3ceb8fbffb
 ---
