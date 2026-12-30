@@ -3,7 +3,7 @@ id: codex-own-hooks
 title: Keep hooks the user adds to Codex's hook file
 status: queued
 rank: 10.5
-waits_on: validate-settings:adopted
+waits_on: validate-settings:adopted,core-freeze:adopted
 adopt_if: A hook the user adds to .codex/hooks.json after installing survives a session start, a validation and an uninstall. The harness's own hooks still load. The suite passes.
 changed_by: 458865af-8c39-43a9-8888-fd00ede82cb0
 ---

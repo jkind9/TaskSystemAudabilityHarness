@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 4 ready, 1 taken, 31 waiting, 17 done. So far: 17 items, 792 min, 35,396,694 priced tokens from 10 of 17 items.
+Queue: 4 ready, 1 taken, 33 waiting, 17 done. So far: 17 items, 792 min, 35,396,694 priced tokens from 10 of 17 items.
 
 ## Latest changes
 
@@ -70,10 +70,10 @@ Queue: 4 ready, 1 taken, 31 waiting, 17 done. So far: 17 items, 792 min, 35,396,
 
 ## Next
 
-1. bench-repair Repair the faults the trial found in the benchmark
-2. clarity-measures Measure clarity of words and code and how well work can be traced
-3. codex-own-hooks Keep hooks the user adds to Codex's hook file
-4. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
+1. trim-messages Trim the messages so the build passes the reading limit
+2. record-check Find out why the checks named in records do not match commands that ran
+3. bench-repair Repair the faults the trial found in the benchmark
+4. clarity-measures Measure clarity of words and code and how well work can be traced
 
 ## Waiting on you
 
@@ -88,10 +88,12 @@ Queue: 4 ready, 1 taken, 31 waiting, 17 done. So far: 17 items, 792 min, 35,396,
 ## Waiting on other items
 
 - handover-test Build the test of interrupted work and handover: waits on bench-repair (needs adopted)
-- core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted)
+- core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted), trim-messages (needs adopted), record-check (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2
+- codex-own-hooks Keep hooks the user adds to Codex's hook file: waits on core-freeze (needs adopted)
+- uninstall-restore Give every user file back after an upgrade from dev and an uninstall: waits on core-freeze (needs adopted)
 - release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted), uninstall-restore (needs adopted)
 - release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
 - language-test Test whether model readers recover the facts and next action: waits on later-work (needs adopted), billing-restart (needs adopted)
@@ -139,6 +141,10 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 156 archived items. 125 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### docker-answer
+
+The owner asked on 30 December whether Docker is needed for isolation. Answer: no. The Windows container held on 42 of 42 private paths in the independent check and the grader runs in its own Linux sandbox. The open gaps are the short-lived sign-in token and internet access. Docker would not close either by itself. It may help later for trying installs on a clean Linux machine.
 
 ### claims-after-freeze
 

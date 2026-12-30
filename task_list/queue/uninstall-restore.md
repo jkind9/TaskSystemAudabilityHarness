@@ -3,7 +3,7 @@ id: uninstall-restore
 title: Give every user file back after an upgrade from dev and an uninstall
 status: queued
 rank: 10.6
-waits_on: validate-settings:adopted
+waits_on: validate-settings:adopted,core-freeze:adopted
 adopt_if: After dev 90e0bd3 is installed, upgraded to the smaller build and uninstalled, every earlier user file is back in place with the same hash, output styles included. The same holds when the home is reached by a short name. If anything cannot be put back, uninstall says so and names the backup. The suite passes.
 changed_by: 458865af-8c39-43a9-8888-fd00ede82cb0
 ---

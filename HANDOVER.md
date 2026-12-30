@@ -38,13 +38,15 @@ node tools/redesign/gate/gate.cjs c423e6b 239d162 --final
 
 ## First jobs, in order
 
-1. **Get Windows passing.** The test fix is being made and changes no production code. Commit it, ask the owner to push, then read the result on GitHub.
-2. **Finish `ci-suite`.** Every system must pass on the pushed commit.
-3. **Do `core-freeze`.** Fix the 61% problem above first.
-4. **Do `bench-repair`.** It repairs the faults the trial found.
-5. **Do `clarity-measures`.** It finds fair ways to measure clear words, clear code and records that can be traced. Do its step 5 before the freeze. In the trial, the audit script could not match most checks named in our records to a command that ran. If the records are wrong, the build needs a repair.
-6. **Do `handover-test`.** It builds the test of interrupted work.
-7. **Ask the owner about the overnight run.** Bring its size, decision rule and token cap.
+1. **Get Windows passing.** The test fix is committed in `e848532` and changes no production code. Check whether it is pushed. If not, ask the owner to push. Then read the result on GitHub.
+2. **Finish `ci-suite`** (task 261). Every system must pass on the pushed commit.
+3. **Do `trim-messages`.** It fixes the 61% problem above.
+4. **Do `record-check`.** In the trial, the audit script could not match most checks named in our records to a command that ran. Find out whether the records or the script are wrong. If it is the records, the build needs a repair before the freeze.
+5. **Do `core-freeze`.** It waits for the four items above.
+6. **Do `bench-repair`.** It repairs the faults the trial found. It can run beside items 3 and 4, because it changes only `tools/discern`.
+7. **Do `clarity-measures`.** It finds fair ways to measure clear words, clear code and records that can be traced.
+8. **Do `handover-test`.** It builds the test of interrupted work.
+9. **Ask the owner about the overnight run.** Bring its size, decision rule and token cap.
 
 ## Start here
 
