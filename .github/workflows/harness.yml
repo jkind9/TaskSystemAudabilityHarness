@@ -27,7 +27,7 @@ jobs:
 
       - name: Harness tests
         working-directory: harness
-        run: node --test task-system/tests/*.js scripts/hooks/tests/*.js
+        run: node --test task-system/tests/*.js scripts/hooks/tests/*.js optional/tests/*.js
 
       # test_install_version.js checks out tags v1 and v2, which only the harness's own history has.
       - name: Version tests in a clone of harness-history.bundle holding harness/ as checked out
@@ -46,10 +46,10 @@ jobs:
           export HOME="$RUNNER_TEMP/home" USERPROFILE="$RUNNER_TEMP/home"
           mkdir -p "$HOME"
           node tools/install.cjs
-          node tools/validate.cjs | tail -c 400
+          node optional/validate.cjs | tail -c 400
           node tools/uninstall.cjs
 
       - name: Repository tools
         run: |
           node --test tools/deploy-harness-selftest.cjs tools/harness-bug-watcher.test.cjs
-          node harness/tools/propagation-recovery-test.cjs
+          node harness/optional/propagation-recovery-test.cjs

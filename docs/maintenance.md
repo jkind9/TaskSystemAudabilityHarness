@@ -17,17 +17,26 @@ For the smaller release, follow the [project plan](../PROJECT_PLAN.md) and [eval
 
 ## Branches
 
-Resolve the live folder from the target of `~/.claude/task-system` on each machine. Record its revision separately from current dev and the original comparison commit.
+Three branches, one repository: [jkind9/TaskSystemAudabilityHarness](https://github.com/jkind9/TaskSystemAudabilityHarness). Commit with the owner's personal address, set per repository.
 
-1. Keep the project plan, queue, evaluation tools and reports on `candidate`. Leave the installed copy alone.
-2. Keep isolated research in the [working copies](../PROJECT_PLAN.md#working-copy). Never change a build under comparison. Test new combinations separately.
-3. For an installed harness change on this machine, start in the `Harness_Development-dev` worktree on `dev`, under that repository's board. Test and commit there first. Follow the separate installation procedure for an authorised deployment. The owner controls adoption, live migration and merges to `main`.
+| Branch | Holds | Changes when |
+|---|---|---|
+| `main` | The published release | The owner approves a merge after dev has run in real sessions |
+| `dev` | The harness in daily use | A fix is tested, or the owner approves the smaller core |
+| `candidate` | The smaller harness in `harness/`, plus the plan, queue, evaluation tools and reports | Research work commits here |
+
+1. Resolve the live folder from the target of `~/.claude/task-system` on each machine. Record its revision separately. Never edit the installed copy from candidate.
+2. Test one harness change at a time in the [isolated copy](../PROJECT_PLAN.md#working-copy), then merge it into `candidate`. Never change a commit under comparison.
+3. Make a fix for the installed harness on `dev`, under that checkout's board. The owner controls adoption, live migration and merges to `main`.
+4. Do not rewrite pushed commits. Reports and the board cite exact commit IDs. Retired branches live on as `archive/2026-12-30/<branch>` tags.
+
+On 30 December 2026 `builds/redesign` (`019c080`) was folded into `candidate`. The grader keeps exact copies of dev `c423e6b`'s checks in `tools/discern/checks/`, so harness changes cannot alter the comparison.
 
 To recover a removed study, run `git show 91d8576:<path>`.
 
 ## Change the harness
 
-1. For the installed product, begin a task in the dev worktree with `task.js begin`, listing paths under `harness/`. For an experiment use the research procedure above.
+1. For the installed product, begin a task in the dev checkout with `task.js begin`, listing paths under `harness/`. For an experiment use the research procedure above.
 2. Edit and test in `harness/`. Run the tests from that folder with `ECC_TASK_FLOW` unset; with it set to `lean`, `test_harness_invariants.js` fails on the gate's lean wording:
 
    ```bash

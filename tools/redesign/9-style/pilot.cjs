@@ -19,7 +19,7 @@ const DRAFT = 'Write for the person deciding what to do next. Lead with the acti
 const EXAMPLE = 'For example: "Hold the guide change. It saved about 831 tokens, but 1 of 452 tests failed and 2 were skipped. The instructions named a command the test did not expect. ' +
   'Upgrading also hid a personal approval rule on both versions. Fix and retest before keeping the change."';
 const rules = fs.readFileSync(path.join(TOP, 'private/redesign-build/harness/core/AGENTS.md'), 'utf8');
-const style = fs.readFileSync(path.join(TOP, 'harness/output-styles/plain-language.md'), 'utf8').replace(/^---[\s\S]*?\n---\n/, '');
+const style = fs.readFileSync(path.join(__dirname, 'plain-language.md'), 'utf8').replace(/^---[\s\S]*?\n---\n/, '');
 const ARMS = {
   'as it is': { system: rules, ask: '' },
   'instruction': { system: rules, ask: '\n\n' + DRAFT },
