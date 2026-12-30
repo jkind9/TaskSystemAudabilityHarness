@@ -22,14 +22,14 @@ For this project's own development, see the [session roles](AGENTS.md), [lead gu
 
 ## Install
 
-For the published version, use a separate checkout of `main`. The commands below describe the existing distribution. To evaluate the smaller build, follow the [isolated setup](PROJECT_PLAN.md#working-copy).
+For the published version, use a separate checkout of `main`. There the second command is `node tools/validate.cjs`. To evaluate the smaller build, make a [separate copy](PROJECT_PLAN.md#working-copy) and [install it into a scratch home](harness/README.md#how-v2-is-built-and-installed).
 
 You need Git, Node.js (tested on 22) and Claude Code, Codex or both. Put the checkout on the same drive as your home folder and leave it there while it is installed.
 
 ```sh
 cd harness
 node tools/install.cjs
-node tools/validate.cjs
+node optional/validate.cjs
 ```
 
 Look for `"status":"pass"`, then restart your assistant. Codex may ask you to review the hooks, which are small programs the assistant runs at events such as an edit.

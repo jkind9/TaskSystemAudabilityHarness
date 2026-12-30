@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { root, render, POLICY } = require('./render.cjs');
+const { root, render, POLICY, CODEX_DOC_LIMIT } = require('./render.cjs');
 const { envKeysOf, retireEnv, installVersion } = require('./install-version.cjs');
 const USAGE = 'usage: node tools/install.cjs [--version <tag>] [home] [installation.json]';
 const args = [];
@@ -36,6 +36,9 @@ function snapshotInstructions() {
     instructionSnapshots.set(target, saved);
   }
 }
+// One folder can have two names when a link leads to it. Compare folders by their real path.
+const real = folder => fs.existsSync(folder) ? fs.realpathSync(folder) : folder;
+const isThisHome = other => Boolean(other) && !path.relative(real(home), real(path.resolve(other)));
 function removeBinding(target) {
   if (!fs.lstatSync(target, { throwIfNoEntry: false })) return;
   try { fs.unlinkSync(target); } catch (error) {
@@ -91,7 +94,9 @@ function managedLink(client, name, source = name) {
   if (!fs.existsSync(tasks)) return;
   const expected = path.join(path.dirname(fs.realpathSync(tasks)), source);
   const actual = path.resolve(path.dirname(target), fs.readlinkSync(target));
-  if (path.relative(expected, actual)) return;
+  // Only the folders that hold them: the harness and the user may both link to one personal folder.
+  const place = file => path.join(real(path.dirname(file)), path.basename(file));
+  if (path.relative(place(expected), place(actual))) return;
   return target;
 }
 
@@ -107,7 +112,7 @@ function styleBackup(prior, restore) {
   for (const file of records) {
     if (!fs.existsSync(file)) continue;
     const record = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (record.home && !path.relative(home, record.home) && record.restore) return record.restore;
+    if (isThisHome(record.home) && record.restore) return record.restore;
   }
 }
 
@@ -138,7 +143,7 @@ function keepCodexRules(previous, restore) {
   if (older && fs.lstatSync(older, { throwIfNoEntry: false })) {
     console.error('Review older Codex rules before removal. They remain inactive in ' + older);
   }
-  if (!previous?.home || path.resolve(previous.home) !== home) return;
+  if (!isThisHome(previous?.home)) return;
   if (!fs.lstatSync(rules, { throwIfNoEntry: false })?.isSymbolicLink()) return;
   const tasks = path.join(home, '.codex', 'task-system');
   if (!fs.existsSync(tasks) || !fs.existsSync(rules)) return;
@@ -157,7 +162,7 @@ function keepCodexRules(previous, restore) {
 try {
   const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
   // A reinstall must restore the first backup, even after an earlier failed attempt.
-  const restore = previous && path.resolve(previous.home) === home ? previous.restore : backup;
+  const restore = isThisHome(previous?.home) ? previous.restore : backup;
   keepCodexRules(previous, restore);
   snapshotInstructions();
   const revision = render(home);
@@ -185,7 +190,7 @@ try {
   settings.hooks = JSON.parse(fs.readFileSync(path.join(root, 'generated', 'claude-hooks.json'), 'utf8')).hooks;
   const policyEnv = JSON.parse(fs.readFileSync(path.join(root, POLICY), 'utf8')).env;
   settings.env = { ...retireEnv(settings.env, envKeysOf(installationFile, root, spawnSync), policyEnv), ...policyEnv };
-  if (previous?.home && path.resolve(previous.home) === home) retireOverrides(settings, previous.skillOverrides);
+  if (isThisHome(previous?.home)) retireOverrides(settings, previous.skillOverrides);
   // Its hooks and assets are now loaded through the shared adapter; avoid double execution.
   if (settings.enabledPlugins) for (const name of Object.keys(settings.enabledPlugins)) if (/^(everything-claude-code|ecc)@/.test(name)) settings.enabledPlugins[name] = false;
   saveConfig(settingsFile, JSON.stringify(settings, null, 2) + '\n');
@@ -195,7 +200,7 @@ try {
   const firstTable = config.search(/^\s*\[/m);
   const header = firstTable < 0 ? config : config.slice(0, firstTable);
   config = header.replace(/^[ \t]*(?:project_doc_max_bytes|"project_doc_max_bytes"|'project_doc_max_bytes')\s*=[^\r\n]*(?:\r?\n|$)/gm, '') + (firstTable < 0 ? '' : config.slice(firstTable));
-  config = 'project_doc_max_bytes = 131072\n' + config;
+  config = 'project_doc_max_bytes = ' + CODEX_DOC_LIMIT + '\n' + config;
   // Existing native plugin integrations and approval settings are preserved.
   saveConfig(configFile, config);
   fs.mkdirSync(backup, { recursive: true });

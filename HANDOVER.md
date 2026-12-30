@@ -25,7 +25,7 @@ Follow the [lead guide](ORCHESTRATOR.md) and [standing rules](task_list/queue/RU
 ## Known faults
 
 - **Two writers.** Both builds warn about a second claim on the same file and then allow it. Until `exclusive-claims` passes, never give two workers the same file.
-- **Installation check.** `optional/validate.cjs` fails on `019c080` and on `2f06f5c`, before and after the fold. CI's install step fails until `fix-validate` passes.
+- **Installation check.** Repaired by `fix-validate` and `validate-settings`. It needs an install record and fails when a client is not connected. A user's own hook in `.codex/hooks.json` is still erased when the harness renders. `codex-own-hooks` covers that.
 - **Restart billing.** The reader and Conductor forget a stop after a restart. The DISCERN controller, which runs the practice comparison, is repaired.
 
 ## Test workers on this PC
