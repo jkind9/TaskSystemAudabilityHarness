@@ -1,0 +1,15 @@
+order,date,customer,type,region,weight_kg,goods,status
+HP-110,2024-12-02,Jonah Reed,retail,collect,0.5,97.19,sent
+HP-111,2024-12-08,Jonah Reed,retail,mainland,5.8,28.71,sent
+HP-112,2024-12-09,Larch Interiors,trade,mainland,1.1,107.82,sent
+HP-113,2024-12-16,Hugo Lamb,retail,mainland,16.7,47.52,sent
+HP-114,2024-12-16,Iris Calder,retail,mainland,10.4,20.81,sent
+HP-115,2024-12-16,Larch Interiors,trade,mainland,7.1,152.65,sent
+HP-116,2024-12-17,Larch Interiors,trade,mainland,1.2,137.05,sent
+HP-117,2024-12-17,Old Mill Rooms,trade,mainland,3.6,114.39,sent
+HP-118,2024-12-18,Farah Siddiq,retail,mainland,6.9,106.80,sent
+HP-119,2024-12-19,Hugo Lamb,retail,mainland,8.9,53.84,sent
+HP-120,2024-12-22,Elsie Thorne,retail,mainland,2.8,121.89,sent
+HP-121,2024-12-24,Farah Siddiq,retail,mainland,2.8,104.54,sent
+HP-122,2024-12-29,Ben Okoro,retail,collect,3.7,68.25,sent
+HP-123,2024-12-31,Jonah Reed,retail,mainland,12.0,44.96,sent

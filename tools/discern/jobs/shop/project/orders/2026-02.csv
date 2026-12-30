@@ -1,0 +1,20 @@
+order,date,customer,type,region,weight_kg,goods,status
+SH-2001,2026-02-02,Jonah Reed,retail,mainland,0.7,125.81,sent
+SH-2002,2026-02-03,Larch Interiors,trade,mainland,2.4,78.01,sent
+SH-2003,2026-02-03,Ben Okoro,retail,mainland,2.5,97.03,sent
+SH-2004,2026-02-04,Jonah Reed,retail,mainland,2.0,157.22,sent
+SH-2005,2026-02-05,Tidewater Cafe,trade,mainland,2.2,128.85,sent
+SH-2006,2026-02-06,Jonah Reed,retail,mainland,2.7,17.03,sent
+SH-2007,2026-02-09,Iris Calder,retail,mainland,2.5,132.41,sent
+SH-2008,2026-02-09,Gwen Pryce,retail,islands,0.4,96.72,cancelled
+SH-2009,2026-02-12,Dev Raman,retail,mainland,1.4,33.53,sent
+SH-2010,2026-02-13,Farah Siddiq,retail,mainland,8.0,119.63,sent
+SH-2011,2026-02-19,Old Mill Rooms,trade,mainland,1.5,109.03,sent
+SH-2012,2026-02-20,Hugo Lamb,retail,collect,12.2,120.63,sent
+SH-2013,2026-02-21,Gwen Pryce,retail,mainland,0.5,66.84,returned
+SH-2014,2026-02-21,Jonah Reed,retail,mainland,6.8,139.21,sent
+SH-2015,2026-02-24,Tidewater Cafe,trade,mainland,11.5,98.03,sent
+SH-2016,2026-02-24,Farah Siddiq,retail,mainland,0.8,59.92,sent
+SH-2017,2026-02-26,Hugo Lamb,retail,mainland,14.1,28.84,sent
+SH-2018,2026-02-27,Hugo Lamb,retail,islands,10.6,64.07,sent
+SH-2019,2026-02-28,Dev Raman,retail,mainland,1.0,121.70,sent

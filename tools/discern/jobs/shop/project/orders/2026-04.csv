@@ -1,0 +1,22 @@
+order,date,customer,type,region,weight_kg,goods,status
+SH-4001,2026-04-03,Tidewater Cafe,trade,islands,6.0,17.25,sent
+SH-4002,2026-04-08,Iris Calder,retail,collect,13.0,15.93,sent
+SH-4003,2026-04-09,Larch Interiors,trade,mainland,2.1,112.23,sent
+SH-4004,2026-04-09,"Marsh, Bell & Co",trade,mainland,1.9,84.00,sent
+SH-4005,2026-04-09,Ben Okoro,retail,mainland,17.0,51.82,sent
+SH-4006,2026-04-09,Gwen Pryce,retail,mainland,9.9,141.82,sent
+SH-4007,2026-04-11,Old Mill Rooms,trade,mainland,20.1,114.98,sent
+SH-4008,2026-04-12,Hugo Lamb,retail,collect,2.9,137.16,sent
+SH-4009,2026-04-12,"Dunn, Ellis, and Sons",trade,mainland,19.1,17.48,sent
+SH-4010,2026-04-13,Iris Calder,retail,mainland,10.3,100.00,sent
+SH-4011,2026-04-15,Dev Raman,retail,islands,1.6,116.05,sent
+SH-4012,2026-04-16,Dev Raman,retail,collect,1.1,30.10,sent
+SH-4013,2026-04-19,Tidewater Cafe,trade,collect,2.9,12.22,sent
+SH-4014,2026-04-19,"Marsh, Bell & Co",trade,mainland,7.4,117.21,sent
+SH-4015,2026-04-20,Elsie Thorne,retail,mainland,4.2,112.21,sent
+SH-4016,2026-04-20,Jonah Reed,retail,islands,1.0,85.22,cancelled
+SH-4017,2026-04-22,Old Mill Rooms,trade,mainland,10.4,126.46,sent
+SH-4018,2026-04-23,"Thistle House, Leith",retail,mainland,31.4,123.83,sent
+SH-4019,2026-04-25,Old Mill Rooms,trade,collect,9.4,148.42,sent
+SH-4020,2026-04-26,Farah Siddiq,retail,mainland,14.8,126.82,sent
+SH-4021,2026-04-26,Ben Okoro,retail,mainland,4.8,158.23,sent

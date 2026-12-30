@@ -1,0 +1,9 @@
+order,date,customer,type,region,weight_kg,goods,status
+HP-124,2025-01-05,Ben Okoro,retail,mainland,4.5,25.34,sent
+HP-125,2025-01-14,Ada Finch,retail,mainland,21.5,34.01,sent
+HP-126,2025-01-16,Tidewater Cafe,trade,mainland,5.3,40.43,sent
+HP-127,2025-01-19,Old Mill Rooms,trade,mainland,3.4,55.13,sent
+HP-128,2025-01-24,Dev Raman,retail,mainland,7.0,87.43,sent
+HP-129,2025-01-27,Dev Raman,retail,collect,2.2,99.30,sent
+HP-130,2025-01-31,Gwen Pryce,retail,collect,2.1,150.35,sent
+HP-131,2025-01-31,Tidewater Cafe,trade,mainland,3.9,33.02,sent

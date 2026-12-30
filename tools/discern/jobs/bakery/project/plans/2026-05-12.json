@@ -1,0 +1,40 @@
+{
+  "day": "2026-05-12",
+  "runs": [
+    {
+      "van": 1,
+      "leaves": "06:00",
+      "back": "07:52",
+      "stops": [
+        {
+          "delivery": "D-121",
+          "customer": "Copper Kettle",
+          "place": "Harbour",
+          "trays": 6,
+          "arrives": "06:19"
+        },
+        {
+          "delivery": "D-122",
+          "customer": "Station Buffet",
+          "place": "Station",
+          "trays": 9,
+          "arrives": "06:37"
+        },
+        {
+          "delivery": "D-123",
+          "customer": "The Refectory",
+          "place": "University",
+          "trays": 12,
+          "arrives": "07:07"
+        },
+        {
+          "delivery": "D-124",
+          "customer": "Mill Street Deli",
+          "place": "Mill Street",
+          "trays": 4,
+          "arrives": "07:36"
+        }
+      ]
+    }
+  ]
+}

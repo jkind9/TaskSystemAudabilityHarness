@@ -1,0 +1,10 @@
+order,date,customer,type,region,weight_kg,goods,status
+HP-101,2024-11-01,Jonah Reed,retail,collect,5.3,137.50,sent
+HP-102,2024-11-03,Dev Raman,retail,islands,19.9,42.62,sent
+HP-103,2024-11-04,Dev Raman,retail,mainland,11.9,110.43,sent
+HP-104,2024-11-05,Iris Calder,retail,mainland,4.4,127.63,sent
+HP-105,2024-11-11,Farah Siddiq,retail,mainland,14.0,114.97,sent
+HP-106,2024-11-27,Larch Interiors,trade,mainland,1.9,148.59,sent
+HP-107,2024-11-27,Larch Interiors,trade,collect,4.1,128.11,sent
+HP-108,2024-11-29,Larch Interiors,trade,mainland,2.7,159.91,sent
+HP-109,2024-11-30,Gwen Pryce,retail,mainland,4.9,36.34,sent

@@ -1,0 +1,8 @@
+{
+  "name": "field-lane-deliveries",
+  "version": "2.1.0",
+  "description": "Plans the morning deliveries",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "test": "node --test" }
+}

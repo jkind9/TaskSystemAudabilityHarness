@@ -1,0 +1,37 @@
+from,to,minutes
+Bakery,Mill Street,8
+Bakery,Station,11
+Bakery,Harbour,19
+Bakery,Northgate,14
+Bakery,Abbey Green,13
+Bakery,University,15
+Bakery,Quarry Road,18
+Bakery,Fell End,32
+Mill Street,Station,10
+Mill Street,Harbour,18
+Mill Street,Northgate,14
+Mill Street,Abbey Green,16
+Mill Street,University,21
+Mill Street,Quarry Road,21
+Mill Street,Fell End,33
+Station,Harbour,10
+Station,Northgate,21
+Station,Abbey Green,22
+Station,University,22
+Station,Quarry Road,15
+Station,Fell End,40
+Harbour,Northgate,30
+Harbour,Abbey Green,30
+Harbour,University,28
+Harbour,Quarry Road,14
+Harbour,Fell End,49
+Northgate,Abbey Green,10
+Northgate,University,21
+Northgate,Quarry Road,31
+Northgate,Fell End,22
+Abbey Green,University,13
+Abbey Green,Quarry Road,28
+Abbey Green,Fell End,21
+University,Quarry Road,21
+University,Fell End,30
+Quarry Road,Fell End,47

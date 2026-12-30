@@ -1,0 +1,47 @@
+{
+  "day": "2026-05-13",
+  "runs": [
+    {
+      "van": 1,
+      "leaves": "06:00",
+      "back": "08:03",
+      "stops": [
+        {
+          "delivery": "D-131",
+          "customer": "Station Buffet",
+          "place": "Station",
+          "trays": 8,
+          "arrives": "06:11"
+        },
+        {
+          "delivery": "D-132",
+          "customer": "Copper Kettle",
+          "place": "Harbour",
+          "trays": 6,
+          "arrives": "06:29"
+        },
+        {
+          "delivery": "D-133",
+          "customer": "Abbey Tearoom",
+          "place": "Abbey Green",
+          "trays": 5,
+          "arrives": "07:07"
+        },
+        {
+          "delivery": "D-134",
+          "customer": "Northgate School",
+          "place": "Northgate",
+          "trays": 14,
+          "arrives": "07:25"
+        },
+        {
+          "delivery": "D-135",
+          "customer": "Mill Street Deli",
+          "place": "Mill Street",
+          "trays": 4,
+          "arrives": "07:47"
+        }
+      ]
+    }
+  ]
+}

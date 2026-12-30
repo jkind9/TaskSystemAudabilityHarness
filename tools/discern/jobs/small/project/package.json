@@ -1,0 +1,8 @@
+{
+  "name": "quayside-ices",
+  "version": "0.3.0",
+  "description": "Counts the scoops sold at the kiosk",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "test": "node --test" }
+}

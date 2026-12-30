@@ -1,0 +1,8 @@
+{
+  "name": "harrow-orders",
+  "version": "1.4.0",
+  "description": "Turns the shop's order files into reports",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "test": "node --test" }
+}
