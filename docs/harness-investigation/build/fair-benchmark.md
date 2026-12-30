@@ -1,5 +1,7 @@
 # A fair three-way benchmark · fair-benchmark
 
+**Replaced for the main comparison.** The trial has run, see [trial-run](trial-run.md). The [real-use design](real-use.md) replaces the overnight run described here.
+
 **The trial is prepared for all three sides, but it cannot start yet.** No model was called. The runner now refuses to start because this PC's newest usage reading is too old. The owner must refresh it. The [board](../../../task_list/queue/STEERS) records that the owner agreed to at most 35 million tokens and accepted the [sign-in token risk](workers-ready.md).
 
 **Sonnet 5.6 is unproven.** The pinned client, 2.1.332, does not contain the name `claude-sonnet-5-6`. The newest Sonnet it names is 5.5. It should pass an unknown name on to the service, but only a real session can show whether that works.

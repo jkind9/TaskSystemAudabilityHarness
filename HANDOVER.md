@@ -1,6 +1,6 @@
 # Handover · 30 December 2026
 
-**Keep dev. The smaller build is repaired but not frozen. No overnight run is approved.** This page is for a lead who starts with no memory of the work. The [board](task_list/SESSION.md) is the live state. If it disagrees with this page, trust the board.
+**Keep dev. The smaller build is repaired but not frozen. No model run is approved.** This page is for a lead who starts with no memory of the work. The [board](task_list/SESSION.md) is the live state. If it disagrees with this page, trust the board.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@
 - **An independent checker advised the freeze.** The suite gave 543 passed, 0 failed and 3 skipped. The text to read is 3,530 tokens, and the limit is 3,571.
 - **A full pass on GitHub is the last gate before the freeze.** At `41748e6` Windows and Ubuntu passed. The macOS job never started, because GitHub had no machine free. It passed on the commits before. `e20cb62` came later, so all three must run again.
 - **The main comparison has a new design.** It tests how the owner really uses the harness: one lead with helpers, a lead that is cut off, and a small fix. The [design](docs/harness-investigation/build/real-use.md) compares four sides. The main question is whether our harness beats one page of good advice.
-- **The runner for it is being built.** No model run is approved.
+- **The practice projects and the runner are written and are being checked** (tasks 271 and 272). No model run is approved.
 
 ## What was repaired
 
@@ -34,12 +34,23 @@
 
 ## First jobs, in order
 
-1. **Read the result for all three systems on GitHub** once the owner has pushed. Then finish `ci-suite` (task 261) and do `core-freeze` on `e20cb62`.
-2. **Finish `job-projects` and `team-test`.** They build the practice projects, the hidden tests and the runner. Helper tokens must be counted once each, or the test cannot run.
-3. **Do `handover-test`.** It adds the cut, the fresh session and the resumed session.
-4. **Do `clarity-measures`.** It gives the readers for clear English, clear code and tracing.
-5. **Ask the owner about the first run.** It has 14 jobs, about 88 million tokens and a cap of 100 million. It names no winner.
-6. **Set the overnight size and cap from what the first run measures.** Then ask again.
+These are the fewest steps to a decision. The [plan](PROJECT_PLAN.md#the-shortest-correct-path-to-a-decision) says why none can go.
+
+1. **Finish the test itself.** Complete the practice projects (`job-projects`), the runner that counts every helper's tokens (`team-test`) and the cut-off (`handover-test`). A fresh checker tests each. No model is used.
+2. **One small run** (`first-run`). All four sides do each kind of job once. It shows that the counting, the messages, the cut and the marking work with real models, and what a job costs. It names no winner.
+3. **Freeze one build** (`ci-suite`, then `core-freeze`). The tests must pass on Windows, macOS and Ubuntu for that exact commit.
+4. **One overnight run** (`overnight-benchmark`). Its size and cap come from step 2. The rule was written before any result.
+5. **Read the results blind and apply the rule** (`core-decision`). A second night runs only if a build is not settled.
+
+**Where each stands**
+
+- `job-projects` (task 271): written. The last recheck by the blind solver is running.
+- `team-test` (task 272): the runner works on all four sides with a scripted stand-in. The real client is being rehearsed against a scripted local server. No model is involved. A fresh check comes after that.
+- `handover-test`: not started. It adds the cut, the fresh session and the resumed session to that runner.
+- `ci-suite` (task 261): waits for the owner's push and a pass on all three systems.
+- `clarity-measures`: not started. It does not hold up the first run.
+
+**The first run** has 14 jobs and one extra resumed session, about 79 million tokens and a proposed cap of 100 million. All figures are estimates. Without Sonnet it is about 63 million. It may use `e20cb62` before the freeze, because it tests the test.
 
 ## Start here
 
@@ -99,8 +110,9 @@ The quotes from 30 December are in [STEERS](task_list/queue/STEERS). The [standi
 
 ## Questions for the owner
 
-1. May the first run start? The lead asks once the runner is built and checked. The overnight run needs its own yes later.
-2. May the blind reader in `tools/redesign/gate/readers.cjs` be repaired? It forgets a stop after a restart. It sits in the frozen comparison folder, so nobody may change it without a yes. Do not start `gate-readers` before then.
+1. May `practice-again` and `second-look-2` be dropped? The new comparison replaces them. `core-decision` would then take the rule in the new design.
+2. May the first run start? The lead asks once the runner is built and checked. The overnight run needs its own yes later.
+3. May the blind reader in `tools/redesign/gate/readers.cjs` be repaired? It forgets a stop after a restart. It sits in the frozen comparison folder, so nobody may change it without a yes. Do not start `gate-readers` before then.
 
 Installing on dev, rehearsing a board move and merging to `main` come later. Each needs its own yes.
 
@@ -109,8 +121,9 @@ Installing on dev, rehearsing a board move and merging to `main` come later. Eac
 - The board note `claims-after-freeze` lists later ideas for claims.
 - `codex-own-hooks` keeps a user's own Codex hooks.
 - `uninstall-restore` puts every user file back. A release needs both.
+- `shell-writes` closes the gap where a shell command changes a claimed file. It uses ideas from Torashin's fork. Do not merge that fork.
 
-The board shows the last two as ready. Leave them until `core-freeze` is done, because they change the build.
+These change the build, so they wait for `core-freeze`.
 
 ## Never do
 

@@ -5,8 +5,15 @@
 
 In progress:
 - [261](open/261_make_the_smaller_build_pass_its_tests_on_the_windo.md) Make the smaller build pass its tests on the Windows and macOS runners (session 458865af, begun 2026-12-30 15:24)
+- [271](open/271_write_the_practice_projects_and_hidden_tests_for_t.md) Write the practice projects and hidden tests for the first run (session 458865af, begun 2026-12-30 20:51)
+- [272](open/272_test_one_lead_with_several_helpers_on_all_three_si.md) Test one lead with several helpers on all three sides (session 458865af, begun 2026-12-30 21:01)
 
-Finished, newest first (25 of 241 in done/):
+Finished, newest first (25 of 246 in done/):
+- [273](done/273_bring_the_plan_handover_and_queue_up_to_date_with_.md) Bring the plan, handover and queue up to date with the real-use comparison (2026-12-30 22:18)
+- [269](done/269_find_out_why_the_checks_named_in_records_do_not_ma.md) Find out why the checks named in records do not match commands that ran (2026-12-30 21:00)
+- [267](done/267_trim_the_messages_so_the_build_passes_the_reading_.md) Trim the messages so the build passes the reading limit (2026-12-30 21:00)
+- [268](done/268_repair_the_faults_the_trial_found_in_the_benchmark.md) Repair the faults the trial found in the benchmark (2026-12-30 20:50)
+- [270](done/270_design_a_benchmark_of_how_the_owner_really_uses_th.md) Design a benchmark of how the owner really uses the harness (2026-12-30 20:05)
 - [266](done/266_bring_the_project_documents_up_to_date.md) Bring the project documents up to date (2026-12-30 19:27)
 - [265](done/265_trial_run_of_stock_dev_and_candidate.md) Trial run of stock, dev and candidate (2026-12-30 19:23)
 - [264](done/264_check_that_the_shorter_instructions_kept_their_mea.md) Check that the shorter instructions kept their meaning (2026-12-30 18:42)
@@ -27,13 +34,8 @@ Finished, newest first (25 of 241 in done/):
 - [248](done/248_rehearse_the_real_study_runner_starting_with_factu.md) Rehearse the real study runner starting with factual reports (2026-12-30)
 - [247](done/247_verify_actual_windows_and_wsl_practice_workers_in_.md) Verify actual Windows and WSL practice workers in isolation (2026-12-30)
 - [246](done/246_replay_recent_decisions_from_the_records_alone.md) Replay recent decisions from the records alone (2026-12-30)
-- [245](done/245_check_the_whole_team_bill_through_a_restart.md) Check the whole team bill through a restart (2026-12-30)
-- [244](done/244_save_the_release_scorecard_and_plan_the_next_orche.md) Save the release scorecard and plan the next orchestration session (2026-12-30)
-- [243](done/243_check_whether_a_disposable_grader_can_isolate_prac.md) Check whether a disposable grader can isolate practice jobs (2026-12-30)
-- [242](done/242_prepare_only_the_two_approved_coding_practice_case.md) Prepare only the two approved coding practice cases (2026-12-30)
-- [241](done/241_verify_the_isolated_coding_practice_setup_on_this_.md) Verify the isolated coding practice setup on this PC (2026-12-30)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 53 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 62 in queue/.
 <!-- task.js board: end -->
 
 `task.js` keeps the lists above current. Do not edit records by hand.

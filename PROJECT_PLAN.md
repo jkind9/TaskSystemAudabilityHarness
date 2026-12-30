@@ -16,42 +16,53 @@ ForestGame showed how a lead could protect approved work while assigning the riv
 
 ## Where we stand
 
-**Keep dev for now.** The build under test is `239d162`, in `harness/` on this branch. The repairs are done and independently checked. Two things stop the freeze:
+**Keep dev for now.** The build to freeze is `e20cb62`, in `harness/` on this branch. An independent checker advised the freeze. One thing is left: its tests must pass on all three systems on GitHub. At the earlier commit `41748e6` Windows and Ubuntu passed. The macOS job never started, because GitHub had no machine free.
 
-- Two of its tests fail on Windows on GitHub. The tests are at fault, not the build. macOS and Ubuntu pass.
-- Its text to read is 61% of old dev's. The limit is 60%. The [handover](HANDOVER.md#where-things-stand) gives the command.
+**No multi-agent job has been tested with a real model on this build.** The next comparison is built to do that.
 
 | Evidence | What it establishes | What remains open |
 |---|---|---|
-| Model-free comparison of `239d162` with old dev `c423e6b`, 30 December | 13 of 13 behaviours against 12. Estimated reading fell from 5,952 to 3,620 tokens. Production code fell from 28,366 to 18,626 lines. | It stops at the 60% reading limit. |
-| [Claims](docs/harness-investigation/build/exclusive-claims.md) | A second session is refused a claimed file, 6 of 6. The suite passed 499 of 502 with three skipped. | Some shell commands can still change a claimed file, as on dev. |
+| Model-free comparison of `e20cb62` with old dev `c423e6b`, 30 December | It passes. The text to read fell from 5,952 to 3,530 tokens, and the limit is 3,571. | It measures reading, not results. |
+| [Honest saves](docs/harness-investigation/build/trim-messages.md) and [checks that really ran](docs/harness-investigation/build/record-check.md) | `finish` names work it did not save. It can run the check itself and stays open if that fails. The suite gave 543 passed, 0 failed and 3 skipped. | Rare known limits are in the reports. |
+| [Claims](docs/harness-investigation/build/exclusive-claims.md) | A second session is refused a claimed file, 6 of 6. | Some shell commands can still change a claimed file, as on dev. |
 | [Installation check](docs/harness-investigation/build/validate-settings.md) | It passes on a clean install and fails when a client is not connected. | Some user files stay in the backup after an upgrade from dev and an uninstall. |
-| [Trial of three sides](docs/harness-investigation/build/trial-run.md) | 15 of 15 sessions were valid, for 17.68 million tokens. The benchmark counts and grades correctly. | It names no winner. The benchmark needs repairs before a long run. |
+| [Trial of three sides](docs/harness-investigation/build/trial-run.md) | 15 of 15 sessions were valid, for 17.68 million tokens. The benchmark counts and grades correctly. Its [faults are repaired](docs/harness-investigation/build/bench-repair.md). | It names no winner. Helpers were switched off. |
 | [Early comparison](docs/harness-investigation/build/early-look.md) on `b7b0d04` | Equal 2.38 of 3 scores excluding one timeout. The smaller version used fewer tokens on four of eight metered pairs. | The [repeat](docs/harness-investigation/build/second-look.md) hit a usage limit. No saving is established. |
 | [Conductor decision](docs/harness-investigation/build/trial-decision.md) | No live attempts or handoffs between providers ran. All three additions are left out. | Actual delegation and its cost per verified result |
 | [Usage stops](docs/harness-investigation/build/billing-restart.md) | In simulation the Conductor and report reader stay stopped after a usage limit. | The blind reader still forgets a stop. |
 
 Current dev is `90e0bd3`. Keep `c423e6b` fixed as the historical baseline.
 
-## Order of work
+## The shortest correct path to a decision
 
-The [board](task_list/SESSION.md) shows the live state. Each item has its own plan and pass rule.
+The main question is whether either harness beats one page of good advice. The [design](docs/harness-investigation/build/real-use.md) compares four sides: Claude Code as it comes, the same with [that page](docs/harness-investigation/build/real-use-instructions.md), dev `90e0bd3` and the frozen build. The jobs come from counted real use.
 
-| Step | Queue items | What it settles | State |
-|---|---|---|---|
-| 1. Repair the build and the test tools | `fix-validate`, `exclusive-claims`, `validate-settings`, `rules-meaning`, `report-evidence`, `grader-file-probe`, `workers-ready`, `billing-restart` | The build is safe to test and the tests can be trusted. | Done, except the blind reader |
-| 2. Try the comparison | `fair-benchmark`, `trial-run` | The same tasks run fairly on all three sides. | Done |
-| 3. Pass everywhere | `ci-suite` | The build passes its tests on Windows, macOS and Ubuntu. | Windows is left |
-| 4. Freeze | `core-freeze` | One named commit is under test. | Waits on step 3 and the 60% limit |
-| 5. Repair the comparison | `bench-repair`, `clarity-measures`, then `handover-test` | Sessions can work normally. Clear words, clear code, traceable records and interrupted work can be tested. | No model calls |
-| 6. Compare three sides | `overnight-benchmark` | No harness, dev `90e0bd3` and the frozen build, on Haiku 5.5 and Sonnet 5.6. | **Not approved.** The owner decides size, rule and cap. |
-| 7. Decide | `core-decision` | Ship the core to dev, or name the next repair. | |
-| 8. Package | `codex-own-hooks`, `uninstall-restore`, `release-package`, `build-boards`, `release-review` | Install, upgrade, removal and a board move work on copies. | The first two wait until after the freeze. The owner approves the board rehearsal. |
-| 9. Use it | `dev-trial`, then `main-release` | Ten real sessions without lost work, then publication. | The owner approves each. |
+1. **Finish the test itself.** Complete the practice projects (`job-projects`), the runner that counts every helper's tokens (`team-test`) and the cut-off (`handover-test`). A fresh checker tests each. No model is used.
+2. **One small run** (`first-run`). All four sides do each kind of job once. It shows that the counting, the messages, the cut and the marking work with real models, and what a job costs. It names no winner.
+3. **Freeze one build** (`ci-suite`, then `core-freeze`). The tests must pass on Windows, macOS and Ubuntu for that exact commit.
+4. **One overnight run** (`overnight-benchmark`). Its size and cap come from step 2. The rule was written before any result.
+5. **Read the results blind and apply the rule** (`core-decision`). A second night runs only if a build is not settled.
 
-**The older comparison.** `practice-again` and `second-look-2` compare only dev and the build. They will be replaced once the owner agrees the rule for step 6. Until then `core-decision` keeps its written rule.
+**Why no step can go.** Without step 1 the token counts cannot be trusted. Without step 2 a fault would waste a whole night. Without step 3 the result belongs to no build. Without step 4 there is no comparison. Without step 5 we would know who won without a fair reading.
 
-**The overnight design is a first draft.** [It](docs/harness-investigation/build/fair-benchmark.md#the-overnight-run) spends most of its tokens on answer scores. On 23 December the owner chose not to spend large runs on that. The lead is moving the weight to handover, interrupted work and records before asking for approval. The run will report seven things side by side, with no combined score: handover, traceability, clear English, clear code, correct work, time and tokens.
+**What was taken off this path.** The readers for clear English, clear code and tracing (`clarity-measures`) can read the saved folders after the runs. They must be fixed before anyone sees an overnight result, but they do not hold up step 2. The analysis tasks are out, because they do not test the real use.
+
+**What the owner does.** Push `candidate`. Say yes to the first run and later to the overnight run, each with its cap. Open `/usage` within 30 minutes before each start.
+
+**The older comparison.** `practice-again` and `second-look-2` compare only dev and the build. The lead recommends dropping them. Until the owner agrees, `core-decision` keeps its written rule and waits for them.
+
+## After the decision
+
+| Step | Queue items | State |
+|---|---|---|
+| Improve the frozen build | `shell-writes`, `codex-own-hooks`, `uninstall-restore` | After the freeze. Each changes the build, so the changed build needs its checks and a new freeze. |
+| Package | `release-package`, `build-boards`, `release-review` | Install, upgrade, removal and a board move work on copies. The owner approves the board rehearsal. |
+| Use it | `dev-trial`, then `main-release` | Ten real sessions without lost work, then publication. The owner approves each. |
+| Try a cheap fresh review | `narrow-review` | After `core-decision`. Needs its own approval for a model run. |
+
+**Ideas from Torashin's fork.** The fork is on the local branch `torashin-main` at `2b68399`. Do not merge it. A trial merge gives 41 conflicts, and the fork grew wider while this build got smaller. Three ideas are on the board: see files that shell commands write (`shell-writes`), undo an install that was cut off (`uninstall-restore`) and narrow reviews (`narrow-review`). A list of copied-in code that `finish` should not judge can wait until a project needs it. In the fork's one long mixed job its rules took 46 to 59 minutes, against 24 without them, and the code scored the same. That was one run each. It is a reason to keep the page of advice in our comparison.
+
+**The queue skill.** Dev has a 1,618-word skill for running a queue. This build has the commands and no skill. Its cost has not been measured alone. If this build does worse on the team jobs, test it with and without a short guide before adding one.
 
 `later-work` holds everything else: the full historical comparison (`freeze-check` and the `gate-*` items), the language, coding and dialogue studies, `workflow-build`, `specialist-test`, `routing-test`, `long-run`, `replay-audit`, `release-decision` and `post-review-flow`. The owner picks which to restart, with a new budget, after step 7. `trial-codex` uses an OpenAI model, so it no longer fits the owner's rule for tests.
 

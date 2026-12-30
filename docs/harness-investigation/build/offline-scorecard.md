@@ -2,12 +2,13 @@
 
 **Out of date in parts since the evening of 30 December.** The rest of this page is the state after task 250. The [handover](../../../HANDOVER.md) has the current state.
 
-- The smaller build `239d162` refuses a second claim. [Report](exclusive-claims.md)
+- The build to freeze is now `e20cb62`. It refuses a second claim. [Report](exclusive-claims.md)
 - The grader no longer marks a valid paraphrase wrong. [Report](report-evidence.md)
 - Both test workers passed their isolation check. [Report](workers-ready.md)
 - The Conductor stays stopped after a usage limit. The blind reader does not. [Report](billing-restart.md)
 - Tests now use Claude Haiku 5.5 and Sonnet 5.6 only, so the GPT-6 Luna rows are on hold.
 - A trial with no harness, dev and the smaller build has run. It names no winner. [Report](trial-run.md)
+- The next comparison has four sides and tests the real use. [Design](real-use.md)
 
 **Keep dev. Pause the queue for handover.** Both harnesses allowed a second writer on all 12 scratch boards, six per build. The probe stopped before the conflicting edit. The grader rejected a valid paraphrase. Neither practice worker was ready. The DISCERN repair held through a simulated restart. Blind reader and Conductor retries still lose charges. These findings block live tests. The formal comparison and independent replay remain open.
 

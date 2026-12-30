@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 2 ready, 2 taken, 33 waiting, 21 done. So far: 21 items, 1,050 min, 53,170,948 priced tokens from 14 of 21 items.
+Queue: 1 ready, 3 taken, 36 waiting, 21 done. So far: 21 items, 1,050 min, 53,170,948 priced tokens from 14 of 21 items.
 
 ## Latest changes
 
@@ -41,6 +41,7 @@ Queue: 2 ready, 2 taken, 33 waiting, 21 done. So far: 21 items, 1,050 min, 53,17
 - When a push to candidate fails, commit locally and carry on. Push later. Docs are being brought up to date before the overnight run.
 - The overnight run measures each of these on its own as well as correct work, handover and tokens. No combined score. Added to the plan of overnight-benchmark and bench-repair.
 - The real use comes first: one lead running several helpers over a long queue with interruptions and changes of direction. The main comparison gains a side with plain written instructions and no harness. team-test leaves the parked list for design and offline building. No model run is approved by this.
+- The path to a decision is cut to five steps. A new item first-run comes before the freeze, because it names no winner. clarity-measures no longer holds it up. Ideas from Torashin's fork wait until after the freeze.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 - Rank trial-run at 6.9 and remove wait owner: approve the token cap and accept the sign-in token risk
@@ -49,6 +50,7 @@ Queue: 2 ready, 2 taken, 33 waiting, 21 done. So far: 21 items, 1,050 min, 53,17
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
 - job-projects Write the practice projects and hidden tests for the first run (task 271)
+- team-test Test one lead with several helpers on all three sides (task 272)
 
 ## Done, newest first
 
@@ -77,10 +79,10 @@ Queue: 2 ready, 2 taken, 33 waiting, 21 done. So far: 21 items, 1,050 min, 53,17
 ## Next
 
 1. clarity-measures Measure clarity of words and code and how well work can be traced
-2. team-test Test one lead with several helpers on all three sides
 
 ## Waiting on you
 
+- first-run First small run of the four sides: approve the first run and its token cap
 - overnight-benchmark Overnight comparison of stock, dev and candidate: approve the design and the decision rule and the token cap
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - dev-trial Use the smaller core on dev: approve installing the smaller core on dev
@@ -92,13 +94,15 @@ Queue: 2 ready, 2 taken, 33 waiting, 21 done. So far: 21 items, 1,050 min, 53,17
 ## Waiting on other items
 
 - handover-test Build the test of interrupted work and handover: waits on team-test (needs adopted)
-- core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted), trim-messages (needs adopted: docs/harness-investigation/build/trim-messages.md is not committed yet), record-check (needs adopted: docs/harness-investigation/build/record-check.md is not committed yet)
+- core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2
+- shell-writes See code files that shell commands and scripts write: waits on core-freeze (needs adopted), team-test (needs adopted)
 - codex-own-hooks Keep hooks the user adds to Codex's hook file: waits on core-freeze (needs adopted)
 - uninstall-restore Give every user file back after an upgrade from dev and an uninstall: waits on core-freeze (needs adopted)
 - release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted), uninstall-restore (needs adopted)
+- narrow-review Try a narrow review of finished code by a fresh helper: waits on core-decision (needs adopted)
 - release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
 - language-test Test whether model readers recover the facts and next action: waits on later-work (needs adopted), billing-restart (needs adopted)
 - coding-test Test small edits and the next change to the same code: waits on later-work (needs adopted), billing-restart (needs adopted)
