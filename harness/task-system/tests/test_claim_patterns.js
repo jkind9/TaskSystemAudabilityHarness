@@ -68,6 +68,37 @@ test('two patterns conflict when some file fits both, and only then', t => {
   for (const claim of ['lib/notx.py', 'libx.py', 'lib/not*.py', 'src/**', 'lib/deep/notx.py']) assert.equal(refusal(root, [claim]), '', claim);
 });
 
+for (const [one, two] of [['bin/*', 'bin/tool'], ['*', 'Dockerfile'], ['**/Makefile', 'Makefile'], ['bin/**', 'bin/tool'], ['bin/tool', 'bin/tool/']]) test('a new name without an extension may be a file or a folder: ' + one + ' and ' + two, t => {
+  const root = project(t);
+  for (const [first, second] of [[one, two], [two, one]]) {
+    begin(root, 'A', first);
+    const run = as(root, 'B', 'begin', 'Work of B', '--files', second);
+    assert.equal(run.status, 1, first + ' then ' + second);
+    assert.match(run.stderr, /in another session already lists/);
+    ok(as(root, 'A', 'finish', '--checked', 'no test exists: example'));
+  }
+  assert.equal(closeness(root, ['Makefile'])('Makefile'), 8, 'the name itself, spelled in full');
+});
+
+test('a folder on disk is not also a file', t => {
+  const root = project(t);
+  begin(root, 'A', '*,src/*');
+  for (const claim of ['lib', 'src/deep']) assert.equal(refusal(root, [claim]), '', claim);
+});
+
+test('finish commits a claimed file without an extension that it deleted', t => {
+  const root = project(t, ['Makefile', 'src/a.js']);
+  writeGoal(root);
+  ok(as(root, 'A', 'queue', 'add', 'Item', '--id', 'E1'));
+  ok(as(root, 'A', 'queue', 'lane', '--owner-confirmed'));
+  ok(as(root, 'A', 'begin', '--from', 'E1', '--files', 'Makefile'));
+  fs.unlinkSync(path.join(root, 'Makefile'));
+  put(root, 'out.json', '{}');
+  const out = ok(as(root, 'A', 'finish', '--checked', 'node x -> ok', '--verdict', 'measured', '--result', 'out.json', '--summary', 's', '--left', 'none', '--commit', 'Save'));
+  assert.doesNotMatch(out, /Left out/);
+  assert.match(git(root, 'show', '--format=', '--name-status', 'HEAD').stdout, /^D\tMakefile$/m);
+});
+
 test('a plain name is closer than any pattern, and a longer pattern than a shorter one', t => {
   const root = project(t), near = (claim, file) => closeness(root, [claim])(file);
   for (const file of ['x.py', 'lib/x.py', 'lib/deep/x.py']) {

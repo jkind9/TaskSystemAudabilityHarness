@@ -30,21 +30,24 @@ function depths(name) {
   return at < 0 ? [name] : depths(name.slice(0, at)).flatMap(head => [head + name.slice(at + 3), head + name.slice(at)]);
 }
 
-/** Whether a listed path can hold files. One that does not exist yet is taken for a file when its name has an extension. */
-function isFolder(root, listed, name) {
-  if (/[\\/]$/.test(listed)) return true;
-  if (/[*?]/.test(listed)) return false;
+/** What a listed path can stand for: a file, the files in a folder, or both. A path that does not exist yet can be
+ *  both, unless its name has an extension, which marks a file. */
+function readings(root, listed, name) {
+  const inside = name + "/**";
+  if (/[\\/]$/.test(listed)) return [inside];
+  if (/[*?]/.test(listed)) return [name];
   try {
     const found = fs.statSync(path.join(root, name), { throwIfNoEntry: false });
-    return found ? found.isDirectory() : !/[^./]\.[^./]+$/.test(name);
-  } catch { return true; }
+    if (found) return [found.isDirectory() ? inside : name];
+    if (/[^./]\.[^./]+$/.test(name)) return [name];
+  } catch { /* Unreadable, so it can be either. */ }
+  return [name, inside];
 }
 
-/** The patterns one listed path covers. A folder covers what is inside it. Older records can hold absolute paths. */
+/** The patterns one listed path covers. Older records can hold absolute paths. */
 function patterns(root, listed) {
   const name = place(root, listed);
-  if (name === ".") return ["**"];
-  return depths((isFolder(root, listed, name) ? name + "/**" : name).toLowerCase());
+  return name === "." ? ["**"] : readings(root, listed, name).flatMap(reading => depths(reading.toLowerCase()));
 }
 
 const takes = (part, char) => part === "**" || part === char || (/^[*?]$/.test(part) && char !== "/");
