@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 2 ready, 1 taken, 31 waiting, 16 done. So far: 16 items, 759 min, 33,439,240 priced tokens from 9 of 16 items.
+Queue: 2 ready, 1 taken, 32 waiting, 17 done. So far: 17 items, 792 min, 35,396,694 priced tokens from 10 of 17 items.
 
 ## Latest changes
 
@@ -38,6 +38,7 @@ Queue: 2 ready, 1 taken, 31 waiting, 16 done. So far: 16 items, 759 min, 33,439,
 - Answers to three questions about the comparison with dev. 1. The Windows launcher may add its permission entry on C:/tmp and create its container profile. 2. The listed Python packages, what they depend on and managed Python 3.13 may be downloaded into ~/scbench. 3. Test sessions may use the internet, and research is encouraged. No model run is approved by this. The frozen commit, isolation results and caps still go to the owner first.
 - Added a no-harness side to the comparison. Tests use Claude Haiku or Sonnet only. Queued fair-benchmark, rules-meaning, trial-run and overnight-benchmark. practice-again and second-look-2 stay on the board until the owner agrees the new decision rule. No model run starts before the owner sees its cap and answers the sign-in token question.
 - Said in reply to two questions and read as yes to both. 1. The trial may use up to 35 million raw tokens and the owner accepts that a script in a test session might read the short-lived sign-in token. 2. One line about this PC may be taken out of the unpushed workers-ready report and its two record hashes corrected by hand before candidate is pushed. Also update all docs once the build is joined. The overnight run still needs its own approval.
+- When a push to candidate fails, commit locally and carry on. Push later. Docs are being brought up to date before the overnight run.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 - Rank trial-run at 6.9 and remove wait owner: approve the token cap and accept the sign-in token risk
@@ -48,6 +49,7 @@ Queue: 2 ready, 1 taken, 31 waiting, 16 done. So far: 16 items, 759 min, 33,439,
 
 ## Done, newest first
 
+- **trial-run Trial run of stock, dev and candidate**: adopted (2026-12-30 19:23, task 265, 33 min, 1,957,455 priced tokens). The benchmark runs, counts and grades correctly, but it is not ready for an overnight run. All 15 sessions are accounted for and no winner is declared. The test container stops sessions deleting their own files, which can cost only our builds, and it breaks Python's temporary folders on every side. Results: docs/harness-investigation/build/trial-run.md.
 - **fair-benchmark Make the comparison fair and ready for three sides**: adopted (2026-12-30 18:42, task 263, 96 min, 13,872,462 priced tokens). Stock, dev 90e0bd3 and the candidate 239d162 get the same tasks, model, effort, limits and rotating order. Haiku and Sonnet both work in a dry run. A second independent check found it fit to start and saw no side favoured. The trial runs with a cap of 32 million tokens. No model was called, so real sessions are untested. Results: docs/harness-investigation/build/fair-benchmark.md.
 - **rules-meaning Check that the shorter instructions kept their meaning**: adopted (2026-12-30 18:42, task 264, 93 min, 13,170,664 priced tokens). All 75 rules in dev's standing instructions are marked, with both texts. Seven had lost something. Six are restored in 82ca5f0 and one is left out with a reason. 682c532 ends the claim refusal's advice that could move a live session's task. This compares texts and does not test how a model behaves. Results: docs/harness-investigation/build/rules-meaning.md.
 - **exclusive-claims Refuse a second claim on a file already claimed**: adopted (2026-12-30 18:41, task 255, 216 min, 33,369,357 priced tokens). Two sessions can no longer both claim the same file in the smaller build. The probe on 239d162 refused 6 of 6 second claims, and installed dev still allowed 6 of 6. An independent check of 239d162 found no fault and advised the freeze. Helpers that share one session id are still not separated. Results: docs/harness-investigation/build/exclusive-claims.md.
@@ -82,7 +84,8 @@ Queue: 2 ready, 1 taken, 31 waiting, 16 done. So far: 16 items, 759 min, 33,439,
 
 ## Waiting on other items
 
-- trial-run Trial run of stock, dev and candidate: waits on fair-benchmark (needs adopted: docs/harness-investigation/build/fair-benchmark.md is not committed yet)
+- bench-repair Repair the faults the trial found in the benchmark: waits on trial-run (needs adopted: docs/harness-investigation/build/trial-run.md is not committed yet)
+- handover-test Build the test of interrupted work and handover: waits on bench-repair (needs adopted)
 - core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again

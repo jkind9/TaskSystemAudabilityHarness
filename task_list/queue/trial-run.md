@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 265
 id: trial-run
 title: Trial run of stock, dev and candidate
-status: queued
+status: done
 rank: 6.9
 waits_on: fair-benchmark:adopted, workers-ready:adopted
 adopt_if: Every session is accounted for with its score, tokens, time and any web lookup. Each problem in the benchmark itself is named and fixed or listed. No winner is declared.
