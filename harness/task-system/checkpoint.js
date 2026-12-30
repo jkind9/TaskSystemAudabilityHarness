@@ -31,8 +31,9 @@ function scopeOf(root, text, taskPaths) {
   return { paths: [...new Set(files.filter(matches))], matches };
 }
 function stagedPaths(root) {
-  const top = git(root, ['rev-parse', '--show-toplevel']).trim();
-  return splitPaths(git(top, ['diff', '--cached', '--name-only', '--no-renames', '-z'])).map(p => path.relative(root, path.join(top, p)).replace(/\\/g, '/'));
+  // Git names these from the repository's top folder. Its own prefix for root holds even when root is a link.
+  const prefix = '/' + git(root, ['rev-parse', '--show-prefix']).replace(/\r?\n$/, '');
+  return splitPaths(git(root, ['-c', 'diff.relative=false', 'diff', '--cached', '--name-only', '--no-renames', '-z'])).map(p => path.posix.relative(prefix, '/' + p));
 }
 function checkOperation(root) {
   for (const marker of ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply']) {
