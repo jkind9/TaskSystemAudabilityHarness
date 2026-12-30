@@ -52,6 +52,25 @@ test('a path written from a subfolder claims the file it reaches, and one outsid
   refused(as(deep, 'A', 'files', 'add', '../../b.py'), /^Open task \d+ in another session already lists b\.py/);
 });
 
+test('the write hook protects a claim however its path was typed', t => {
+  for (const typed of [root => path.join(root, 'a.py'), () => './a.py', () => 'src/../a.py', () => '.\\a.py']) {
+    const root = repo(t);
+    ok(begin(root, 'A', typed(root)));
+    assert.equal(hook(root, 'B', 'a.py').status, 2, typed(root));
+    assert.equal(hook(root, 'A', 'a.py').status, 0);
+    ok(as(root, 'A', 'files', 'add', path.join(root, 'b.py')));
+    assert.equal(hook(root, 'B', 'b.py').status, 2);
+    fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
+    ok(as(root, 'A', 'finish', '--checked', 'no test exists: example'));
+    const [done] = fs.readdirSync(path.join(root, 'task_list/done'));
+    assert.match(fs.readFileSync(path.join(root, 'task_list/done', done), 'utf8'), /^## Files\n\n- a\.py \(\+1 -1, 1 lines\)$/m);
+  }
+  const root = repo(t), outside = path.join(path.dirname(root), 'elsewhere', 'a.py');
+  ok(begin(root, 'A', outside + ',src/'));
+  assert.equal(listing(root, outside), 1, 'a path outside the repository stays as typed');
+  assert.equal(listing(root, 'src/'), 1);
+});
+
 test('a missing session id is not the same session as a known one', t => {
   const board = () => {
     const root = repo(t);

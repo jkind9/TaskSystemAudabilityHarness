@@ -32,7 +32,7 @@ const plain = require("./plain-english.js");
 const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
-const { climbing, agreed, conflict, recordShare, sameSessionNote } = require("./shared-files.js");
+const { recorded, agreed, conflict, recordShare, sameSessionNote } = require("./shared-files.js");
 const { whileRunning } = require("./queue-hold.js");
 const saveWork = require("./finish-commit.js");
 const FLAGS = { begin: ["--english", "--files", "--share", "--goal", "--plan", "--from", "--model", "--owner-confirmed"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task", "--share"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
@@ -83,7 +83,7 @@ function reserveTask(root, taskRoot) {
 
 function begin(a, { root, taskRoot }) {
   if (a.model && !a.from) die("--model belongs to a queue claim. Supply --from <item>.");
-  const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean).map(f => climbing(root, f));
+  const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean).map(f => recorded(root, f));
   if (a.from && !files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const item = a.from ? queue.itemToTake(taskRoot, a.from, a.model, a["owner-confirmed"]) : null;
   const title = a._[0] || item?.title;
@@ -379,7 +379,7 @@ const journaled = (taskRoot, line) => {
 function filesAdd(a, { root, taskRoot }) {
   const [action, ...words] = a._;
   if (action !== "add") die('usage:  task.js files add <path>[,<path>...]');
-  const paths = words.flatMap(w => w.split(",")).map(s => s.trim()).filter(Boolean).map(f => climbing(root, f));
+  const paths = words.flatMap(w => w.split(",")).map(s => s.trim()).filter(Boolean).map(f => recorded(root, f));
   if (!paths.length) die('files add needs a path:  task.js files add tests/test_a.py');
   const session = sessionId();
   const t = selectedTask(a, openIn(taskRoot, session));

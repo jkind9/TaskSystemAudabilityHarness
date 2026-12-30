@@ -11,12 +11,12 @@ const { load } = require("../checks/baseline.cjs");
 const rootOf = taskRoot => repoTop(taskRoot) || path.dirname(taskRoot);
 const fromRoot = (root, name, base = root) => path.relative(root, path.resolve(base, name)).replace(/\\/g, "/") || ".";
 
-/** Listed paths start at the repository's top folder. One that leaves it from there, but not from the
- *  caller's folder, was written from the caller's folder. */
-function climbing(root, listed) {
+/** A listed path as the record keeps it: from the repository's top folder, which is how the write hook names
+ *  files. A path that leaves the repository from there may have been typed in a subfolder. Any other stays as typed. */
+function recorded(root, listed) {
   const name = listed.replace(/\\/g, "/");
-  if (!path.posix.normalize(name).startsWith("../")) return listed;
-  return [root, process.cwd()].map(base => fromRoot(root, name, base)).find(found => !/^\.\.(\/|$)/.test(found) && !path.isAbsolute(found)) || listed;
+  const inside = [root, process.cwd()].map(base => fromRoot(root, name, base)).find(found => !/^\.\.(\/|$)/.test(found) && !path.isAbsolute(found));
+  return inside ? inside + (name.endsWith("/") ? "/" : "") : listed;
 }
 
 /** The patterns one listed path covers, relative to the repository. A folder covers what is inside it. */
@@ -120,4 +120,4 @@ function sameSessionNote(taskRoot, id, session, files) {
   }).join("\n");
 }
 
-module.exports = { climbing, agreed, conflict, recordShare, sameSessionNote };
+module.exports = { recorded, agreed, conflict, recordShare, sameSessionNote };
