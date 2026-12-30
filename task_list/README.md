@@ -5,34 +5,34 @@
 
 In progress: none.
 
-Finished, newest first (25 of 199 in done/):
-- [223](done/223_give_astra_a_short_reusable_orchestration_prompt.md) Give Astra a short reusable orchestration prompt (2026-12-30 11:27)
-- [222](done/222_plan_the_small_harness_and_its_workflow_trials.md) Plan the small harness and its workflow trials (2026-12-30 11:21)
-- [221](done/221_prepare_the_four_versions_to_compare.md) Prepare the four versions to compare (2026-12-27)
-- [220](done/220_do_not_let_a_stray_unreadable_folder_stop_the_queu.md) Do not let a stray unreadable folder stop the queue (2026-12-27)
-- [219](done/219_find_commit_ids_that_hold_no_letter.md) Find commit IDs that hold no letter (2026-12-27)
-- [218](done/218_write_the_freeze_and_citation_checks_before_the_ru.md) Write the freeze and citation checks before the runs (2026-12-27)
-- [217](done/217_look_again_at_token_use_after_the_fixes.md) Look again at token use after the fixes (2026-12-27)
-- [216](done/216_ask_workers_to_group_steps_in_one_turn.md) Ask workers to group steps in one turn (2026-12-27)
-- [215](done/215_write_the_blind_reader_script_before_the_freeze.md) Write the blind reader script before the freeze (2026-12-27)
-- [214](done/214_end_a_finished_item_in_fewer_turns.md) End a finished item in fewer turns (2026-12-27)
-- [213](done/213_list_a_new_file_on_the_open_task_without_a_command.md) List a new file on the open task without a command (2026-12-27)
-- [212](done/212_find_the_report_wording_that_readers_understand_be.md) Find the report wording that readers understand best (2026-12-27)
-- [211](done/211_read_python_files_that_start_with_a_byte_order_mar.md) Read Python files that start with a byte-order mark (2026-12-27)
-- [210](done/210_find_a_coding_grader_that_runs_without_admin_right.md) Find a coding grader that runs without admin rights (2026-12-27)
-- [209](done/209_build_the_trial_cases_and_an_outside_grader.md) Build the trial cases and an outside grader (2026-12-27)
-- [208](done/208_let_a_queue_item_name_the_check_that_decides_its_v.md) Let a queue item name the check that decides its verdict (2026-12-27)
-- [207](done/207_test_whether_a_wrong_verdict_can_release_dependent.md) Test whether a wrong verdict can release dependent work (2026-12-27)
-- [206](done/206_record_which_removed_features_stay_out.md) Record which removed features stay out (2026-12-27)
-- [205](done/205_take_a_cheap_first_look_at_real_token_use.md) Take a cheap first look at real token use (2026-12-27)
-- [204](done/204_prepare_this_pc_and_the_queue_for_a_fully_unattend.md) Prepare this PC and the queue for a fully unattended run (2026-12-27)
-- [203](done/203_bring_in_the_conductor_method_and_queue_its_trial_.md) Bring in the Conductor Method and queue its trial for autonomous work (2026-12-27)
-- [176](done/176_consolidate_the_project_plan_and_documentation.md) Consolidate the project plan and documentation (2026-12-26 21:49)
-- [176](done/176_plan_selective_delegation_and_independent_checks.md) Plan selective delegation and independent checks (2026-12-26 21:49)
-- [202](done/202_classify_failures_from_the_old_tests.md) Classify failures from the old tests (2026-12-26)
-- [201](done/201_check_both_skipped_version_tests_on_a_copy_with_th.md) Check both skipped version tests on a copy with the real tags (2026-12-26)
+Finished, newest first (25 of 228 in done/):
+- [252](done/252_hand_over_the_paused_offline_studies.md) Hand over the paused offline studies (2026-12-30 13:47)
+- [251](done/251_update_the_full_evidence_scorecard_after_the_offli.md) Update the full evidence scorecard after the offline checks (2026-12-30 13:46)
+- [250](done/250_keep_the_discern_quota_stop_through_a_restart.md) Keep the DISCERN quota stop through a restart (2026-12-30 13:42)
+- [249](done/249_test_delegation_exclusive_ownership_and_independen.md) Test delegation, exclusive ownership and independent acceptance (2026-12-30 13:41)
+- [248](done/248_rehearse_the_real_study_runner_starting_with_factu.md) Rehearse the real study runner starting with factual reports (2026-12-30 13:40)
+- [246](done/246_replay_recent_decisions_from_the_records_alone.md) Replay recent decisions from the records alone (2026-12-30 13:36)
+- [247](done/247_verify_actual_windows_and_wsl_practice_workers_in_.md) Verify actual Windows and WSL practice workers in isolation (2026-12-30 13:34)
+- [245](done/245_check_the_whole_team_bill_through_a_restart.md) Check the whole team bill through a restart (2026-12-30 13:32)
+- [244](done/244_save_the_release_scorecard_and_plan_the_next_orche.md) Save the release scorecard and plan the next orchestration session (2026-12-30 13:16)
+- [243](done/243_check_whether_a_disposable_grader_can_isolate_prac.md) Check whether a disposable grader can isolate practice jobs (2026-12-30 12:54)
+- [242](done/242_prepare_only_the_two_approved_coding_practice_case.md) Prepare only the two approved coding practice cases (2026-12-30 12:48)
+- [241](done/241_verify_the_isolated_coding_practice_setup_on_this_.md) Verify the isolated coding practice setup on this PC (2026-12-30 12:47)
+- [235](done/235_check_and_repair_regressions_against_current_devel.md) Check and repair regressions against current development (2026-12-30 12:42)
+- [240](done/240_preserve_the_original_practice_stopping_rule.md) Preserve the original practice stopping rule (2026-12-30 12:41)
+- [239](done/239_decide_which_trial_additions_to_keep.md) Decide which trial additions to keep (2026-12-30 12:38)
+- [238](done/238_run_the_four_versions_on_claude_haiku_5_5.md) Run the four versions on Claude Haiku 5.5 (2026-12-30 12:34)
+- [237](done/237_let_claude_code_and_codex_each_lead_and_use_the_ot.md) Let Claude Code and Codex each lead and use the other as a helper (2026-12-30 12:32)
+- [236](done/236_fix_the_trial_plan_and_estimate_its_cost.md) Fix the trial plan and estimate its cost (2026-12-30 12:25)
+- [234](done/234_stop_practice_launches_on_incomplete_costs_or_insu.md) Stop practice launches on incomplete costs or insufficient allowance (2026-12-30 12:25)
+- [232](done/232_test_the_graders_before_testing_models.md) Test the graders before testing models (2026-12-30 12:12)
+- [230](done/230_prove_that_claims_and_summaries_survive_interrupti.md) Prove that claims and summaries survive interruptions (2026-12-30 12:12)
+- [233](done/233_check_launch_and_spending_controls_without_calling.md) Check launch and spending controls without calling a model (2026-12-30 12:08)
+- [231](done/231_choose_a_separate_benchmark_for_each_claim.md) Choose a separate benchmark for each claim (2026-12-30 11:55)
+- [229](done/229_keep_scratch_instructions_on_the_tested_command.md) Keep scratch instructions on the tested command (2026-12-30 11:52)
+- [228](done/228_set_model_selection_and_fallback_rules.md) Set model selection and fallback rules (2026-12-30 11:47)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 38 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 34 in queue/.
 <!-- task.js board: end -->
 
 `task.js` keeps the lists above current. Do not edit records by hand.

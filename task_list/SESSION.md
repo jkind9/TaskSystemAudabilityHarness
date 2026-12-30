@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 24 waiting, 20 done. So far: 20 items, 183 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 26 waiting, 7 done. So far: 7 items, 67 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -33,6 +33,9 @@ Queue: 0 ready, 0 taken, 24 waiting, 20 done. So far: 20 items, 183 min, token u
 - Owner holds become recorded decisions by the lead. Judge on accuracy then token use then style. Reading time is dropped. Luna and Haiku runs are approved on this PC. Installing on a live home and merging to main stay with the owner.
 - Queued codex-lead-bug, to be settled before the freeze, and cross-routing after it. Astra's report that it was blocked by the environment's approval restrictions is recorded as reported and not yet reproduced.
 - Keep the original comparison. Start with use cases and current dev fixes. Check language, coding, dialogue, routing, long projects and audit separately. Prompt-to-game specialises the shared workflow. Decide what ships after replay.
+- Released only the safety pause on this PC. Sol and Astra are running five offline checks. No extra spending, installation, migration or deployment. Audit, factual reporting, whole-team cost, orchestration and sustained work take priority over size.
+- Queued audit-rehearsal
+- Rank offline-scorecard at 18.01
 
 ## Now
 
@@ -40,26 +43,13 @@ Queue: 0 ready, 0 taken, 24 waiting, 20 done. So far: 20 items, 183 min, token u
 
 ## Done, newest first
 
-- **practice-isolation Check whether a disposable grader can isolate practice jobs**: adopted (2026-12-30 12:54, task 243, 4 min). The verified Ubuntu bubblewrap binary isolated the mock job on WSL. The job changed its private cache while the original stayed unchanged. The independent review supports the mock checks only. Results: docs/harness-investigation/build/practice-isolation.md.
-- **practice-input-scope Prepare only the two approved coding practice cases**: adopted (2026-12-30 12:48, task 242, 4 min). The fake loader and renderer saw only file_backup and etl_pipeline in practice. Full rendering still selected the entire list. Invalid commands stopped before the pin check. Results: task_list/checks/242.json.
-- **practice-setup Verify the isolated coding practice setup on this PC**: inconclusive (2026-12-30 12:47, task 241, 6 min). Both pinned tool archives verified. This PC lacks the Windows worker kit and practice prompts. Ubuntu's available bubblewrap package lacks the two flags the grader needs, so practice stays on hold. Results: docs/harness-investigation/build/practice-setup.md.
-- **core-parity Check and repair regressions against current development**: adopted (2026-12-30 12:42, task 235, 29 min). Retain isolated build 019c080. The reviewer confirmed the scope and evidence repairs. The retained build passed the practical replays and the historical comparison. Results: docs/harness-investigation/build/core-parity.md.
-- **practice-compat Preserve the original practice stopping rule**: adopted (2026-12-30 12:40, task 240, 3 min). Both practice commands again stop new starts at the selected cap and report charges from active jobs. Workers with an enforced maximum still reserve it. See docs/harness-investigation/build/practice-compat.md. Results: task_list/checks/240.json.
-- **trial-decision Decide which trial additions to keep**: adopted (2026-12-30 12:38, task 239, 2 min). Drop the lead, helper and recovery additions for both clients. Haiku was inconclusive and Luna remains untested. Keep the simpler instructions for isolated work. Results: docs/harness-investigation/build/trial-decision.md.
-- **trial-claude Run the four versions on Claude Haiku 5.5**: inconclusive (2026-12-30 12:34, task 238, 4 min). The launch hold kept all 60 Haiku sessions unstarted. The frozen inputs matched, but the current runner differs and the pinned tools are missing. No comparison can be scored. Results: docs/harness-investigation/build/trial-claude.md.
-- **cross-routing Let Claude Code and Codex each lead and use the other as a helper**: inconclusive (2026-12-30 12:32, task 237, 5 min). Both directions preserved drafts on separate paths. The queue accepted a second claim on the same draft with a warning. Hold both routes until live jobs and charges can be verified. Results: docs/harness-investigation/build/cross-routing.md.
-- **practice-meter Stop practice launches on incomplete costs or insufficient allowance**: adopted (2026-12-30 12:25, task 234, 15 min). See docs/harness-investigation/build/practice-meter.md. Both practice commands stopped on incomplete costs and insufficient allowance in offline tests. Failed attempts survived restart and counted once. Keep live trials held until a provider enforces a token maximum. Results: task_list/checks/234.json.
-- **trial-plan Fix the trial plan and estimate its cost**: adopted (2026-12-30 12:25, task 236, 10 min). Adopt the offline design only. The grader rejected all 120 untouched projects and a second reader confirmed both schedules and the estimates. Both launches remain on hold. Results: task_list/checks/236.json.
-- **grader-proof Test the graders before testing models**: adopted (2026-12-30 12:12, task 232, 16 min). Nine practice groups passed after two reviews. The offline replay matched 1,646 slots and 1,814 invented jobs. Use these checks for rehearsal only. Results: task_list/checks/232.json.
-- **board-integrity Prove that claims and summaries survive interruptions**: adopted (2026-12-30 12:12, task 230, 29 min, finish refused 1 time). Retain isolated build 133014a. It rechecks evidence before claiming work and repairs stale summaries. Two concurrent owners kept their records and drafts. Results: docs/harness-investigation/build/board-integrity.md.
-- **meter-preflight Check launch and spending controls without calling a model**: adopted (2026-12-30 12:08, task 233, 11 min). The offline checks found missing worker tools and a spending control that can start work with unknown charges. Hold benchmark launches. Test practice-meter with synthetic receipts. Results: docs/harness-investigation/build/meter-preflight.md.
-- **benchmark-plan Choose a separate benchmark for each claim**: adopted (2026-12-30 11:55, task 231, 6 min). The schedule assigns controls and limits to each claim. Small samples test required behaviour. Use the plan to rehearse the graders without model calls. Results: docs/harness-investigation/build/benchmark-plan.md.
-- **isolated-cli Keep scratch instructions on the tested command**: adopted (2026-12-30 11:52, task 229, 10 min, finish refused 1 time). A fixed home path redirected scratch workers. Both locations now select their own CLI and record the marker. Keep d6fac0f in the isolated redesign. Results: docs/harness-investigation/build/isolated-cli.md.
-- **route-plan Set model selection and fallback rules**: adopted (2026-12-30 11:47, task 228, 6 min). Replayed synthetic receipts in both directions. Hold a required pairing at quota and preserve the draft. Use the design to test live handoffs. Results: docs/harness-investigation/build/route-plan.md.
-- **current-dev Identify the installed fixes the smaller build must keep**: adopted (2026-12-30 11:42, task 225, 8 min). The installed tree matches current dev. The inventory links each fix to a replay or exclusion. Keep c423e6b for the historical comparison. Results: docs/harness-investigation/build/current-dev.md.
-- **codex-lead-bug Find out why Codex could not run the queue**: adopted (2026-12-30 11:41, task 226, 7 min). Windows denied shell startup before Node ran. Per-command approval let Codex claim, write and commit three scratch items. The installed command needs a separate Git commit. Results: docs/harness-investigation/build/codex-lead-bug.md.
-- **workflow-spec Define one optional workflow and its specialist inputs**: adopted (2026-12-30 11:39, task 227, 5 min). Traced one lead through a CSV fix and a game change. Both preserve prior decisions and recover a lost picture with one capture. The solo fix needs no helper. Results: docs/harness-investigation/build/workflow-spec.md.
-- **use-cases Define the jobs the harness must support**: adopted (2026-12-30 11:32, task 224, 3 min). Mapped the two reviews to public cases for the core, the lead and both specialist examples. Use the map for workflow design. Costs and performance remain open. Results: docs/harness-investigation/build/use-cases.md.
+- **offline-scorecard Update the full evidence scorecard after the offline checks**: measured (2026-12-30 13:46, task 251, 4 min). Keep dev and the live launch holds. The five offline checks exposed conflicting claims, incomplete bills, grading errors and missing worker kits. Only the simulated DISCERN restart repair earned acceptance. Results: docs/harness-investigation/build/offline-scorecard.md.
+- **quota-restart Keep the DISCERN quota stop through a restart**: adopted (2026-12-30 13:42, task 250, 5 min). Adopt only the offline DISCERN repair. Bare restarts held after quota and missing usage. A simulated clearance let the same row retry and counted both charges once. Results: task_list/checks/250.json.
+- **delegation-rehearsal Test delegation, exclusive ownership and independent acceptance**: not-adopted (2026-12-30 13:41, task 249, 8 min). Both boards allowed a competing writer after a warning. The practice checks accepted a consistent replacement of a simulated job handle. Keep both routes on hold. Results: docs/harness-investigation/build/delegation-rehearsal.md.
+- **practical-runner Rehearse the real study runner starting with factual reports**: measured (2026-12-30 13:40, task 248, 14 min). Public submissions exercised factual reports, dirty edits, follow-up changes and export recovery. Independent review found two false acceptances and verified their repairs. Keep all studies on hold. Results: docs/harness-investigation/build/practical-runner.md.
+- **audit-rehearsal Replay recent decisions from the records alone**: measured (2026-12-30 13:36, task 246, 14 min). The reader recovered the offline decisions and held each planted fault. Historical helper assignments still need independent provider evidence. Keep the launch holds. Results: docs/harness-investigation/build/audit-rehearsal.md.
+- **practice-workers Verify actual Windows and WSL practice workers in isolation**: inconclusive (2026-12-30 13:34, task 247, 12 min). Hold practice. The Windows worker requires a shared permission change and lacks Python. WSL lacks the pinned runner, catalog and managed Python, so no actual jobs or grades ran. Results: docs/harness-investigation/build/practice-workers.md.
+- **cost-rehearsal Check the whole team bill through a restart**: not-adopted (2026-12-30 13:32, task 245, 10 min). A restart let every tested controller start work after a simulated quota refusal. Readers and Conductor also lost charges and resumed on partial usage. Keep every model launch on hold. Results: docs/harness-investigation/build/cost-rehearsal.md.
 
 ## Next
 
@@ -67,7 +57,7 @@ Queue: 0 ready, 0 taken, 24 waiting, 20 done. So far: 20 items, 183 min, token u
 
 ## Waiting on you
 
-- Queue paused: Lead safety hold. All four dependency-ready items require live campaigns. The WSL mock passed with verified bubblewrap 0.11.1. Actual Windows and WSL workers, practice prompts, isolation and allowance are unverified. Keep dev. Resume with the isolated setup and access checks before spending. Preserve all four studies and their original waits..
+- Queue paused: Handover pause of 30 December 2026 at the owner's request to wrap up. Resume eligible offline work on this PC only after fresh owner direction. Start with report-evidence and grader-file-probe. Preserve launch-controls, all other holds, spending limits and original waits..
 - trial-codex Run the four versions on GPT-6 Luna: sign in to a separate Codex profile for clean Luna runs. This is optional
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - post-review-flow Consider multi-model reviews after adoption: approve a separate review automation project after adoption
@@ -100,13 +90,17 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 
 ## History
 
-136 archived items. 105 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+156 archived items. 125 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
 
-### release-checkpoint-2026-12-30
+### handover-2026-12-30
 
-Keep dev. Research build 019c080 passed 13 of 13 scripted checks and 408 suite tests with two installation skips. The estimate fell from 5952 to 3526 reading tokens. Savings in real sessions remain unknown. No benchmark model ran. Omit the three optional trial additions and both unverified routes. The four ready studies require live evidence. Keep them queued under launch-controls. Practice-setup found the Windows kit absent and the Ubuntu sandbox package missing both overlay options. Prepare an isolated kit, verify access and allowance, then repeat the two approved coding problems on the named historical builds. Repeat affected checks on the release candidate. The original comparison and replay audit still precede release-decision. No installation, board move or merge.
+The five rehearsals and one offline repair are complete. [Full scorecard](../docs/harness-investigation/build/offline-scorecard.md) and [handover](../HANDOVER.md). Keep dev. Bare DISCERN restarts now stay held after simulated quota refusals. The suite passed 89 with one skip. Reader and Conductor billing, worker isolation, exclusive ownership and real costs remain open. No benchmark calls. After fresh owner authorisation only, release the handover pause on this PC. Start report-evidence and grader-file-probe. Keep launch-controls, every other hold and all existing waits.
+
+### offline-results-2026-12-30
+
+All five rehearsals are recorded. The replay matched five records and caught three planted faults. Both tested boards allowed a competing writer on 12 of 12 scratch probes. Never assign two writers to one path. The grader now rejects two false passes. Live costs, workers and provider routes remain unverified. Read the [updated scorecard](../docs/harness-investigation/build/offline-scorecard.md) and [handover](../HANDOVER.md) for scope and next steps.
 
 ### launch-controls
 
