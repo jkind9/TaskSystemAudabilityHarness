@@ -6,7 +6,7 @@
 
 - **The build under test is `e20cb62`.** It is merged into `candidate` at `a851484`, in `harness/`. The files there match it exactly.
 - **An independent checker advised the freeze.** The suite gave 543 passed, 0 failed and 3 skipped. The text to read is 3,530 tokens, and the limit is 3,571.
-- **Windows on GitHub is the last gate before the freeze.** Two wrong tests failed there. They are repaired in `e848532`, but GitHub has not run them yet.
+- **A full pass on GitHub is the last gate before the freeze.** At `41748e6` Windows and Ubuntu passed. The macOS job never started, because GitHub had no machine free. It passed on the commits before. `e20cb62` came later, so all three must run again.
 - **The main comparison has a new design.** It tests how the owner really uses the harness: one lead with helpers, a lead that is cut off, and a small fix. The [design](docs/harness-investigation/build/real-use.md) compares four sides. The main question is whether our harness beats one page of good advice.
 - **The runner for it is being built.** No model run is approved.
 
@@ -34,7 +34,7 @@
 
 ## First jobs, in order
 
-1. **Read the Windows result on GitHub** once the owner has pushed. Then finish `ci-suite` (task 261) and do `core-freeze` on `e20cb62`.
+1. **Read the result for all three systems on GitHub** once the owner has pushed. Then finish `ci-suite` (task 261) and do `core-freeze` on `e20cb62`.
 2. **Finish `job-projects` and `team-test`.** They build the practice projects, the hidden tests and the runner. Helper tokens must be counted once each, or the test cannot run.
 3. **Do `handover-test`.** It adds the cut, the fresh session and the resumed session.
 4. **Do `clarity-measures`.** It gives the readers for clear English, clear code and tracing.
