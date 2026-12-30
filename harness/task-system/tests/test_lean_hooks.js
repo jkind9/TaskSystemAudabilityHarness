@@ -282,15 +282,31 @@ test('failed session tracking blocks the write until the path is repaired', t =>
   }
 });
 
-test('an explicit claim still permits writes with blocked session tracking', t => {
+test('session tracking survives a repaired Git store after a claimed write', t => {
   const root = repo(t);
-  assert.equal(cli(root, 'begin', 'Edit a', '--files', 'a.py').status, 0);
-  fs.writeFileSync(path.join(root, '.git/harness-session-files'), 'occupied');
+  for (const name of ['a.js', 'b.js']) fs.writeFileSync(path.join(root, name), 'old\n');
+  assert.equal(cli(root, 'begin', 'Edit a', '--files', 'a.js').status, 0);
+  const store = path.join(root, '.git/harness-session-files');
+  fs.writeFileSync(store, 'occupied');
   for (const provider of ['claude', 'codex']) {
-    const allowed = clientWrite(root, provider, 'a.py');
+    const allowed = clientWrite(root, provider, 'a.js');
     assert.equal(allowed.stdout, '{}', allowed.stderr);
     assert.match(allowed.stderr, /open task lists this file/);
   }
+  fs.writeFileSync(path.join(root, 'a.js'), 'new\n');
+  fs.renameSync(store, store + '.saved');
+  assert.match(clientWrite(root, 'codex', 'b.js').stdout, /"permissionDecision":"deny"/);
+  assert.equal(clientWrite(root, 'claude', 'b.js').status, 2);
+});
+
+test('a claimed write is refused when neither session store is available', t => {
+  const root = repo(t);
+  assert.equal(cli(root, 'begin', 'Edit a', '--files', 'a.py').status, 0);
+  fs.writeFileSync(path.join(root, '.git/harness-session-files'), 'occupied');
+  fs.writeFileSync(path.join(root, 'task_list/.baselines/.gitignore'), '!*\n');
+  const denied = clientWrite(root, 'codex', 'a.py');
+  assert.match(denied.stdout, /"permissionDecision":"deny"/);
+  assert.match(denied.stderr, /Cannot save session history/);
 });
 
 test('a quoted comma is part of one PowerShell path', t => {

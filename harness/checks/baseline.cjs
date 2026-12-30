@@ -58,11 +58,15 @@ function capture(root, id) {
   const now = new Set(present);
   for (const name of head.files.keys()) if (!now.has(name) && !BOARD.test(name)) changed[name] = null;
   const file = fileOf(root, id);
+  ensureCache(file);
+  fs.writeFileSync(file, JSON.stringify({ commit: head.sha, changed }), { flag: 'wx' });
+  return head.sha;
+}
+
+function ensureCache(file) {
   // A second begin must not read the ignore file between its creation and the first write.
   const dir = path.dirname(file);
   withBoardLock(path.dirname(dir), 'baseline-cache', () => protectCache(dir));
-  fs.writeFileSync(file, JSON.stringify({ commit: head.sha, changed }), { flag: 'wx' });
-  return head.sha;
 }
 
 function protectCache(dir) {
@@ -103,4 +107,4 @@ function textAtBegin(baseline, name, now, inCommit) {
   return sha1(now) === kept.sha1 ? now : inCommit;
 }
 
-module.exports = { capture, load, drop, textAtBegin, lfsUnchanged, BOARD };
+module.exports = { ensureCache, capture, load, drop, textAtBegin, lfsUnchanged, BOARD };

@@ -19,6 +19,8 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { locate } = require('../../task-system/locate.js');
+const { ensureCache } = require('../../checks/baseline.cjs');
 const { isCode } = require('../../task-system/file-size.js');
 const { bashReader } = require('../../task-system/running-script.js');
 const { frontOf, ownerOf, owns, globMatch, claimedElsewhere, addFiles } = require('../../task-system/lean-board.js');
@@ -68,11 +70,10 @@ process.stdin.on('end', () => {
     process.exit(2);
   };
 
+  const session = inp.session_id || '';
+  const rel = path.relative(root, absTarget).replace(/\\/g, '/');
   let matching;
   try {
-    const rel = path.relative(root, absTarget).replace(/\\/g, '/');
-
-    const session = inp.session_id || '';
     const all = activeTasks(root);
     const active = all.filter(a => owns(session, a.owner));
     const others = all.filter(a => !owns(session, a.owner));
@@ -92,7 +93,7 @@ process.stdin.on('end', () => {
     }
     matching = active.find(a => a.files.some(g => globMatch(g, rel)));
     const seen = seenFile(root, session);
-    const codeFiles = session ? new Set(readLines(seen)) : changedCodeFiles(root);
+    const codeFiles = session ? new Set([...readLines(seen), ...readLines(boardLog(root, session))]) : changedCodeFiles(root);
     // A Codex patch can propose several files before any has landed on disk.
     // Pending paths are relative to the session folder; keep those inside the target's repository.
     for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
@@ -155,7 +156,14 @@ process.stdin.on('end', () => {
     process.exit(0);
   } catch (e) {
     const reason = 'Cannot check or save task scope: ' + e.message;
-    if (!matching) block([reason, 'Restore access or claim the file with task.js begin --files or task.js files add.']);
+    if (!matching || !session) block([reason, 'Restore access or claim the file with task.js begin --files or task.js files add.']);
+    try {
+      const file = boardLog(root, session);
+      ensureCache(file);
+      remember(file, rel);
+    } catch (error) {
+      block([reason, 'Cannot save session history: ' + error.message + '. Restore access before writing.']);
+    }
     console.error('[Hook] ' + reason + '. The open task lists this file.');
     console.log(d);
   }
@@ -171,6 +179,12 @@ function changedCodeFiles(root) {
     if (/[RC]/.test(entries[i].slice(0, 2))) i++;
   }
   return files;
+}
+
+// A claimed edit can outlive a temporary denial of writes to Git metadata.
+function boardLog(root, session) {
+  const id = require('node:crypto').createHash('sha256').update(session).digest('hex');
+  return path.join(locate(root).taskRoot, '.baselines', 'session-' + id + '.txt');
 }
 
 // The code files a session has written in a repository, one path per line, kept in that repository's
