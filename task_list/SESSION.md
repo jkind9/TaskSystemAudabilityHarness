@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 30 waiting, 6 done. So far: 6 items, 39 min, token usage unmeasured.
+Queue: 0 ready, 1 taken, 30 waiting, 7 done. So far: 7 items, 45 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -37,10 +37,10 @@ Queue: 0 ready, 2 taken, 30 waiting, 6 done. So far: 6 items, 39 min, token usag
 ## Now
 
 - board-integrity Prove that claims and summaries survive interruptions (task 230)
-- benchmark-plan Choose a separate benchmark for each claim (task 231)
 
 ## Done, newest first
 
+- **benchmark-plan Choose a separate benchmark for each claim**: adopted (2026-12-30 11:55, task 231, 6 min). The schedule assigns controls and limits to each claim. Small samples test required behaviour. Use the plan to rehearse the graders without model calls. Results: docs/harness-investigation/build/benchmark-plan.md.
 - **isolated-cli Keep scratch instructions on the tested command**: adopted (2026-12-30 11:52, task 229, 10 min, finish refused 1 time). A fixed home path redirected scratch workers. Both locations now select their own CLI and record the marker. Keep d6fac0f in the isolated redesign. Results: docs/harness-investigation/build/isolated-cli.md.
 - **route-plan Set model selection and fallback rules**: adopted (2026-12-30 11:47, task 228, 6 min). Replayed synthetic receipts in both directions. Hold a required pairing at quota and preserve the draft. Use the design to test live handoffs. Results: docs/harness-investigation/build/route-plan.md.
 - **current-dev Identify the installed fixes the smaller build must keep**: adopted (2026-12-30 11:42, task 225, 8 min). The installed tree matches current dev. The inventory links each fix to a replay or exclusion. Keep c423e6b for the historical comparison. Results: docs/harness-investigation/build/current-dev.md.
@@ -61,7 +61,7 @@ Queue: 0 ready, 2 taken, 30 waiting, 6 done. So far: 6 items, 39 min, token usag
 ## Waiting on other items
 
 - core-parity Check and repair regressions against current development: waits on board-integrity (needs adopted)
-- grader-proof Test the graders before testing models: waits on benchmark-plan (needs adopted)
+- grader-proof Test the graders before testing models: waits on benchmark-plan (needs adopted: docs/harness-investigation/build/benchmark-plan.md is not committed yet)
 - practice-again Repeat the practice coding run after the unreadable-folder fix: waits on core-parity (needs adopted), grader-proof (needs adopted)
 - second-look-2 Look again at token use after the fixes, second try: waits on practice-again
 - language-test Measure what people understand from a report: waits on grader-proof (needs adopted), core-parity (needs adopted)
