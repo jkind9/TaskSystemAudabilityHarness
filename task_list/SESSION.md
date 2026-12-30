@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 1 ready, 1 taken, 24 waiting, 16 done. So far: 16 items, 140 min, token usage unmeasured.
+Queue: 0 ready, 1 taken, 24 waiting, 17 done. So far: 17 items, 169 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -36,10 +36,11 @@ Queue: 1 ready, 1 taken, 24 waiting, 16 done. So far: 16 items, 140 min, token u
 
 ## Now
 
-- core-parity Check and repair regressions against current development (task 235)
+- practice-setup Verify the isolated coding practice setup on this PC (task 241)
 
 ## Done, newest first
 
+- **core-parity Check and repair regressions against current development**: adopted (2026-12-30 12:42, task 235, 29 min). Retain isolated build 019c080. The reviewer confirmed the scope and evidence repairs. The retained build passed the practical replays and the historical comparison. Results: docs/harness-investigation/build/core-parity.md.
 - **practice-compat Preserve the original practice stopping rule**: adopted (2026-12-30 12:40, task 240, 3 min). Both practice commands again stop new starts at the selected cap and report charges from active jobs. Workers with an enforced maximum still reserve it. See docs/harness-investigation/build/practice-compat.md. Results: task_list/checks/240.json.
 - **trial-decision Decide which trial additions to keep**: adopted (2026-12-30 12:38, task 239, 2 min). Drop the lead, helper and recovery additions for both clients. Haiku was inconclusive and Luna remains untested. Keep the simpler instructions for isolated work. Results: docs/harness-investigation/build/trial-decision.md.
 - **trial-claude Run the four versions on Claude Haiku 5.5**: inconclusive (2026-12-30 12:34, task 238, 4 min). The launch hold kept all 60 Haiku sessions unstarted. The frozen inputs matched, but the current runner differs and the pinned tools are missing. No comparison can be scored. Results: docs/harness-investigation/build/trial-claude.md.
@@ -59,7 +60,7 @@ Queue: 1 ready, 1 taken, 24 waiting, 16 done. So far: 16 items, 140 min, token u
 
 ## Next
 
-1. practice-setup Verify the isolated coding practice setup on this PC
+- nothing ready
 
 ## Waiting on you
 
@@ -69,12 +70,12 @@ Queue: 1 ready, 1 taken, 24 waiting, 16 done. So far: 16 items, 140 min, token u
 
 ## Waiting on other items
 
-- practice-again Repeat the practice coding run after the unreadable-folder fix: waits on core-parity (needs adopted)
+- practice-again Repeat the practice coding run after the unreadable-folder fix: waits on core-parity (needs adopted: docs/harness-investigation/build/core-parity.md is not committed yet)
 - second-look-2 Look again at token use after the fixes, second try: waits on practice-again
-- language-test Measure what people understand from a report: waits on core-parity (needs adopted)
-- coding-test Test small edits and the next change to the same code: waits on core-parity (needs adopted)
-- dialogue-test Replay changing requests across sessions: waits on core-parity (needs adopted)
-- freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2, core-parity (needs adopted)
+- language-test Measure what people understand from a report: waits on core-parity (needs adopted: docs/harness-investigation/build/core-parity.md is not committed yet)
+- coding-test Test small edits and the next change to the same code: waits on core-parity (needs adopted: docs/harness-investigation/build/core-parity.md is not committed yet)
+- dialogue-test Replay changing requests across sessions: waits on core-parity (needs adopted: docs/harness-investigation/build/core-parity.md is not committed yet)
+- freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2, core-parity (needs adopted: docs/harness-investigation/build/core-parity.md is not committed yet)
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
@@ -82,12 +83,12 @@ Queue: 1 ready, 1 taken, 24 waiting, 16 done. So far: 16 items, 140 min, token u
 - gate-coding Compare coding with dev: waits on gate-setup (needs adopted)
 - gate-readers Have models read the eight hidden pairs: waits on gate-audit (needs a result)
 - gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
-- workflow-build Assemble the smallest supported workflow in isolation: waits on core-parity (needs adopted), gate-decision
+- workflow-build Assemble the smallest supported workflow in isolation: waits on core-parity (needs adopted: docs/harness-investigation/build/core-parity.md is not committed yet), gate-decision
 - specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on workflow-build (needs adopted)
 - routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted)
 - long-run Test sustained work through failures and a lead change: waits on workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
 - replay-audit Reconstruct decisions without the conversation: waits on language-test, coding-test, dialogue-test, gate-decision, specialist-test, routing-test, long-run
-- release-decision Decide separately on the core, orchestration and each skill: waits on replay-audit, gate-decision, core-parity
+- release-decision Decide separately on the core, orchestration and each skill: waits on replay-audit, gate-decision
 - release-package Prepare and verify a minimal release in disposable homes: waits on release-decision (needs adopted)
 - release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
 
