@@ -321,7 +321,8 @@ limit, a Codex probe on 12 October 2026 was refused 251 times and used 12.1M tok
 three cut that to 149k tokens, but Claude Haiku, refused once, edited a task file its prompt had
 told it not to touch. The owner chose one nudge on 13 October 2026.
 
-Run `node optional/validate.cjs` in a disposable copy to compare both clients.
+Install a disposable copy into a scratch home first. Then run `node optional/validate.cjs` there to compare both clients.
+It checks the installed home, so it stops when that copy has no install record.
 Use `node optional/propagation-recovery-test.cjs` to check interrupted recovery.
 The optional native checks need a separate decision. The live probes spend tokens.
 Run `node tools/install.cjs` to install the generated adapters and directory links;
