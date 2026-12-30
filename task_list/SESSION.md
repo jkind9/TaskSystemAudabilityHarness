@@ -98,10 +98,6 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 
 ## Stage updates
 
-### handover-2026-12-30
-
-The five rehearsals and one offline repair are complete. [Full scorecard](../docs/harness-investigation/build/offline-scorecard.md) and [handover](../HANDOVER.md). Keep dev. Bare DISCERN restarts now stay held after simulated quota refusals. The suite passed 89 with one skip. Reader and Conductor billing, worker isolation, exclusive ownership and real costs remain open. No benchmark calls. After fresh owner authorisation only, release the handover pause on this PC. Start report-evidence and grader-file-probe. Keep launch-controls, every other hold and all existing waits.
-
 ### offline-results-2026-12-30
 
 All five rehearsals are recorded. The replay matched five records and caught three planted faults. Both tested boards allowed a competing writer on 12 of 12 scratch probes. Never assign two writers to one path. The grader now rejects two false passes. Live costs, workers and provider routes remain unverified. Read the [updated scorecard](../docs/harness-investigation/build/offline-scorecard.md) and [handover](../HANDOVER.md) for scope and next steps.
@@ -109,10 +105,6 @@ All five rehearsals are recorded. The replay matched five records and caught thr
 ### launch-controls
 
 Hold model launches. Offline probes in meter-preflight exposed missing charges, insufficient limits and absent worker tools. The approved clients remain Haiku and Luna only. Require the applicable budget, working isolation, provider allowance and verified usage before launch. Grader proof and trial planning cover rehearsal only. Continue independent offline work.
-
-### direction-2026-12-30
-
-Start at use-cases. Read PROJECT_PLAN.md for the order, docs/workflow.md for A, B and C, and docs/evaluation.md for the tests. The smaller build passed the scripted comparison. Model savings, real routing and long sessions remain open. Do not start a campaign from a planning request.
 
 ### trial-versions-expect
 
