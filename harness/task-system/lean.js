@@ -195,6 +195,9 @@ function finish(a, { root, taskRoot }) {
   const verifier = a.run && require("./verified-check.js");
   if (verifier) Object.assign(a, verifier.describe(a, t, taskRoot));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
+  if (REPORTED_FAILURE.test(a.checked)) {
+    die("Task " + t.id + " not finished: --checked reported failures. Fix them and rerun the check.");
+  }
   const named = namesACheck(a.checked);
   const unchecked = "finish-unchecked " + t.id;
   if (!named && !journaled(taskRoot, unchecked)) {
@@ -357,14 +360,17 @@ function measures(taskRoot, id, spent, c) {
 // --checked must name a check that ran ("<command> -> <result>", any ;-separated part) or say
 // "no test exists". Study 2 lean records accepted "tests not run" as the only check.
 const NOT_A_COMMAND = /^(none|n\/?a|nothing|-+)$/i;
+const REPORTED_FAILURE = /\b[1-9]\d*\s+(?:failed|failures?|errors?)\b|\b(?:fail(?:ed)?|failures?|errors?)\s*[:=]\s*[1-9]\d*\b|#\s*fail\s+[1-9]\d*\b/i;
 const NOT_RUN = /\b(not run|(did|was|were|could) not (run|start)|(didn|wasn|weren|couldn)['’]t (run|start)|skipped|not executed)\b/i;
 function namesACheck(checked) {
   if (/^\s*no tests? exists?\b/i.test(checked)) return true;
   return checked.split(";").some(part => {
-    const m = part.match(/^(.*?)(?:->|→)(.*)$/);
+    const m = part.match(/^(.*?)(?:->|→)(.*)$/) ||
+      part.trim().match(/^(?!\d+\s)(.+?)\s+((?:passed|succeeded|ok)\b.*|exit(?:ed)?\s+0\b.*|\d+\s+(?:passed|skipped)\b.*)$/i);
     if (!m) return false;
     const command = m[1].replace(/`/g, "").trim(), result = m[2].trim();
-    return Boolean(command && result) && !NOT_A_COMMAND.test(command) && !NOT_RUN.test(command) && !NOT_RUN.test(result);
+    const outcome = result.replace(/\b(?:\d+\s+skipped|skipped\s*[:=]\s*\d+)\b/gi, "");
+    return Boolean(command && result) && !NOT_A_COMMAND.test(command) && !NOT_RUN.test(command) && !NOT_RUN.test(outcome);
   });
 }
 const journaled = (taskRoot, line) => {
