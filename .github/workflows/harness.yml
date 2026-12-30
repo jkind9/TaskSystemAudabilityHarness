@@ -27,7 +27,19 @@ jobs:
 
       - name: Harness tests
         working-directory: harness
-        run: node --test task-system/tests/*.js scripts/hooks/tests/*.js optional/tests/*.js
+        run: |
+          status=0
+          node --test task-system/tests/*.js scripts/hooks/tests/*.js optional/tests/*.js | tee "$RUNNER_TEMP/tests.tap" || status=$?
+          # The log needs a sign-in, but annotations are public. GitHub shows 10 a step, so the first one names every failure.
+          [ $status = 0 ] || node -e '
+            const text = require("fs").readFileSync(process.argv[1], "utf8").replace(/\r/g, "");
+            const say = lines => console.log("::error::" + lines.join("\n").replace(/%/g, "%25").replace(/\n/g, "%0A"));
+            const failed = text.split(/\n(?=\s*(?:not )?ok \d)/).filter(part => /^\s*not ok/.test(part)).map(part => [part.trim().split("\n")[0],
+              ...(part.match(/^\s*location: .*/m) || []), ...(part.split(/^\s*error: /m)[1] || "").split("\n").slice(0, 8)]);
+            say([failed.length + " failed", ...failed.map(lines => lines[0]), ...(text.match(/^# FAIL .*/gm) || [])]);
+            failed.slice(0, 9).forEach(say);
+          ' "$RUNNER_TEMP/tests.tap"
+          exit $status
 
       # test_install_version.js checks out tags v1 and v2, which only the harness's own history has.
       - name: Version tests in a clone of harness-history.bundle holding harness/ as checked out
