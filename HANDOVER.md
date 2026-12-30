@@ -1,90 +1,70 @@
-# Handover, 27 December 2026
+# Handover · 30 December 2026
 
-## Work on the branch `candidate`
+**Keep dev. The queue is paused for handover at the owner’s request.** Five offline rehearsals on `candidate` exposed faults in grading, ownership and billing. One repair now keeps DISCERN stopped after a simulated quota refusal. No benchmark calls ran. Project usage and cost remain unknown.
 
-GitHub opens on `main`. That is the old published version, and no current work is there.
-
-| Branch | What it is for |
-|---|---|
-| **`candidate`** | **All current work: the queue, the plan, the test tools and the reports. Commit here.** |
-| `builds/redesign` | The smaller build being tested, now at `2f06f5c`. Change it only in a separate copy at `private/redesign-build`, where the local branch is called `redesign`. |
-| `dev` | The build it is compared with, `c423e6b`. Do not change it. |
-| `main` | The published version, `0c3e9d1`. Only the owner merges here. |
-
-## Where things stand
-
-The question is still open: adopt the smaller build, or keep `dev`. Nothing is running and no item is claimed, so any one PC can carry on. Run the queue on one PC at a time.
-
-- **Accuracy so far.** Mean score 2.44 of 3 against dev's 2.11 on nine tasks. Leaving out the one pair where dev ran out of time, both scored 2.38.
-- **Tokens so far.** 0.87 times dev's over eight pairs, but cheaper in only four of them. No saving is proven.
-- **Since then** the build gained five fixes for waste and faults found in those runs. Their effect is not measured yet. The usage limit stopped that run before it began.
-- **Coding** can now be graded without Docker. One fault made the build stop after the first of two jobs. It is fixed, and `practice-again` must confirm it.
-
-Each finished item has a page in [docs/harness-investigation/build/](docs/harness-investigation/build/). Start with [early-look](docs/harness-investigation/build/early-look.md).
-
-## What to do next
-
-1. `codex-lead-bug` · find out why Codex could not run the queue. See below.
-2. `practice-again` · repeat the practice coding run.
-3. `second-look-2` · measure tokens and accuracy after the fixes.
-4. `freeze-check`, then the comparison with dev.
-
-`trial-plan` can be done at any time without a model. Its runner, [trial.cjs](tools/redesign/8-conductor/trial.cjs), is a first draft that loads but has never been run.
-
-## Open problem: Codex as the lead
-
-**The owner reports that Astra, a Codex model, could not run an orchestration queue. It was apparently blocked by the environment's approval restrictions.** Nobody has reproduced this yet, and the exact message is not recorded. The cause could be Codex's own approval or sandbox settings, our hooks or our task command.
-
-One clue: a session that looks like Codex by its ID, `01a2b787`, wrote a note on this board at 12:45 on 27 December. So at least one queue command got through.
-
-**Codex has never been tested as a lead that hands work to others.** What the records do show:
-
-| Tested | Result |
-|---|---|
-| Codex runs a queue alone, on GPT-6 Luna ([task 76](task_list/done/76_queue_runs_on_the_fixed_candidate.md), 6 December) | Worked in part. In three runs all 10 results were reproduced, saved and cited, but only 5 of 12 owner controls held in each. |
-| Two Codex workers share one board (December comparison) | Ran, but a test script started both workers. No Codex session led. |
-| A lead gives each item to a fresh helper (November, study 3) | Claude Code only. |
-| Astra, or any Codex model except Luna, on a queue | No record. |
-
-**Those tests could not have shown this block.** They started Codex with approvals switched off (`approvalPolicy: 'never'`). To reproduce it, use the approval settings a normal Codex session has.
-
-If you are a Codex session and get blocked, copy the refusal word for word into the `codex-lead-bug` report, with the command and your approval and sandbox settings. Do not loosen approvals on a live profile without the owner.
-
-**What the owner wants:** Claude Code and Codex must each be able to lead, and use the other as a helper. Work should go to the most suitable model and be spread so that neither runs out of usage. This is the item `cross-routing`. Until it is done, the only approved helper models are Claude Haiku 5.5 and GPT-6 Luna.
-
-## Start on another PC
-
-You need Git, Node.js 22 or later and Python 3.11 or later. Use a new folder. If an assistant on that PC already uses a checkout of this repository, leave that one alone, because switching its branch changes the live tools.
+Only fresh owner direction on this PC can release the handover pause. The previous permission covered an earlier safety pause. Reading this file or the [resume prompt](RESUME_ORCHESTRATION.md) changes nothing. Check the [live board](task_list/SESSION.md) for newer decisions.
 
 ```powershell
-git clone --branch candidate https://github.com/jkind9/TaskSystemAudabilityHarness.git harness-work
-cd harness-work
-git clone --branch builds/redesign https://github.com/jkind9/TaskSystemAudabilityHarness.git private/redesign-build
-git -C private/redesign-build switch -c redesign
-git -C private/redesign-build worktree add --detach ../redesign-start 1c82b25
-node harness/task-system/task.js queue status --full
+$task = "$HOME/.claude/task-system/task.js"
+git status --short --branch
+git -C private/redesign-build status --short --branch
+git -C private/redesign-build rev-parse HEAD
+node $task queue status --full
+node $task queue
 ```
 
-Nothing has to be installed for the queue commands. Run them from the checkout as shown, so you use this version even if another one is installed.
+Follow the [lead guide](ORCHESTRATOR.md), [plan](PROJECT_PLAN.md#order-of-work) and [standing rules](task_list/queue/RULES.md). Confirm a single PC and lead. Check workers, claims, drafts and uncommitted edits.
 
-Then paste the [start prompt](docs/harness-investigation/redesign/orchestrator.md) into Claude Code or Codex.
+After fresh authorisation, verify the active pause still says “Handover pause of 30 December 2026”. If it differs, stop and check with the owner. Use `node $task queue release` for that pause alone. Keep [launch-controls](task_list/SESSION.md#launch-controls), all other holds, spending limits and original waits. Register with `node $task queue lane --mode unattended` and run `node $task next`. Verify prerequisite verdicts and committed files before dispatch. Leave claims to the assigned workers.
 
-## What did not travel
+## Release position
 
-`private/` is not on GitHub, because the repository is public. These stay on the PC that ran them:
+Use the [full offline scorecard, task 251](docs/harness-investigation/build/offline-scorecard.md) at each assessment. Preserve the [snapshot through task 243](docs/harness-investigation/build/release-scorecard.md). Date later results separately. Prioritise auditability, factual reporting, actual operating cost and verified team results before further size cuts.
 
-| Left behind | Do you need it? |
+- **A · moderate confidence.** Retain core `019c080` for validation in `private/redesign-build`. The [suite](docs/harness-investigation/build/core-parity.md) passed 408 tests with two installation checks skipped. The scripted comparison passed 13 of 13. Estimated reading fell from 5,952 to 3,526 tokens. The [early model runs](docs/harness-investigation/build/early-look.md) used an older build. Actual savings remain unknown.
+- **B · low confidence.** Keep orchestration separate. [Omit the three trial additions](docs/harness-investigation/build/trial-decision.md) and [both cross-provider routes](docs/harness-investigation/build/cross-routing.md). Haiku had no trial starts. Luna remains untested. Assign disjoint files and check claims manually.
+- **C · low confidence.** Keep specialist skills experimental. Test [prompt-to-game and an ordinary export](docs/workflow.md) separately against B.
+
+At [inventory](docs/harness-investigation/build/current-dev.md), dev `90e0bd3` and installed `0a32cfc` had the same tracked harness tree. Recheck both. The [original comparison](tools/redesign/gate/README.md) keeps `c423e6b` as historical dev. Require its static pass, audit and ADOPT verdict, the relevant [practical tests](docs/evaluation.md) and independent replay on the proposed release. Repeat affected checks after changes.
+
+## What the offline work established
+
+| Task | Finding and limit |
 |---|---|
-| The benchmark, its inputs and the Windows container | Only for model runs. Rebuild it with [these steps](tools/discern/README.md#setting-up). Windows only. |
-| The coding grader in WSL | Only for coding. Rebuild it with [these steps](tools/discern/README.md#coding). |
-| The four trial versions | Run `node tools/redesign/8-conductor/versions.cjs make 2f06f5c`. It gives the same commits. |
-| Raw logs and model replies | No. The reports give the figures and the hash of each file. |
+| [245 · Cost](docs/harness-investigation/build/cost-rehearsal.md) | Every controller restarted after a simulated quota refusal. The reader and Conductor also lost charges and resumed with incomplete usage. |
+| [246 · Audit](docs/harness-investigation/build/audit-rehearsal.md) | All five decisions matched their committed evidence. Independent records of helper identity, work used and charges are missing. Keep the final blind audit separate. |
+| [247 · Workers](docs/harness-investigation/build/practice-workers.md) | The Windows launcher would change shared permissions and lacks its Python kit. WSL lacks the pinned runner, catalogue and managed Python. Neither worker ran a job or produced a grade. |
+| [248 · Public studies](docs/harness-investigation/build/practical-runner.md) | All 14 groups passed after two grading fixes. A correct paraphrase still lost credit. The scripts observed only actions through their own drivers. |
+| [249 · Delegation](docs/harness-investigation/build/delegation-rehearsal.md) | The installed and isolated builds permitted a second writer in all 12 probes. The probes stopped before editing. The external grader caught all 12 broken joins. Consistently replacing a simulated job ID escaped detection. |
+| [250 · DISCERN](docs/harness-investigation/build/quota-restart.md) | At `c4cdaab`, a bare restart after quota or incomplete usage started zero jobs. A cleared simulated retry counted both charges once. The [suite receipt](task_list/checks/250.json) records 89 passes, one skip and no failures. Only this offline repair was adopted. |
 
-## Traps already met
+## First checks after release of the pause
 
-- `finish --commit` checks the commit message exactly. Do not add a Git hook that changes it.
-- Do not list files under `private/` when you claim an item. `finish` cannot commit them.
-- `finish` refuses once if `--checked` names no command it knows. Read the message before you repeat it.
-- Do not pipe `begin` into `head`. It cuts the command off half-way.
-- Set the coding cap to 100 million tokens before the freeze. The 55 million in the guide is too low.
-- Before each push, search the new commits for keys, sign-in tokens and private text.
+1. [`report-evidence`](task_list/queue/report-evidence.md) uses public examples. Check each claim, limit and next action against the log. Leave unfamiliar wording unresolved until blind review. Test negation, invented passes and disagreement.
+2. [`grader-file-probe`](task_list/queue/grader-file-probe.md) uses dummy files. Reproduce the readable file misclassified as blocked by a directory listing. Test readable, denied and missing paths. This check grants no worker clearance.
+
+Both are offline. Follow the board for eligibility. The second check investigates the inconclusive worker result. Keep actual practice blocked.
+
+## Before live runs
+
+Require exclusive claims before a competing edit. Match each job and its returned work to independent host records. Verify the combined result, including actions outside the test drivers. Repair reader and Conductor restart accounting. Count every attempt, helper and outstanding reservation once. Real clients still lack a verified source of renewed allowance.
+
+Verify the [private Windows kit and pinned WSL grader](docs/harness-investigation/build/practice-setup.md) without shared permission changes. [Bubblewrap 0.11.1](docs/harness-investigation/build/practice-isolation.md) passed a mock only. Check actual workers, four blocked paths, network denial and a readable control. Render only `file_backup` and `etl_pipeline`. Keep all eight reserved problems sealed.
+
+Verify permission, clean profiles, allowance, isolation and complete usage accounting. The [benchmark plan](docs/harness-investigation/build/benchmark-plan.md) sets ceilings only. The [two historical pilots](docs/harness-investigation/build/practice-compat.md) stop new starts at their caps. Active jobs may take totals over. Stop on unknown costs or quota.
+
+When cleared, `practice-again` and then `second-look-2` compare `c423e6b` with `2f06f5c`. Confirm the proposed 100 million coding cap from observed practice costs before freezing it. Keep the pilot revisions fixed. Report later build results separately.
+
+## Boundaries
+
+[Windows error 5](docs/harness-investigation/build/codex-lead-bug.md) occurred before Node ran. Individually approved commands let Codex complete three scratch items. Preserve approval settings.
+
+Keep research reports and the board here. Research copies and raw logs stay under `private/`. Keep the frozen builds unchanged during comparisons. Product changes start in `Harness_Development-dev/harness` on `dev` under its own task board. Follow [maintenance](docs/maintenance.md). Leave the active checkout, installed harness and live boards in place.
+
+Only Claude Haiku 5.5 and GPT-6 Luna are eligible for authorised benchmark runs. The historical build comparison uses Haiku. A clean Luna trial needs a separate sign-in. The optional review service remains on hold. The board rehearsal needs owner approval and a verified package. Installation, a live board move and merging to main each need separate approval. The resume prompt grants no authority to publish or deploy.
+
+## Rebuild local inputs if needed
+
+- See [working copy](PROJECT_PLAN.md#working-copy), [DISCERN setup](tools/discern/README.md#setting-up) and [coding grader](tools/discern/README.md#coding). Use disposable paths and preserve shared permissions.
+- Reproduce the [four original trial versions](docs/harness-investigation/build/trial-versions.md) with `node tools/redesign/8-conductor/versions.cjs make 2f06f5c`. Keep new versions separate.
+- The earlier [handover at c64275a](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/c64275a/HANDOVER.md) lists the previous setup and detailed failure history. Use the current board for priority.

@@ -6,9 +6,23 @@
 
 The harness gives Claude Code and Codex the same working rules. For a coding task it saves the goal, the changes and the test results in your repository. For a list of jobs (a queue) it also saves the order of work and keeps a page where you can follow each result.
 
-This is the `candidate` branch, where a smaller version is being built. To carry on that work, read [HANDOVER.md](HANDOVER.md). [PROJECT_PLAN.md](PROJECT_PLAN.md) holds every current decision and the planned work. [task_list/SESSION.md](task_list/SESSION.md) shows where that work stands. The published version is on [main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main).
+**We are testing a smaller harness.** A new lead should be able to open the project, see what you approved, check the evidence and continue without asking you to repeat yourself.
+
+- **A. Core.** Keep ownership, decisions and evidence in the repository. A quick question or one-file fix can stay small.
+- **B. Optional orchestration.** One lead can work alone or give independent jobs to suitable workers. The lead checks the combined result and handles interruptions.
+- **C. Specialist skills.** A skill such as prompt-to-game supplies the checks for its field. It uses the same assignments, model selection and handover as B.
+
+This is the design under test. Cross-provider routing and specialist integration are still planned. See [how a job moves through the workflow](docs/workflow.md) and [how we test each part](docs/evaluation.md).
+
+This branch, `candidate`, holds the [plan](PROJECT_PLAN.md), [live queue](task_list/SESSION.md) and [handover](HANDOVER.md). The smaller build lives on `builds/redesign`. The published version is on [main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main).
+
+**30 December 2026 · Keep dev.** The [offline scorecard](docs/harness-investigation/build/offline-scorecard.md) covers five rehearsals and a repair to DISCERN's quota stop. Both builds allowed a second writer to claim the same file. Real costs and safe worker isolation remain unproved. The queue is paused for handover. After fresh owner approval, the next offline checks cover report accuracy and file access.
+
+For this project's own development, see the [session roles](AGENTS.md), [lead guide](ORCHESTRATOR.md) and [owner's resume prompt](RESUME_ORCHESTRATION.md).
 
 ## Install
+
+For the published version, use a separate checkout of `main`. The commands below describe the existing distribution. To evaluate the smaller build, follow the [isolated setup](PROJECT_PLAN.md#working-copy).
 
 You need Git, Node.js (tested on 22) and Claude Code, Codex or both. Put the checkout on the same drive as your home folder and leave it there while it is installed.
 
@@ -66,7 +80,9 @@ For every command, run `node "$HOME/.claude/task-system/task.js" queue --help`.
 
 | Location | Contents |
 |---|---|
-| [PROJECT_PLAN.md](PROJECT_PLAN.md) | Current decisions and planned work |
+| [PROJECT_PLAN.md](PROJECT_PLAN.md) | Task order and release decisions |
+| [Workflow](docs/workflow.md) | Who decides, which model runs and what survives handover |
+| [Evaluation](docs/evaluation.md) | Use cases, separate benchmarks and failure rules |
 | [harness/](harness/) | The software the assistants load. On a PC that installed from this checkout, edits here are live. |
 | [tools/redesign/](tools/redesign/) | Checks for the smaller version, including the [comparison with dev](tools/redesign/gate/README.md) |
 | [tools/discern/](tools/discern/README.md) | Benchmarks that use model workers |

@@ -1,138 +1,93 @@
-# A smaller harness for Claude Code and Codex
+# A smaller harness for everyday coding and long projects
 
-**27 December 2026 · To carry on, on any PC, read [HANDOVER.md](HANDOVER.md) first. Work happens on the branch `candidate`.** Start a session with the [orchestrator prompt](docs/harness-investigation/redesign/orchestrator.md). Judge everything on accuracy first, then token use, then style. Steps 1 to 7 are built on `builds/redesign`. `b7b0d04` passed the final check against dev. The tip is now `2f06f5c`, with six more fixes, and `freeze-check` repeats that check. The aim is better wording and code at lower token cost, with answers as good as dev. [Five of 85 records](kept-data/redesign/5-records/results.txt) pointed to the wrong file version.
+**30 December 2026.** A user should be able to change direction, approve one part and hand the work to another model without repeating the brief. A fresh reader should be able to establish what was actually checked. A small fix should stay small.
 
-Use the board for work someone must check or resume. Add a queue when one result changes the next step. Skip both for questions, disposable trials and one-file fixes without handover. No build clearly improved answer accuracy, so the redesign only has to match dev. The comparison with dev waits for the final static checks.
+[Live order and holds](task_list/SESSION.md) · [Handover](HANDOVER.md) · [Resume orchestration](RESUME_ORCHESTRATION.md) · [Workflow](docs/workflow.md) · [Evaluation](docs/evaluation.md) · [Full offline scorecard](docs/harness-investigation/build/offline-scorecard.md) · [Snapshot through task 243](docs/harness-investigation/build/release-scorecard.md)
 
-## Decisions the owner delegated
+## What belongs where
 
-On 27 December the owner asked the lead to proceed on its own recommendations and approved any use of Luna and Haiku. Only three things still need the owner: installing on a live home, merging to `main`, and moving a live board.
+- **A. Minimal core.** One board for claims, file ownership, instructions, holds, evidence and recovery. Keep a short shared guide for Claude Code and Codex. Load the rest on demand. Leave the removed catalogue out.
+- **B. Optional orchestration.** One lead can work alone, assign separate jobs, choose authorised models, check the joined result and resume after an interruption. Keep this outside A until it earns its cost.
+- **C. Specialist skills.** Prompt-to-game is the worked example. It adds player actions, asset decisions, engine checks and human playtests to B. An ordinary export task should reuse the same routing, records and recovery with different checks.
 
-| Question | Decision | Reason |
+ForestGame showed how a lead could protect approved work while assigning the river, fire and handover separately. It also exposed stale board summaries and contention for one editor. The small game trials found missing evidence could cause a redundant rebuild. These observations supply test cases. They do not establish a cost advantage or a winning provider.
+
+## Where we stand
+
+**Keep dev. The queue is paused for handover.** The owner must authorise a fresh start on this PC. The next two checks use public reports and dummy files. Keep [launch-controls](task_list/SESSION.md#launch-controls) and every other hold in force. Verify accuracy, auditability, team results and cost per accepted outcome before further size cuts.
+
+| Evidence | What it establishes | What remains open |
 |---|---|---|
-| Which removed features return? | None of the 239 skill folders, 50 agents or 83 commands. `style-pilot` decides on the writing style and example. | A small install is the point of the redesign. Nothing measured shows a need for them. |
-| Who times the reports? | Nobody. `style-pilot` tests whether readers answer correctly. | Accuracy matters more than reading time. |
-| How are the 85 old records checked? | They are not. `gate-audit` opens every citation in 128 new runs. | They sit on a PC that is not in use. The result of 79 exact and 6 uncited links stays unverified. |
-| Which model decides? | Claude Haiku 5.5 on this PC | Clean Luna workers need a separate Codex sign-in. |
-| Who reads the eight pairs? | Blind Haiku and Luna readers | The owner will not. It counts as a model preference. |
-| Does copied production code block closure? | Yes | Unchanged. File size only warns in the private build. |
+| [Model-free comparison on 30 December](docs/harness-investigation/build/core-parity.md), `c423e6b` against `019c080` | 12 to 13 of 13 behaviours. Estimated reading fell from 5,952 to 3,526 tokens. Production code fell from 28,366 to 18,348 lines. The suite passed 408 tests and skipped two installation checks. | Actual cost, installation checks and use over several sessions |
+| [Early comparison](docs/harness-investigation/build/early-look.md) on `b7b0d04` | Equal 2.38/3 scores excluding one timeout. The smaller version used fewer tokens on four of eight metered pairs. | The [repeat](docs/harness-investigation/build/second-look.md) hit a usage limit. No saving is established. |
+| [Coding practice](docs/harness-investigation/build/coding-grader.md) and [worker check](docs/harness-investigation/build/practice-workers.md) | An unreadable folder stopped the second job. Neither Windows nor WSL could run the new check safely. | Correct the file probe. Verify both isolated workers before testing [the repair](docs/harness-investigation/build/fix-unreadable.md) in a full session. |
+| [Conductor decision](docs/harness-investigation/build/trial-decision.md) | No live Haiku attempts or provider handoffs ran. Luna remains untested. Omit all three additions and both routes. | Actual delegation, independent acceptance and cost per verified result |
+| [Audit](docs/harness-investigation/build/audit-rehearsal.md) and [delegation](docs/harness-investigation/build/delegation-rehearsal.md) | Five decisions matched committed evidence. Both builds allowed conflicting writers in all 12 probes. Simulated job IDs could be substituted. | Exclusive file claims, independent host records, proof of work used and final blind replay |
+| [Public study rehearsal](docs/harness-investigation/build/practical-runner.md) | 14 groups passed after two fixes. A valid paraphrase lost credit. | Blind review of unfamiliar claims, observation outside the scripts and fresh sealed cases |
+| [Simulated billing](docs/harness-investigation/build/cost-rehearsal.md) and [DISCERN repair](docs/harness-investigation/build/quota-restart.md) | Every controller restarted after quota. The repaired DISCERN controller stayed stopped in all four simulations. | Reader and Conductor restart accounting, current allowance, complete team charges and spending authority |
 
-Two limits stay. Coding cannot be graded until `coding-grader` finds a route without admin rights. If it finds none, the judge cannot recommend adoption. Luna can test wording and reading, but not the builds themselves.
+The branch `candidate` holds the research, board and reports. The smaller build is `builds/redesign`. Development had advanced to `90e0bd3` locally at review. Verify the installed revision separately. Keep `c423e6b` fixed for the historical comparison.
 
-## Build order
+## Order of work
 
-The [queue](task_list/SESSION.md) has these steps as items named `build-…`, with the comparison against dev (`gate-…`) between steps 7 and 8. Use a [separate copy](#working-copy) that starts from `1c82b25`. Commit one change at a time. After each commit run the [comparison script](tools/redesign/gate/README.md) and the harness tests. Test the changed behaviour directly. Repeat timing and order checks three times. Revert a failed or unclear change. Hold missing inputs for review. The baseline STOP is expected.
+Use the [board](task_list/SESSION.md) for the actual next item. Rank gives priority among ready items. A prerequisite must also hold. Each item has a plan and a test for accepting its result.
 
-Steps 1 to 7 are done in the private copy. The reports are in [build/](docs/harness-investigation/build/).
-
-| Step | What must pass |
-|---|---|
-| 1. [Repair commit links](docs/harness-investigation/redesign/patches/5-receipt.patch) | After replacement or deletion the link opens the original. The 85-record replay is replaced by `gate-audit`. |
-| 2. Shorten reports | Readers must answer more questions correctly without losing limits, missing faults or raising extra alarms. `style-pilot` tests this. |
-| 3. [Simplify the scan](docs/harness-investigation/redesign/patches/3-scan.patch) | Find the same two oversized files among eight. Reduce nesting from four levels to two. Warn above 800 lines. Replace the complexity percentage with a warning above three nested decisions or loops. |
-| 4. Remove one part per commit | Remaining tests pass after each cut. Upgrades and removal preserve personal settings in both assistants. |
-| 5. Restore interrupted work | Refuse takeover until the owner confirms the old session ended. Resume item C with the new colour, amber, and the saved width, 7. Leave A and B untouched. |
-| 6. [Hold dependent work](docs/harness-investigation/redesign/patches/6-hold.patch) | In ten queues, failed or inconclusive results block both offers and direct claims for `:result`. Cleanup and independent jobs continue. |
-| 7. [Load reusable lists](docs/harness-investigation/redesign/patches/7-add-flow.patch) | Interrupt loading and resume by ID without duplicates. If review two fails, run review three, show the gap and add each agreed action once with its source. |
-| 8. Rehearse the move after adoption and owner approval | Pause writers and import a copy. Compare IDs, history, claims, drafts, holds, evidence and next item. On any difference reopen the untouched original. |
-
-Two items are not in the table. `build-messages` fixes a stack trace and a broken character the starting build shows. `build-flatten` brings every function down to three nested levels.
-
-## Conductor trial
-
-[The Conductor Method](docs/harness-investigation/redesign/The-Conductor-Method-v2.0.md) has one lead session own the plan and the answer. The lead hands separate pieces to helpers and checks the combined result. The [trial](docs/harness-investigation/redesign/conductor-trial.md) asks whether this gets more tasks right for the tokens it uses. It adds one part at a time to the same private build: the lead's instructions, then selective helpers, then separate checking and recovery.
-
-The first four items, `trial-gate`, `trial-cases`, `trial-versions` and `trial-plan`, use no model. `trial-claude` then runs them on Haiku. The Luna run is optional and needs a separate Codex sign-in. The trial never changes the build being compared with dev. Parts it keeps join the harness after `gate-decision`.
-
-## Is it better than dev?
-
-[The comparison](tools/redesign/gate/README.md) has fixed limits, written before the first build step. The score limits allow small losses. A missed accuracy rule rejects the build. Missing proof or an unclear result keeps dev.
-
-| Goal | Test | dev | Starting build | Needed |
-|---|---|---:|---:|---|
-| Promised behaviours | Script | 12 of 13 | 10 of 13 | 13 of 13 |
-| Text to read, about tokens | Script | 5,952 | 4,530 | 3,571 or fewer |
-| Words per sentence | Script | 10.6 | 9.8 | Fewer than dev |
-| Functions nested over three levels | Script | 42 | 43 | Fewer than dev |
-| Equal answers | 32 analysis tasks, twice per build | | | Lower bound of the paired 95% interval above −0.3 on the 0–3 scale |
-| Fewer tokens | The same runs | | | At least 10% fewer on matched, fully metered tasks and a two-sided sign test at 5% |
-| Equal and tidier code | Eight unseen coding problems | | | Mean pass rate down at most 5 percentage points, smaller share of deeply nested functions, no rise in repeated lines per 100 |
-| Clearer reports | Blind model readers compare eight hidden pairs | | | New build chosen in at least seven |
-| Evidence | Audit both builds before the reading | | | Account for all 128 runs. Verify each candidate citation against the scored file. Report gaps and wrong claims separately. |
-
-The audit is a separate condition for recommending adoption. It does not change the frozen score limits. Report the judge's verdict and the audit outcome even when they disagree. The 32 practice tasks have been used before. Only the eight coding problems are reserved for this comparison.
-
-## Design
-
-**Both assistants share one guide and the same checks.** Keep `begin`, `begin --from` (join and claim), `files add`, `finish`, `adopt` and queue controls. Keep file ownership, running-script protection, owner questions, one reminder, board updates and result capture. Separate record storage in `board.js` from assignment in `claim.js`. Keep assistant hooks separate from shared checks.
-
-**Records.** Lead with the next action, why and what could change it. The worker states the finding, comparison and limit. The tool links the request, dated plan, changes, command, inputs, exit code, output, saved figures and exact commit. Separate verified facts, worker claims and missing proof. A matching file can contain a wrong answer.
-
-**Handover.** Stay through unresolved decisions. Restart between independent, checked tasks. After a crash keep the claim. Run `queue status --full` and read `task_list/SESSION.md`. Check the latest direction, holds, finished files and draft. Stop on disagreement. After the owner confirms the previous session ended, adopt the item, reread the page and retest affected work.
-
-**Queue.** Preserve order, claims, owner directions, holds, budgets and history. Plain `A` waits for completion, including failure. Use it for cleanup. The redesign requires an intact committed result for `A:result` and excludes failed and inconclusive outcomes. Check the verdict yourself on the live board. `A:adopted` also requires acceptance. Mark contradictions inconclusive. On the live board use a distinct stage for each decision, such as `queue note decision-<item>-1 "<choice and reason>"`. The experimental build supports `--append`. Continue independent work. Try one affordable check, replace the item or skip it. Leave unresolved work for the owner.
-
-**Reusable lists.** Preview JSON rows with `id`, `title`, `model` and optional `after`. Default to one check. Only run a panel on request. Wait for every reviewer to finish, keep minority findings and hold disputes. Voting lost 13 of 27 correct findings on one table.
-
-**Cuts.** Move diagrams, usage totals, project checks, worktree tools, prose and dead-code scans, release tools and benchmarks out of routine use. Put queue guidance in help. Remove bundled skills, agents, commands, unused hooks, rules and styles. Retire `night-shift` and other callers before dropping `new`, `start`, `move`, `ready`, `verify`, `audit`, `renumber` and `lint`. Transfer tests for scope, staging, failed commits, bad flags, missing Git and personal settings first.
-
-## Possible later step: install as a plugin
-
-**This is an idea noted on 27 December 2026. It is not approved or queued.** Consider it only if `gate-decision` adopts the smaller build. Changing how the instructions load before then would disturb the comparison with dev.
-
-A plugin is a package the assistant installs, updates and turns off itself. The smaller build suits one because only hooks, `task.js` and 3.8 KB of instructions remain. Plugin hooks load beside the owner's own hooks, while `install.cjs` replaces the whole `hooks` block in `settings.json`. A plugin added from GitHub runs from its own copy, so editing this checkout would no longer change the live tools.
-
-| To solve | Why | Likely answer |
+| Order | Queue items | Decision |
 |---|---|---|
-| Instructions | Claude Code [does not load](https://code.claude.com/docs/en/plugins-reference) a plugin's `CLAUDE.md`. | Send the text from the session-start hook. Test that helper agents still receive it. |
-| Paths | 13 lines in seven files name `$HOME/.claude/task-system/task.js`, and one more names `add-flow.js` beside it. A plugin's folder changes with each version. | In Claude Code, add a [`task` command](https://code.claude.com/docs/en/plugins/components). In Codex, have the hook print the path. |
-| Saved state | `dispatch.cjs` and `propagation-state.cjs` use `harness/state`, which an update would leave behind. | Use the plugin's data folder. |
-| Codex trust | Codex [skips plugin hooks](https://developers.openai.com/codex/plugins/build) until the user trusts them, so no edit is checked before that. Support in the Codex command line is unconfirmed. | Keep the current installer for Codex until a test shows a plugin hook refusing an edit. |
+| 1 | `use-cases`, `current-dev`, `codex-lead-bug`, `board-integrity`, `core-parity` | Which real jobs matter and which practical fixes must survive? Reproduce the permission issue on scratch data. |
+| 2 | `workflow-spec`, `route-plan`, `benchmark-plan`, `grader-proof` | Can one method support different domains? Can each test detect a bad result? Freeze new cases and costs before running them. |
+| 2a · recorded | `audit-rehearsal`, `cost-rehearsal`, `practice-workers`, `practical-runner`, `delegation-rehearsal`, `quota-restart` | [Tasks 245–250](HANDOVER.md#what-the-offline-work-established) used zero benchmark calls. Only the DISCERN repair earned adoption. Preserve failed and inconclusive findings in the scorecard. |
+| 2b · after owner release | [`report-evidence`](task_list/queue/report-evidence.md), [`grader-file-probe`](task_list/queue/grader-file-probe.md) | Can a reviewer distinguish a paraphrase from an invented result? Can the grader distinguish readable files from protected ones? Neither check clears a live study. |
+| 3 | `practice-again`, `second-look-2`, `language-test`, `coding-test`, `dialogue-test` | Retest the specific repair. Measure comprehension, maintenance and changing requests separately. |
+| 4 | `trial-plan`, `trial-claude`, optional `trial-codex`, `trial-decision`, `cross-routing` | Which lead instructions and handoffs help? Can each provider actually lead? |
+| 5 | `freeze-check`, `gate-text`, `gate-setup`, `gate-answers`, `gate-audit`, `gate-coding`, `gate-readers`, `gate-decision` | Complete the original comparison under its original rules. Report the audit independently. |
+| 6 | `workflow-build`, `specialist-test`, `routing-test`, `long-run` | Assemble supported choices separately. Check transfer, resource contention, provider limits and recovery over several sessions. |
+| 7 | `replay-audit`, `release-decision` | Can a fresh reader reproduce the work? Decide separately on A, B, each route and each skill. |
+| 8 | `release-package`, `build-boards`, `release-review` | Test installation and removal in disposable homes. Rehearse migration on a copy after approval. Prepare a reversible release for owner review. |
 
-Start with Claude Code in a throwaway home folder. Test install, a refused edit, update and removal. Keep one repository with a thin wrapper for each assistant. Never run the plugin and the current install in the same assistant, because every hook would fire twice.
+`post-review-flow` is a separate optional project on owner hold. A clean Codex study needs a separate sign-in. If unavailable, state the gap and limit conclusions to the tested clients.
 
-## Owner rules
+Keep the closed trials and decisions intact. Once isolation, access, verified team billing, allowance and explicit spending authority are in place, commission new items for the relevant comparison. Use the matched Haiku Conductor schedule with a verified runner, or three live handoffs per proposed direction. Revisit the trial decision in a new item only when fresh evidence could change it. This plan authorises no extra paid runs.
 
-- Readable code comes first. Give each replaceable part one job, its own settings and only the inputs it needs. Keep nesting to three levels. Add parts from successful experiments. Keep tests only for behaviour people use or faults already observed.
-- Record the reason and cost of each essential check. Use the campaign limits above. Any extra paid check needs its own approval. Test workers must use GPT-6 Luna or Claude Haiku 5.5.
-- While the owner is away, limit work to research, tests in experiment folders, documentation and visualisations. Installation of the redesign needs approval after step 8. Merging to `main` also waits for the owner.
-- Requests may appear in full in public records. Exclude passwords and sign-in tokens.
+## Decision rules
 
-<details>
-<summary><strong>Setup and handover for a new session</strong></summary>
+1. Prioritise correct work and preserved decisions. Then compare fully metered cost per accepted outcome. Report language, maintainability and time separately. A model preference or file size cannot establish success on another measure.
+2. Keep the [frozen comparison](tools/redesign/gate/README.md) intact. Require its static pass, evidence audit and ADOPT verdict. Admission to the new package also requires the relevant [practical tests](docs/evaluation.md). Record the result for each version. Repeat affected checks after any change.
+3. If proof is missing or disputed, retain development and name the smallest test that could settle it. If an optional feature fails, omit it and retest the smaller combination. Never average away a broken hold, overwritten work or false acceptance.
+4. Keep the published build, live installation and live boards untouched. Record any required approvals separately. Packaging as a plugin and a separate review service remain future choices.
 
-### Working copy
+## Working copy
 
-Use Git, Node.js 22 and Python 3.11 or later. On Windows use PowerShell. Start in the `candidate` checkout. On this PC both assistants link into its `harness/` folder, last changed at `1ab06c4`. Editing that folder or switching branches here changes the live tools.
+Run the board on one PC at a time. Start from `candidate` with Git, Node.js 22 and Python 3.11 or later. Use the installed task command on this machine. See [maintenance](docs/maintenance.md) for the distinction between a research build and the installed harness.
 
-Create both copies once. If a folder exists, verify its commit and status before reuse. Keep the detached copy unchanged.
+Create the following copies only if absent. If present, verify branch, commit and working changes first. Keep the starting copy unchanged.
 
 ```powershell
 git clone --branch builds/redesign https://github.com/jkind9/TaskSystemAudabilityHarness.git private/redesign-build
 git -C private/redesign-build switch -c redesign
 git -C private/redesign-build worktree add --detach ../redesign-start 1c82b25
-node tools/redesign/gate/gate.cjs c423e6b 1c82b25 --repo private/redesign-build --final
+```
+
+Run the comparison from the repository root on the exact chosen revision.
+
+```powershell
+$after = git -C private/redesign-build rev-parse HEAD
+node tools/redesign/gate/gate.cjs c423e6b $after --repo private/redesign-build --final
 node tools/redesign/run-harness-tests.cjs private/redesign-build
 ```
 
-Together the four prototypes passed 448 tests with two skips and no failures. The loader still needs restart support.
+Use isolated experiments for research. Keep frozen inputs and results separate from workflow prototypes. For changes intended for the installed harness follow the machine's dev-first procedure. See [the earlier plan at c64275a](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/c64275a/PROJECT_PLAN.md) for the original build sequence, discarded features and plugin proposal.
 
-Only one PC may run the queue. Finish or stop the running item and push the board before changing PCs.
+## Owner rules
 
-On 27 December 17 unused branches were removed. Twelve held commits found nowhere else, and each has a tag under `old/`. The remaining branches are `main`, `dev`, `candidate`, `builds/redesign` and `archive/study6-contained-retest`, which the benchmark reads.
+- Follow the [standing rules](task_list/queue/RULES.md). Keep the reason, cost and limit for every essential check. Use Claude Haiku 5.5 and GPT-6 Luna only for authorised model tests. Set a cap before each run. Additional paid work needs approval.
+- While unattended, keep work to research, isolated experiments, documentation and visualisations. Live installation, a live move and merging to main require separate permission.
+- Keep private inputs and credentials out of public records. Save reusable inputs under [kept-data](kept-data/MANIFEST.md). Keep every version.
+- Keep production duplication checks. The experimental build warns on size. The installed rules still apply to this checkout. Test behaviours and observed failures.
 
-### Installation
+## Installation
 
-The first PC used `dev` at `c423e6b`. The published version is `main` at `0c3e9d1`. For an approved switch to dev, use a separate folder on the same drive as your home. Keep it in place. Restart both assistants after validation passes.
-
-```powershell
-git worktree add --detach ../harness-live c423e6b
-Set-Location ../harness-live/harness
-node tools/install.cjs
-node tools/validate.cjs
-```
-
-</details>
+Use the [published instructions](README.md#install) for the existing release. The experimental build is awaiting a release decision. A successful isolated rehearsal does not authorise a switch.
 
 <details>
 <summary><strong>Evidence and limits</strong></summary>
