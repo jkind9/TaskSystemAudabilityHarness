@@ -285,7 +285,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
       queue.writePage(taskRoot);
     } else if (board.mine.length) say(saveWork.byHand(...work, queue.finished(taskRoot) && queue.TASK + " next") + (a.result ? "\nWork that needs this result starts once it is committed." : ""));
     const hidden = saveWork.ignored(root, [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]);
-    if (hidden.length) say("Git ignores " + hidden.map(rel).join(", ") + ". To save a file that others must check, use git add -f and git commit -- <file>.");
+    if (hidden.length) say("Git ignores " + hidden.map(rel).join(", ") + ". To save a file that others must check, use git add -f and git commit -m \"<message>\" -- <file>.");
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
