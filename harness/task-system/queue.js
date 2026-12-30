@@ -671,7 +671,6 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
 
 const USAGE = [
   'usage:  task.js queue            (list the items)',
-  '        task.js queue --help     (show the commands)',
   '        node "$HOME/.claude/task-system/add-flow.js" <list.json>   (run from the project folder)',
   'Use a JSON array with id, title, model and optional after. Retry the same list to resume. Use fresh IDs for a new run.',
   '        task.js queue add "<title>" --id <id> [--rank <n>] [--goal <goal>] [--english <explanation>] [--plan <steps>]',
@@ -687,9 +686,8 @@ const USAGE = [
   '        task.js queue page',
   '        task.js queue status [--full]',
   '        task.js queue goal --goal <project> --target <run> --done <success>',
-  '        task.js queue note <stage> [<update>] [--replace <old text> | --append]',
+  '        task.js queue note <stage> [<update> [--replace <old text> | --append] | --archive]',
   '        task.js queue return <id> "<why>"   (give back an item this session claimed)',
-  '        task.js queue note <stage> --archive',
   '',
   "Use one task for one change. Queue three or more results, priorities, dependencies or work while the owner is away. Say which you chose.",
   "Set all three goals. Pause before adding items if the owner wants to review the order. Save standing rules in queue/RULES.md.",

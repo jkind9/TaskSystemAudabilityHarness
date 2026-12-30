@@ -434,7 +434,7 @@ test('begin --from takes the item; finish needs a verdict, then writes the row f
   assert.notEqual(cli(root, 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'adopted', '--result', 'missing.json').status, 0);
   const out = ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'not-adopted', '--result', 'result.json'));
   assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /verdict: not-adopted \(adopt if: error drops by 0\.05\); result result\.json sha256 [0-9a-f]{12}/);
-  assert.match(out, /Commit the work and its records: {2}git add -- pkg\/core\.py task_list\/done\/\S+\.md task_list\/results\.jsonl task_list\/queue\/E1\.md.* result\.json; git commit -qm "<message>" -- pkg\/core\.py .* result\.json\n(?![\s\S]*Left out)/);
+  assert.match(out, /Commit the work and its records: {2}git add -- task_list\/done\/\S+\.md task_list\/results\.jsonl task_list\/queue\/E1\.md.* result\.json; git commit -qm "<message>" -- pkg\/core\.py .* result\.json\n(?![\s\S]*Left out)/);
   const [row] = rows(root);
   assert.equal(row.item, 'E1');
   assert.equal(row.verdict, 'not-adopted');

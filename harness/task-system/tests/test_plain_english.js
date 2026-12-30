@@ -35,6 +35,13 @@ test('an ordinary record keeps the purpose and the failed check when a later che
   assert.equal(supported(section(text, 'In plain English')), true);
 });
 
+test('an item with no explanation shows its goal once', t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, 'worker', 'queue', 'add', 'Review', '--id', 'r', '--goal', 'Compare the two results.'));
+  for (const flags of [[], ['--brief']]) assert.equal(ok(as(root, 'worker', 'next', ...flags)).match(/Compare the two results\./g).length, 1);
+});
+
 test('one explanation reaches both briefs, the task, the result and the archive', t => {
   const root = repo(t);
   writeGoal(root);

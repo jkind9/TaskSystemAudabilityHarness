@@ -111,6 +111,7 @@ test('finish names this session\'s board files; another session\'s proposal and 
   assert.ok(others.includes('queue/R1.md'), 'the research session\'s waiting proposal');
   assert.ok(others.includes('queue/E2.md'), 'an item another session added');
   assert.ok(!/R1\.md|E2\.md/.test(mine));
+  assert.doesNotMatch(out, /\.ids\//, 'the tool\'s own state is nobody\'s work to commit');
 });
 
 test('a session cannot accept its own proposal; the queue session can', t => {

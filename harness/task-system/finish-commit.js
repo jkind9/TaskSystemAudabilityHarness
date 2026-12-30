@@ -32,13 +32,21 @@ function toSave(root, changed, scope, board) {
   return { files: wanted.filter(f => !hidden.has(f)), note: others.length ? " Left out, because the record does not list them: " + others.slice(0, 5).join(", ") + more + "." : "" };
 }
 
+/** Files of `files` that git add must name first. The commit alone saves changes, deletions and renames of the rest,
+ *  and git add fails on a file already removed with git rm. Without a git program, every file that exists. */
+function untracked(root, files) {
+  const r = git(root, LITERAL, "ls-files", "-z", "--", ...files.map(f => path.relative(root, f)));
+  const known = new Set((r.stdout || "").split("\0").map(f => path.resolve(root, f)));
+  return files.filter(f => !known.has(f) && fs.existsSync(f));
+}
+
 /** One command that saves the same files, for a worker that did not use --commit. It works in Bash and PowerShell.
  *  The commit names the files too, or it would take whatever another session has staged. */
 function byHand(root, changed, scope, board, then) {
   const { files, note } = toSave(root, changed, scope, board);
-  const names = files.map(f => shellName(path.relative(process.cwd(), f).replace(/\\/g, "/"))).join(" ");
-  const git = "git " + (/[[*?\]]/.test(names) ? LITERAL + " " : "");
-  return "Commit the work and its records:  " + git + "add -- " + names + "; " + git + 'commit -qm "<message>" -- ' + names + (then ? "; " + then : "")
+  const names = list => list.map(f => shellName(path.relative(process.cwd(), f).replace(/\\/g, "/"))).join(" ");
+  const git = "git " + (/[[*?\]]/.test(names(files)) ? LITERAL + " " : ""), fresh = untracked(root, files);
+  return "Commit the work and its records:  " + (fresh.length ? git + "add -- " + names(fresh) + "; " : "") + git + 'commit -qm "<message>" -- ' + names(files) + (then ? "; " + then : "")
     + (note && "\n" + note.trim());
 }
 
@@ -56,7 +64,7 @@ function commit(root, message, changed, scope, board) {
   return "Committed " + git(root, "rev-parse", "--short", "HEAD").stdout.trim() + " with " + count + " files." + note;
 }
 
-/** Every task board file that differs from the last commit, the journal aside (a local log), after
+/** Every task board file that differs from the last commit, the journal and .ids/ aside (local state), after
  *  the known ones: a rule added to RULES.md or an item added or skipped between items is then
  *  committed with the next item (Study 3b: a dispatcher's RULES.md edit stayed uncommitted). Without
  *  a git program (Codex's sandbox), only the known files. */
@@ -79,7 +87,7 @@ function boardChanges(root, taskRoot, known) {
     if (ownsHold() && stateDiffers(root, state, rel(state))) present.push(state);
     return split(present, []);
   }
-  const changed = r.stdout.split("\0").filter(Boolean).map(l => path.resolve(root, l.slice(3))).filter(p => !/[\\/]\.journal\.log$/.test(p));
+  const changed = r.stdout.split("\0").filter(Boolean).map(l => path.resolve(root, l.slice(3))).filter(p => !/[\\/](\.journal\.log$|\.ids[\\/])/.test(p));
   // This session's: this attempt's files (a removed open record included once git tracks it), the
   // session page finish rewrites, RULES.md (the queue session keeps the owner's rules), and every queue
   // unclaimed item this session last changed (changed_by: add, skip, rank). The rest, such as a

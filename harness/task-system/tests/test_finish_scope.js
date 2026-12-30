@@ -86,22 +86,26 @@ const SHELLS = {
   Bash: [windows && fs.existsSync(gitBash) ? gitBash : 'bash', '-c'],
   PowerShell: [windows ? 'powershell.exe' : 'pwsh', '-NoProfile', '-NonInteractive', '-Command'],
 };
-for (const [shell, [program, ...flags]] of Object.entries(SHELLS)) test('the commit command that finish prints takes only this task\'s files, run in ' + shell, t => {
-  const kept = ['app/$id.js', 'app/[id].js', "app/it's.js", 'app/my file.js'], mine = [...kept, 'app/gone.js', 'app/new.js'].sort(), theirs = ['app/i.js', 'other.js'];
-  const root = project(t, [...kept, 'app/gone.js', ...theirs]);
+for (const [shell, [program, ...flags]] of Object.entries(SHELLS)) for (const claim of ['committed', 'staged']) test('the commit command that finish prints takes only this task\'s files, run in ' + shell + ' with the open record ' + claim, t => {
+  const kept = ['app/$id.js', 'app/[id].js', "app/it's.js", 'app/my file.js'], gone = ['app/gone.js', 'app/removed.js', 'app/old name.js'];
+  const mine = [...kept, ...gone, 'app/new.js', 'app/new name.js'].sort(), theirs = ['app/i.js', 'other.js'], theirNew = 'their new.js';
+  const root = project(t, [...kept, ...gone, ...theirs]);
   if (spawnSync(program, [...flags, 'exit 0'], { env }).status !== 0) return t.skip(shell + ' cannot start here');
   take(root, mine.join(','));
-  // A tracked open record, so its move to done/ is a deletion the command must save.
-  git(root, 'add', 'task_list');
-  git(root, 'commit', '-qm', 'claim');
-  change(root, [...kept, 'app/new.js', ...theirs]);
+  // Once the open record is tracked, its move to done/ is a deletion the command must save.
+  git(root, 'add', claim === 'committed' ? 'task_list' : 'task_list/open');
+  if (claim === 'committed') git(root, 'commit', '-qm', 'claim');
+  change(root, [...kept, 'app/new.js', ...theirs, theirNew]);
   fs.unlinkSync(path.join(root, 'app/gone.js'));
-  git(root, 'add', '--', ...theirs);
+  git(root, 'rm', '-q', 'app/removed.js');
+  git(root, 'mv', 'app/old name.js', 'app/new name.js');
+  git(root, 'add', '--', ...theirs, theirNew);
   const command = finish(root).match(/^Commit the work and its records: {2}(.*)$/m)[1];
   const run = spawnSync(program, [...flags, command], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: 'A' }, encoding: 'utf8', windowsHide: true });
   assert.equal(run.status, 0, command + '\n' + run.stderr);
   const saved = names(git(root, 'show', '--format=', '--name-only', '--no-renames', '-z', 'HEAD').stdout);
   assert.deepEqual(code(saved), mine, command);
-  for (const name of ['task_list/open/00_item.md', 'task_list/done/00_item.md', 'task_list/results.jsonl', 'out.json']) assert.ok(saved.includes(name), name);
-  assert.deepEqual(names(git(root, 'diff', '--cached', '--name-only', '-z').stdout), theirs, 'the other session\'s files stay staged');
+  for (const name of ['task_list/done/00_item.md', 'task_list/results.jsonl', 'out.json']) assert.ok(saved.includes(name), name);
+  assert.equal(saved.includes('task_list/open/00_item.md'), claim === 'committed');
+  assert.deepEqual(names(git(root, 'diff', '--cached', '--name-only', '-z').stdout), [...theirs, theirNew], 'the other session\'s files stay staged');
 });
