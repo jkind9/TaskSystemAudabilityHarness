@@ -83,3 +83,12 @@ test('capture and finish never read the matching asset', t => {
   runChecks({ root, baseline: load(root, '01') });
   assert.equal(reads, 0);
 });
+
+test('a comment or an override cannot hide an ordinary file behind a pointer', t => {
+  const root = lfsRepo(t);
+  for (const attrs of ['# *.bin filter=lfs\n', '*.bin filter=lfs\nsame.bin -filter\n']) {
+    fs.writeFileSync(path.join(root, '.gitattributes'), attrs);
+    const changed = runChecks({ root }).files.map(f => f.path);
+    assert.ok(changed.includes('same.bin'), attrs);
+  }
+});

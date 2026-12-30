@@ -6,6 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
 const { gitDir, headFiles, hiding, workingFiles } = require('./gitread.cjs');
 const { locate } = require('../task-system/locate.js');
 const { withBoardLock } = require('../task-system/queue-claim.js');
@@ -27,8 +28,15 @@ const POINTER = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\noid sha256:[
 /** A test for unchanged LFS files. Always false without LFS, and for code files, whose text the checks need. */
 function lfsUnchanged(root, names, read) {
   if (!names.some(n => /(^|\/)\.gitattributes$/.test(n) && /\bfilter=lfs\b/.test(read(n)))) return () => false;
+  // A rule can be commented out, overridden or limited to one folder.
+  const attrs = spawnSync('git', ['check-attr', '-z', '--stdin', 'filter'], {
+    cwd: root, input: names.join('\0') + '\0', encoding: 'utf8', windowsHide: true, maxBuffer: 64 << 20,
+  });
+  if (attrs.status !== 0) return () => false;
+  const fields = attrs.stdout.split('\0'), lfs = new Set();
+  for (let i = 0; i < fields.length; i += 3) if (fields[i + 2] === 'lfs') lfs.add(fields[i]);
   return name => {
-    const m = !CODE.test(name) && read(name).match(POINTER);
+    const m = lfs.has(name) && !CODE.test(name) && read(name).match(POINTER);
     return Boolean(m) && Number(m[1]) === fs.statSync(path.join(root, name), { throwIfNoEntry: false })?.size;
   };
 }
