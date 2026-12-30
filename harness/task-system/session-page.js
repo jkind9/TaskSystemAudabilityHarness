@@ -15,9 +15,12 @@ const indexFile = root => path.join(stateDir(root), "session-page.json");
 const notesDir = root => path.join(root, "queue", "stage-updates");
 const stageFile = (root, name) => path.join(notesDir(root), digest(name) + ".json");
 const readNote = (root, name) => json(stageFile(root, name));
-function json(file) {
+function json(file, cache = false) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); }
-  catch (e) { if (e.code === "ENOENT") return null; throw e; }
+  catch (e) {
+    if (e.code === "ENOENT" || cache && e instanceof SyntaxError) return null;
+    throw e;
+  }
 }
 function writeAtomic(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -41,9 +44,11 @@ function patchBlock(fd, position, old, next) {
   return count;
 }
 function sourceStamp(root) {
+  // Claims expire and results can be edited, staged or committed without a board edit.
+  const ids = stateDir(root);
+  if (fs.existsSync(path.join(root, "results.jsonl")) || fs.existsSync(ids) && fs.readdirSync(ids).some(name => name.startsWith("item-"))) return null;
   const hash = crypto.createHash("sha256");
   const include = file => hash.update(path.relative(root, file)).update("\0").update(signature(file) || "missing").update("\0");
-  include(path.join(root, "results.jsonl"));
   include(path.join(root, "usage"));
   include(path.join(root, ".journal.log"));
   include(path.join(root, "GOAL.md"));
@@ -56,20 +61,19 @@ function sourceStamp(root) {
   return hash.digest("hex");
 }
 function latest(root, rebuild, report = false) {
-  const inputs = sourceStamp(root), cached = json(indexFile(root));
+  const inputs = sourceStamp(root), cached = json(indexFile(root), true);
   const before = signature(path.join(root, "SESSION.md"));
-  // A commit, a staged change or an edit to a result can change readiness without touching the board.
-  if (cached?.format === pageFormat && cached.inputs === inputs && cached.stamp === before && !fs.existsSync(path.join(root, "results.jsonl"))) return cached;
+  if (inputs && cached?.format === pageFormat && cached.inputs === inputs && cached.stamp === before) return cached;
   if (!rebuild(inputs)) return null;
   const updated = json(indexFile(root));
-  if (report && updated.stamp !== before) console.error("Rebuilt stale SESSION.md from the queue and current evidence.");
+  if (report && (!cached || updated.stamp !== before)) console.error("Rebuilt stale SESSION.md from the queue and current evidence.");
   return updated;
 }
 function refresh(root, rebuild) {
   return latest(root, rebuild) ? path.join(root, "SESSION.md") : null;
 }
 function publish(root, text, view, inputs = sourceStamp(root)) {
-  const file = path.join(root, "SESSION.md"), prior = json(indexFile(root)), stamp = signature(file);
+  const file = path.join(root, "SESSION.md"), prior = json(indexFile(root), true), stamp = signature(file);
   const known = stamp && prior?.stamp === stamp ? prior.blocks : [];
   const body = Buffer.from(text), blocks = [], oldSize = stamp ? fs.statSync(file).size : 0;
   let fd, bytes = 0;
@@ -96,7 +100,7 @@ function status(root, session, full, refresh) {
     const index = latest(root, refresh, true);
     if (!index) return "The queue is empty.";
     const cursor = session && path.join(stateDir(root), "session-status-" + digest(session) + ".json");
-    const last = cursor && json(cursor), current = {}, lines = [];
+    const last = cursor && json(cursor, true), current = {}, lines = [];
     for (const [name, value] of Object.entries(index.view)) {
       current[name] = digest(value);
       if (full || last?.[name] !== current[name]) lines.push(name + ": " + value);

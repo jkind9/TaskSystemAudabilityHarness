@@ -107,6 +107,10 @@ function begin(a, { root, taskRoot }) {
     return { dest };
   };
   const { dest, gone } = item ? whileRunning(taskRoot, () => {
+    // A result or the brief can change during the scan or while waiting for the queue lock.
+    queue.forgetCommits();
+    const current = queue.itemToTake(taskRoot, item.id, a.model);
+    if (current.text !== item.text) die("Item " + item.id + " changed during begin. Review the brief and retry.");
     const record = start();
     return { ...record, gone: queue.take(item, id, taskRoot) };
   }) : withBoardLock(taskRoot, "begin", start);

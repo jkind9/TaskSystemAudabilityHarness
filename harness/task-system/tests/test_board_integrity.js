@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { as, ok, git, repo, writeGoal, measured } = require('./queue-fixture.js');
+const { as, ok, git, repo, writeGoal, measured, CLI, env } = require('./queue-fixture.js');
 
 function fixture(t) {
   const root = repo(t), board = path.join(root, 'task_list');
@@ -20,6 +20,58 @@ function close({ root, run }, ...args) {
   run('begin', '--from', 'A', '--files', 'out.json');
   return run('finish', '--item', 'A', '--checked', 'inspect -> ok', ...measured(root), ...args);
 }
+
+test('a claim rechecks the working result and Git after the scan', t => {
+  const x = fixture(t);
+  close(x, '--commit', 'Result');
+  const program = [
+    'const hold = require(process.argv[1]), run = hold.whileRunning;',
+    'hold.whileRunning = (board, fn) => run(board, () => {',
+    '  const fs = require("fs"), file = "out.json", saved = fs.readFileSync(file);',
+    '  fs.writeFileSync(file, "changed");',
+    '  if (process.env.COMMIT) {',
+    '    require("child_process").execFileSync("git", ["commit","-qam","other"], { windowsHide: true });',
+    '    fs.writeFileSync(file, saved);',
+    '  }',
+    '  return fn();',
+    '});',
+    'process.argv.splice(1, 1); require(process.argv[1]);',
+  ].join('\n');
+  for (const commit of ['', 'yes']) {
+    const r = require('node:child_process').spawnSync(process.execPath, ['-e', program,
+      require.resolve('../queue-hold.js'), CLI, 'begin', '--from', 'B', '--files', 'b.txt'],
+      { cwd: x.root, env: { ...env, CLAUDE_CODE_SESSION_ID: 'W', COMMIT: commit }, encoding: 'utf8', windowsHide: true });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /item B cannot start/);
+    assert.match(x.read('queue/B.md'), /status: queued/);
+    assert.equal(fs.existsSync(path.join(x.board, '.ids/item-b')), false);
+    assert.deepEqual(fs.readdirSync(path.join(x.board, '.baselines')), ['.gitignore']);
+    if (!commit) ok(git(x.root, 'restore', 'out.json'));
+  }
+});
+
+test('an interrupted claim blocks status only until it expires', t => {
+  const x = fixture(t), claim = path.join(x.board, '.ids/item-a');
+  fs.mkdirSync(claim);
+  fs.writeFileSync(path.join(claim, 'attempt.json'), JSON.stringify({ task: '03', session: 'peer' }));
+  assert.match(ok(x.status()), /Next: nothing ready/);
+  fs.utimesSync(claim, 1, 1);
+  assert.match(ok(x.status()), /Next: A Write/);
+  assert.match(x.read('SESSION.md'), /1\. A Write/);
+  assert.match(x.read('.ids/item-a/attempt.json'), /peer/);
+});
+
+test('status repairs a truncated index but refuses damaged source notes', t => {
+  const x = fixture(t), index = '.ids/session-page.json';
+  x.run('queue', 'note', 'Work', 'Preserve the note.');
+  fs.writeFileSync(path.join(x.board, index), '{');
+  assert.match(ok(x.status()), /Next: A Write/);
+  assert.match(JSON.parse(x.read(index)).view['Latest stage'], /Preserve the note/);
+  const notes = path.join(x.board, 'queue/stage-updates');
+  fs.writeFileSync(path.join(notes, fs.readdirSync(notes)[0]), '{');
+  assert.notEqual(x.status().status, 0);
+  assert.match(x.read('SESSION.md'), /Preserve the note/);
+});
 
 test('finish --commit refreshes a real dependency before any next command', t => {
   const x = fixture(t);
