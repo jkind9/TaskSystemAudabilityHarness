@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 267
 id: trim-messages
 title: Trim the messages so the build passes the reading limit
-status: queued
+status: done
 rank: 6.905
 waits_on: exclusive-claims:adopted
 adopt_if: gate.cjs c423e6b <commit> --final prints no STOP. No rule or refusal loses its meaning. The printed commit command still names only the task's own files. The suite passes. A fresh checker agrees.

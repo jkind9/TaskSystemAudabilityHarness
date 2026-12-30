@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 1 ready, 3 taken, 34 waiting, 19 done. So far: 19 items, 883 min, 51,485,184 priced tokens from 12 of 19 items.
+Queue: 2 ready, 2 taken, 33 waiting, 21 done. So far: 21 items, 1,050 min, 53,170,948 priced tokens from 14 of 21 items.
 
 ## Latest changes
 
@@ -48,11 +48,12 @@ Queue: 1 ready, 3 taken, 34 waiting, 19 done. So far: 19 items, 883 min, 51,485,
 ## Now
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
-- trim-messages Trim the messages so the build passes the reading limit (task 267)
-- record-check Find out why the checks named in records do not match commands that ran (task 269)
+- job-projects Write the practice projects and hidden tests for the first run (task 271)
 
 ## Done, newest first
 
+- **record-check Find out why the checks named in records do not match commands that ran**: adopted (2026-12-30 21:00, task 269, 82 min, 16,927,491 priced tokens). Every check named in the trial records did run. One candidate record named a crashed script as a check. Finish can now run the check itself for measured items and stays open if it fails. The audit script is an aid and never a score. Results: docs/harness-investigation/build/record-check.md.
+- **trim-messages Trim the messages so the build passes the reading limit**: adopted (2026-12-30 21:00, task 267, 85 min, 17,726,867 priced tokens). The build says the same in fewer words and passes the reading limit at 3530 of 3571 tokens. Finish now names work it did not save. An independent checker found no blocker in the joined build e20cb62. Results: docs/harness-investigation/build/trim-messages.md.
 - **bench-repair Repair the faults the trial found in the benchmark**: adopted (2026-12-30 20:50, task 268, 75 min, 16,088,489 priced tokens). Test sessions can delete their own files and use Python temporary folders on all three sides. An independent checker found no way out of the container and no difference between the sides. Finish refusals are counted and packages are listed apart from lookups. Results: docs/harness-investigation/build/bench-repair.md.
 - **real-use Design a benchmark of how the owner really uses the harness**: adopted (2026-12-30 20:05, task 270, 16 min, 4,748,873 priced tokens). Four sides on three kinds of job built from counted real use. The main question is whether either build beats one page of plain advice. The rule can say stop. An independent critic rebuilt the figures and says it is fit to build. Results: docs/harness-investigation/build/real-use.md.
 - **trial-run Trial run of stock, dev and candidate**: adopted (2026-12-30 19:23, task 265, 33 min, 1,957,455 priced tokens). The benchmark runs, counts and grades correctly, but it is not ready for an overnight run. All 15 sessions are accounted for and no winner is declared. The test container stops sessions deleting their own files, which can cost only our builds, and it breaks Python's temporary folders on every side. Results: docs/harness-investigation/build/trial-run.md.
@@ -76,6 +77,7 @@ Queue: 1 ready, 3 taken, 34 waiting, 19 done. So far: 19 items, 883 min, 51,485,
 ## Next
 
 1. clarity-measures Measure clarity of words and code and how well work can be traced
+2. team-test Test one lead with several helpers on all three sides
 
 ## Waiting on you
 
@@ -89,9 +91,8 @@ Queue: 1 ready, 3 taken, 34 waiting, 19 done. So far: 19 items, 883 min, 51,485,
 
 ## Waiting on other items
 
-- team-test Test one lead with several helpers on all three sides: waits on bench-repair (needs adopted: docs/harness-investigation/build/bench-repair.md is not committed yet)
-- handover-test Build the test of interrupted work and handover: waits on bench-repair (needs adopted: docs/harness-investigation/build/bench-repair.md is not committed yet), team-test (needs adopted)
-- core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted), trim-messages (needs adopted), record-check (needs adopted)
+- handover-test Build the test of interrupted work and handover: waits on team-test (needs adopted)
+- core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted), trim-messages (needs adopted: docs/harness-investigation/build/trim-messages.md is not committed yet), record-check (needs adopted: docs/harness-investigation/build/record-check.md is not committed yet)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2

@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 269
 id: record-check
 title: Find out why the checks named in records do not match commands that ran
-status: queued
+status: done
 rank: 6.906
 waits_on: trial-run:adopted
 adopt_if: For each closed item in the trial it is settled whether the named check ran after the last change. The fault is placed in the records or in the audit script with evidence. A fault in the build is repaired and checked before the freeze.
