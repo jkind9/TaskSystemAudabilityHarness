@@ -1,0 +1,43 @@
+{
+  "task": "232",
+  "item": "grader-proof",
+  "cwd": ".",
+  "argv": [
+    "node",
+    "tools/redesign/practice/rehearse.cjs",
+    "docs/harness-investigation/build/grader-proof.md"
+  ],
+  "exit": 0,
+  "stdout": "{\"schedule\":\"c094937523b9b30786beb46538b1cf0089fb7aab60785ee207ecacdfc39355d2\",\"rows\":1646,\"jobs\":1814,\"meters\":{\"H\":{\"tokens\":6930,\"cost\":16830,\"elapsed\":6930,\"wait\":990,\"interventions\":0,\"failed\":0},\"L\":{\"tokens\":7416,\"cost\":20600,\"elapsed\":5768,\"wait\":824,\"interventions\":0,\"failed\":0}},\"receipts\":\"c1627ac3db383829be13d2bcc973ac7ef58316e4bb91a3d1389e3c0a777bd22e\",\"hashes\":{\"grade.cjs\":\"90133761d31fe0284ba8e0cd1ef5758ce83c6c8be995774a2efa3cc077e9aa97\",\"grade.test.cjs\":\"11d282b843673c6df9a6d1bef1a37711a31617c8116a77fcfb6740b9e018a33f\",\"meter.cjs\":\"01c352cea3a6facab17e44d83004291fcd12a18023cf3d9b32a83a157274b8df\",\"schedule.cjs\":\"74cab83c51af666774901dd9606185a1c501d03f012607b7d6731055c1615a8b\",\"rehearse.cjs\":\"66c2c31000e7fb2628e03e8e6d10fc0c7cd71160983f9f539cf8267fa6789a9b\",\"../8-conductor/practice.test.cjs\":\"6b6d771f5684a8b67075fcdb433233a3b4f121808bcc81fbf29c2b1278bf1ba7\",\"../gate/rules.json\":\"d40e5d113189ccf863a3fb2db02bca3327d3c826942df9ce3fe3aff7a5eed92c\",\"../../../docs/harness-investigation/build/benchmark-plan.md\":\"646a2a22609dda6cfa6b5366f150f4346077e12aa0cdc78cf87710131b7fc669\"}}\n",
+  "stderr": "",
+  "inputs": [
+    [
+      "docs/harness-investigation/build/grader-proof.md",
+      "54db903381f1a570857f7180174c3dfcf56f499b93a1a34caec898328ea3d2b0"
+    ],
+    [
+      "tools/redesign/8-conductor/practice.test.cjs",
+      "6b6d771f5684a8b67075fcdb433233a3b4f121808bcc81fbf29c2b1278bf1ba7"
+    ],
+    [
+      "tools/redesign/practice/grade.cjs",
+      "90133761d31fe0284ba8e0cd1ef5758ce83c6c8be995774a2efa3cc077e9aa97"
+    ],
+    [
+      "tools/redesign/practice/grade.test.cjs",
+      "11d282b843673c6df9a6d1bef1a37711a31617c8116a77fcfb6740b9e018a33f"
+    ],
+    [
+      "tools/redesign/practice/meter.cjs",
+      "01c352cea3a6facab17e44d83004291fcd12a18023cf3d9b32a83a157274b8df"
+    ],
+    [
+      "tools/redesign/practice/rehearse.cjs",
+      "66c2c31000e7fb2628e03e8e6d10fc0c7cd71160983f9f539cf8267fa6789a9b"
+    ],
+    [
+      "tools/redesign/practice/schedule.cjs",
+      "74cab83c51af666774901dd9606185a1c501d03f012607b7d6731055c1615a8b"
+    ]
+  ]
+}
