@@ -5,34 +5,34 @@
 
 In progress: none.
 
-Finished, newest first (25 of 180 in done/):
-- [204](done/204_prepare_this_pc_and_the_queue_for_a_fully_unattend.md) Prepare this PC and the queue for a fully unattended run (2026-12-27 10:58)
-- [203](done/203_bring_in_the_conductor_method_and_queue_its_trial_.md) Bring in the Conductor Method and queue its trial for autonomous work (2026-12-27 10:29)
-- [202](done/202_classify_failures_from_the_old_tests.md) Classify failures from the old tests (2026-12-26 10:08)
-- [201](done/201_check_both_skipped_version_tests_on_a_copy_with_th.md) Check both skipped version tests on a copy with the real tags (2026-12-26 10:03)
-- [200](done/200_retry_action_first_reports_in_isolation.md) Retry action-first reports in isolation (2026-12-26 10:00)
-- [199](done/199_retire_only_the_old_managed_writing_style_on_a_fol.md) Retire only the old managed writing style on a folder change (2026-12-26 09:46)
-- [198](done/198_correct_the_installation_and_update_instructions.md) Correct the installation and update instructions (2026-12-26 09:36)
-- [197](done/197_document_and_test_the_saved_list_loader.md) Document and test the saved list loader (2026-12-26 09:33)
-- [196](done/196_explain_when_a_result_can_release_dependent_work.md) Explain when a result can release dependent work (2026-12-26 09:29)
-- [195](done/195_validate_the_parallel_review_of_the_isolated_build.md) Validate the parallel review of the isolated build (2026-12-26 09:20)
-- [194](done/194_step_7_load_a_saved_list_as_queue_items.md) Step 7: load a saved list as queue items (2026-12-25 14:06)
-- [193](done/193_step_6_hold_back_work_after_an_unclear_result.md) Step 6: hold back work after an unclear result (2026-12-25 14:00)
-- [192](done/192_step_5_resume_interrupted_work.md) Step 5: resume interrupted work (2026-12-25 13:57)
-- [191](done/191_limit_every_function_to_three_nested_levels.md) Limit every function to three nested levels (2026-12-25 13:55)
-- [190](done/190_step_4_retire_the_eight_old_commands.md) Step 4: retire the eight old commands (2026-12-25 13:00)
-- [189](done/189_step_4_move_optional_tools_out_of_routine_use.md) Step 4: move optional tools out of routine use (2026-12-25 12:31)
-- [188](done/188_step_4_remove_bundled_skills_agents_commands_rules.md) Step 4: remove bundled skills, agents, commands, rules and styles (2026-12-25 11:58)
-- [187](done/187_review_plain_english_research_for_harness_reports.md) Review plain English research for harness reports (2026-12-25 11:28)
-- [186](done/186_step_4_fold_the_queue_guide_into_help.md) Step 4: fold the queue guide into help (2026-12-25 11:25)
-- [185](done/185_step_3_warn_about_size_and_nesting.md) Step 3: warn about size and nesting (2026-12-25 11:00)
-- [184](done/184_step_3_simplify_the_file_scan.md) Step 3: simplify the file scan (2026-12-25 10:42)
-- [183](done/183_step_2_put_the_next_action_first_in_reports.md) Step 2: put the next action first in reports (2026-12-25 10:38)
-- [182](done/182_step_1_repair_commit_links.md) Step 1: repair commit links (2026-12-24 18:09)
-- [181](done/181_fix_the_two_faulty_messages.md) Fix the two faulty messages (2026-12-24 18:04)
-- [180](done/180_make_the_working_copy.md) Make the working copy (2026-12-24 17:57)
+Finished, newest first (25 of 199 in done/):
+- [223](done/223_give_astra_a_short_reusable_orchestration_prompt.md) Give Astra a short reusable orchestration prompt (2026-12-30 11:27)
+- [222](done/222_plan_the_small_harness_and_its_workflow_trials.md) Plan the small harness and its workflow trials (2026-12-30 11:21)
+- [221](done/221_prepare_the_four_versions_to_compare.md) Prepare the four versions to compare (2026-12-27)
+- [220](done/220_do_not_let_a_stray_unreadable_folder_stop_the_queu.md) Do not let a stray unreadable folder stop the queue (2026-12-27)
+- [219](done/219_find_commit_ids_that_hold_no_letter.md) Find commit IDs that hold no letter (2026-12-27)
+- [218](done/218_write_the_freeze_and_citation_checks_before_the_ru.md) Write the freeze and citation checks before the runs (2026-12-27)
+- [217](done/217_look_again_at_token_use_after_the_fixes.md) Look again at token use after the fixes (2026-12-27)
+- [216](done/216_ask_workers_to_group_steps_in_one_turn.md) Ask workers to group steps in one turn (2026-12-27)
+- [215](done/215_write_the_blind_reader_script_before_the_freeze.md) Write the blind reader script before the freeze (2026-12-27)
+- [214](done/214_end_a_finished_item_in_fewer_turns.md) End a finished item in fewer turns (2026-12-27)
+- [213](done/213_list_a_new_file_on_the_open_task_without_a_command.md) List a new file on the open task without a command (2026-12-27)
+- [212](done/212_find_the_report_wording_that_readers_understand_be.md) Find the report wording that readers understand best (2026-12-27)
+- [211](done/211_read_python_files_that_start_with_a_byte_order_mar.md) Read Python files that start with a byte-order mark (2026-12-27)
+- [210](done/210_find_a_coding_grader_that_runs_without_admin_right.md) Find a coding grader that runs without admin rights (2026-12-27)
+- [209](done/209_build_the_trial_cases_and_an_outside_grader.md) Build the trial cases and an outside grader (2026-12-27)
+- [208](done/208_let_a_queue_item_name_the_check_that_decides_its_v.md) Let a queue item name the check that decides its verdict (2026-12-27)
+- [207](done/207_test_whether_a_wrong_verdict_can_release_dependent.md) Test whether a wrong verdict can release dependent work (2026-12-27)
+- [206](done/206_record_which_removed_features_stay_out.md) Record which removed features stay out (2026-12-27)
+- [205](done/205_take_a_cheap_first_look_at_real_token_use.md) Take a cheap first look at real token use (2026-12-27)
+- [204](done/204_prepare_this_pc_and_the_queue_for_a_fully_unattend.md) Prepare this PC and the queue for a fully unattended run (2026-12-27)
+- [203](done/203_bring_in_the_conductor_method_and_queue_its_trial_.md) Bring in the Conductor Method and queue its trial for autonomous work (2026-12-27)
+- [176](done/176_consolidate_the_project_plan_and_documentation.md) Consolidate the project plan and documentation (2026-12-26 21:49)
+- [176](done/176_plan_selective_delegation_and_independent_checks.md) Plan selective delegation and independent checks (2026-12-26 21:49)
+- [202](done/202_classify_failures_from_the_old_tests.md) Classify failures from the old tests (2026-12-26)
+- [201](done/201_check_both_skipped_version_tests_on_a_copy_with_th.md) Check both skipped version tests on a copy with the real tags (2026-12-26)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 35 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 38 in queue/.
 <!-- task.js board: end -->
 
 `task.js` keeps the lists above current. Do not edit records by hand.

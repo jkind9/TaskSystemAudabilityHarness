@@ -3,21 +3,21 @@
 <!-- task.js plan: start -->
 ## Project goal
 
-Make the harness easier to read and maintain. Trace each decision to checked evidence. Compare accuracy and token use fairly with dev.
+30 December 2026. Build a small auditable harness for everyday coding and sustained work across models. Prompt-to-game should specialise the same optional workflow used for other projects.
 
 ## Session target
 
-Finish the model-free part of the Conductor trial. Clear the owner checks on steps 1 to 7. Freeze the build, compare it with dev c423e6b and audit both. Rehearse step 8 only after adoption and owner approval.
+Define the jobs, check current dev fixes, prove the graders and run separate matched tests. Keep the original comparison intact. Decide what to include and prepare an isolated release.
 
 ## Done looks like
 
-Report the scores, audit, costs, limitations and one recommendation. Require a passing final check, verified evidence and ADOPT. Otherwise keep dev. Deployment needs separate approval. The trial ends with a keep or drop decision for each addition.
+Each claim has a result, cost, limits and reproducible evidence. Recommend only supported parts after the original gate and audits pass. Otherwise keep dev and identify the next test. Live changes need owner approval.
 
 <!-- task.js plan: end -->
 
 ## Queue status
 
-Queue: 3 ready, 0 taken, 15 waiting, 13 done. So far: 13 items, 1,541 min, 9,852,392 priced tokens from 11 of 13 items.
+Queue: 0 ready, 0 taken, 36 waiting, 1 done. So far: 1 item, 3 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -32,6 +32,7 @@ Queue: 3 ready, 0 taken, 15 waiting, 13 done. So far: 13 items, 1,541 min, 9,852
 - Merged the remote plan in 79b66cb. Queued the Conductor trial as seven trial items. The first four use no model. Model runs wait for an approved gain and token cap and PC. The trial never changes the build compared with dev.
 - Owner holds become recorded decisions by the lead. Judge on accuracy then token use then style. Reading time is dropped. Luna and Haiku runs are approved on this PC. Installing on a live home and merging to main stay with the owner.
 - Queued codex-lead-bug, to be settled before the freeze, and cross-routing after it. Astra's report that it was blocked by the environment's approval restrictions is recorded as reported and not yet reproduced.
+- Keep the original comparison. Start with use cases and current dev fixes. Check language, coding, dialogue, routing, long projects and audit separately. Prompt-to-game specialises the shared workflow. Decide what ships after replay.
 
 ## Now
 
@@ -39,38 +40,38 @@ Queue: 3 ready, 0 taken, 15 waiting, 13 done. So far: 13 items, 1,541 min, 9,852
 
 ## Done, newest first
 
-- **second-look Look again at token use after the fixes**: inconclusive (2026-12-27 20:17, task 217, 477 min, 3,427,721 priced tokens). The second look did not run. The usage limit refused all four sessions that started
-- **coding-grader Find a coding grader that runs without admin rights**: adopted (2026-12-27 20:16, task 210, 510 min, 8,108,757 priced tokens). The official coding grader runs in a sandbox without Docker or admin rights and tells good programs from broken ones Results: docs/harness-investigation/build/coding-grader.md.
-- **trial-versions Prepare the four versions to compare**: adopted (2026-12-27 20:15, task 221, 466 min, 1,791,816 priced tokens). Four versions that differ by one added section each. All pass the suite and both clients load and use each one Results: task_list/checks/221.json.
-- **fix-unreadable Do not let a stray unreadable folder stop the queue**: adopted (2026-12-27 12:28, task 220, 3 min, 245,550 priced tokens). A stray unreadable folder no longer stops the queue. One that hides tracked or listed files still does Results: docs/harness-investigation/build/fix-unreadable.md.
-- **fix-citations Find commit IDs that hold no letter**: adopted (2026-12-27 12:24, task 219, 0 min). The citation check now finds commit IDs made of digits only. It had skipped about 4% of short IDs Results: task_list/checks/219.json.
-- **prep-audit Write the freeze and citation checks before the runs**: adopted (2026-12-27 12:23, task 218, 2 min, 314,883 priced tokens). The freeze and citation checks are scripts fixed before any comparison run. On the first look, all 18 runs are accounted for with no wrong link Results: task_list/checks/218.json.
-- **fix-group-turns Ask workers to group steps in one turn**: adopted (2026-12-27 12:20, task 216, 0 min, 131,973 priced tokens, finish refused 1 time). The rules now ask for a script and its run in one turn. It costs 30 tokens of reading. second-look decides whether it stays Results: docs/harness-investigation/build/fix-group-turns.md.
-- **fix-finish-turns End a finished item in fewer turns**: adopted (2026-12-27 12:19, task 214, 11 min, 1,160,877 priced tokens). The last finish ends the queue itself, or prints one command that commits the work and then the report Results: docs/harness-investigation/build/fix-finish-turns.md.
-- **prep-readers Write the blind reader script before the freeze**: adopted (2026-12-27 12:18, task 215, 2 min, 195,974 priced tokens). The reader script, its prompt, 12 planted pairs and the counting rule are fixed before any comparison run exists Results: task_list/checks/215.json.
-- **style-pilot Find the report wording that readers understand best**: not-adopted (2026-12-27 12:12, task 212, 14 min, 2,145,353 priced tokens). Keep the build's wording. Three alternatives did not help readers, and the two instructions made reports about 40% longer Results: docs/harness-investigation/build/style-pilot.md.
-- **fix-new-files List a new file on the open task without a command**: adopted (2026-12-27 12:07, task 213, 0 min). A new code file joins the session's only open task by itself. Existing files, several open tasks and other sessions' files are still refused Results: docs/harness-investigation/build/fix-new-files.md.
-- **fix-bom Read Python files that start with a byte-order mark**: adopted (2026-12-27 12:07, task 211, 12 min, 2,235,201 priced tokens). The nesting check now reads Python files saved by PowerShell. It had skipped every script in 4 of 9 candidate sessions Results: docs/harness-investigation/build/fix-bom.md.
-- **early-look Take a cheap first look at real token use**: measured (2026-12-27 12:06, task 205, 44 min, 4,926,723 priced tokens). No proven saving yet. The candidate used 0.87 times dev's tokens, but one pair carries it. Nine write refusals and extra turns after the finish are general waste to fix first Results: docs/harness-investigation/build/early-look.md.
+- **use-cases Define the jobs the harness must support**: adopted (2026-12-30 11:32, task 224, 3 min). Mapped the two reviews to public cases for the core, the lead and both specialist examples. Use the map for workflow design. Costs and performance remain open. Results: docs/harness-investigation/build/use-cases.md.
 
 ## Next
 
-1. codex-lead-bug Find out why Codex could not run the queue
-2. practice-again Repeat the practice coding run after the unreadable-folder fix
-3. trial-plan Fix the trial plan and estimate its cost
+- nothing ready
 
 ## Waiting on you
 
 - trial-codex Run the four versions on GPT-6 Luna: sign in to a separate Codex profile for clean Luna runs. This is optional
+- build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - post-review-flow Consider multi-model reviews after adoption: approve a separate review automation project after adoption
 
 ## Waiting on other items
 
+- current-dev Identify the installed fixes the smaller build must keep: waits on use-cases (needs adopted: docs/harness-investigation/build/use-cases.md is not committed yet)
+- codex-lead-bug Find out why Codex could not run the queue: waits on use-cases (needs adopted: docs/harness-investigation/build/use-cases.md is not committed yet)
+- board-integrity Prove that claims and summaries survive interruptions: waits on current-dev (needs adopted), codex-lead-bug
+- core-parity Check and repair regressions against current development: waits on current-dev (needs adopted), board-integrity (needs adopted)
+- workflow-spec Define one optional workflow and its specialist inputs: waits on use-cases (needs adopted: docs/harness-investigation/build/use-cases.md is not committed yet)
+- route-plan Set model selection and fallback rules: waits on workflow-spec (needs adopted)
+- benchmark-plan Choose a separate benchmark for each claim: waits on use-cases (needs adopted: docs/harness-investigation/build/use-cases.md is not committed yet), workflow-spec (needs adopted), route-plan (needs adopted)
+- grader-proof Test the graders before testing models: waits on benchmark-plan (needs adopted)
+- practice-again Repeat the practice coding run after the unreadable-folder fix: waits on core-parity (needs adopted), grader-proof (needs adopted)
 - second-look-2 Look again at token use after the fixes, second try: waits on practice-again
+- language-test Measure what people understand from a report: waits on grader-proof (needs adopted), core-parity (needs adopted)
+- coding-test Test small edits and the next change to the same code: waits on grader-proof (needs adopted), core-parity (needs adopted)
+- dialogue-test Replay changing requests across sessions: waits on grader-proof (needs adopted), core-parity (needs adopted)
+- trial-plan Fix the trial plan and estimate its cost: waits on grader-proof (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- cross-routing Let Claude Code and Codex each lead and use the other as a helper: waits on codex-lead-bug
-- freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2, codex-lead-bug
+- cross-routing Let Claude Code and Codex each lead and use the other as a helper: waits on codex-lead-bug, route-plan (needs adopted), grader-proof (needs adopted)
+- freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2, codex-lead-bug, core-parity (needs adopted), grader-proof (needs adopted)
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
 - gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
@@ -78,38 +79,46 @@ Queue: 3 ready, 0 taken, 15 waiting, 13 done. So far: 13 items, 1,541 min, 9,852
 - gate-coding Compare coding with dev: waits on gate-setup (needs adopted)
 - gate-readers Have models read the eight hidden pairs: waits on gate-audit (needs a result)
 - gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
-- build-boards Step 8: rehearse the board move: waits on gate-decision (needs adopted)
+- workflow-build Assemble the smallest supported workflow in isolation: waits on trial-decision, workflow-spec (needs adopted), route-plan (needs adopted), core-parity (needs adopted), grader-proof (needs adopted), gate-decision
+- specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on workflow-build (needs adopted), grader-proof (needs adopted)
+- routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted), route-plan (needs adopted), cross-routing, grader-proof (needs adopted)
+- long-run Test sustained work through failures and a lead change: waits on workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
+- replay-audit Reconstruct decisions without the conversation: waits on language-test, coding-test, dialogue-test, trial-decision, gate-decision, specialist-test, routing-test, long-run
+- release-decision Decide separately on the core, orchestration and each skill: waits on replay-audit, gate-decision, core-parity, trial-decision
+- release-package Prepare and verify a minimal release in disposable homes: waits on release-decision (needs adopted)
+- release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
 
 ## Standing rules
 
-Read PROJECT_PLAN.md, this page and the item brief before claiming work. Record any conflict and hold the affected work.
-Only one PC runs this queue. The owner released it on 24 December 2026 and closed final-owner-read, next-decision, r2-analysis and r2-decision. Never start those four.
-Use the installed task command in candidate for the board. Make build changes only in private/redesign-build on redesign from 1c82b25. Keep Conductor trial scripts in tools/redesign/8-conductor and its output in private/conductor-trial. The trial never changes the redesign branch. Leave the live harness and unrelated changes alone.
-Judge on accuracy first, then token use, then style. The owner delegated every other decision on 27 December 2026. Record each one with its reason. Installing on a live home, moving a live board and merging to main still need the owner.
-Push candidate and builds/redesign after each finished item. The repository is public. Search the new commits for keys, sign-in tokens and private text first.
-Take one build change at a time. Commit it in the private copy. Run the step comparison against its parent, the full suite and the direct test. Repeat order or timing checks three times. Keep all outcomes.
-On a regression or unclear change, revert only that change and verify the retained tree. Missing setup or evidence holds the decision. Never revert the starting point or a frozen build.
-A plain wait orders work. Check actual prerequisite verdicts and committed bytes. The live tool can offer an inconclusive :result. Never bypass a failed check by removing a wait. An adopted verdict is a claim. Where a saved number meets a limit, finish with --run on a script that reads the saved file.
-For each item save docs/harness-investigation/build/<id>.md. Give the action, reason and limit first. Link the request, inputs, exact commits, commands, exits, outputs, counts and keep or revert decision. Separate verified facts, claims and gaps.
-Write one idea per sentence. Name versions by role. Cite counts with denominators. Keep diagnostics in logs. Use the four required closing lines. Never publish credentials or private inputs.
-Give each part one job. Use direct names, early returns and at most three nested decisions or loops in new code. Test behaviour and observed faults. Keep production duplication blocking. Size warnings apply only to the experimental build.
-Follow tools/redesign/gate/README.md. Freeze the protocol before runs. Keep rules.json unchanged. Use the same inputs and limits for both builds. Keep answers, grades and reader keys away from workers.
-Test workers use Claude Haiku 5.5 or GPT-6 Luna only. The comparison with dev uses Haiku. Luna may read and judge text but not run a build, because its normal profile loads the live guide. Start at most four workers in total and none below 3.5 GiB free. Run the campaigns in sequence.
-One lead session owns the plan and checks the combined result. Only the lead delegates. Give each helper one ready item, its own files and one check. It must claim the item before writing.
-After a failure name the cause before retrying the affected work. If the same failure returns, try a different check or record it inconclusive. Continue unrelated work.
-Set a token cap before every model run and stop at it. Haiku and Luna use is approved. No other paid model may be a test worker.
-Record all usage, failures, exclusions and retries.
-Only recommend adoption if the final static checks, audit and judge all pass. Missing proof or disputed findings keep dev. A recommendation grants no deployment permission.
+Read the current plan, session page and item brief. Use docs/workflow.md for assignments and docs/evaluation.md for tests. Record conflicts and hold affected work.
+Run the board on one PC. Use the installed task command in candidate. Leave the closed final-owner-read, next-decision, r2-analysis and r2-decision items closed.
+Keep research on candidate and isolated build tests in private/redesign-build. Follow the machine's dev-first procedure for installed code. Never edit the installed copy or change a frozen build.
+Keep Conductor scripts in tools/redesign/8-conductor and output in private/conductor-trial. Keep optional workflows, specialist examples and routing out of the original comparison.
+Prioritise accuracy, then fully metered tokens, then style. Give each claim its own test. Never use text length, a model vote or completed task counts alone to accept work.
+Test each grader with correct alternatives and planted faults. Freeze the inputs, primary measure, useful gain, exclusions and budget before running models. Keep hidden answers, grades and keys away from workers.
+Keep tools/redesign/gate/rules.json unchanged. Follow tools/redesign/gate/README.md for the original comparison with c423e6b. Verify the current dev and installed revisions separately.
+Use Claude Haiku 5.5 or GPT-6 Luna only for authorised model trials. The historical comparison uses Haiku. A clean Codex build trial requires a separate profile. No additional paid tests without approval.
+Set a cap before each run. Stop on unknown spend or a usage limit. Run one campaign at a time with at most four workers. Start none below 3.5 GiB free. Count failures, exclusions, retries, waiting and all participants.
+One lead owns the user decisions, shared resources and combined check. Delegate only authorised independent jobs. Give each worker one item, its own files and a check. Require a claim before edits. Record which model actually ran and whether its work was used.
+After a failure name the cause before retrying the affected work. If the same failure returns, change the check or record it inconclusive. Continue unrelated work.
+Plain waits order work even after failure. Check prerequisite verdicts and committed bytes. The live tool can offer an inconclusive :result. Hold dependent work on missing or disputed evidence. Never remove a wait to bypass a failed check.
+When a number decides the outcome, use finish --run on a script that reads the saved file. Require an independent check for important judgements. Keep local completion, integrated verification and owner approval distinct.
+Test one build change at a time in isolation. Compare with its parent, run the suite and direct test, repeat timing or order checks three times and retain all results. Revert only a demonstrated regression in the experimental change. Verify the retained tree.
+Give each part one job. Use direct names and at most three nested decisions or loops. Production duplication blocks closure. Size warnings apply only to the experimental build.
+Save docs/harness-investigation/build/<id>.md for each item. Lead with the result and limit. Link the request, inputs, exact commits, commands, exits, evidence, counts and decision. Write one idea per sentence. Keep raw logs and private inputs local. Use the required closing lines.
+For authorised queue runs, commit named work and board evidence. Follow the existing push instructions for candidate and builds/redesign only after scanning the public diff for credentials and private text. Never publish private project material.
+Require the original static pass, audit and ADOPT before recommending the core. Check practical evidence for each included part. Missing proof keeps dev. A negative experiment still needs a recorded decision. Queue repairs with fresh tests.
+Rehearse a board move on a copy only after owner approval. Moving a live board, installing the candidate and merging to main each need separate approval.
 
 ## History
 
-123 archived items. 92 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+136 archived items. 105 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
 
-### handover-2026-12-27
+### direction-2026-12-30
 
-Read HANDOVER.md first. Work on the branch candidate. Nothing is running and no item is claimed. The three records named in the archived note claude-resume-2026-12-27 are closed: 221 and 210 adopted, 217 inconclusive because it never ran. Next is codex-lead-bug, then practice-again, then second-look-2.
+Start at use-cases. Read PROJECT_PLAN.md for the order, docs/workflow.md for A, B and C, and docs/evaluation.md for the tests. The smaller build passed the scripted comparison. Model savings, real routing and long sessions remain open. Do not start a campaign from a planning request.
 
 ### trial-versions-expect
 
