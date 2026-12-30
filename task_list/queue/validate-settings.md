@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 260
 id: validate-settings
 title: Make validation fail when a client is not connected to the harness
-status: queued
+status: done
 rank: 6.6
 waits_on: fix-validate:adopted
 adopt_if: Validation exits 1 when either client's hooks are removed, when Codex's hook file is missing and when a needed setting is gone. A normal install with the user's own extra settings still passes. The suite passes.

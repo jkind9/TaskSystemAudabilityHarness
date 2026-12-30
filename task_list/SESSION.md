@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 0 ready, 3 taken, 30 waiting, 12 done. So far: 12 items, 154 min, 10,782,105 priced tokens from 5 of 12 items.
+Queue: 0 ready, 4 taken, 33 waiting, 13 done. So far: 13 items, 354 min, 33,316,290 priced tokens from 6 of 13 items.
 
 ## Latest changes
 
@@ -36,17 +36,22 @@ Queue: 0 ready, 3 taken, 30 waiting, 12 done. So far: 12 items, 154 min, 10,782,
 - Released only the safety pause on this PC. Sol and Astra are running five offline checks. No extra spending, installation, migration or deployment. Audit, factual reporting, whole-team cost, orchestration and sustained work take priority over size.
 - Folded builds/redesign and the game guide into candidate. Reordered the queue around the smaller core. Parked the large accuracy run and later studies behind later-work. The core decision now uses core-decision instead of the full historical gate. Caps: 25 million for practice-again and 35 million for second-look-2.
 - Answers to three questions about the comparison with dev. 1. The Windows launcher may add its permission entry on C:/tmp and create its container profile. 2. The listed Python packages, what they depend on and managed Python 3.13 may be downloaded into ~/scbench. 3. Test sessions may use the internet, and research is encouraged. No model run is approved by this. The frozen commit, isolation results and caps still go to the owner first.
+- Added a no-harness side to the comparison. Tests use Claude Haiku or Sonnet only. Queued fair-benchmark, rules-meaning, trial-run and overnight-benchmark. practice-again and second-look-2 stay on the board until the owner agrees the new decision rule. No model run starts before the owner sees its cap and answers the sign-in token question.
+- Said in reply to two questions and read as yes to both. 1. The trial may use up to 35 million raw tokens and the owner accepts that a script in a test session might read the short-lived sign-in token. 2. One line about this PC may be taken out of the unpushed workers-ready report and its two record hashes corrected by hand before candidate is pushed. Also update all docs once the build is joined. The overnight run still needs its own approval.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
+- Rank trial-run at 6.9 and remove wait owner: approve the token cap and accept the sign-in token risk
 
 ## Now
 
 - exclusive-claims Refuse a second claim on a file already claimed (task 255)
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
-- validate-settings Make validation fail when a client is not connected to the harness (task 260)
+- rules-meaning Check that the shorter instructions kept their meaning (task 264)
+- fair-benchmark Make the comparison fair and ready for three sides (task 263)
 
 ## Done, newest first
 
+- **validate-settings Make validation fail when a client is not connected to the harness**: adopted (2026-12-30 18:41, task 260, 200 min, 29,936,009 priced tokens). Validation now exits 1 and names what is missing when either client is not connected. All 12 planted faults and the 4 an independent check found now fail it. A home with the user's own hooks and settings still passes. Tested on one Windows PC only. Results: docs/harness-investigation/build/validate-settings.md.
 - **workers-ready Prove the test workers are isolated on this PC**: adopted (2026-12-30 15:50, task 259, 31 min, 7,762,464 priced tokens). Both test workers finished a harmless job with every tested private path blocked. The grader passed the good programs and failed the broken ones, three times each. No real Claude session ran, its scripts can reach the internet, and a script may be able to read the sign-in token from memory. Results: docs/harness-investigation/build/workers-ready.md.
 - **billing-restart Keep the reader and Conductor stopped after a quota refusal**: inconclusive (2026-12-30 15:42, task 262, 17 min, 4,172,180 priced tokens). The Conductor and the report reader are repaired in simulation: a bare restart starts no jobs after a quota refusal or partial usage, and each saved charge is counted once. The frozen blind reader in tools/redesign/gate/readers.cjs still forgets a stop, so the reader part of the rule is not met. No model was called. Results: docs/harness-investigation/build/billing-restart.md.
 - **report-evidence Distinguish unfamiliar reports from unsupported claims**: adopted (2026-12-30 15:23, task 257, 16 min, 3,147,426 priced tokens). The offline grader now reports unknown wording as unresolved and no longer as an error. A new review path supports a sentence only when two named reviewers agree and the log matches their reading. This is offline tooling only and earns no live credit. Results: docs/harness-investigation/build/report-evidence.md.
@@ -66,6 +71,7 @@ Queue: 0 ready, 3 taken, 30 waiting, 12 done. So far: 12 items, 154 min, 10,782,
 
 ## Waiting on you
 
+- overnight-benchmark Overnight comparison of stock, dev and candidate: approve the design and the decision rule and the token cap
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - dev-trial Use the smaller core on dev: approve installing the smaller core on dev
 - main-release Merge dev into main: approve the merge to main
@@ -75,12 +81,14 @@ Queue: 0 ready, 3 taken, 30 waiting, 12 done. So far: 12 items, 154 min, 10,782,
 
 ## Waiting on other items
 
-- core-freeze Name the exact build to compare and ship: waits on exclusive-claims (needs adopted), ci-suite (needs adopted), validate-settings (needs adopted)
-- practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted), workers-ready (needs adopted: docs/harness-investigation/build/workers-ready.md is not committed yet)
-- second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again, workers-ready (needs adopted: docs/harness-investigation/build/workers-ready.md is not committed yet)
+- trial-run Trial run of stock, dev and candidate: waits on fair-benchmark (needs adopted)
+- core-freeze Name the exact build to compare and ship: waits on exclusive-claims (needs adopted), ci-suite (needs adopted), validate-settings (needs adopted: docs/harness-investigation/build/validate-settings.md is not committed yet)
+- practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
+- second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2
-- codex-own-hooks Keep hooks the user adds to Codex's hook file: waits on validate-settings (needs adopted)
-- release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted)
+- codex-own-hooks Keep hooks the user adds to Codex's hook file: waits on validate-settings (needs adopted: docs/harness-investigation/build/validate-settings.md is not committed yet)
+- uninstall-restore Give every user file back after an upgrade from dev and an uninstall: waits on validate-settings (needs adopted: docs/harness-investigation/build/validate-settings.md is not committed yet)
+- release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted), uninstall-restore (needs adopted)
 - release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
 - language-test Test whether model readers recover the facts and next action: waits on later-work (needs adopted), billing-restart (needs adopted)
 - coding-test Test small edits and the next change to the same code: waits on later-work (needs adopted), billing-restart (needs adopted)
@@ -127,6 +135,10 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 156 archived items. 125 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### claims-after-freeze
+
+Ideas held until after the freeze. 1. When a task begins, add a slash to any claimed name that is a folder at that moment. Every name without a slash is then a file, so later checks never guess. 2. The write guard mistakes relative names in a scratch folder for files in this repository. It stopped the lead and two checkers on 30 December. 3. The queue accepts an owner wait with a comma in it and later refuses to work with it. 4. Old Stop counters are never deleted.
 
 ### launch-token-risk
 
