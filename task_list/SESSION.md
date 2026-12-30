@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 1 ready, 3 taken, 36 waiting, 21 done. So far: 21 items, 1,050 min, 53,170,948 priced tokens from 14 of 21 items.
+Queue: 1 ready, 2 taken, 36 waiting, 22 done. So far: 22 items, 1,140 min, 62,631,285 priced tokens from 15 of 22 items.
 
 ## Latest changes
 
@@ -49,11 +49,11 @@ Queue: 1 ready, 3 taken, 36 waiting, 21 done. So far: 21 items, 1,050 min, 53,17
 ## Now
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
-- job-projects Write the practice projects and hidden tests for the first run (task 271)
 - team-test Test one lead with several helpers on all three sides (task 272)
 
 ## Done, newest first
 
+- **job-projects Write the practice projects and hidden tests for the first run**: adopted (2026-12-30 22:21, task 271, 90 min, 11,024,235 priced tokens, finish refused 2 times). Three practice projects with hidden tests are ready for the first run. A fresh checker solved them blind and both honest solutions pass. Two pieces must be read by hand when they fail. Results: docs/harness-investigation/build/job-projects.md.
 - **record-check Find out why the checks named in records do not match commands that ran**: adopted (2026-12-30 21:00, task 269, 82 min, 16,927,491 priced tokens). Every check named in the trial records did run. One candidate record named a crashed script as a check. Finish can now run the check itself for measured items and stays open if it fails. The audit script is an aid and never a score. Results: docs/harness-investigation/build/record-check.md.
 - **trim-messages Trim the messages so the build passes the reading limit**: adopted (2026-12-30 21:00, task 267, 85 min, 17,726,867 priced tokens). The build says the same in fewer words and passes the reading limit at 3530 of 3571 tokens. Finish now names work it did not save. An independent checker found no blocker in the joined build e20cb62. Results: docs/harness-investigation/build/trim-messages.md.
 - **bench-repair Repair the faults the trial found in the benchmark**: adopted (2026-12-30 20:50, task 268, 75 min, 16,088,489 priced tokens). Test sessions can delete their own files and use Python temporary folders on all three sides. An independent checker found no way out of the container and no difference between the sides. Finish refusals are counted and packages are listed apart from lookups. Results: docs/harness-investigation/build/bench-repair.md.
@@ -83,7 +83,7 @@ Queue: 1 ready, 3 taken, 36 waiting, 21 done. So far: 21 items, 1,050 min, 53,17
 ## Waiting on you
 
 - first-run First small run of the four sides: approve the first run and its token cap
-- overnight-benchmark Overnight comparison of stock, dev and candidate: approve the design and the decision rule and the token cap
+- overnight-benchmark Overnight comparison of stock, dev and candidate: approve the size and the decision rule and the token cap
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - dev-trial Use the smaller core on dev: approve installing the smaller core on dev
 - main-release Merge dev into main: approve the merge to main
@@ -131,7 +131,7 @@ Keep Conductor scripts in tools/redesign/8-conductor and output in private/condu
 Never accept wrong work. Do not spend large runs on whether answers are correct. Put test effort into plain language, simple code, long-running work and records that can be audited. Give each claim its own test. Never use text length, a model vote or completed task counts alone to accept work.
 Test each grader with correct alternatives and planted faults. Freeze the inputs, primary measure, useful gain, exclusions and budget before running models. Keep hidden answers, grades and keys away from workers.
 Keep tools/redesign/gate/rules.json unchanged. Follow tools/redesign/gate/README.md for the original comparison with c423e6b. Verify the current dev and installed revisions separately.
-Use Claude Haiku 5.5 or Sonnet 5.6 only for authorised model tests. Use no OpenAI models. Test sessions may use the internet. The historical comparison uses Haiku. The overnight run is not approved. Every model run needs the owner's yes.
+Use Claude Haiku 5.5 or Sonnet 5.6 only for authorised model tests. Use no OpenAI models. Test sessions may use the internet. The historical comparison uses Haiku. Neither the first run nor the overnight run is approved. Every model run needs the owner's yes.
 Set a cap before each run. The owner must open /usage within the 30 minutes before a start. Stop on unknown spend or a usage limit. Run one campaign at a time with at most four workers. Start none below 3.5 GiB free. Count failures, exclusions, retries, waiting and all participants.
 One lead owns the user decisions, shared resources and combined check. Delegate only authorised independent jobs. Give each worker one item, its own files and a check. Require a claim before edits. Record which model actually ran and whether its work was used.
 After a failure name the cause before retrying the affected work. If the same failure returns, change the check or record it inconclusive. Continue unrelated work.
