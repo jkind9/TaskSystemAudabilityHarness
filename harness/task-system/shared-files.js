@@ -127,9 +127,12 @@ function conflict(taskRoot, session, files, share, moving = []) {
   const lines = refused.map(({ id, owner, files: names }) => "Open task " + id + " in another session already lists " + names.join(", ")
     + (owner ? ". Session " + owner + " (" + (activity.has(owner) ? "last recorded activity: " + activity.get(owner) : "no recorded activity") + ")."
       : ". Its record names no session."));
-  const ids = refused.map(held => held.id);
-  return lines.join("\n") + "\nNo file was claimed. Ask the user which goes first. If the user says that session has ended, run task.js adopt "
-    + [...moving, ...ids].join(" ") + ". If the user agrees that both may edit, add --share " + ids.join(",") + ".";
+  // One command per session: a joint one would also move the task of a session that is still working.
+  const sessionOf = held => held.owner || "of task " + held.id;
+  const ended = [...new Set(refused.map(sessionOf))].map(session => "If the user says the session " + session + " has ended, run task.js adopt "
+    + [...moving, ...refused.filter(held => sessionOf(held) === session).map(held => held.id)].join(" ") + ".");
+  return [...lines, "No file was claimed. Ask the user which goes first.", ...ended,
+    "If the user agrees that both may edit, add --share " + refused.map(held => held.id).join(",") + "."].join("\n");
 }
 
 /** Keeps the owner's decision to share in the record that relied on it. */

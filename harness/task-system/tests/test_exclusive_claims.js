@@ -86,7 +86,7 @@ test('a missing session id is not the same session as a known one', t => {
 
   const two = board();
   ok(begin(two, '', 'a.py'));
-  refused(take(two, 'A'), /^Open task 00 in another session already lists a\.py\. Its record names no session\.\n.*run task\.js adopt 00\. .*add --share 00\.$/m);
+  refused(take(two, 'A'), /^Open task 00 in another session already lists a\.py\. Its record names no session\.\n[^]*If the user says the session of task 00 has ended, run task\.js adopt 00\.\n.*add --share 00\.$/m);
   ok(take(two, 'A', '--share', '00'));
 
   const three = board(), record = path.join(three, 'task_list/open/00_work_of_a.md');
@@ -231,6 +231,27 @@ test('adopt takes tasks that share a file together, so two sessions never hold i
   const [, id] = as(root, 'D', 'adopt', '00', '--share', '01').stderr.match(/^Open task (\d+) .*b\.py/m);
   ok(as(root, 'D', 'adopt', '00', '--share', '01,' + id));
   assert.equal(open(root)[0].match(/^shared_with: /gm).length, 2);
+});
+
+test('a refusal gives each holding session its own adopt command, so a live one keeps its task', t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, 'owner', 'queue', 'add', 'Item', '--id', 'E1'));
+  ok(as(root, 'A', 'queue', 'lane', '--owner-confirmed'));
+  ok(begin(root, 'A', 'a.py'));
+  ok(as(root, 'A', 'begin', '--from', 'E1', '--files', 'a.py'));
+  ok(begin(root, 'C', 'a.py', '--share', '00,01'));
+  const run = begin(root, 'B', 'a.py');
+  refused(run, HELD);
+  assert.deepEqual(run.stderr.split('\n').filter(line => line.includes('adopt')),
+    ['If the user says the session A has ended, run task.js adopt 00 01.', 'If the user says the session C has ended, run task.js adopt 02.']);
+  // A has ended and C is live: following A's line never moves C's task.
+  const owners = () => open(root).map(text => text.match(/^session: (.*)$/m)[1]).join();
+  const taking = ['adopt', '00', '01', '--ended', 'A', '--owner-confirmed'];
+  refused(as(root, 'B', ...taking), /^Open task 02 in another session already lists a\.py/);
+  assert.equal(owners(), 'A,A,C');
+  ok(as(root, 'B', ...taking, '--share', '02'));
+  assert.equal(owners(), 'B,B,C');
 });
 
 test('--share records the owner\'s decision and covers only the tasks it names', t => {
