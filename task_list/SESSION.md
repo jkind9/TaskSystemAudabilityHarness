@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 1 ready, 1 taken, 26 waiting, 12 done. So far: 12 items, 126 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 25 waiting, 13 done. So far: 13 items, 131 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -37,9 +37,11 @@ Queue: 1 ready, 1 taken, 26 waiting, 12 done. So far: 12 items, 126 min, token u
 ## Now
 
 - core-parity Check and repair regressions against current development (task 235)
+- trial-claude Run the four versions on Claude Haiku 5.5 (task 238)
 
 ## Done, newest first
 
+- **cross-routing Let Claude Code and Codex each lead and use the other as a helper**: inconclusive (2026-12-30 12:32, task 237, 5 min). Both directions preserved drafts on separate paths. The queue accepted a second claim on the same draft with a warning. Hold both routes until live jobs and charges can be verified. Results: docs/harness-investigation/build/cross-routing.md.
 - **practice-meter Stop practice launches on incomplete costs or insufficient allowance**: adopted (2026-12-30 12:25, task 234, 15 min). See docs/harness-investigation/build/practice-meter.md. Both practice commands stopped on incomplete costs and insufficient allowance in offline tests. Failed attempts survived restart and counted once. Keep live trials held until a provider enforces a token maximum. Results: task_list/checks/234.json.
 - **trial-plan Fix the trial plan and estimate its cost**: adopted (2026-12-30 12:25, task 236, 10 min). Adopt the offline design only. The grader rejected all 120 untouched projects and a second reader confirmed both schedules and the estimates. Both launches remain on hold. Results: task_list/checks/236.json.
 - **grader-proof Test the graders before testing models**: adopted (2026-12-30 12:12, task 232, 16 min). Nine practice groups passed after two reviews. The offline replay matched 1,646 slots and 1,814 invented jobs. Use these checks for rehearsal only. Results: task_list/checks/232.json.
@@ -55,7 +57,7 @@ Queue: 1 ready, 1 taken, 26 waiting, 12 done. So far: 12 items, 126 min, token u
 
 ## Next
 
-1. cross-routing Let Claude Code and Codex each lead and use the other as a helper
+- nothing ready
 
 ## Waiting on you
 
@@ -70,7 +72,6 @@ Queue: 1 ready, 1 taken, 26 waiting, 12 done. So far: 12 items, 126 min, token u
 - language-test Measure what people understand from a report: waits on core-parity (needs adopted)
 - coding-test Test small edits and the next change to the same code: waits on core-parity (needs adopted)
 - dialogue-test Replay changing requests across sessions: waits on core-parity (needs adopted)
-- trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted: task_list/checks/236.json is not committed yet)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
 - freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2, core-parity (needs adopted)
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
@@ -82,7 +83,7 @@ Queue: 1 ready, 1 taken, 26 waiting, 12 done. So far: 12 items, 126 min, token u
 - gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
 - workflow-build Assemble the smallest supported workflow in isolation: waits on trial-decision, core-parity (needs adopted), gate-decision
 - specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on workflow-build (needs adopted)
-- routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted), cross-routing
+- routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted)
 - long-run Test sustained work through failures and a lead change: waits on workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
 - replay-audit Reconstruct decisions without the conversation: waits on language-test, coding-test, dialogue-test, trial-decision, gate-decision, specialist-test, routing-test, long-run
 - release-decision Decide separately on the core, orchestration and each skill: waits on replay-audit, gate-decision, core-parity, trial-decision
