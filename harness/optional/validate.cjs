@@ -25,13 +25,17 @@ function codexRefusal(result, event) {
   assert(reason && reason.trim(), 'Codex refusal needs a non-empty reason');
   return reason;
 }
+// The dispatcher gives Codex the full path of this copy's task program and leaves Claude's as written.
+const codexWording = text => text.replaceAll('"$HOME/.claude/task-system/task.js"', '"' + path.join(root, 'task-system/task.js').replace(/\\/g, '/') + '"');
+// A refusal sent as JSON also exits 0, so the exit code alone cannot show that a write was allowed.
+function refusedAsJson(result) { const out = JSON.parse(result.stdout); return out.decision === 'block' || out.hookSpecificOutput?.permissionDecision === 'deny'; }
 function sameDecision(name, event, claudeInput, codexInput, expected) {
   check(name, () => {
     const a = run('claude', event, claudeInput.tool_name, claudeInput.tool_input);
     const b = run('codex', event, codexInput.tool_name, codexInput.tool_input);
     assert.equal(a.status, expected, a.stderr);
-    if (expected === 2) assert.equal(hookLines(codexRefusal(b, event)), hookLines(a.stderr));
-    if (expected === 0) { assert.equal(b.status, 0, b.stderr); assert.doesNotThrow(() => JSON.parse(a.stdout)); assert.doesNotThrow(() => JSON.parse(b.stdout)); }
+    if (expected === 2) assert.equal(hookLines(codexRefusal(b, event)), codexWording(hookLines(a.stderr)));
+    if (expected === 0) { assert.equal(b.status, 0, b.stderr); for (const result of [a, b]) assert(!refusedAsJson(result), result.stdout); }
   });
 }
 try {
@@ -69,7 +73,12 @@ try {
   });
   const git = (...args) => { const p = spawnSync('git', args, { cwd: fixture, encoding: 'utf8', windowsHide: true }); assert.equal(p.status, 0, p.stderr); };
   git('init'); write('README.md', 'fixture\n'); git('add', 'README.md'); git('-c', 'user.name=Harness Test', '-c', 'user.email=harness-test@example.invalid', 'commit', '-m', 'fixture');
-  write('first.js', 'module.exports = 1;\n');
+  // The gate counts the files a session sent through it, so the first write goes through it too.
+  const first = 'module.exports = 1;\n';
+  sameDecision('Task scope allows the first code file with no task in both runtimes', 'PreToolUse',
+    { tool_name: 'Write', tool_input: { file_path: path.join(fixture, 'first.js'), content: first } },
+    { tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Add File: first.js\n+' + first + '*** End Patch' } }, 0);
+  write('first.js', first);
   const edit = { tool_name: 'Write', tool_input: { file_path: path.join(fixture, 'second.js'), content: 'module.exports = 2;\n' } };
   const patch = { tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Add File: second.js\n+module.exports = 2;\n*** End Patch' } };
   sameDecision('Task scope denies a second code file with no active task in both runtimes', 'PreToolUse', edit, patch, 2);
@@ -79,6 +88,8 @@ try {
     const stale = file => ({ command: '*** Begin Patch\n*** Update File: ' + file + '\n@@\n-no such line\n+x\n*** End Patch' });
     const allowed = run('codex', 'PreToolUse', 'apply_patch', stale('second.js'));
     assert.equal(allowed.status, 0, allowed.stderr); assert.doesNotMatch(allowed.stdout, /deny/);
+    // A file that does not exist yet would join the one open task.
+    write('third.js', 'module.exports = 3;\n');
     assert.match(codexRefusal(run('codex', 'PreToolUse', 'apply_patch', stale('third.js')), 'PreToolUse'), /TASK GATE/);
   });
   sameDecision('An open task refuses the end of a session in both runtimes', 'Stop', { tool_name: '', tool_input: {} }, { tool_name: '', tool_input: {} }, 2);
