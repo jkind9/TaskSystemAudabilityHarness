@@ -2,8 +2,8 @@
 id: gate-setup
 title: Check the benchmark set-up
 status: queued
-rank: 37
-waits_on: gate-text:adopted
+rank: 137
+waits_on: later-work:adopted, gate-text:adopted
 adopt_if: Both builds claim and finish items in the container. All 32 tasks load and answers, private files and network are blocked. The published grades reproduce at 276 of 280. The frozen schedule and hashes are recorded.
 changed_by: 37a3a83d-4ef6-4831-b89b-66890df56f4c
 ---

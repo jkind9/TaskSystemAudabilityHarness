@@ -3,21 +3,21 @@
 <!-- task.js plan: start -->
 ## Project goal
 
-30 December 2026. Build a small auditable harness for everyday coding and sustained work across models. Prompt-to-game should specialise the same optional workflow used for other projects.
+30 December 2026. Ship the smaller core harness to dev once it is shown to be safe, then to main after real use. Orchestration and specialist skills come later.
 
 ## Session target
 
-Define the jobs, check current dev fixes, prove the graders and run separate matched tests. Keep the original comparison intact. Decide what to include and prepare an isolated release.
+Repair the known faults, freeze one build, compare it with dev on a small capped run and decide whether it goes onto dev.
 
 ## Done looks like
 
-Each claim has a result, cost, limits and reproducible evidence. Recommend only supported parts after the original gate and audits pass. Otherwise keep dev and identify the next test. Live changes need owner approval.
+The frozen build passes its checks, refuses a second writer, installs and uninstalls cleanly, holds up in the 60 million token practice comparison and has a tested way back. The owner then approves dev, and later main.
 
 <!-- task.js plan: end -->
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 26 waiting, 7 done. So far: 7 items, 67 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 35 waiting, 7 done. So far: 7 items, 67 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -34,6 +34,7 @@ Queue: 0 ready, 0 taken, 26 waiting, 7 done. So far: 7 items, 67 min, token usag
 - Queued codex-lead-bug, to be settled before the freeze, and cross-routing after it. Astra's report that it was blocked by the environment's approval restrictions is recorded as reported and not yet reproduced.
 - Keep the original comparison. Start with use cases and current dev fixes. Check language, coding, dialogue, routing, long projects and audit separately. Prompt-to-game specialises the shared workflow. Decide what ships after replay.
 - Released only the safety pause on this PC. Sol and Astra are running five offline checks. No extra spending, installation, migration or deployment. Audit, factual reporting, whole-team cost, orchestration and sustained work take priority over size.
+- Folded builds/redesign and the game guide into candidate. Reordered the queue around the smaller core. Parked the large accuracy run and later studies behind later-work. The core decision now uses core-decision instead of the full historical gate. Caps: 25 million for practice-again and 35 million for second-look-2.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 
@@ -57,9 +58,12 @@ Queue: 0 ready, 0 taken, 26 waiting, 7 done. So far: 7 items, 67 min, token usag
 
 ## Waiting on you
 
-- Queue paused: Handover pause of 30 December 2026 at the owner's request to wrap up. Resume eligible offline work on this PC only after fresh owner direction. Start with report-evidence and grader-file-probe. Preserve launch-controls, all other holds, spending limits and original waits..
-- trial-codex Run the four versions on GPT-6 Luna: sign in to a separate Codex profile for clean Luna runs. This is optional
+- Queue paused: Ready to start as of 30 December 2026. Waiting for the owner to release offline work and choose who leads. Start with fix-validate and exclusive-claims. Keep launch-controls and all other holds and spending limits..
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
+- dev-trial Use the smaller core on dev: approve installing the smaller core on dev
+- main-release Merge dev into main: approve the merge to main
+- later-work Choose which later studies to restart: choose which parked studies to restart and set a budget
+- trial-codex Run the four versions on GPT-6 Luna: sign in to a separate Codex profile for clean Luna runs. This is optional
 - post-review-flow Consider multi-model reviews after adoption: approve a separate review automation project after adoption
 
 ## Waiting on other items
@@ -84,8 +88,8 @@ When a number decides the outcome, use finish --run on a script that reads the s
 Test one build change at a time in isolation. Compare with its parent, run the suite and direct test, repeat timing or order checks three times and retain all results. Revert only a demonstrated regression in the experimental change. Verify the retained tree.
 Give each part one job. Use direct names and at most three nested decisions or loops. Production duplication blocks closure. Size warnings apply only to the experimental build.
 Save docs/harness-investigation/build/<id>.md for each item. Lead with the result and limit. Link the request, inputs, exact commits, commands, exits, evidence, counts and decision. Write one idea per sentence. Keep raw logs and private inputs local. Use the required closing lines.
-For authorised queue runs, commit named work and board evidence. Follow the existing push instructions for candidate and builds/redesign only after scanning the public diff for credentials and private text. Never publish private project material.
-Require the original static pass, audit and ADOPT before recommending the core. Check practical evidence for each included part. Missing proof keeps dev. A negative experiment still needs a recorded decision. Queue repairs with fresh tests.
+For authorised queue runs, commit named work and board evidence. Push candidate only after scanning the public diff for credentials and private text. Never publish private project material.
+Decide the core with core-decision. The owner agreed on 30 December 2026 to park the 230 million token accuracy run and the rest of the full historical comparison. State what the smaller sample cannot show. Missing proof keeps dev. Queue repairs with fresh tests.
 Rehearse a board move on a copy only after owner approval. Moving a live board, installing the candidate and merging to main each need separate approval.
 
 ## History

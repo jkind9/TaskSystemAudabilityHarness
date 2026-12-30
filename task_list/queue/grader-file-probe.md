@@ -2,7 +2,7 @@
 id: grader-file-probe
 title: Check file access correctly in the offline grader probe
 status: queued
-rank: 18.3
+rank: 4
 waits_on: practice-workers
 adopt_if: A readable dummy file cannot be reported blocked. All required controls and denied cases are classified correctly. A missing control or unexpected access fails the check. No actual worker clearance.
 changed_by: 01a2c71b-7604-76a0-9648-eec90aa27a35

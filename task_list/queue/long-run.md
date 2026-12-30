@@ -2,8 +2,8 @@
 id: long-run
 title: Test sustained work through failures and a lead change
 status: queued
-rank: 46
-waits_on: workflow-build:adopted,dialogue-test,specialist-test,routing-test
+rank: 146
+waits_on: later-work:adopted, workflow-build:adopted, dialogue-test, specialist-test, routing-test
 adopt_if: The report accounts for every objective, hold, interrupted job, supported route and cost. Any false acceptance, lost claim or overwrite rejects the affected version.
 changed_by: 01a2c691-4ef9-7743-9f94-37168a6b7476
 ---

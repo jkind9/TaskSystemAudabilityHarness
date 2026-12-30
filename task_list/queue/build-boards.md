@@ -2,8 +2,8 @@
 id: build-boards
 title: Step 8: rehearse the board move
 status: queued
-rank: 50
-waits_on: gate-decision:adopted,release-package:adopted,owner: approve a rehearsal on a copy only
+rank: 12
+waits_on: release-package:adopted, owner: approve a rehearsal on a copy only
 adopt_if: IDs, history, claims, drafts, holds, evidence and next item are identical after the move.
 changed_by: 01a2c691-4ef9-7743-9f94-37168a6b7476
 ---

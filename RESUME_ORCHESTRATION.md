@@ -1,13 +1,13 @@
 # Resume orchestration on this PC
 
-Only the owner should send this block in a new Astra High session when ready. Reading this file leaves the queue paused.
+Only the owner should send this block, in a new session, when ready. It works for a lead in Claude Code or Codex. Reading this file leaves the queue paused.
 
 ```text
-Lead the candidate queue as Astra High on this PC. Read AGENTS.md, ORCHESTRATOR.md, HANDOVER.md, task_list/SESSION.md and task_list/queue/RULES.md. Check for other leads, claims, drafts and newer instructions.
+Lead the candidate queue on this PC. Read AGENTS.md, ORCHESTRATOR.md, HANDOVER.md, PROJECT_PLAN.md, task_list/SESSION.md and task_list/queue/RULES.md. Check for other leads, claims, drafts and newer instructions.
 
-I authorise you to release only the handover pause of 30 December 2026 for eligible offline work. Stop if the pause differs. Keep launch-controls, all other holds, original waits and spending limits. No benchmark calls, new spending, installation, migration, deployment or merge to main.
+I release the pause of 30 December 2026 for offline work. Start with fix-validate and exclusive-claims, then follow the board in order. Stop if the pause text differs. Keep every other hold and spending limit.
 
-Start with report-evidence and grader-file-probe. Verify prerequisites before dispatch. Delegate all substantive work to Sol or Astra at medium or high effort. Manage the board, review results independently and continue eligible offline work until blocked. Give brief milestone updates.
+Delegate substantive work to capable subagents and review their results independently. Give each file one writer. Make no model test runs until workers-ready passes. Then tell me before starting the capped practice comparison. Do not install, move a live board, or merge to dev or main.
 
-Keep dev pending proof. Follow the plan and evaluation rules. At each release assessment give the full offline scorecard linked in HANDOVER.md. Preserve the snapshot through task 243. Date new evidence separately and name the smallest check for each gap.
+Give brief milestone updates in plain words. At each decision show the result, its limit and the next check.
 ```

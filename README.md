@@ -14,9 +14,9 @@ The harness gives Claude Code and Codex the same working rules. For a coding tas
 
 This is the design under test. Cross-provider routing and specialist integration are still planned. See [how a job moves through the workflow](docs/workflow.md) and [how we test each part](docs/evaluation.md).
 
-This branch, `candidate`, holds the [plan](PROJECT_PLAN.md), [live queue](task_list/SESSION.md) and [handover](HANDOVER.md). The smaller build lives on `builds/redesign`. The published version is on [main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main).
+This branch, `candidate`, holds the [plan](PROJECT_PLAN.md), [live queue](task_list/SESSION.md) and [handover](HANDOVER.md). The smaller build is in `harness/` on this branch. The published version is on [main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main).
 
-**30 December 2026 · Keep dev.** The [offline scorecard](docs/harness-investigation/build/offline-scorecard.md) covers five rehearsals and a repair to DISCERN's quota stop. Both builds allowed a second writer to claim the same file. Real costs and safe worker isolation remain unproved. The queue is paused for handover. After fresh owner approval, the next offline checks cover report accuracy and file access.
+**30 December 2026 · Keep dev.** The aim is to ship the smaller core to `dev`, then to `main` after real use. Three things come first. The harness must refuse a second session claiming the same file. The installation check must pass. A small capped comparison with dev must show no harm. See the [order of work](PROJECT_PLAN.md#order-of-work).
 
 For this project's own development, see the [session roles](AGENTS.md), [lead guide](ORCHESTRATOR.md) and [owner's resume prompt](RESUME_ORCHESTRATION.md).
 

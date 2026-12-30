@@ -2,8 +2,8 @@
 id: gate-answers
 title: Compare answers and tokens with dev
 status: queued
-rank: 38
-waits_on: gate-setup:adopted
+rank: 138
+waits_on: later-work:adopted, gate-setup:adopted
 adopt_if: Record the complete comparison as measured even when it misses. Anything short of 32 tasks with two matched passes is inconclusive.
 changed_by: 37a3a83d-4ef6-4831-b89b-66890df56f4c
 ---

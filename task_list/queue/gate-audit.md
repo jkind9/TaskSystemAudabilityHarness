@@ -2,8 +2,8 @@
 id: gate-audit
 title: Trace both builds from reports to saved evidence
 status: queued
-rank: 38.5
-waits_on: gate-answers:result
+rank: 138.5
+waits_on: later-work:adopted, gate-answers:result
 adopt_if: The audit accounts for all 128 scheduled runs and the page matches the saved reports. Every candidate citation opens the scored bytes. Record missing evidence separately.
 changed_by: 01a2a4bd-c70a-7f72-a2b3-83b368cb4efc
 ---

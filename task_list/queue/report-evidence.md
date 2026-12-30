@@ -2,7 +2,7 @@
 id: report-evidence
 title: Distinguish unfamiliar reports from unsupported claims
 status: queued
-rank: 18.05
+rank: 3
 waits_on: practical-runner
 adopt_if: Unverified text earns no automatic pass or false factual label. Each credited claim maps to current evidence and the correct action. Missing proof or disagreement stays unresolved. No live credit.
 changed_by: 01a2c71b-7604-76a0-9648-eec90aa27a35

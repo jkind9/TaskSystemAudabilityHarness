@@ -2,8 +2,8 @@
 id: language-test
 title: Test whether model readers recover the facts and next action
 status: queued
-rank: 21
-waits_on: grader-proof:adopted,core-parity:adopted,practical-runner:adopted,cost-rehearsal:adopted
+rank: 121
+waits_on: later-work:adopted, grader-proof:adopted, core-parity:adopted, report-evidence:adopted, billing-restart:adopted
 adopt_if: The report separates comprehension, action errors, cost and preference with complete denominators. Any missing human evidence is explicit.
 changed_by: 01a2c691-4ef9-7743-9f94-37168a6b7476
 ---

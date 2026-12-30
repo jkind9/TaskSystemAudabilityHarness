@@ -2,8 +2,8 @@
 id: gate-decision
 title: Decide: adopt, reject or keep dev
 status: queued
-rank: 41
-waits_on: gate-answers,gate-audit,gate-coding,gate-readers
+rank: 141
+waits_on: later-work:adopted, gate-answers, gate-audit, gate-coding, gate-readers
 adopt_if: The audit passes, the frozen inputs match and judge.cjs decide prints ADOPT.
 changed_by: 37a3a83d-4ef6-4831-b89b-66890df56f4c
 ---

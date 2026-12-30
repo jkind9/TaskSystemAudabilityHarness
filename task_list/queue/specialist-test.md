@@ -2,8 +2,8 @@
 id: specialist-test
 title: Prove prompt-to-game and ordinary code use the same workflow
 status: queued
-rank: 44
-waits_on: workflow-build:adopted,grader-proof:adopted
+rank: 144
+waits_on: later-work:adopted, workflow-build:adopted, grader-proof:adopted
 adopt_if: Both domains share dispatch and evidence. Only affected checks reopen. Existing work is captured once. No game rules load for the export.
 changed_by: 01a2c691-4ef9-7743-9f94-37168a6b7476
 ---

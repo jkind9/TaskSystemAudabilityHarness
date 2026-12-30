@@ -2,8 +2,8 @@
 id: dialogue-test
 title: Replay changing requests across sessions
 status: queued
-rank: 23
-waits_on: grader-proof:adopted,core-parity:adopted,practical-runner:adopted,cost-rehearsal:adopted
+rank: 123
+waits_on: later-work:adopted, grader-proof:adopted, core-parity:adopted, report-evidence:adopted, billing-restart:adopted
 adopt_if: All checkpoints report preserved decisions, lost work, repeated instructions and final correctness. Any overwritten approval rejects that version.
 changed_by: 01a2c691-4ef9-7743-9f94-37168a6b7476
 ---

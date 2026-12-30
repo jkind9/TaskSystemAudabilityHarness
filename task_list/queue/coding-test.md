@@ -2,8 +2,8 @@
 id: coding-test
 title: Test small edits and the next change to the same code
 status: queued
-rank: 22
-waits_on: grader-proof:adopted,core-parity:adopted,practical-runner:adopted,cost-rehearsal:adopted
+rank: 122
+waits_on: later-work:adopted, grader-proof:adopted, core-parity:adopted, report-evidence:adopted, billing-restart:adopted
 adopt_if: Both changes have independent results. Tests reject seeded defects. Reserved comparison tasks stay hidden and code counts are secondary.
 changed_by: 01a2c691-4ef9-7743-9f94-37168a6b7476
 ---

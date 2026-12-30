@@ -2,8 +2,8 @@
 id: workflow-build
 title: Assemble the smallest supported workflow in isolation
 status: queued
-rank: 43
-waits_on: trial-decision,workflow-spec:adopted,route-plan:adopted,core-parity:adopted,grader-proof:adopted,gate-decision
+rank: 143
+waits_on: later-work:adopted, trial-decision, workflow-spec:adopted, route-plan:adopted, core-parity:adopted, grader-proof:adopted, gate-decision
 adopt_if: A reproducible revision supports the retained choices. The core works alone. Frozen hashes still match. An adverse core decision stays visible.
 changed_by: 01a2c691-4ef9-7743-9f94-37168a6b7476
 ---

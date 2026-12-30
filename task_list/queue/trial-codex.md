@@ -2,8 +2,8 @@
 id: trial-codex
 title: Run the four versions on GPT-6 Luna
 status: queued
-rank: 32
-waits_on: trial-plan:adopted,delegation-rehearsal:adopted,cost-rehearsal:adopted,owner: sign in to a separate Codex profile for clean Luna runs. This is optional
+rank: 132
+waits_on: later-work:adopted, trial-plan:adopted, exclusive-claims:adopted, billing-restart:adopted, owner: sign in to a separate Codex profile for clean Luna runs. This is optional
 adopt_if: Record as measured only when every scheduled session is accounted for within the cap. Missing sessions or an incomplete meter make it inconclusive.
 changed_by: 29b0edf4-2108-437c-bd8f-9aa97040d8f5
 ---

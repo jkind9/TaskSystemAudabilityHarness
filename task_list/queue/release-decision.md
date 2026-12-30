@@ -2,8 +2,8 @@
 id: release-decision
 title: Decide separately on the core, orchestration and each skill
 status: queued
-rank: 48
-waits_on: replay-audit,gate-decision,core-parity,trial-decision
+rank: 148
+waits_on: later-work:adopted, replay-audit, gate-decision, core-parity, trial-decision
 adopt_if: The frozen gate and audit pass, current behaviour is protected and each included claim meets its threshold. Missing evidence keeps dev. No installation follows.
 changed_by: 01a2c691-4ef9-7743-9f94-37168a6b7476
 ---

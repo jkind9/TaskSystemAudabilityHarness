@@ -2,7 +2,7 @@
 
 ## Start prompt
 
-> Lead the queue on `candidate` as Astra High. Read `AGENTS.md` and `ORCHESTRATOR.md`. Delegate all substantive work to Sol or Astra subagents at medium or high effort. Manage the board, review results and continue autonomously until the release decision is supported or all remaining work is blocked. Respect owner holds.
+> Lead the queue on `candidate`. Read `AGENTS.md` and `ORCHESTRATOR.md`. Delegate all substantive work to capable subagents. In Codex use Sol or Astra at medium or high effort. In Claude Code use Claude subagents. Manage the board, review results and continue autonomously until the core decision is supported or all remaining work is blocked. Respect owner holds.
 
 ## Your role
 
@@ -27,7 +27,7 @@ node $task queue
 
 ## Choose workers
 
-Use the host's available, authorised subagents. These starting choices are hypotheses. Adjust them using observed quality, cost, remaining allowance, tools and context needs.
+Use the host's available, authorised subagents. The table covers Codex. In Claude Code match the same jobs to Claude subagents. These starting choices are hypotheses. Adjust them using observed quality, cost, remaining allowance, tools and context needs.
 
 | Worker | Medium effort | High effort |
 |---|---|---|

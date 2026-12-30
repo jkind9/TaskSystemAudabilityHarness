@@ -2,8 +2,8 @@
 id: routing-test
 title: Compare fixed assignments with capability-based routing
 status: queued
-rank: 45
-waits_on: workflow-build:adopted,route-plan:adopted,cross-routing,grader-proof:adopted,delegation-rehearsal:adopted,cost-rehearsal:adopted
+rank: 145
+waits_on: later-work:adopted, workflow-build:adopted, route-plan:adopted, cross-routing, grader-proof:adopted, exclusive-claims:adopted, billing-restart:adopted
 adopt_if: Each supported pairing has real receipts and independent checks. Unknown usage cannot support a saving. Hold unsupported routes and exclude them from release claims.
 changed_by: 01a2c691-4ef9-7743-9f94-37168a6b7476
 ---

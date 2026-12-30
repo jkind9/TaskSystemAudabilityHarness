@@ -2,8 +2,8 @@
 id: gate-coding
 title: Compare coding with dev
 status: queued
-rank: 39
-waits_on: gate-setup:adopted,coding-grader
+rank: 139
+waits_on: later-work:adopted, gate-setup:adopted, coding-grader
 adopt_if: The coding rules in rules.json. Fewer than eight graded problems is inconclusive.
 changed_by: 37a3a83d-4ef6-4831-b89b-66890df56f4c
 ---

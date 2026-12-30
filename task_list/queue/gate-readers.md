@@ -2,8 +2,8 @@
 id: gate-readers
 title: Have models read the eight hidden pairs
 status: queued
-rank: 40
-waits_on: gate-audit:result
+rank: 140
+waits_on: later-work:adopted, gate-audit:result
 adopt_if: The readers pick the sound report in at least 90% of planted pairs. All eight choices and every vote are saved. Report the result as a model preference. If the readers miss 90% the reading is inconclusive.
 changed_by: 29b0edf4-2108-437c-bd8f-9aa97040d8f5
 ---

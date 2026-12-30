@@ -2,7 +2,9 @@
 
 **30 December 2026.** A user should be able to change direction, approve one part and hand the work to another model without repeating the brief. A fresh reader should be able to establish what was actually checked. A small fix should stay small.
 
-[Live order and holds](task_list/SESSION.md) · [Handover](HANDOVER.md) · [Resume orchestration](RESUME_ORCHESTRATION.md) · [Workflow](docs/workflow.md) · [Evaluation](docs/evaluation.md) · [Full offline scorecard](docs/harness-investigation/build/offline-scorecard.md) · [Snapshot through task 243](docs/harness-investigation/build/release-scorecard.md)
+**Objective.** Ship the smaller core harness to `dev` once it is shown to be safe, then to `main` after real use. Orchestration and specialist skills come later.
+
+[Live order and holds](task_list/SESSION.md) · [Handover](HANDOVER.md) · [Resume orchestration](RESUME_ORCHESTRATION.md) · [Workflow](docs/workflow.md) · [Evaluation](docs/evaluation.md) · [Offline scorecard](docs/harness-investigation/build/offline-scorecard.md) · [Branches](docs/maintenance.md#branches)
 
 ## What belongs where
 
@@ -14,7 +16,7 @@ ForestGame showed how a lead could protect approved work while assigning the riv
 
 ## Where we stand
 
-**Keep dev. The queue is paused for handover.** The owner must authorise a fresh start on this PC. The next two checks use public reports and dummy files. Keep [launch-controls](task_list/SESSION.md#launch-controls) and every other hold in force. Verify accuracy, auditability, team results and cost per accepted outcome before further size cuts.
+**Keep dev for now.** The smaller core is in `harness/` on this branch. It passes its own tests and reads about 41% less text, but three things stop it shipping. Two sessions can still claim the same file. The installation check fails. No real session has compared it with dev since the repairs.
 
 | Evidence | What it establishes | What remains open |
 |---|---|---|
@@ -26,33 +28,31 @@ ForestGame showed how a lead could protect approved work while assigning the riv
 | [Public study rehearsal](docs/harness-investigation/build/practical-runner.md) | 14 groups passed after two fixes. A valid paraphrase lost credit. | Blind review of unfamiliar claims, observation outside the scripts and fresh sealed cases |
 | [Simulated billing](docs/harness-investigation/build/cost-rehearsal.md) and [DISCERN repair](docs/harness-investigation/build/quota-restart.md) | Every controller restarted after quota. The repaired DISCERN controller stayed stopped in all four simulations. | Reader and Conductor restart accounting, current allowance, complete team charges and spending authority |
 
-The branch `candidate` holds the research, board and reports. The smaller build is `builds/redesign`. Development had advanced to `90e0bd3` locally at review. Verify the installed revision separately. Keep `c423e6b` fixed for the historical comparison.
+On 30 December 2026 `builds/redesign` (`019c080`) was folded into `candidate`. The folded branch passed the same 408 tests and the same comparison with `c423e6b`. Current dev is `90e0bd3`. Keep `c423e6b` fixed as the historical baseline.
 
 ## Order of work
 
-Use the [board](task_list/SESSION.md) for the actual next item. Rank gives priority among ready items. A prerequisite must also hold. Each item has a plan and a test for accepting its result.
+The [board](task_list/SESSION.md) shows the live state. Each item has its own plan and pass rule.
 
-| Order | Queue items | Decision |
-|---|---|---|
-| 1 | `use-cases`, `current-dev`, `codex-lead-bug`, `board-integrity`, `core-parity` | Which real jobs matter and which practical fixes must survive? Reproduce the permission issue on scratch data. |
-| 2 | `workflow-spec`, `route-plan`, `benchmark-plan`, `grader-proof` | Can one method support different domains? Can each test detect a bad result? Freeze new cases and costs before running them. |
-| 2a · recorded | `audit-rehearsal`, `cost-rehearsal`, `practice-workers`, `practical-runner`, `delegation-rehearsal`, `quota-restart` | [Tasks 245–250](HANDOVER.md#what-the-offline-work-established) used zero benchmark calls. Only the DISCERN repair earned adoption. Preserve failed and inconclusive findings in the scorecard. |
-| 2b · after owner release | [`report-evidence`](task_list/queue/report-evidence.md), [`grader-file-probe`](task_list/queue/grader-file-probe.md) | Can a reviewer distinguish a paraphrase from an invented result? Can the grader distinguish readable files from protected ones? Neither check clears a live study. |
-| 3 | `practice-again`, `second-look-2`, `language-test`, `coding-test`, `dialogue-test` | Retest the specific repair. Measure comprehension, maintenance and changing requests separately. |
-| 4 | `trial-plan`, `trial-claude`, optional `trial-codex`, `trial-decision`, `cross-routing` | Which lead instructions and handoffs help? Can each provider actually lead? |
-| 5 | `freeze-check`, `gate-text`, `gate-setup`, `gate-answers`, `gate-audit`, `gate-coding`, `gate-readers`, `gate-decision` | Complete the original comparison under its original rules. Report the audit independently. |
-| 6 | `workflow-build`, `specialist-test`, `routing-test`, `long-run` | Assemble supported choices separately. Check transfer, resource contention, provider limits and recovery over several sessions. |
-| 7 | `replay-audit`, `release-decision` | Can a fresh reader reproduce the work? Decide separately on A, B, each route and each skill. |
-| 8 | `release-package`, `build-boards`, `release-review` | Test installation and removal in disposable homes. Rehearse migration on a copy after approval. Prepare a reversible release for owner review. |
+| Step | Queue items | What it settles | Cost |
+|---|---|---|---|
+| 1. Repair | `fix-validate`, `exclusive-claims` | A clean install can be checked. A second writer is refused. | No model calls |
+| 2. Check the graders | `report-evidence`, `grader-file-probe` | A true paraphrase is not marked wrong. A readable file is not reported as blocked. | No model calls |
+| 3. Make test runs safe | `workers-ready`, `billing-restart` | Workers cannot reach private files. A restart keeps the stop and the bill. | No model calls |
+| 4. Freeze | `core-freeze` | One named commit is under test. | No model calls |
+| 5. Compare with dev | `practice-again`, `second-look-2` | Four coding sessions and 18 short analyses on Claude Haiku 5.5. | Caps of 25 and 35 million raw tokens |
+| 6. Decide | `core-decision` | Ship the core to dev, or name the next repair. | No model calls |
+| 7. Package | `release-package`, `build-boards`, `release-review` | Install, upgrade, removal and a board move work on copies. | Owner approves the board rehearsal |
+| 8. Use it | `dev-trial`, then `main-release` | Ten real sessions without lost work, then publication. | Owner approves each |
 
-`post-review-flow` is a separate optional project on owner hold. A clean Codex study needs a separate sign-in. If unavailable, state the gap and limit conclusions to the tested clients.
+`later-work` holds everything else: the full historical comparison (`freeze-check` and the `gate-*` items), the language, coding and dialogue studies, `trial-codex`, `workflow-build`, `specialist-test`, `routing-test`, `long-run`, `replay-audit`, `release-decision` and `post-review-flow`. The owner picks which to restart, with a new budget, after step 6. Their earlier combined ceiling was 1,834 million tokens including practice.
 
-Keep the closed trials and decisions intact. Once isolation, access, verified team billing, allowance and explicit spending authority are in place, commission new items for the relevant comparison. Use the matched Haiku Conductor schedule with a verified runner, or three live handoffs per proposed direction. Revisit the trial decision in a new item only when fresh evidence could change it. This plan authorises no extra paid runs.
+Step 5 starts only after `workers-ready` passes and the [launch controls](task_list/SESSION.md#launch-controls) are met. Tasks 245 to 250 are [recorded in the handover](HANDOVER.md#what-the-offline-work-established).
 
 ## Decision rules
 
 1. Prioritise correct work and preserved decisions. Then compare fully metered cost per accepted outcome. Report language, maintainability and time separately. A model preference or file size cannot establish success on another measure.
-2. Keep the [frozen comparison](tools/redesign/gate/README.md) intact. Require its static pass, evidence audit and ADOPT verdict. Admission to the new package also requires the relevant [practical tests](docs/evaluation.md). Record the result for each version. Repeat affected checks after any change.
+2. Decide the core with `core-decision`. The frozen build must pass its suite, the static comparison and the installation check, and refuse a second writer. Every practice session must be accounted for. Each candidate coding session must close both items. The mean quick score may be at most 0.3 of 3 below dev, with no more raw tokens than dev. This small sample can show a problem. It cannot prove a saving. The [full comparison](tools/redesign/gate/README.md) and its limits stay unchanged for later use.
 3. If proof is missing or disputed, retain development and name the smallest test that could settle it. If an optional feature fails, omit it and retest the smaller combination. Never average away a broken hold, overwritten work or false acceptance.
 4. Keep the published build, live installation and live boards untouched. Record any required approvals separately. Packaging as a plugin and a separate review service remain future choices.
 
@@ -60,11 +60,11 @@ Keep the closed trials and decisions intact. Once isolation, access, verified te
 
 Run the board on one PC at a time. Start from `candidate` with Git, Node.js 22 and Python 3.11 or later. Use the installed task command on this machine. See [maintenance](docs/maintenance.md) for the distinction between a research build and the installed harness.
 
-Create the following copies only if absent. If present, verify branch, commit and working changes first. Keep the starting copy unchanged.
+Create these copies only if absent. If present, check the branch, commit and edits first. Test one harness change at a time in the first copy, then merge it into `candidate`. Keep the starting copy unchanged.
 
 ```powershell
-git clone --branch builds/redesign https://github.com/jkind9/TaskSystemAudabilityHarness.git private/redesign-build
-git -C private/redesign-build switch -c redesign
+git clone --branch candidate https://github.com/jkind9/TaskSystemAudabilityHarness.git private/redesign-build
+git -C private/redesign-build config user.email <owner's personal address>
 git -C private/redesign-build worktree add --detach ../redesign-start 1c82b25
 ```
 
