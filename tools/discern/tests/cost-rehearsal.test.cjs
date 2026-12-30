@@ -91,7 +91,7 @@ function restart() {
   console.log(JSON.stringify({ first, again }));
   for (const name of names) {
     assert.deepEqual(first.quota[name], [1, 3, 'quota']);
-    assert.deepEqual(again.quota[name], [1, 6, 'token cap reached']);
+    assert.deepEqual(again.quota[name], [0, 3, 'quota']);
     assert.deepEqual(first.partial[name], [1, 3, 'unknown token spend']);
     assert.deepEqual(again.partial[name], [0, 3, 'unknown token spend']);
   }

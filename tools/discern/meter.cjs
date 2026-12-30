@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { pool, unknown } = require('./plan.cjs');
 const worker = require('./worker.cjs');
 
@@ -101,6 +102,17 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare }, w
   if (!Array.isArray(originals) || (!legacy && originals.length)) throw Error('Missing or inconsistent launch log');
   const { waiting, spent, stop } = resume(folder, campaign.rows, client, bound, starts, originals);
   if (stop || !waiting.length) return { stop, spent };
+  // The clients can report a service refusal without naming the limit. Hold every invalid row.
+  const refused = waiting.filter(job => job.previous).map(({ previous, attempt }) => ({ previous, attempt }));
+  let clearance;
+  if (refused.length) {
+    const hold = createHash('sha256').update(JSON.stringify([plan, client, arms, refused])).digest('hex');
+    // Only simulated launchers provide a verifier. A fresh command supplies no evidence.
+    clearance = await launch.verifyAllowance?.();
+    if (clearance?.hold !== hold || typeof clearance.evidence !== 'string' || !clearance.evidence.trim()) {
+      return { stop: refused[0].previous.invalid, spent, hold };
+    }
+  }
   let kit;
   function delay() {
     kit ||= prepare ? prepare() : worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, campaign.name + '-')));
@@ -109,7 +121,9 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare }, w
   return pool(waiting, width, async ({ row, out, past, previous, attempt }) => {
     if (previous) {
       fs.mkdirSync(past, { recursive: true });
-      fs.renameSync(out, path.join(past, String(attempt)));
+      const archived = path.join(past, String(attempt));
+      fs.renameSync(out, archived);
+      write(path.join(archived, 'clearance.json'), clearance);
     }
     // Keep the launch count outside the row so a lost directory cannot become a free retry.
     fs.mkdirSync(out);

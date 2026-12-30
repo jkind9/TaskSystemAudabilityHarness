@@ -88,6 +88,10 @@ function unbounded(...results) {
   return launch;
 }
 
+function clear(launch, hold) {
+  launch.verifyAllowance = () => ({ hold, evidence: 'simulated allowance check' });
+}
+
 test('a renamed coding run rejects Windows path aliases before any launch', async t => {
   const { run } = fixture(t, true), launch = unbounded();
   for (const problems of ['FILE_BACKUP,ETL_PIPELINE', './file_backup,./etl_pipeline', 'file_backup.', 'x\\..\\etl_pipeline', 'FILE_B~1']) {
@@ -131,29 +135,66 @@ for (const mode of ['coding', 'quick']) {
     }
   });
 
-  test(mode + ' still stops unbounded work on quota and incomplete charges', async t => {
+  test(mode + ' holds unbounded work across restarts on quota and incomplete charges', async t => {
     const { run } = setup(t);
-    for (const [i, change] of [{ invalid: 'quota' }, { tokensPartial: true }, { usd: null }].entries()) {
+    for (const [i, change] of [{ invalid: 'quota' }, { invalid: 'service refused the request' },
+      { tokensPartial: true }, { usd: null }, { invalid: 'quota', tokens: undefined }].entries()) {
       const launch = unbounded({ ...ok, ...change });
-      const r = await run({ name: 'fault-' + i }, launch);
-      assert.match(r.stop, /quota|unknown/);
-      assert.deepEqual([r.spent, launch.starts.length], [3, 1]);
+      const plan = { name: 'fault-' + i };
+      await run(plan, launch);
+      launch.verifyAllowance = change.tokensPartial || change.usd === null || 'tokens' in change ? assert.fail : undefined;
+      const r = await run(plan, launch);
+      assert.match(r.stop, /quota|refused|unknown/);
+      assert.deepEqual([r.spent, launch.starts.length], ['tokens' in change ? 0 : 3, 1]);
     }
   });
 
   test(mode + ' charges a refusal once across explicit retries and keeps each receipt', async t => {
     const { run, folder } = setup(t);
-    const launch = fake({ ...ok, invalid: 'quota', tokens: 1 }, { ...ok, invalid: 'auth', tokens: 1 });
+    const refusal = { ...ok, invalid: 'quota', tokens: 1 };
+    const launch = fake(refusal, refusal);
     assert.equal((await run({}, launch)).spent, 1);
+    const first = await run({}, launch);
+    assert.deepEqual([first.stop, first.spent, launch.starts.length], ['quota', 1, 1]);
+    const other = fake(refusal), plan = { name: 'other' };
+    await run(plan, other);
+    clear(launch, (await run(plan, other)).hold);
+    assert.equal((await run({}, launch)).stop, 'quota');
+    assert.equal(launch.starts.length, 1);
+    clear(launch, first.hold);
     assert.equal((await run({}, launch)).spent, 2);
+    const second = await run({}, launch);
+    assert.deepEqual([second.stop, second.spent, launch.starts.length], ['quota', 2, 2]);
+    assert.notEqual(first.hold, second.hold);
+    clear(launch, second.hold);
     await assert.rejects(run({ cap: '1' }, launch), /different plan/);
     assert.equal((await run({}, launch)).spent, 8);
     assert.equal((await run({}, launch)).spent, 8);
     const [id] = launch.starts;
     assert.deepEqual(launch.starts.slice(0, 3), [id, id, id]);
     assert.equal(launch.starts.length, 4);
-    const read = n => JSON.parse(fs.readFileSync(path.join(folder, 'attempts', id, String(n), 'run.json')));
-    assert.deepEqual([read(1).invalid, read(2).invalid], ['quota', 'auth']);
+    const read = (n, file) => JSON.parse(fs.readFileSync(path.join(folder, 'attempts', id, String(n), file)));
+    for (const [index, result] of [first, second].entries()) {
+      assert.equal(read(index + 1, 'run.json').invalid, 'quota');
+      assert.deepEqual(read(index + 1, 'charge.json'), refusal);
+      assert.equal(read(index + 1, 'clearance.json').hold, result.hold);
+    }
+  });
+
+  test(mode + ' counts one refusal and one cleared retry at the exact cutoff', async t => {
+    const { run } = setup(t), plan = { cap: '0.000006' };
+    const launch = unbounded({ ...ok, invalid: 'quota' });
+    await run(plan, launch);
+    const { hold } = await run(plan, launch);
+    launch.verifyAllowance = () => ({ hold, evidence: ' ' });
+    assert.equal((await run(plan, launch)).stop, 'quota');
+    assert.equal(launch.starts.length, 1);
+    clear(launch, hold);
+    for (let pass = 0; pass < 2; pass++) {
+      const { stop, spent } = await run(plan, launch);
+      assert.deepEqual([stop, spent], ['token cap reached', 6]);
+    }
+    assert.deepEqual(launch.starts, [launch.starts[0], launch.starts[0]]);
   });
 
   test(mode + ' holds incomplete attempts through restart, including a failed file copy', async t => {
@@ -173,6 +214,7 @@ for (const mode of ['coding', 'quick']) {
     const { run } = setup(t);
     const launch = fake({ ...ok, tokens: 1, invalid: 'quota' }), plan = { cap: '0.000003', width: '4' };
     assert.equal((await run(plan, launch)).stop, 'quota');
+    clear(launch, (await run(plan, launch)).hold);
     assert.equal((await run(plan, launch)).stop, 'insufficient token allowance');
     assert.equal(launch.starts.length, 1);
   });
@@ -238,6 +280,7 @@ test('new uncapped campaigns require both receipts, old uncapped plans can still
   fs.mkdirSync(old);
   fs.cpSync(dir, path.join(old, launch.starts[0]), { recursive: true });
   fs.writeFileSync(path.join(old, 'campaign.json'), JSON.stringify({ ...plan, name: 'legacy' }));
+  clear(launch, (await run({ ...options, name: 'legacy' }, launch)).hold);
   assert.equal((await run({ ...options, name: 'legacy' }, launch)).spent, 9);
   assert.equal(launch.starts.length, 3);
 });
