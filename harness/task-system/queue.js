@@ -44,7 +44,7 @@ const BRIEF_DECISIONS = 10;
 const { TASK } = route;
 const FINISH = ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <file> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
 const finishItem = (id, cli = TASK) => cli + FINISH + " --item " + id;
-const codingCheck = (id, cli = TASK) => "First full coding check: " + cli + " finish --item " + id + " --verdict adopted --run <program> [args].";
+const codingCheck = (id, cli = TASK) => "First full coding check: " + cli + " finish --item " + id + " --verdict adopted --run <program> [args]. For measured, end with --run <program> [args] instead of --checked.";
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
 const steerFile = taskRoot => path.join(queueDir(taskRoot), "STEERS");
