@@ -5,7 +5,7 @@ const path = require("path");
 const { globMatch } = require("./lean-board.js");
 
 const LIMIT = Number(process.env.ECC_FILE_SIZE_LIMIT) > 0 ? Number(process.env.ECC_FILE_SIZE_LIMIT) : 800;
-const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|cpp|c|h|hpp|cs|rb|php|swift|dart|svelte)$/i;
+const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|cpp|c|h|hpp|ps1|psm1|inl|cc|hh|cxx|hxx|cs|rb|php|swift|dart|svelte)$/i;
 // folders never scanned for oversized files (generated, vendored, virtual)
 const SKIP_DIRS = new Set([".git", ".venv", "venv", "node_modules", "dist", "build", "__pycache__", ".worktrees", "graphify-out", ".pytest_cache", ".mypy_cache", ".ruff_cache"]);
 
@@ -41,9 +41,37 @@ function listKey(text, key) {
 // Does this task's `shrinks:` cover the repo-relative path?
 function shrinks(taskText, rel) { return listKey(taskText, "shrinks").some((g) => globMatch(g, rel)); }
 
-// Every code file under root over LIMIT, as {path (repo-relative, forward slashes), lines}.
+// Count each project fragment once per .cpp, even with nested or circular includes.
+// Only follow paths in the project inventory, never read an include path off disk.
+function cppWarnings(files, changed) {
+  const warnings = [];
+  const key = p => process.platform === "win32" ? p.toLowerCase() : p;
+  const fragments = new Map(files.filter(f => /\.inl$/i.test(f.path)).map(f => [key(f.path), f]));
+  if (!fragments.size) return warnings;
+  for (const source of files) {
+    if (!/\.cpp$/i.test(source.path)) continue;
+    const parts = new Set([source]);
+    let lines = 0, touched = !changed;
+    for (const file of parts) {
+      lines += countLines(file.text);
+      if (changed?.has(file.path)) touched = true;
+      for (const match of file.text.matchAll(/^[ \t]*#[ \t]*include[ \t]*["<]([^">\r\n]+\.inl)[">]/gim)) {
+        const name = key(match[1].replace(/\\/g, "/"));
+        const local = path.posix.join(path.posix.dirname(key(file.path)), name);
+        const part = fragments.get(local) || fragments.get(path.posix.normalize(name));
+        if (part) parts.add(part);
+      }
+    }
+    if (touched && parts.size > 1 && lines > LIMIT) {
+      const warning = "" + source.path + " has " + lines + " lines including project .inl files (limit " + LIMIT + ")";
+      warnings.push({ path: source.path, lines, warning });
+    }
+  }
+  return warnings;
+}
+
 function oversizedFiles(root) {
-  const out = [];
+  const out = [], cpp = [];
   const walk = (dir) => {
     let entries = [];
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
@@ -55,13 +83,15 @@ function oversizedFiles(root) {
       }
       if (!e.isFile() || !isCode(e.name)) continue;
       const full = path.join(dir, e.name);
+      if (/\.(cpp|inl)$/i.test(e.name)) cpp.push({ path: path.relative(root, full).replace(/\\/g, "/"), text: fs.readFileSync(full, "utf8") });
       const n = linesOnDisk(full);
       if (n > LIMIT) out.push({ path: path.relative(root, full).replace(/\\/g, "/"), lines: n });
     }
   };
   walk(root);
+  out.push(...cppWarnings(cpp));
   out.sort((a, b) => b.lines - a.lines);
   return out;
 }
 
-module.exports = { LIMIT, CODE, SKIP_DIRS, isCode, countLines, linesOnDisk, globMatch, listKey, shrinks, oversizedFiles };
+module.exports = { LIMIT, CODE, SKIP_DIRS, isCode, countLines, linesOnDisk, globMatch, listKey, shrinks, oversizedFiles, cppWarnings };

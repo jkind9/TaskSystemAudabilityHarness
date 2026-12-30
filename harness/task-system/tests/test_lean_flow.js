@@ -616,3 +616,21 @@ test('a summary placed after --run stops the finish and changes nothing', t => {
   run('finish', '--item', 'A', '--verdict', 'adopted', ...words, ...check);
   assert.match(fs.readFileSync(path.join(root, 'task_list/results.jsonl'), 'utf8'), /"summary":"[^"]*Counted one\./);
 });
+
+test('combined C++ size warns on an .inl edit without blocking finish', t => {
+  const root = repo(t);
+  const write = (file, text) => fs.writeFileSync(path.join(root, file), text);
+  write('pkg/WoodlandStrike.cpp', '#include "a.inl"\n#include "a.inl"\n#include "missing.inl"\n\n');
+  write('pkg/a.inl', '# include "b.inl"\n' + '\n'.repeat(399));
+  write('pkg/b.inl', '#include "a.inl"\n' + '\n'.repeat(395));
+  write('other.cpp', '#include "pkg/a.inl"\n\n\n');
+  git(root, 'add', '.'); git(root, 'commit', '-qm', '800 lines');
+  ok(cli(root, 'begin', 'Edit inline code', '--files', 'pkg/b.inl'));
+  fs.appendFileSync(path.join(root, 'pkg/b.inl'), 'int n;\n');
+  const out = ok(cli(root, 'finish', '--checked', 'x -> y'));
+  const warning = /warning.*pkg\/WoodlandStrike\.cpp.*801 lines.*\.inl/i;
+  assert.equal(out.split('\n').filter(line => warning.test(line)).length, 1);
+  assert.match(doneRecord(root), warning);
+  assert.doesNotMatch(out, /other\.cpp/);
+  assert.deepEqual(require('../file-size.js').oversizedFiles(root).map(f => f.path), ['pkg/WoodlandStrike.cpp']);
+});

@@ -182,6 +182,8 @@ function checkedLines(checked, c) {
     "- tests the diff adds: " + (tests.join(", ") || "none"),
     "- new duplicate blocks: " + c.duplicates.count,
     ...(c.duplicates.testOnly ? ["- test-only duplicate blocks: " + c.duplicates.testOnly + " (" + c.duplicates.testExamples.map(describeBlock).join("; ") + ")"] : []),
+    ...(c.uncheckedCpp ? ["- Warning: C++ complexity and dead code not checked."] : []),
+    ...c.cpp.map(f => "- Warning: " + f.warning + "."),
     ...c.nesting.map(message => "- Warning: " + message),
     ...(c.nestingNote ? ["- Incomplete nesting check (" + c.nestingNote + ")."] : []),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),

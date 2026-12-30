@@ -90,3 +90,25 @@ test('the board lists tracked and public records without piping private names to
   assert.equal(page.includes(encodeURI(names[1])), false);
   assert.doesNotMatch(page, /in nested\//);
 });
+
+test('PowerShell and C++ extensions share the write and finish checks', t => {
+  const root = repo(t);
+  const { isCode } = require('../file-size.js');
+  const files = ['ps1', 'psm1', 'inl', 'cc', 'hh', 'cxx', 'hxx'].map(ext => 'sample.' + ext);
+  for (const name of files) fs.writeFileSync(path.join(root, name), 'value\n'.repeat(801));
+  const checks = require('../../checks/run.cjs').runChecks({ root });
+  assert.deepEqual(checks.overLimit.map(f => f.path), files.sort());
+  assert.ok(files.every(isCode));
+  assert.ok(checks.duplicates.count > 0);
+});
+
+test('finish identifies unchecked C++ even alongside scored files', t => {
+  const root = repo(t);
+  for (const mixed of [false, true]) {
+    ok(as(root, 'W', 'begin', 'Check source', '--files', 'sum.cpp,sum.js'));
+    fs.appendFileSync(path.join(root, 'sum.cpp'), 'int n = 1;\n');
+    if (mixed) fs.writeFileSync(path.join(root, 'sum.js'), 'function sum(a, b) { return a + b; }\n');
+    const out = ok(as(root, 'W', 'finish', '--checked', 'build -> passed'));
+    assert.match(out, /C\+\+.*complexity and dead code not checked/);
+  }
+});

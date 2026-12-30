@@ -161,7 +161,7 @@ test('task gate counts code recognized by the size gate', t => {
   const write = file => hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
     { tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'export {};\n' } });
   assert.equal(write('first.cjs').status, 0);
-  for (const file of ['next.mjs', 'component.svelte', 'UPPER.JS']) {
+  for (const file of ['next.mjs', 'component.svelte', 'UPPER.JS', 'x.ps1', 'x.psm1', 'x.inl', 'x.cc', 'x.hh', 'x.cxx', 'x.hxx']) {
     const result = write(file);
     assert.equal(result.status, 2, file);
     assert.match(result.stderr, /2nd\+ code file this session/);

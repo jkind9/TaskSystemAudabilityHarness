@@ -15,7 +15,7 @@ const { headFiles, hiding, workingFiles } = require('./gitread.cjs');
 const { textAtBegin, lfsUnchanged, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
 const { addedTests } = require('./tests.cjs');
-const { CODE, LIMIT: LONG_FILE, countLines: lineCount } = require('../task-system/file-size.js');
+const { CODE, cppWarnings, LIMIT: LONG_FILE, countLines: lineCount } = require('../task-system/file-size.js');
 
 function git(root, args) {
   const r = spawnSync('git', ['-c', 'core.quotepath=off', ...args], { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
@@ -75,6 +75,8 @@ function runChecks({ root, pythonExe = findPython(), skip = () => false, baselin
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
   result.tests = addedTests(files);
+  result.cpp = cppWarnings(collected.code.after, new Set(code.map(f => f.path)));
+  result.uncheckedCpp = code.some(f => /\.(cpp|cc|cxx|hpp|hh|hxx|inl)$/i.test(f.path));
   result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before) })).filter(f => f.lines > LONG_FILE);
   // Deleted code files count too: a block moved out of one is not a new copy.
   const changedCode = files.filter(f => CODE.test(f.path));
