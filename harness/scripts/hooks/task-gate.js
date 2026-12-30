@@ -68,20 +68,11 @@ process.stdin.on('end', () => {
     process.exit(2);
   };
 
+  let matching;
   try {
     const rel = path.relative(root, absTarget).replace(/\\/g, '/');
 
     const session = inp.session_id || '';
-    const seen = seenFile(root, session);
-    const codeFiles = session ? new Set(readLines(seen)) : changedCodeFiles(root);
-    // A Codex patch can propose several files before any has landed on disk.
-    // Pending paths are relative to the session folder; keep those inside the target's repository.
-    for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
-      const pendingRel = path.relative(root, path.resolve(pending)).replace(/\\/g, '/');
-      if (isCode(pendingRel) && !pendingRel.startsWith('..')) codeFiles.add(pendingRel);
-    }
-    codeFiles.add(rel);
-
     const all = activeTasks(root);
     const active = all.filter(a => owns(session, a.owner));
     const others = all.filter(a => !owns(session, a.owner));
@@ -99,6 +90,17 @@ process.stdin.on('end', () => {
       withBoardLock(taskRoot, 'files', () => addFiles(taskRoot, { id: only.id, path: record }, [rel]));
       only.files.push(rel);
     }
+    matching = active.find(a => a.files.some(g => globMatch(g, rel)));
+    const seen = seenFile(root, session);
+    const codeFiles = session ? new Set(readLines(seen)) : changedCodeFiles(root);
+    // A Codex patch can propose several files before any has landed on disk.
+    // Pending paths are relative to the session folder; keep those inside the target's repository.
+    for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
+      const pendingRel = path.relative(root, path.resolve(pending)).replace(/\\/g, '/');
+      if (isCode(pendingRel) && !pendingRel.startsWith('..')) codeFiles.add(pendingRel);
+    }
+    codeFiles.add(rel);
+
     if (!session) for (const f of [...codeFiles].filter(elsewhere)) codeFiles.delete(f);
     if (codeFiles.size <= 1) { remember(seen, rel); console.log(d); process.exit(0); }  // trivial single-file escape
 
@@ -115,7 +117,6 @@ process.stdin.on('end', () => {
         'Your NEXT action must be opening a task — not retrying this write.',
       ]);
     }
-    const matching = active.find(a => a.files.some(g => globMatch(g, rel)));
     if (active.length > 1 && !matching) {
       const change = process.env.ECC_TASK_FLOW === 'lean'
         ? 'Run: node "$HOME/.claude/task-system/task.js" files add ' + rel + ' --task <id>'
@@ -152,7 +153,12 @@ process.stdin.on('end', () => {
     remember(seen, rel);
     console.log(d);
     process.exit(0);
-  } catch (e) { console.log(d); process.exit(0); }  // never hard-fail on an internal error
+  } catch (e) {
+    const reason = 'Cannot check or save task scope: ' + e.message;
+    if (!matching) block([reason, 'Restore access or claim the file with task.js begin --files or task.js files add.']);
+    console.error('[Hook] ' + reason + '. The open task lists this file.');
+    console.log(d);
+  }
 });
 
 function changedCodeFiles(root) {

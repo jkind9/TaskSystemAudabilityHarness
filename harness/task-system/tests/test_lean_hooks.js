@@ -237,13 +237,17 @@ test('explicit shell writes count only for the session that issued them', t => {
   assert.match(shell('PowerShell', 'Set-Content -Path c.ps1 -Value 1').stdout, /TASK GATE/);
 });
 
+function clientWrite(root, provider, file) {
+  return spawnSync(process.execPath, [path.join(ROOT, 'tools/dispatch.cjs'), provider, 'PreToolUse'], {
+    cwd: root, env, encoding: 'utf8', windowsHide: true,
+    input: JSON.stringify({ cwd: root, session_id: provider, tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'x\n' } }),
+  });
+}
+
 test('both clients allow one file and Codex prints the quoted local command on refusal', t => {
   const root = repo(t);
   for (const provider of ['claude', 'codex']) {
-    const write = file => spawnSync(process.execPath, [path.join(ROOT, 'tools/dispatch.cjs'), provider, 'PreToolUse'], {
-      cwd: root, env, encoding: 'utf8', windowsHide: true,
-      input: JSON.stringify({ cwd: root, session_id: provider, tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'x\n' } }),
-    });
+    const write = file => clientWrite(root, provider, file);
     assert.equal(write('a.py').stdout, '{}');
     const second = write('b.py');
     if (provider === 'claude') assert.equal(second.status, 2);
@@ -253,5 +257,36 @@ test('both clients allow one file and Codex prints the quoted local command on r
       const file = path.join(ROOT, 'task-system/task.js').replace(/\\/g, '/');
       assert.ok(decision.permissionDecisionReason.includes('node "' + file + '" begin'));
     }
+  }
+});
+
+test('failed session tracking blocks the write until the path is repaired', t => {
+  for (const provider of ['codex', 'claude']) {
+    const root = repo(t);
+    const store = path.join(root, '.git/harness-session-files');
+    fs.writeFileSync(store, 'occupied');
+    const first = clientWrite(root, provider, 'a.js');
+    assert.match(first.stderr, /Cannot check or save task scope/);
+    if (provider === 'codex') assert.match(first.stdout, /"permissionDecision":"deny"/);
+    else assert.equal(first.status, 2);
+    assert.match(first.stderr, /claim the file/);
+    fs.renameSync(store, store + '.saved');
+    assert.equal(clientWrite(root, provider, 'a.js').stdout, '{}');
+    fs.writeFileSync(path.join(root, 'a.js'), 'x\n');
+    const next = clientWrite(root, provider, 'b.js');
+    assert.match(next.stderr, /2nd\+ code file/);
+    if (provider === 'codex') assert.match(next.stdout, /"permissionDecision":"deny"/);
+    else assert.equal(next.status, 2);
+  }
+});
+
+test('an explicit claim still permits writes with blocked session tracking', t => {
+  const root = repo(t);
+  assert.equal(cli(root, 'begin', 'Edit a', '--files', 'a.py').status, 0);
+  fs.writeFileSync(path.join(root, '.git/harness-session-files'), 'occupied');
+  for (const provider of ['claude', 'codex']) {
+    const allowed = clientWrite(root, provider, 'a.py');
+    assert.equal(allowed.stdout, '{}', allowed.stderr);
+    assert.match(allowed.stderr, /open task lists this file/);
   }
 });
