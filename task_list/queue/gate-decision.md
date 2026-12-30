@@ -15,4 +15,4 @@ Decide: adopt, reject or keep dev.
 
 ## Plan
 
-1. Recheck the freeze, the audit and the reader page. Run judge.cjs decide. Report audit failures separately from scores. 2. Write one page with the table, tokens used, what it cannot show and one recommendation. Say that models did the reading. 3. If a rule is unmeasured the answer is keep dev for now. Name the cheapest step that would settle it. 4. Update PROJECT_PLAN.md. Install nothing.
+1. Recheck the freeze, the audit and the reader page. Run judge.cjs decide. Report audit failures separately from scores. 2. Write one page with the table, tokens used, what it cannot show and one recommendation. Say that models did the reading. 3. If a rule is unmeasured the answer is keep dev for now. Name the cheapest step that would settle it. 4. Update PROJECT_PLAN.md. This is the historical verdict only. Leave release-decision to assess the practical tests. Install nothing.

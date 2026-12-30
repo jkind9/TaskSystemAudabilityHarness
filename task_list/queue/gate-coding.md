@@ -15,4 +15,4 @@ Compare coding with dev on the eight reserved problems.
 
 ## Plan
 
-1. Read the coding-grader result. If no safe grader exists, finish this item inconclusive and say coding is unmeasured. 2. Otherwise run the eight problems once per build on Haiku with a cap set from the practice runs. 3. Retry invalid grades once. Keep both attempts. 4. Report code style with the checks passed.
+1. Read the coding-grader result. If no safe grader exists, finish this item inconclusive and say coding is unmeasured. 2. Otherwise run the eight problems once per build on Haiku with the cap verified by practice-again and saved in the freeze. 3. Retry invalid grades once. Keep both attempts. 4. Report code style with the checks passed.

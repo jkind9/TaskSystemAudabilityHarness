@@ -15,4 +15,4 @@ Check every analysis record against its run and prepare the anonymous reading pa
 
 ## Plan
 
-1. Run the audit and verify the commits as described in tools/redesign/gate/README.md. 2. List missing proof and false successes by build. 3. Pack eight pairs once. Give only the page to gate-readers.
+1. Verify a committed measured gate-answers result with all 128 matched runs. An inconclusive result or missing evidence holds the comparison. 2. Run the audit and verify the commits as described in tools/redesign/gate/README.md. List missing proof and false successes by build. 3. Only after a passing audit, pack the eight fixed pairs once. Give only the page to gate-readers.
