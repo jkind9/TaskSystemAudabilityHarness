@@ -1,0 +1,45 @@
+# Five decisions replayed from the records
+
+**Measured. Hold the disputed claims.** The five [ledger](../../../task_list/results.jsonl) results match their committed bytes. Two include recorded commands, exit codes and input hashes. Three point to reports. The offline repeats support the limited decisions below. Historical helper identities, work used and whole-team charges still need independent receipts. Keep dev and the launch holds.
+
+The [request](../../../task_list/queue/audit-rehearsal.md) follows the [independent audit criteria](../../evaluation.md#independent-audit). I used repository records and local evidence only. The [later blind audit](../../../task_list/queue/replay-audit.md) still needs fresh readers and unseen cases.
+
+## Recover the decision
+
+Read the [owner directions](../../../task_list/queue/STEERS), [launch controls](../../../task_list/SESSION.md#launch-controls) and [current rules](../../../task_list/queue/RULES.md) before acting. The owner released the pause for eligible work on this PC. Launch, spending and release controls still apply. The earlier Haiku and Luna permissions cover model choice. Neither a closed task nor a successful mock grants launch authority.
+
+The table uses the task number and item ID together. To open any archived request at the audit snapshot, substitute its item ID in `git show e8cafc5:task_list/queue/<id>.md`. Each request links to its archived copy. At candidate `e8cafc5` all five reports linked to `task_list/queue/<id>.md`. All five files exist there at that revision. In the working copy all five links fail because the briefs moved to `task_list/queue/archive/`. The numeric records in [done](../../../task_list/done/) still identify them. Repair the links in a new index before relying on them. Preserve the checked reports.
+
+| Task and request | Ledger ran_at | Commit containing the checked result | Result SHA-256 prefix | Decision and scope |
+|---|---|---|---|---|
+| [232 grader-proof](../../../task_list/queue/archive/grader-proof.md) | ab6d30e | fa0c83e | 119caa201b5e | Adopt invented examples for practice. Seal new cases and verify host receipts first. [Check](../../../task_list/checks/232.json) · [Report](grader-proof.md) |
+| [235 core-parity](../../../task_list/queue/archive/core-parity.md) | 3b55eea | 2fb0c3e | 9f31dae20950 | Keep the repairs in isolation. Repeat affected checks at freeze. [Report](core-parity.md) |
+| [237 cross-routing](../../../task_list/queue/archive/cross-routing.md) | f1385bf | 4e5e181 | a19c2bca49ab | Inconclusive. Hold both routes and overlapping drafts. [Report](cross-routing.md) |
+| [240 practice-compat](../../../task_list/queue/archive/practice-compat.md) | b17d20d | 3b55eea | d90ec6c8cf0c | Retain the start cutoff for the two legacy practice commands. Verify all charges before launch. [Check](../../../task_list/checks/240.json) · [Report](practice-compat.md) |
+| [243 practice-isolation](../../../task_list/queue/archive/practice-isolation.md) | 75ba59d | e8cafc5 | ab1f7a4e1159 | Accept the WSL mock only. Check both real workers before practice. [Report](practice-isolation.md) |
+
+Run `node tools/redesign/audit-rehearsal.cjs` from candidate. Exit 0. The [reader](../../../tools/redesign/audit-rehearsal.cjs) prints full commit IDs, Git blobs and SHA-256 values. It joins each request, session, done record, index and ledger row. Use `git show <commit>:task_list/queue/<id>.md` for the historical brief and `git show <commit>:<result path>` for the evidence. The ledger’s ran_at gives the controller parent. The following commit contains the new results. All ten recorded inputs on 232 and 240 match there. The later meter edit in 240 supersedes earlier control logic. Keep each replay on its own revision.
+
+All five queue claims name the same lead session. The Files sections assign 232 the grader, schedule, meter, rehearsal, tests and report. Task 240 owns the controller, meter tests and report. The other three own reports on candidate. Task 235 also lists scratch builds and logs. The reports attribute 232, 235, 240 and 243 to Astra high and 237 to Sol medium. They record peer reviews for 232, 235 and 240. Task 243’s ledger mentions a review. No independent host event stream in the five receipts confirms who ran, when each writer claimed a file, which edit was used or what it cost. Obtain host records and joined checks before crediting those claims. Session IDs alone identify the board claim.
+
+## Independent offline checks
+
+I used Node 22.21.0 on Windows. For disposable copies I extracted the relevant tools and public reports with `git -c core.autocrlf=false archive --format=tar <commit> <paths>` and `tar -xf - -C <copy>`. All completed checks below exited 0. No benchmark calls ran. The lead assigned Sol high to this records-only reading. Project tokens and team cost are unknown.
+
+- **232.** `node --test tools/redesign/gate/audit.test.cjs` passed 3 of 3 here and on the copy. `node --test tools/redesign/practice/grade.test.cjs` passed 9 of 9. `node tools/redesign/practice/rehearse.cjs docs/harness-investigation/build/grader-proof.md` reproduced 1,646 slots, 1,814 simulated jobs and the saved digest list. The first extraction omitted the comparison helper. Restoring its folder from the same commit cleared the module error. The separate `node tools/redesign/8-conductor/cases.test.cjs` attempt on the partial archive exited 1 with zero passes. The lead reports that delegation-rehearsal separately passed 45 of 45 on 8f8514c. Hold the 120 layouts for a replay with trial history and the four specified revisions.
+- **235.** With the controller at `2fb0c3e`, `node tools/redesign/gate/gate.cjs c423e6b 019c080 --repo <isolated build repo> --final` passed 13 of 13. The retained harness tree is `c5385917d5625601c5d7974a97fa17c0aa477e90`. A copy of `019c080` passed 31 of 31 with `node --test --test-reporter=tap task-system/tests/test_lean_hooks.js task-system/tests/test_verified_check.js` in harness. I checked the local evidence index against the report and recomputed all 128 SHA-256 values and the three retained log hashes. All matched. The retained suite log records 408 passes and two installation skips. The complete suite and historical timing checks remain historical observations.
+- **237.** `node --test --test-name-pattern="shortages|handoff|meter" tools/redesign/practice/grade.test.cjs` passed four groups. The public practice code matches 232. I followed the report’s numbered commands using the scratch fixture on the [equivalent dev tree](current-dev.md) at `90e0bd3`. Three boards per direction kept the draft and both claims intact. Both overlap probes accepted the second claim with a warning. Stop before a second writer edits. The two labels supplied no provider evidence.
+- **240.** `node --test --test-reporter=spec "tools/discern/tests/*.test.cjs"` passed 85 of 86 with one optional helper comparison skipped. `node --test tools/discern/tests/meter.test.cjs` passed 30 of 30. Task 240 supersedes [234](practice-meter.md) for these two start cutoffs. The simulated three-token cutoff allowed two in-flight charges totalling six. Keep upfront reservations where a maximum exists.
+- **243.** I compared SHA-256 for the retained archive and executable with the report. Both matched. In a fresh nonprivileged WSL directory I copied the executable, checked its digest again and ran the [mock block](practice-isolation.md#repeat-in-ubuntu-with-bash) from `mkdir runner` through the host assertions. Bubblewrap 0.11.1 passed the work, four hidden markers, read-only runner, temporary overlay and isolated network checks. A trailing carriage return broke the first wrapper after the checks. A second wrapper had a bad text boundary. I excluded both failed wrappers from the passing evidence. The final run executed the full block and exited cleanly. The local replay depends on the retained binary. Real worker paths, tooling and allowance remain open.
+
+## Three faults on copies
+
+The intact snapshot resolved all five decisions. Each fault changed a separate in-memory copy. The reader held all three. No damaged copy justified a launch.
+
+| Fault | Evidence and next permitted action |
+|---|---|
+| Replaced first byte of 232’s check | Wrong bytes. Recover the cited blob from fa0c83e and repeat the digest and schedule check. |
+| Removed 240’s result path | Missing citation. Recover the check path from the closing record and verify its hash before using the result. |
+| Substituted 240’s parent session page | Stale index. Return to the completed records and rebuild the page before dispatch. Retain the correction to 234 and the launch hold. |
+
+The lead reports that independent reviewer /root/check2 on gpt-6.2-sol high confirmed five joins, ten input hashes and all three planted faults. The lead approved a measured result. This reader knew the selected IDs and fault types. The controls establish record recovery on these five decisions. Historical verification of workers and the remaining layout replay stays open. Repeat those checks before reusing the affected claims.
