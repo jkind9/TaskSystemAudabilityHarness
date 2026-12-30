@@ -45,13 +45,14 @@ function removeStaleLock(lock) {
 function underLock(taskRoot, name, label, fn) {
   const lock = path.join(idsDir(taskRoot), name);
   fs.mkdirSync(idsDir(taskRoot), { recursive: true });
-  for (let tries = 0; ; tries++) {
+  for (let tries = 0, denied = 0; ; tries++) {
     try { fs.mkdirSync(lock); break; } catch (e) {
+      if (!["EEXIST", "EPERM"].includes(e.code)) throw e;
       // Windows answers EPERM while the last holder's folder is still being deleted. That passes in moments; a real refusal does not.
-      if (e.code !== "EEXIST" && !(e.code === "EPERM" && tries < 50)) throw e;
+      denied = e.code === "EPERM" ? denied + 1 : 0;
       removeStaleLock(lock);
-      if (tries > 500) throw Object.assign(new Error("The board stayed locked (" + label + "). Another claim may have stopped midway. Wait "
-        + LOCK_STALE_MS / 1000 + " seconds, then run the command again."), { expected: true });
+      if (tries > 500 || denied > 50) throw Object.assign(new Error("The board stayed locked (" + label + (denied ? ", EPERM" : "") + "). Another claim may have stopped midway. Wait "
+        + LOCK_STALE_MS / 1000 + " seconds, then run the command again."), { expected: true, code: e.code });
       pause(20);
     }
   }

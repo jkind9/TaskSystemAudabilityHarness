@@ -23,7 +23,8 @@ const { locate } = require('../../task-system/locate.js');
 const { ensureCache } = require('../../checks/baseline.cjs');
 const { isCode } = require('../../task-system/file-size.js');
 const { bashReader } = require('../../task-system/running-script.js');
-const { frontOf, ownerOf, owns, globMatch, claimedElsewhere, addFiles } = require('../../task-system/lean-board.js');
+const { frontOf, ownerOf, owns, globMatch, addFiles } = require('../../task-system/lean-board.js');
+const { covers } = require('../../task-system/shared-files.js');
 const { withBoardLock } = require('../../task-system/queue-claim.js');
 
 let d = '';
@@ -77,14 +78,17 @@ process.stdin.on('end', () => {
     const all = activeTasks(root);
     const active = all.filter(a => owns(session, a.owner));
     const others = all.filter(a => !owns(session, a.owner));
-    const elsewhere = claimedElsewhere(others.flatMap(a => a.files), active.flatMap(a => a.files));
+    const holding = file => others.filter(a => covers(root, a.files, file)).map(a => a.id);
+    // Without quotes the shell splits a path at a space and fills in $id.
+    const quoted = /^[\w./-]+$/.test(rel) ? rel : rel.includes("'") ? '"' + rel + '"' : "'" + rel + "'";
+    const elsewhere = file => !active.some(a => a.files.some(g => globMatch(g, file))) && holding(file).length > 0;
     // A task is held by one session at a time, so even a free first-file edit may not touch its files.
     if (elsewhere(rel)) {
       const select = active.length > 1 ? ' --task <id>' : '';
-      const holders = others.filter(a => a.files.some(g => globMatch(g, rel))).map(a => a.id);
+      const holders = holding(rel);
       const share = ' --share ' + holders.join(',').replace(/"/g, '');
       block(['This write (' + rel + ') is listed by open task ' + holders[0] + ', which belongs to another session. Ask the user first.',
-        'If the user agrees that both may edit it, list it in your own task (task.js files add ' + rel + select + share + ', or begin one with --files ' + rel + share + '), then re-issue the write.']);
+        'If the user agrees that both may edit it, list it in your own task (task.js files add ' + quoted + select + share + ', or begin one with --files ' + quoted + share + '), then re-issue the write.']);
     }
     // Workers spent up to five turns a session listing scripts they were about to create.
     const only = active.length === 1 ? active[0] : null, isNew = !fs.existsSync(absTarget);
@@ -109,7 +113,7 @@ process.stdin.on('end', () => {
 
     if (active.length === 0 && process.env.ECC_TASK_FLOW === 'lean') {
       block(['2nd+ code file this session and no task is open. Start one, then re-issue the write:',
-        '  node "$HOME/.claude/task-system/task.js" begin "<title>" --files ' + rel + ',<other files this work changes> --goal "<one line>" --plan "<steps>"']);
+        '  node "$HOME/.claude/task-system/task.js" begin "<title>" --files ' + quoted + ',<other files this work changes> --goal "<one line>" --plan "<steps>"']);
     }
     if (active.length === 0) {
       block([
@@ -122,7 +126,7 @@ process.stdin.on('end', () => {
     }
     if (active.length > 1 && !matching) {
       const change = process.env.ECC_TASK_FLOW === 'lean'
-        ? 'Run: node "$HOME/.claude/task-system/task.js" files add ' + rel + ' --task <id>'
+        ? 'Run: node "$HOME/.claude/task-system/task.js" files add ' + quoted + ' --task <id>'
         : 'Add the path to the correct task\'s "files:" list.';
       block([
         'This write (' + rel + ') is outside the open tasks in this session (' + active.map(a => a.id).join(', ') + ').',
@@ -132,7 +136,7 @@ process.stdin.on('end', () => {
     const task = matching || active[0];
     if (process.env.ECC_TASK_FLOW === 'lean' && !matching) {
       block(['This write (' + rel + ') is not in open task ' + task.id + "'s files. If it belongs to this work, add it, then re-issue the write:",
-        '  node "$HOME/.claude/task-system/task.js" files add ' + rel,
+        '  node "$HOME/.claude/task-system/task.js" files add ' + quoted,
         'If it is a separate request (a chore, a fix to earlier work), it gets its own record: finish task ' + task.id + ' first, then begin one.']);
     }
     if (!task.hasFilesKey || task.files.length === 0) {

@@ -94,7 +94,8 @@ test('a missing session id is not the same session as a known one', t => {
   fs.writeFileSync(record, fs.readFileSync(record, 'utf8').replace(/^session:.*\n/m, ''));
   refused(take(three, 'B'), HELD);
   ok(begin(three, 'B', 'a.py', '--share', '00'));
-  ok(as(three, 'C', 'adopt', '00'));
+  const others = as(three, 'C', 'adopt', '00').stderr.match(/add --share (\S+)\.$/m)[1];
+  ok(as(three, 'C', 'adopt', '00', '--share', others));
   refused(take(three, 'D'), HELD);
 });
 
@@ -160,6 +161,30 @@ test('adopt moves the claim, so the old session is the one refused', t => {
   refused(begin(root, 'A', 'a.py'), HELD);
 });
 
+test('adopt takes tasks that share a file together, so two sessions never hold it', t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, 'owner', 'queue', 'add', 'Wider window', '--id', 'E1'));
+  ok(as(root, 'A', 'queue', 'lane', '--owner-confirmed'));
+  ok(begin(root, 'A', 'a.py,b.py'));
+  ok(as(root, 'A', 'begin', '--from', 'E1', '--files', 'a.py'));
+  const owners = () => open(root).map(text => text.match(/^session: (.*)$/m)[1]).join();
+  refused(as(root, 'B', 'adopt', '00'), /^Open task 01 in another session already lists a\.py\.[^]*run task\.js adopt 00 01\./);
+  refused(as(root, 'B', 'adopt', '00', '01'), /use adopt 00 01 --ended A --owner-confirmed\. Nothing was changed\./);
+  assert.equal(owners(), 'A,A');
+  assert.equal(hook(root, 'B', 'a.py').status, 2);
+  ok(as(root, 'B', 'adopt', '00', '01', '--ended', 'A', '--owner-confirmed'));
+  assert.equal(owners(), 'B,B');
+  assert.match(fs.readFileSync(path.join(root, 'task_list/queue/E1.md'), 'utf8'), /^session: B$/m);
+  assert.equal(hook(root, 'A', 'a.py').status, 2);
+  assert.equal(hook(root, 'B', 'a.py').status, 0);
+  // A third session's agreed share must not block a takeover for good.
+  ok(begin(root, 'C', 'b.py', '--share', '00'));
+  const [, id] = as(root, 'D', 'adopt', '00', '--share', '01').stderr.match(/^Open task (\d+) .*b\.py/m);
+  ok(as(root, 'D', 'adopt', '00', '--share', '01,' + id));
+  assert.equal(open(root)[0].match(/^shared_with: /gm).length, 2);
+});
+
 test('--share records the owner\'s decision and covers only the tasks it names', t => {
   const root = repo(t);
   ok(begin(root, 'A', 'a.py'));
@@ -181,14 +206,30 @@ function hook(root, session, file) {
 }
 
 test('the commands the write hook advises are accepted as written', t => {
+  const words = command => command.match(/'[^']*'|"[^"]*"|\S+/g).map(word => word.replace(/^(['"])(.*)\1$/, '$2'));
   const root = repo(t), advice = /\(task\.js (files add .+), or begin one with (--files .+)\), then re-issue the write/;
   ok(begin(root, 'A', 'a.py'));
   ok(begin(root, 'B', 'b.py'));
-  ok(as(root, 'B', ...hook(root, 'B', 'a.py').stderr.match(advice)[1].split(' ')));
+  ok(as(root, 'B', ...words(hook(root, 'B', 'a.py').stderr.match(advice)[1])));
   assert.equal(hook(root, 'B', 'a.py').status, 0);
   // Two tasks hold the file by now, so the advice must name both.
-  ok(as(root, 'C', 'begin', 'Third', ...hook(root, 'C', 'a.py').stderr.match(advice)[2].split(' ')));
+  ok(as(root, 'C', 'begin', 'Third', ...words(hook(root, 'C', 'a.py').stderr.match(advice)[2])));
   assert.equal(hook(root, 'C', 'a.py').status, 0);
+  // Quotes keep a space in one path and stop the shell from filling in $id.
+  for (const file of ['my file.js', '$id.js', "it's.js"]) {
+    ok(as(root, 'A', 'files', 'add', file));
+    ok(as(root, 'B', ...words(hook(root, 'B', file).stderr.match(advice)[1])));
+    assert.equal(hook(root, 'B', file).status, 0, file);
+  }
+});
+
+test('the write hook keeps other sessions out of a claimed folder', t => {
+  const root = repo(t);
+  commit(root, 'src/a.js', 'x\n');
+  commit(root, 'srcs/a.js', 'x\n');
+  ok(begin(root, 'A', 'src'));
+  assert.match(hook(root, 'B', 'src/a.js').stderr, /src\/a\.js\) is listed by open task "?00"?, which belongs to another session/);
+  assert.equal(hook(root, 'B', 'srcs/a.js').status, 0, 'a folder whose name only starts the same is free');
 });
 
 test('the write hook does not add a new file inside a folder another session claimed', t => {
@@ -198,8 +239,27 @@ test('the write hook does not add a new file inside a folder another session cla
   const run = hook(root, 'B', 'src/new.js');
   assert.equal(run.status, 2);
   assert.doesNotMatch(run.stderr, /^\s+at /m, 'a refusal, not a crash');
-  assert.match(run.stderr, /Open task 00 in another session already lists src\/new\.js/);
+  assert.match(run.stderr, /src\/new\.js\) is listed by open task "?00"?/);
   assert.equal(listing(root, 'src/new.js'), 0);
+});
+
+test('a file claimed while the write hook waits to add it is refused', async t => {
+  const root = repo(t), lock = path.join(root, 'task_list/.ids/lock.files'), record = path.join(root, 'task_list/open/00_work_of_a.md');
+  ok(begin(root, 'A', 'a.py'));
+  ok(begin(root, 'B', 'b.py'));
+  fs.mkdirSync(lock);
+  const child = spawn(process.execPath, [path.join(HARNESS, 'scripts/hooks/task-gate.js')], { cwd: root, env: { ...env, ECC_TASK_FLOW: 'lean' }, windowsHide: true });
+  let errors = '';
+  child.stderr.on('data', text => { errors += text; });
+  const code = new Promise(resolve => child.on('close', resolve));
+  child.stdin.end(JSON.stringify({ cwd: root, session_id: 'B', tool_name: 'Write', tool_input: { file_path: path.join(root, 'new.js'), content: '1' } }));
+  await sleep(1500);
+  fs.writeFileSync(record, fs.readFileSync(record, 'utf8').replace('  - a.py\n', '  - a.py\n  - new.js\n'));
+  fs.rmdirSync(lock);
+  assert.equal(await code, 2);
+  // On a slow machine the hook may see the claim before it reaches the lock.
+  assert.match(errors, /Open task 00 in another session already lists new\.js|new\.js\) is listed by open task "?00"?/);
+  assert.equal(listing(root, 'new.js'), 1);
 });
 
 const together = (root, calls) => Promise.all(calls.map(([session, ...args]) => new Promise(resolve => {

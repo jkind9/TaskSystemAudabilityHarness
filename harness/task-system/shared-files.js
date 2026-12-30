@@ -86,16 +86,17 @@ function sharedWith(root, task, files) {
 const agreed = (share, id) => (share?.match(/\d+/g) || []).map(Number).includes(Number(id));
 
 /** Each open task of another session that lists one of `files`, with those files. A missing session id
- *  equals only another missing one: owns() accepts it for any session, which would let two share a file. */
-function holders(taskRoot, session, files) {
-  return openTasks(taskRoot).filter(task => ownerOf(task.text) !== session)
+ *  equals only another missing one: owns() accepts it for any session, which would let two share a file.
+ *  `moving` names tasks this session is adopting. */
+function holders(taskRoot, session, files, moving = []) {
+  return openTasks(taskRoot).filter(task => ownerOf(task.text) !== session && !moving.includes(task.id))
     .map(task => ({ id: task.id, owner: ownerOf(task.text), files: sharedWith(rootOf(taskRoot), task, files) }))
     .filter(held => held.files.length);
 }
 
 /** Why `session` may not claim `files`, or "". `share` names the tasks the owner agreed may share them. */
-function conflict(taskRoot, session, files, share) {
-  const refused = holders(taskRoot, session, files).filter(held => !agreed(share, held.id));
+function conflict(taskRoot, session, files, share, moving = []) {
+  const refused = holders(taskRoot, session, files, moving).filter(held => !agreed(share, held.id));
   if (!refused.length) return "";
   const activity = sessionActivity(taskRoot);
   const lines = refused.map(({ id, owner, files: names }) => "Open task " + id + " in another session already lists " + names.join(", ")
@@ -103,7 +104,7 @@ function conflict(taskRoot, session, files, share) {
       : ". Its record names no session."));
   const ids = refused.map(held => held.id);
   return lines.join("\n") + "\nNo file was claimed. Ask the user which goes first. If the user says that session has ended, run task.js adopt "
-    + ids.join(" or ") + ". If the user agrees that both may edit, add --share " + ids.join(",") + ".";
+    + [...moving, ...ids].join(" ") + ". If the user agrees that both may edit, add --share " + ids.join(",") + ".";
 }
 
 /** Keeps the owner's decision to share in the record that relied on it. */
@@ -120,4 +121,4 @@ function sameSessionNote(taskRoot, id, session, files) {
   }).join("\n");
 }
 
-module.exports = { recorded, agreed, conflict, recordShare, sameSessionNote };
+module.exports = { recorded, covers, agreed, conflict, recordShare, sameSessionNote };
