@@ -10,7 +10,7 @@ const { spawnSync } = require('node:child_process');
 
 const TOP = path.resolve(__dirname, '../../..');
 // Prompts, runners, graders, limits and inputs. The private ones are recorded by hash only.
-const PARTS = ['tools/redesign/gate', 'tools/redesign/9-style', 'tools/redesign/1-change-or-luck/compare.cjs', 'tools/discern', 'harness/checks/complexity.cjs', 'harness/checks/duplicates.cjs',
+const PARTS = ['tools/redesign/gate', 'tools/redesign/9-style', 'tools/redesign/1-change-or-luck/compare.cjs', 'tools/discern',
   'private/discern/index.json', 'private/discern/bench', 'private/discern/coding/inputs'];
 const STUDY = 'refs/archive/2026-11-27/study6-contained-retest';
 

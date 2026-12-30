@@ -9,8 +9,8 @@ const { MODEL } = require('./codex.cjs');
 const { schedule } = require('./plan.cjs');
 const { dispatch } = require('./meter.cjs');
 const { writePlan, prompt, closed } = require('./queue.cjs');
-const { functionComplexity, complexityShare } = require('../../harness/checks/complexity.cjs');
-const { windows, clean } = require('../../harness/checks/duplicates.cjs');
+const { functionComplexity, complexityShare } = require('./checks/complexity.cjs');
+const { windows, clean } = require('./checks/duplicates.cjs');
 
 const store = path.resolve(__dirname, '../../private/discern/coding'), PROBLEMS = ['dag_execution', 'etl_pipeline', 'database_migration', 'file_backup'];
 const usage = 'Usage: node tools/discern/coding.cjs run --name <name> --arms <baseline,other,...> [--client claude|codex] [--problems <a,b>] [--passes <n>] [--width <n>] [--cap <million tokens>]\n' +
