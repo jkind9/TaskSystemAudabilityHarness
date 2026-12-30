@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 26 waiting, 11 done. So far: 11 items, 111 min, token usage unmeasured.
+Queue: 1 ready, 1 taken, 26 waiting, 12 done. So far: 12 items, 126 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -37,10 +37,10 @@ Queue: 1 ready, 2 taken, 26 waiting, 11 done. So far: 11 items, 111 min, token u
 ## Now
 
 - core-parity Check and repair regressions against current development (task 235)
-- practice-meter Stop practice launches on incomplete costs or insufficient allowance (task 234)
 
 ## Done, newest first
 
+- **practice-meter Stop practice launches on incomplete costs or insufficient allowance**: adopted (2026-12-30 12:25, task 234, 15 min). See docs/harness-investigation/build/practice-meter.md. Both practice commands stopped on incomplete costs and insufficient allowance in offline tests. Failed attempts survived restart and counted once. Keep live trials held until a provider enforces a token maximum. Results: task_list/checks/234.json.
 - **trial-plan Fix the trial plan and estimate its cost**: adopted (2026-12-30 12:25, task 236, 10 min). Adopt the offline design only. The grader rejected all 120 untouched projects and a second reader confirmed both schedules and the estimates. Both launches remain on hold. Results: task_list/checks/236.json.
 - **grader-proof Test the graders before testing models**: adopted (2026-12-30 12:12, task 232, 16 min). Nine practice groups passed after two reviews. The offline replay matched 1,646 slots and 1,814 invented jobs. Use these checks for rehearsal only. Results: task_list/checks/232.json.
 - **board-integrity Prove that claims and summaries survive interruptions**: adopted (2026-12-30 12:12, task 230, 29 min, finish refused 1 time). Retain isolated build 133014a. It rechecks evidence before claiming work and repairs stale summaries. Two concurrent owners kept their records and drafts. Results: docs/harness-investigation/build/board-integrity.md.

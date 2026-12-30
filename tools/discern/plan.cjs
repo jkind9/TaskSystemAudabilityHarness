@@ -104,22 +104,42 @@ function verdict(r, mode) {
   return 'inconclusive';
 }
 
-/** Runs the waiting work `width` at a time. Starts nothing new once `cap` tokens are spent or a run says to stop. */
-async function pool(waiting, width, work, cap = Infinity, spent = 0) {
-  let stop = null;
+function unknown(r, client) {
+  if (!Number.isSafeInteger(r?.tokens) || r.tokens <= 0 || r.tokensPartial || r.helpers?.length) return 'unknown token spend';
+  if (client && (r.tokensPartial !== false || !Number.isInteger(r.exit))) return 'incomplete receipt';
+  if (client === 'claude' && !(Number.isFinite(r.usd) && r.usd > 0)) return 'unknown USD spend';
+  return null;
+}
+
+/** A bounded worker reserves its maximum before launch. Historical analysis stops at completed spend. */
+async function pool(waiting, width, work, cap = Infinity, spent = 0, { bound, delay, client } = {}) {
+  let stop = null, reserved = 0;
+  if (!Number.isSafeInteger(spent) || spent < 0) return { stop: 'unknown prior spend', spent: null };
+  if (bound !== undefined && !(Number.isSafeInteger(bound) && bound > 0)) return { stop: 'no verified token bound', spent };
   const lane = async () => {
     while (waiting.length && !stop) {
       if (spent >= cap) { stop = 'token cap reached'; break; }
+      // A busy lane can try again when it releases its reservation.
+      if (bound > cap - spent - reserved) {
+        if (!reserved) stop = 'insufficient token allowance';
+        break;
+      }
+      let pause;
+      try { pause = delay?.(); } catch (error) { stop = error.message; break; }
+      if (pause) { await pause; continue; }
       const row = waiting.shift();
+      reserved += bound || 0;
       try {
         const r = await work(row);
-        spent += r.tokens;
-        if (r.invalid) stop = r.invalid;
-      } catch (e) { stop = row.id + ': ' + e.message; }
+        if (Number.isSafeInteger(r?.tokens) && r.tokens > 0) spent += r.tokens;
+        stop ||= r?.invalid || unknown(r, client) || (r.exit ? 'worker failed' : null);
+        if (r?.tokens > bound) stop = 'worker exceeded its token bound';
+      } catch (e) { stop ||= row.id + ': ' + e.message; }
+      finally { reserved -= bound || 0; }
     }
   };
   await Promise.all(Array.from({ length: width }, lane));
   return { stop, spent };
 }
 
-module.exports = { choose, schedule, pool, compare, interval, signTest };
+module.exports = { choose, schedule, pool, compare, interval, signTest, unknown };

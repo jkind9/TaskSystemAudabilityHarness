@@ -175,6 +175,21 @@ function outside(events, dir) {
   return [...new Set(hits)];
 }
 
+function claudeUsage(session, helper, seen) {
+  const keys = ['inputTokens', 'cacheCreationInputTokens', 'cacheReadInputTokens', 'outputTokens'];
+  const result = session.lastResult, models = Object.values(result?.modelUsage || {});
+  const valid = n => Number.isSafeInteger(n) && n >= 0;
+  const complete = models.length && models.every(m => keys.every(k => valid(m?.[k])));
+  const sum = key => models.reduce((n, m) => valid(m?.[key]) ? n + m[key] : n, 0);
+  const messages = map => [...map.values()].flatMap(u => [u.input_tokens, u.cache_creation_input_tokens, u.cache_read_input_tokens, u.output_tokens])
+    .filter(valid).reduce((a, b) => a + b, 0);
+  // Study 6 clears pending messages even on a result with no usage. The two counts overlap.
+  const reported = keys.map(sum).reduce((a, b) => a + b, 0) + messages(session.unmetered);
+  const tokens = Math.max(reported, messages(seen));
+  return { usd: result?.total_cost_usd ?? null, tokens, output: sum('outputTokens'),
+    tokensPartial: !complete || !tokens || tokens > reported || !!session.unmetered.size || helper || session.results !== 1 };
+}
+
 /** One Claude Code turn in its own Windows container. */
 async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items }) {
   if (profile.kind === 'superpowers' || profile.effort !== 'high') throw Error('Superpowers and other effort levels run on Codex only');
@@ -186,20 +201,23 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items })
     const spec = kit.study.launch(profile, { budgetUsd: LIMIT.usd * items, minutes: seconds / 60, bin: kit.tools.bin });
     Object.assign(spec.env, { PATH: guard.toolPath, STUDY6_REPO_ROOT: folder, STUDY6_WALL_DEADLINE_MS: String(Date.now() + seconds * 1000),
       NODE_OPTIONS: '--preserve-symlinks-main --preserve-symlinks --require=' + kit.tools.stdio });
-    const hooks = [];
+    const hooks = [], seen = new Map();
+    let helper = false, refused = false;
     const session = new kit.Session({ ...spec, cwd: folder, dir, name: 'worker', wrapper: guard, onEvent: e => {
+      if (e.type === 'assistant' && e.message?.id && e.message.usage) seen.set(e.message.id, e.message.usage);
+      if (e.parent_tool_use_id || (e.type === 'assistant' && Array.isArray(e.message?.content) &&
+          e.message.content.some(b => b.type === 'tool_use' && ['Agent', 'Task'].includes(b.name)))) helper = true;
+      if (e.type === 'assistant' && e.error || e.type === 'rate_limit_event' && e.rate_limit_info?.status === 'rejected' ||
+          e.type === 'result' && e.is_error && e.subtype !== 'error_max_budget_usd') refused = true;
       if (e.subtype === 'hook_response' && e.hook_event === 'SessionStart') hooks.push(e.exit_code ?? null);
       if (e.type === 'result') setImmediate(() => session.close());
     } }).start();
     session.send(prompt);
     timer = setTimeout(() => { late = true; session.kill(); }, seconds * 1000);
     await session.done;
-    const spent = Object.values(session.modelUsage || {}), sum = key => spent.reduce((n, u) => n + (u[key] || 0), 0);
-    const seen = [...session.unmetered.values()].reduce((n, u) => n + (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) +
-      (u.cache_read_input_tokens || 0) + (u.output_tokens || 0), 0);
-    return { late, exit: session.exited?.code ?? null, usd: session.costUsd, tokensPartial: !session.lastResult, output: sum('outputTokens'),
-      tokens: sum('inputTokens') + sum('cacheCreationInputTokens') + sum('cacheReadInputTokens') + sum('outputTokens') + seen,
-      invalid: session.usageLimit || (session.init ? null : 'never started') || (profile.task && hooks.some(code => code !== 0) ? 'startup hook failed' : null) };
+    return { late, exit: session.exited?.code ?? null, ...claudeUsage(session, helper, seen),
+      invalid: session.usageLimit || (refused ? 'service refused the request' : null) || (session.init ? null : 'never started') ||
+        (profile.task && hooks.some(code => code !== 0) ? 'startup hook failed' : null) };
   } finally {
     clearTimeout(timer);
     guard.dispose();
@@ -214,7 +232,7 @@ async function codexTurn({ profile, folder, dir, prompt, items }) {
 
 const save = (folder, receipt) => fs.writeFileSync(path.join(folder, 'run.json'), JSON.stringify(receipt, null, 1) + '\n');
 
-async function work(kit, { row, revision, tasks, bench, out, client }) {
+async function work(kit, { row, revision, tasks, bench, out, client, record }) {
   const many = Array.isArray(tasks), list = [tasks].flat();
   // A worker can see the names beside its own folder, so the name says nothing about the task or build.
   const dir = path.join(kit.root, 'runs', randomBytes(6).toString('hex'));
@@ -226,6 +244,7 @@ async function work(kit, { row, revision, tasks, bench, out, client }) {
   const places = many ? list.map((_, i) => path.join(folder, 'items', String(i + 1))) : [folder];
   const given = places.map(p => new Set(fs.readdirSync(path.join(p, 'data'), { recursive: true }).map(f => path.join('data', f))));
   const result = client === 'codex' ? await codexTurn(turn) : await claudeTurn(kit, turn);
+  record?.(result);
   const events = fs.readFileSync(path.join(dir, 'worker.events.jsonl'), 'utf8');
   const seconds = Math.round((Date.now() - started) / 1000), shut = many ? closed(profile.kind, folder, events, list.length) : null;
   fs.writeFileSync(path.join(out, 'events.jsonl'), events);

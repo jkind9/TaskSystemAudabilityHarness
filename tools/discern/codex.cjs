@@ -99,16 +99,26 @@ function run({ repo, profile, folder, python, prompt, log, seconds, effort = 'hi
 /** Totals from Codex's event log. Its input count already includes cached tokens. */
 function usage(text) {
   const found = { started: false, tokens: 0, output: 0, complete: false, failure: null };
+  let pending = false, partial = false;
+  const count = n => Number.isSafeInteger(n) && n >= 0;
   for (const line of text.split('\n')) {
-    let e; try { e = JSON.parse(line); } catch { continue; }
-    if (e.type === 'turn.started') found.started = true;
+    if (!line.trim()) continue;
+    let e; try { e = JSON.parse(line); } catch { partial = true; continue; }
+    if (e.type === 'turn.started') {
+      partial ||= pending;
+      pending = found.started = true;
+    }
     if (e.type === 'turn.completed') {
-      found.complete = true;
-      found.tokens += e.usage.input_tokens + e.usage.output_tokens;
-      found.output += e.usage.output_tokens;
+      const { input_tokens: input, output_tokens: output } = e.usage || {};
+      partial ||= !pending || !count(input) || !count(output);
+      pending = false;
+      if (count(input)) found.tokens += input;
+      if (count(output)) { found.tokens += output; found.output += output; }
     }
     if (e.type === 'turn.failed') found.failure = e.error?.message || 'turn failed';
+    if (e.type === 'error' && /auth|quota|rate.limit|usage.limit|sign.in|log.in/i.test(e.message)) found.failure = 'service refused the request';
   }
+  found.complete = found.started && !pending && !partial && !found.failure && found.tokens > 0;
   return found;
 }
 

@@ -1,13 +1,13 @@
 'use strict';
 // Two changes to one program, in order, from SlopCodeBench. Workers run here; the official grader runs in WSL afterwards.
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
 const worker = require('./worker.cjs');
 const { MODEL } = require('./codex.cjs');
-const { schedule, pool } = require('./plan.cjs');
+const { schedule } = require('./plan.cjs');
+const { dispatch } = require('./meter.cjs');
 const { writePlan, prompt, closed } = require('./queue.cjs');
 const { functionComplexity, complexityShare } = require('../../harness/checks/complexity.cjs');
 const { windows, clean } = require('../../harness/checks/duplicates.cjs');
@@ -56,14 +56,16 @@ function quality(files, pythonExe = worker.PYTHON) {
   return { files: Object.keys(files).length, lines: Object.values(files).reduce((n, t) => n + t.split(/\r?\n/).filter(l => l.trim()).length, 0), share: complexityShare(scored.functions), repeated: repeated.size };
 }
 
-async function work(kit, row, revision, out, client) {
+async function work(kit, { row, revision, out, client, record }) {
   const dir = path.join(kit.root, 'runs', randomBytes(6).toString('hex')), started = Date.now();
   fs.mkdirSync(dir, { recursive: true });
   fs.mkdirSync(out, { recursive: true });
   const profile = worker.installBuild(kit, dir, revision), { folder, prompt: text } = project(kit, dir, row.task, profile, client);
   // A Claude launch first proves that it cannot open a file outside its run. The saved request serves as that file.
   const turn = { profile, folder, dir, prompt: text, items: 2, answers: path.join(store, 'inputs', row.task, 'prompts', 'part_2.md') };
-  const r = client === 'codex' ? await worker.codexTurn(turn) : await worker.claudeTurn(kit, turn), events = fs.readFileSync(path.join(dir, 'worker.events.jsonl'), 'utf8');
+  const r = client === 'codex' ? await worker.codexTurn(turn) : await worker.claudeTurn(kit, turn);
+  record(r);
+  const events = fs.readFileSync(path.join(dir, 'worker.events.jsonl'), 'utf8');
   fs.writeFileSync(path.join(out, 'events.jsonl'), events);
   fs.cpSync(folder, path.join(out, 'source'), { recursive: true, filter: f => !SKIP.has(path.basename(f)) && !['.agents', '.codex'].includes(path.basename(f)) });
   const receipt = { ...row, revision, model: MODELS[client], ...r, seconds: Math.round((Date.now() - started) / 1000), finished: closed(profile.kind, folder, events, 2), outside: worker.outside(events, dir), quality: quality(sources(folder)) };
@@ -82,21 +84,13 @@ function options(args) {
   return o;
 }
 
-async function run(o) {
-  const arms = Object.fromEntries(o.arms.split(',').map(a => [a, worker.resolve(a)])), rows = schedule(o.problems.split(',').map(id => ({ id })), Object.keys(arms), Number(o.passes));
-  const folder = path.join(store, 'campaigns', o.name), file = path.join(folder, 'campaign.json'), campaign = JSON.stringify({ name: o.name, model: MODELS[o.client], arms, rows }, null, 1) + '\n';
-  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') !== campaign) throw Error(o.name + ' exists with a different plan');
-  fs.mkdirSync(folder, { recursive: true });
-  fs.writeFileSync(file, campaign);
-  const kit = worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, o.name + '-'))), receipt = r => path.join(folder, r.id, 'run.json');
-  const done = rows.filter(r => fs.existsSync(receipt(r)) && !json(receipt(r)).invalid);
-  const { stop } = await pool(rows.filter(r => !done.includes(r)), Number(o.width), async row => {
-    while (os.freemem() < 3.5 * 2 ** 30) await new Promise(resolve => setTimeout(resolve, 5000));
-    const r = await work(kit, row, arms[row.arm], path.join(folder, row.id), o.client);
-    console.log(row.id, r.invalid || (r.late ? 'timed out' : 'done'), r.seconds + ' s', (r.tokens / 1e6).toFixed(2) + ' M tokens');
-    return r;
-  }, o.cap ? o.cap * 1e6 : Infinity, done.reduce((n, r) => n + json(receipt(r)).tokens, 0));
-  if (stop) { console.error('Stopped early: ' + stop); process.exitCode = 1; }
+async function run(o, { root = store, launch = work, prepare } = {}) {
+  const problems = o.problems.split(',');
+  // Windows accepts alternate spellings of the same input directory.
+  if (problems.some(id => !/^[a-z0-9][a-z0-9_-]*$/.test(id))) throw Error('Expected a lowercase problem ID, without a path');
+  const arms = Object.fromEntries(o.arms.split(',').map(a => [a, worker.resolve(a)])), rows = schedule(problems.map(id => ({ id })), Object.keys(arms), Number(o.passes));
+  const folder = path.join(root, 'campaigns', o.name), campaign = { name: o.name, model: MODELS[o.client], arms, rows };
+  return dispatch({ folder, campaign, arms, options: o, launch, prepare });
 }
 
 function needsGrade(folder) {
@@ -163,6 +157,7 @@ function check(builds) {
 if (require.main === module) {
   const [mode, ...rest] = process.argv.slice(2);
   Promise.resolve().then(() => mode === 'run' ? run(options(rest)) : mode === 'grade' && rest.length === 1 ? grade(rest[0]) : mode === 'check' && rest.length ? check(rest) : Promise.reject(Error(usage)))
+    .then(result => { if (result?.stop) throw Error('Stopped early: ' + result.stop); })
     .catch(e => { console.error(e.message); process.exitCode = 1; });
 }
-module.exports = { quality, score, sources, needsGrade };
+module.exports = { quality, score, sources, needsGrade, run, options };

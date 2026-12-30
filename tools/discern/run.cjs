@@ -1,22 +1,20 @@
 'use strict';
 // Compares two harness builds on DISCERN. See README.md in this folder.
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { choose, schedule, pool, compare } = require('./plan.cjs');
+const { choose, schedule, compare } = require('./plan.cjs');
+const { dispatch } = require('./meter.cjs');
 const { adequacy } = require('./queue.cjs');
 const lists = require('./tasks.json');
 const worker = require('./worker.cjs');
 const codex = require('./codex.cjs');
 
 const store = path.resolve(__dirname, '../../private/discern'), bench = path.join(store, 'bench');
-const FREE = 3.5 * 2 ** 30;
 const usage = 'Usage: node tools/discern/run.cjs <quick|long> --old <build> --new <build> [--client claude|codex] [--name <campaign>] [--passes <n>] [--width <n>] [--tasks <id,id>] [--cap <million tokens>] [--set <list in tasks.json>] [--dry]\n' +
   '       node tools/discern/run.cjs <queue|long> --arms <baseline,other,...> [same options]\n' +
   '       node tools/discern/run.cjs report <campaign>\n       node tools/discern/run.cjs check [claude|codex] [<build>...]\nA build is a commit, "stock" for no harness, or "superpowers" (Codex only). Add @low to run it at low effort.';
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 function options(args) {
   const o = { width: '4', client: 'claude' };
@@ -112,11 +110,11 @@ function reportQueue(folder, campaign, arms, rows) {
 const unmetered = r => r.unmetered ? ` ${r.unmetered} pairs have no token count and are left out of the token figures.` : '';
 const pick = ({ score, answered }) => ({ score: answered && score !== null ? score : 0, answered });
 
-async function run(mode, o) {
+async function run(mode, o, { root = store, launch, prepare } = {}) {
   const queue = mode === 'queue', named = queue || o.arms ? (o.arms || '').split(',').filter(Boolean) : [o.old, o.new].filter(Boolean);
   if (named.length < 2 || o.cap && !(Number(o.cap) > 0)) throw Error(usage);
   o.passes ||= mode === 'long' ? '3' : '1';
-  const index = json(path.join(store, 'index.json')).tasks, find = id => index.find(t => t.id === id);
+  const index = json(path.join(root, 'index.json')).tasks, find = id => index.find(t => t.id === id);
   if (o.set && (!queue || !lists[o.set]?.queues)) throw Error('--set names a list with queues in tasks.json, and works with queue');
   let tasks = queue ? (o.set ? lists[o.set] : lists).queues.map((ids, i) => ({ id: 'queue-' + (i + 1), tasks: ids.map(find) })) : choose(mode, index);
   if (o.tasks) tasks = tasks.filter(t => o.tasks.split(',').includes(t.id));
@@ -127,29 +125,15 @@ async function run(mode, o) {
   console.log(`${rows.length} runs, ${width} at once. About ${minutes} minutes and ${(items * size).toFixed(0)} million raw tokens.`);
   if (o.dry) return rows.forEach(r => console.log(r.id));
   const name = o.name || mode + '-' + new Date().toISOString().slice(0, 16).replace(/[-:]/g, '');
-  const folder = path.join(store, 'campaigns', name), file = path.join(folder, 'campaign.json');
+  const folder = path.join(root, 'campaigns', name);
   const campaign = { name, mode, model: o.client === 'codex' ? codex.MODEL : 'claude-haiku-5-5', client: o.client,
     codex: o.client === 'codex' ? codex.binary() : undefined, ...(queue || o.arms ? { arms } : { old, new: next }), passes: Number(o.passes), rows };
-  if (fs.existsSync(file)) {
-    // Resuming keeps finished runs. A changed plan must take a new name, so two plans never mix.
-    if (JSON.stringify(json(file)) !== JSON.stringify(campaign)) throw Error(name + ' exists with a different plan');
-  } else {
-    fs.mkdirSync(folder, { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(campaign, null, 1) + '\n');
+  function work(kit, job) {
+    const task = tasks.find(t => t.id === job.row.task);
+    return worker.work(kit, { ...job, tasks: queue ? task.tasks : task, bench });
   }
-  const kit = worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, name + '-')));
-  const finished = r => fs.existsSync(path.join(folder, r.id, 'run.json')) && !json(path.join(folder, r.id, 'run.json')).invalid;
-  const waiting = rows.filter(r => !finished(r));
-  const before = rows.filter(finished).reduce((n, r) => n + json(path.join(folder, r.id, 'run.json')).tokens, 0);
-  const { stop } = await pool(waiting, width, async row => {
-    while (os.freemem() < FREE) await sleep(5000);
-    const task = tasks.find(t => t.id === row.task);
-    const r = await worker.work(kit, { row, revision: arms[row.arm], tasks: queue ? task.tasks : task, bench, out: path.join(folder, row.id), client: o.client });
-    console.log(row.id, r.invalid || (r.late ? 'timed out' : 'done'), r.seconds + ' s', (r.tokens / 1e6).toFixed(2) + ' M tokens');
-    return r;
-  }, o.cap ? o.cap * 1e6 : Infinity, before);
-  if (stop) { console.error('Stopped early: ' + stop + '\nRun the same command with --name ' + name + ' to resume.'); process.exitCode = 1; }
-  report(folder);
+  const result = await dispatch({ folder, campaign, arms, options: o, launch: launch || work, prepare });
+  return { ...result, folder };
 }
 
 function check(args) {
@@ -174,7 +158,11 @@ if (require.main === module) {
     if (mode === 'report' && rest.length === 1) return report(path.join(store, 'campaigns', rest[0]));
     if (mode === 'check') return check(rest);
     if (!['quick', 'long', 'queue'].includes(mode)) throw Error(usage);
-    return run(mode, options(rest));
+    return run(mode, options(rest)).then(result => {
+      if (!result) return;
+      if (result.stop) { console.error('Stopped early: ' + result.stop); process.exitCode = 1; }
+      if (fs.existsSync(path.join(result.folder, 'campaign.json'))) report(result.folder);
+    });
   }).catch(e => { console.error(e.message); process.exitCode = 1; });
 }
-module.exports = { options };
+module.exports = { options, run };

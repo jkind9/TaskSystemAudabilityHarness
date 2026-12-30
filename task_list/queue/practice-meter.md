@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2c6b4-bb20-7d43-b72f-a598427977eb
+task: 234
 id: practice-meter
 title: Stop practice launches on incomplete costs or insufficient allowance
-status: queued
+status: done
 rank: 11
 waits_on: meter-preflight:adopted
 adopt_if: Offline probes show incomplete costs and quota stop new work, failed attempts survive resume, no duplicate charge occurs, and a practice job cannot launch without a sufficient verified bound.
