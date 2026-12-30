@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2c6b4-bb20-7d43-b72f-a598427977eb
+task: 229
 id: isolated-cli
 title: Keep scratch instructions on the tested command
-status: queued
+status: done
 rank: 4
 waits_on: codex-lead-bug
 adopt_if: Printed guidance selects the invoked build for claim and finish. A fresh scratch replay verifies the committed marker. No live changes.
