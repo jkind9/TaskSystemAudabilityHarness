@@ -20,6 +20,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { locate } = require('../../task-system/locate.js');
+const { repositoryFile, pathInside } = require('../../task-system/repository-file.js');
 const { ensureCache } = require('../../checks/baseline.cjs');
 const { isCode } = require('../../task-system/file-size.js');
 const { bashReader } = require('../../task-system/running-script.js');
@@ -61,8 +62,9 @@ process.stdin.on('end', () => {
     process.exit(2);
   }
   if (!isCode(target)) { console.log(d); process.exit(0); }
-  const root = repoRootOf(path.dirname(absTarget));
-  if (!root) { console.log(d); process.exit(0); }
+  const place = repositoryFile(absTarget);
+  if (!place) { console.log(d); process.exit(0); }
+  const { root, rel } = place;
 
   const block = (lines) => {
     console.error('[Hook] TASK GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it will block identically.');
@@ -72,7 +74,6 @@ process.stdin.on('end', () => {
   };
 
   const session = inp.session_id || '';
-  const rel = path.relative(root, absTarget).replace(/\\/g, '/');
   let matching;
   try {
     const all = activeTasks(root);
@@ -103,8 +104,8 @@ process.stdin.on('end', () => {
     // A Codex patch can propose several files before any has landed on disk.
     // Pending paths are relative to the session folder; keep those inside the target's repository.
     for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
-      const pendingRel = path.relative(root, path.resolve(pending)).replace(/\\/g, '/');
-      if (isCode(pendingRel) && !pendingRel.startsWith('..')) codeFiles.add(pendingRel);
+      const other = isCode(pending) && pathInside(root, pending);
+      if (other) codeFiles.add(other);
     }
     codeFiles.add(rel);
 
@@ -209,14 +210,6 @@ function remember(file, rel) {
   if (!file || readLines(file).includes(rel)) return;
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.appendFileSync(file, rel + '\n');
-}
-
-// Top-level folder of the git repository containing dir (walking up past folders that do not
-// exist yet), or null when dir is not inside any repository.
-function repoRootOf(dir) {
-  while (!fs.existsSync(dir) && path.dirname(dir) !== dir) dir = path.dirname(dir);
-  try { return execSync('git rev-parse --show-toplevel', { cwd: dir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim(); }
-  catch { return null; }
 }
 
 // Parse a YAML `files:` block from frontmatter head. Returns {present, list}.

@@ -47,7 +47,8 @@ function receipt(root, result) {
       catch (error) { if (!(error instanceof SyntaxError)) throw error; }
     }
   }
-  return { file, path: result.path, hash: result.sha256, changed, runs: receiptRuns(data) };
+  // The page links from the board folder as given, so name the file the same way, not by its resolved path.
+  return { file: file && path.join(root, result.path), path: result.path, hash: result.sha256, changed, runs: receiptRuns(data) };
 }
 
 function rawFromRecord(checked) {
