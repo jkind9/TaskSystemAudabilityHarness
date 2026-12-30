@@ -634,3 +634,9 @@ test('combined C++ size warns on an .inl edit without blocking finish', t => {
   assert.doesNotMatch(out, /other\.cpp/);
   assert.deepEqual(require('../file-size.js').oversizedFiles(root).map(f => f.path), ['pkg/WoodlandStrike.cpp']);
 });
+
+test('begin flags missing literal paths and still permits new files and globs', t => {
+  const root = repo(t);
+  const out = ok(cli(root, 'begin', 'Paths', '--files', 'pkg/croe.py,pkg/core.py,tests/**,new.py'));
+  assert.match(out, /Missing paths.*pkg\/croe\.py, new\.py$/m);
+});
