@@ -26,9 +26,11 @@ Three branches, one repository: [jkind9/TaskSystemAudabilityHarness](https://git
 | `candidate` | The smaller harness in `harness/`, plus the plan, queue, evaluation tools and reports | Research work commits here |
 
 1. Resolve the live folder from the target of `~/.claude/task-system` on each machine. Record its revision separately. Never edit the installed copy from candidate.
-2. Test one harness change at a time in the [isolated copy](../PROJECT_PLAN.md#working-copy), then merge it into `candidate`. Never change a commit under comparison.
+2. Test one harness change at a time in the [isolated copy](../PROJECT_PLAN.md#working-copy). Join several changes in a separate copy and check them together, then merge into `candidate`. Never change a commit under comparison.
 3. Make a fix for the installed harness on `dev`, under that checkout's board. The owner controls adoption, live migration and merges to `main`.
 4. Do not rewrite pushed commits. Reports and the board cite exact commit IDs. Retired branches live on as `archive/2026-12-30/<branch>` tags.
+5. If a push fails, commit locally and carry on. The owner pushes with `git push origin candidate` from a normal terminal.
+6. When dev is merged into `candidate`, leave out the step in `31590fa` that points CI's temp folder at its real path. It [hides a real fault](harness-investigation/build/ci-suite.md#a-real-project-can-meet-this-fault).
 
 On 30 December 2026 `builds/redesign` (`019c080`) was folded into `candidate`. The grader keeps exact copies of dev `c423e6b`'s checks in `tools/discern/checks/`, so harness changes cannot alter the comparison.
 

@@ -16,7 +16,7 @@ This is the design under test. Cross-provider routing and specialist integration
 
 This branch, `candidate`, holds the [plan](PROJECT_PLAN.md), [live queue](task_list/SESSION.md) and [handover](HANDOVER.md). The smaller build is in `harness/` on this branch. The published version is on [main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main).
 
-**30 December 2026 · Keep dev.** The aim is to ship the smaller core to `dev`, then to `main` after real use. Three things come first. The harness must refuse a second session claiming the same file. The installation check must pass. A small capped comparison with dev must show no harm. See the [order of work](PROJECT_PLAN.md#order-of-work).
+**30 December 2026 · Keep dev.** The aim is to ship the smaller core to `dev`, then to `main` after real use. It now refuses a second session that claims the same file, and its installation check passes. Two things stop us naming the final build: its tests fail on Windows on GitHub, and its text is slightly over the length limit. After that comes a comparison of no harness, dev and the smaller build. See the [order of work](PROJECT_PLAN.md#order-of-work).
 
 For this project's own development, see the [session roles](AGENTS.md), [lead guide](ORCHESTRATOR.md) and [owner's resume prompt](RESUME_ORCHESTRATION.md).
 
@@ -50,7 +50,7 @@ Ask for a fix or feature in plain English. A question or a one-file change needs
 | While working | `files add` lists any extra file. | The same record |
 | When done | `finish` saves the check it ran, the result and anything left over. | `task_list/done/` |
 
-`task_list/README.md` lists open and recent records. The harness refuses an edit to a file no open task lists. It also refuses growth past 800 lines, and a copied block of six or more lines that involves production code keeps the task open.
+`task_list/README.md` lists open and recent records. From the second code file on, the harness refuses an edit to a file no open task lists. The published version also refuses growth past 800 lines. The smaller build only warns. A copied block of six or more lines that involves production code keeps the task open.
 
 If a session ends with its task open, tell the next session the first one has ended. It can then take over with `adopt <task-number>`.
 

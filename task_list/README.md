@@ -3,9 +3,21 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress: none.
+In progress:
+- [261](open/261_make_the_smaller_build_pass_its_tests_on_the_windo.md) Make the smaller build pass its tests on the Windows and macOS runners (session 458865af, begun 2026-12-30 15:24)
 
-Finished, newest first (25 of 230 in done/):
+Finished, newest first (25 of 241 in done/):
+- [266](done/266_bring_the_project_documents_up_to_date.md) Bring the project documents up to date (2026-12-30 19:27)
+- [265](done/265_trial_run_of_stock_dev_and_candidate.md) Trial run of stock, dev and candidate (2026-12-30 19:23)
+- [264](done/264_check_that_the_shorter_instructions_kept_their_mea.md) Check that the shorter instructions kept their meaning (2026-12-30 18:42)
+- [263](done/263_make_the_comparison_fair_and_ready_for_three_sides.md) Make the comparison fair and ready for three sides (2026-12-30 18:42)
+- [260](done/260_make_validation_fail_when_a_client_is_not_connecte.md) Make validation fail when a client is not connected to the harness (2026-12-30 18:41)
+- [255](done/255_refuse_a_second_claim_on_a_file_already_claimed.md) Refuse a second claim on a file already claimed (2026-12-30 18:41)
+- [259](done/259_prove_the_test_workers_are_isolated_on_this_pc.md) Prove the test workers are isolated on this PC (2026-12-30 15:50)
+- [262](done/262_keep_the_reader_and_conductor_stopped_after_a_quot.md) Keep the reader and Conductor stopped after a quota refusal (2026-12-30 15:42)
+- [257](done/257_distinguish_unfamiliar_reports_from_unsupported_cl.md) Distinguish unfamiliar reports from unsupported claims (2026-12-30 15:23)
+- [256](done/256_make_the_installation_check_pass_on_the_smaller_bu.md) Make the installation check pass on the smaller build (2026-12-30 15:20)
+- [258](done/258_check_file_access_correctly_in_the_offline_grader_.md) Check file access correctly in the offline grader probe (2026-12-30 15:15)
 - [254](done/254_rewrite_the_plan_and_queue_around_shipping_the_sma.md) Rewrite the plan and queue around shipping the smaller core (2026-12-30 14:22)
 - [253](done/253_fold_the_redesign_and_game_document_into_candidate.md) Fold the redesign and game document into candidate (2026-12-30 14:19)
 - [252](done/252_hand_over_the_paused_offline_studies.md) Hand over the paused offline studies (2026-12-30)
@@ -20,19 +32,8 @@ Finished, newest first (25 of 230 in done/):
 - [243](done/243_check_whether_a_disposable_grader_can_isolate_prac.md) Check whether a disposable grader can isolate practice jobs (2026-12-30)
 - [242](done/242_prepare_only_the_two_approved_coding_practice_case.md) Prepare only the two approved coding practice cases (2026-12-30)
 - [241](done/241_verify_the_isolated_coding_practice_setup_on_this_.md) Verify the isolated coding practice setup on this PC (2026-12-30)
-- [240](done/240_preserve_the_original_practice_stopping_rule.md) Preserve the original practice stopping rule (2026-12-30)
-- [239](done/239_decide_which_trial_additions_to_keep.md) Decide which trial additions to keep (2026-12-30)
-- [238](done/238_run_the_four_versions_on_claude_haiku_5_5.md) Run the four versions on Claude Haiku 5.5 (2026-12-30)
-- [237](done/237_let_claude_code_and_codex_each_lead_and_use_the_ot.md) Let Claude Code and Codex each lead and use the other as a helper (2026-12-30)
-- [236](done/236_fix_the_trial_plan_and_estimate_its_cost.md) Fix the trial plan and estimate its cost (2026-12-30)
-- [235](done/235_check_and_repair_regressions_against_current_devel.md) Check and repair regressions against current development (2026-12-30)
-- [234](done/234_stop_practice_launches_on_incomplete_costs_or_insu.md) Stop practice launches on incomplete costs or insufficient allowance (2026-12-30)
-- [233](done/233_check_launch_and_spending_controls_without_calling.md) Check launch and spending controls without calling a model (2026-12-30)
-- [232](done/232_test_the_graders_before_testing_models.md) Test the graders before testing models (2026-12-30)
-- [231](done/231_choose_a_separate_benchmark_for_each_claim.md) Choose a separate benchmark for each claim (2026-12-30)
-- [230](done/230_prove_that_claims_and_summaries_survive_interrupti.md) Prove that claims and summaries survive interruptions (2026-12-30)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 43 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 53 in queue/.
 <!-- task.js board: end -->
 
 `task.js` keeps the lists above current. Do not edit records by hand.

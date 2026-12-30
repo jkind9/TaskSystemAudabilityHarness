@@ -2,7 +2,7 @@
 
 ## Start prompt
 
-> Lead the queue on `candidate`. Read `AGENTS.md` and `ORCHESTRATOR.md`. Delegate all substantive work to capable subagents. In Codex use Sol or Astra at medium or high effort. In Claude Code use Claude subagents. Manage the board, review results and continue autonomously until the core decision is supported or all remaining work is blocked. Respect owner holds.
+Use the owner's block in [RESUME_ORCHESTRATION.md](RESUME_ORCHESTRATION.md).
 
 ## Your role
 
@@ -12,7 +12,7 @@ The goal is a small auditable core, optional orchestration and specialist skills
 
 ## Start or resume
 
-1. Reread this guide after a restart, context compaction or lead change. Read [HANDOVER.md](HANDOVER.md), the [board](task_list/SESSION.md), [standing rules](task_list/queue/RULES.md) and [order of work](PROJECT_PLAN.md#order-of-work). Trust current owner instructions over old summaries.
+1. Reread this guide after a restart, a compact or a lead change. Read [HANDOVER.md](HANDOVER.md) first. It gives the state, the first jobs and what is not approved. Then read the [board](task_list/SESSION.md), [standing rules](task_list/queue/RULES.md) and [order of work](PROJECT_PLAN.md#order-of-work). Trust current owner instructions over old summaries.
 2. From the repository root in PowerShell, check the branch, existing edits, claims and holds.
 
 ```powershell
@@ -22,8 +22,9 @@ node $task queue status --full
 node $task queue
 ```
 
-3. Confirm the queue is running on only one PC. Check outstanding workers and drafts before dispatch. Preserve unrelated edits. Take over an existing claim only after the owner confirms the previous session ended.
-4. For an authorised unattended run, use `node $task queue lane --mode unattended`. Run `node $task next`. Review proposals and prerequisites before assigning the first ready item. Leave the claim to its worker.
+3. Before any run that uses a model, check the [three conditions](HANDOVER.md#start-here). The owner must open `/usage` within the 30 minutes before a start.
+4. Confirm the queue is running on only one PC. Check outstanding workers and drafts before dispatch. Preserve unrelated edits. Take over an existing claim only after the owner confirms the previous session ended.
+5. For an authorised unattended run, use `node $task queue lane --mode unattended`. Run `node $task next`. Review proposals and prerequisites before assigning the first ready item. Leave the claim to its worker.
 
 ## Choose workers
 
@@ -34,7 +35,16 @@ Use the host's available, authorised subagents. The table covers Codex. In Claud
 | Sol | Focused research, evidence, documentation | Experimental design, competing explanations, independent critique |
 | Astra | Bounded fixes, reproductions, test runs | Architecture, concurrency, complex faults and benchmark infrastructure |
 
-Confirm the actual model and effort from the host when available. Mark unknowns. A written brief alone proves no execution. Keep the models under test fixed by each benchmark protocol. Sol and Astra are project workers. Their availability does not change the Haiku and Luna trial rules or authorise extra spending.
+Confirm the actual model and effort from the host when available. Mark unknowns. A written brief alone proves no execution. Keep the models under test fixed by each benchmark protocol. Sol and Astra are project workers. Tests use only Claude Haiku 5.5 and Sonnet 5.6, whoever leads.
+
+## What worked on 30 December
+
+Use this method again. Independent checkers found real faults in nearly every repair.
+
+- One worker took one item, in its own copy of the build.
+- A fresh worker then checked the result. That worker was not told the author's conclusion.
+- One full suite ran at a time on the PC. The worker made the folder `private/suite.lock` first and removed it after.
+- Finished fixes were joined in a separate copy and checked together. Only then did they go into `candidate`.
 
 ## Dispatch and review
 
@@ -48,10 +58,10 @@ Confirm the actual model and effort from the host when available. Mark unknowns.
 
 Check the measurement first. Commission a dedicated research worker or a reproduction when it could change the decision. Add a queue item with the question, competing explanations, decisive check, budget and dependencies. Rank it before the work it affects. Preserve the original result and avoid rerunning valid low scores. After two misses, change approach or record the uncertainty.
 
-Use the [workflow](docs/workflow.md) and [evaluation guide](docs/evaluation.md) as needed. Test graders against known faults before trusting them. Preserve the [original comparison](tools/redesign/gate/README.md). Count all workers, retries and failures. Stop a campaign if spend becomes unknown.
+Use the [workflow](docs/workflow.md) and [evaluation guide](docs/evaluation.md) as needed. Test graders against known faults before trusting them. Preserve the [original comparison](tools/redesign/gate/README.md). Count all workers, retries and failures. Stop a campaign if spend becomes unknown. Do not spend large runs on whether answers are correct. The owner cares most about plain language, simple code, long-running work and records that can be audited.
 
 ## Stop or hand over
 
 Before a planned handoff, have a worker update the handover. Verify the last tested revision, current decisions, running jobs, claims, gaps and next permitted check against the board. Keep detailed logs out of your context.
 
-When no eligible work remains, report what earned inclusion, what failed, what remains unproven and which decisions require the owner. Respect pauses immediately. Never bypass permissions, publish private material, install the candidate, move a live board or merge to main under this prompt.
+When no eligible work remains, report what earned inclusion, what failed, what remains unproven and which decisions require the owner. If a push fails, commit locally and carry on. Respect pauses immediately. Never bypass permissions, publish private material, install the candidate, move a live board or merge to main under this prompt.

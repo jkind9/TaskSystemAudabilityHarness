@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 2 ready, 1 taken, 32 waiting, 17 done. So far: 17 items, 792 min, 35,396,694 priced tokens from 10 of 17 items.
+Queue: 4 ready, 1 taken, 31 waiting, 17 done. So far: 17 items, 792 min, 35,396,694 priced tokens from 10 of 17 items.
 
 ## Latest changes
 
@@ -39,6 +39,7 @@ Queue: 2 ready, 1 taken, 32 waiting, 17 done. So far: 17 items, 792 min, 35,396,
 - Added a no-harness side to the comparison. Tests use Claude Haiku or Sonnet only. Queued fair-benchmark, rules-meaning, trial-run and overnight-benchmark. practice-again and second-look-2 stay on the board until the owner agrees the new decision rule. No model run starts before the owner sees its cap and answers the sign-in token question.
 - Said in reply to two questions and read as yes to both. 1. The trial may use up to 35 million raw tokens and the owner accepts that a script in a test session might read the short-lived sign-in token. 2. One line about this PC may be taken out of the unpushed workers-ready report and its two record hashes corrected by hand before candidate is pushed. Also update all docs once the build is joined. The overnight run still needs its own approval.
 - When a push to candidate fails, commit locally and carry on. Push later. Docs are being brought up to date before the overnight run.
+- The overnight run measures each of these on its own as well as correct work, handover and tokens. No combined score. Added to the plan of overnight-benchmark and bench-repair.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 - Rank trial-run at 6.9 and remove wait owner: approve the token cap and accept the sign-in token risk
@@ -69,8 +70,10 @@ Queue: 2 ready, 1 taken, 32 waiting, 17 done. So far: 17 items, 792 min, 35,396,
 
 ## Next
 
-1. codex-own-hooks Keep hooks the user adds to Codex's hook file
-2. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
+1. bench-repair Repair the faults the trial found in the benchmark
+2. clarity-measures Measure clarity of words and code and how well work can be traced
+3. codex-own-hooks Keep hooks the user adds to Codex's hook file
+4. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
 
 ## Waiting on you
 
@@ -84,7 +87,6 @@ Queue: 2 ready, 1 taken, 32 waiting, 17 done. So far: 17 items, 792 min, 35,396,
 
 ## Waiting on other items
 
-- bench-repair Repair the faults the trial found in the benchmark: waits on trial-run (needs adopted: docs/harness-investigation/build/trial-run.md is not committed yet)
 - handover-test Build the test of interrupted work and handover: waits on bench-repair (needs adopted)
 - core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
@@ -116,19 +118,19 @@ Read the current plan, session page and item brief. Use docs/workflow.md for ass
 Run the board on one PC. Use the installed task command in candidate. Leave the closed final-owner-read, next-decision, r2-analysis and r2-decision items closed.
 Keep research on candidate and isolated build tests in private/redesign-build. Follow the machine's dev-first procedure for installed code. Never edit the installed copy or change a frozen build.
 Keep Conductor scripts in tools/redesign/8-conductor and output in private/conductor-trial. Keep optional workflows, specialist examples and routing out of the original comparison.
-Prioritise accuracy, then fully metered tokens, then style. Give each claim its own test. Never use text length, a model vote or completed task counts alone to accept work.
+Never accept wrong work. Do not spend large runs on whether answers are correct. Put test effort into plain language, simple code, long-running work and records that can be audited. Give each claim its own test. Never use text length, a model vote or completed task counts alone to accept work.
 Test each grader with correct alternatives and planted faults. Freeze the inputs, primary measure, useful gain, exclusions and budget before running models. Keep hidden answers, grades and keys away from workers.
 Keep tools/redesign/gate/rules.json unchanged. Follow tools/redesign/gate/README.md for the original comparison with c423e6b. Verify the current dev and installed revisions separately.
-Use Claude Haiku 5.5 or GPT-6 Luna only for authorised model trials. The historical comparison uses Haiku. A clean Codex build trial requires a separate profile. No additional paid tests without approval.
-Set a cap before each run. Stop on unknown spend or a usage limit. Run one campaign at a time with at most four workers. Start none below 3.5 GiB free. Count failures, exclusions, retries, waiting and all participants.
+Use Claude Haiku 5.5 or Sonnet 5.6 only for authorised model tests. Use no OpenAI models. Test sessions may use the internet. The historical comparison uses Haiku. The overnight run is not approved. Every model run needs the owner's yes.
+Set a cap before each run. The owner must open /usage within the 30 minutes before a start. Stop on unknown spend or a usage limit. Run one campaign at a time with at most four workers. Start none below 3.5 GiB free. Count failures, exclusions, retries, waiting and all participants.
 One lead owns the user decisions, shared resources and combined check. Delegate only authorised independent jobs. Give each worker one item, its own files and a check. Require a claim before edits. Record which model actually ran and whether its work was used.
 After a failure name the cause before retrying the affected work. If the same failure returns, change the check or record it inconclusive. Continue unrelated work.
 Plain waits order work even after failure. Check prerequisite verdicts and committed bytes. The live tool can offer an inconclusive :result. Hold dependent work on missing or disputed evidence. Never remove a wait to bypass a failed check.
 When a number decides the outcome, use finish --run on a script that reads the saved file. Require an independent check for important judgements. Keep local completion, integrated verification and owner approval distinct.
 Test one build change at a time in isolation. Compare with its parent, run the suite and direct test, repeat timing or order checks three times and retain all results. Revert only a demonstrated regression in the experimental change. Verify the retained tree.
-Give each part one job. Use direct names and at most three nested decisions or loops. Production duplication blocks closure. Size warnings apply only to the experimental build.
+Give each part one job. Use direct names and at most three nested decisions or loops. Production duplication blocks closure. In the smaller build file size warns at 800 lines and never blocks. The owner decided this on 23 December 2026.
 Save docs/harness-investigation/build/<id>.md for each item. Lead with the result and limit. Link the request, inputs, exact commits, commands, exits, evidence, counts and decision. Write one idea per sentence. Keep raw logs and private inputs local. Use the required closing lines.
-For authorised queue runs, commit named work and board evidence. Push candidate only after scanning the public diff for credentials and private text. Never publish private project material.
+For authorised queue runs, commit named work and board evidence. Push candidate only after scanning the public diff for credentials and private text. If a push fails, commit locally and carry on. Never publish private project material.
 Decide the core with core-decision. The owner agreed on 30 December 2026 to park the 230 million token accuracy run and the rest of the full historical comparison. State what the smaller sample cannot show. Missing proof keeps dev. Queue repairs with fresh tests.
 Rehearse a board move on a copy only after owner approval. Moving a live board, installing the candidate and merging to main each need separate approval.
 

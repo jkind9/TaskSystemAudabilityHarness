@@ -1,54 +1,128 @@
 # Handover · 30 December 2026
 
-**Keep dev. The queue is paused and ready to start.** Its first job is `fix-validate`. The [plan](PROJECT_PLAN.md#order-of-work) gives the objective and the order. The [board](task_list/SESSION.md) is the live state. Only the owner can release the pause.
+**Keep dev. The smaller build is repaired but not frozen. No overnight run is approved.** This page is for a lead who starts with no memory of the work. The [board](task_list/SESSION.md) is the live state. If it disagrees with this page, trust the board.
 
-## What changed today
+## Where things stand
 
-- **One repository, three branches.** `main` is the release, `dev` is in daily use and `candidate` holds the smaller harness and the research. See [branches](docs/maintenance.md#branches). Retired branches are kept as `archive/2026-12-30/` tags.
-- **The smaller build is in `harness/` here.** The folded branch passed 408 tests with two skipped, and the comparison with `c423e6b` gave the same table as `019c080`.
-- **The grader has its own copy of dev's checks** in `tools/discern/checks/`. Harness changes cannot alter it.
-- **The queue can now reach a release.** Before, every item after the first two waited on a check that had failed or was never adopted.
-- **The large accuracy run is parked**, with the other later studies, behind `later-work`.
+- **The build under test is `239d162`.** It is merged into `candidate` at `363c7ed`, in `harness/`. The production code there matches `239d162`. Only its tests may be newer.
+- **It passes its own tests on this PC.** 499 of 502 passed, none failed and three were skipped.
+- **On GitHub, macOS and Ubuntu pass and Windows does not.** Two tests in `test_lean_nospawn.js` fail there. They lock a folder, but GitHub's Windows account can still read it. The tests are wrong, not the build.
+- **The trial of the comparison is done.** All 15 sessions were valid. It used 17.68 million tokens. It names no winner. The [trial report](docs/harness-investigation/build/trial-run.md) has the table for each side.
+- **The comparison is not ready to run overnight.** It counts and grades correctly, but sessions could not delete their own files or use Python's temporary folders.
+
+**The freeze has a second blocker.** `239d162` fails the last check that `core-freeze` asks for. Its text to read is 3,620 tokens against 5,952 for old dev `c423e6b`. That is 61%, and the limit is 60%. It must lose at least 49 tokens. The limit in `rules.json` must not change. Any cut to the build makes a new commit, which needs its checks again. To see the failure, run this. It takes about 12 seconds and uses no model.
+
+```powershell
+node tools/redesign/gate/gate.cjs c423e6b 239d162 --final
+```
+
+## What was repaired
+
+| Item | Result | Limit |
+|---|---|---|
+| [exclusive-claims](docs/harness-investigation/build/exclusive-claims.md) | A second session is refused a file that another has claimed: 6 of 6. Dev still allows 6 of 6. | See the known limits below. |
+| [fix-validate](docs/harness-investigation/build/fix-validate.md) and [validate-settings](docs/harness-investigation/build/validate-settings.md) | The installation check passes on a clean install. It fails when Claude Code or Codex is not connected. | It reads files. It does not start either program. |
+| [rules-meaning](docs/harness-investigation/build/rules-meaning.md) | All 75 of dev's rules were compared. Six of the seven that lost something are restored. | It compares texts, not how a model behaves. |
+| [report-evidence](docs/harness-investigation/build/report-evidence.md) and [grader-file-probe](docs/harness-investigation/build/grader-file-probe.md) | Unknown wording is no longer marked wrong. A readable file is no longer called blocked. | Test tools only. |
+| [workers-ready](docs/harness-investigation/build/workers-ready.md) | Test sessions could not open any private path tried. | A script may be able to read the short-lived sign-in token. The owner accepted this for the trial. |
+| [billing-restart](docs/harness-investigation/build/billing-restart.md) | Two of the three tools stay stopped after a usage limit. | The blind reader does not. See the open questions. |
+
+## Known limits of the build
+
+- **Some shell commands can still change a claimed file.** Examples are `sed -i` and `cd src && echo 1 > a.js`. Dev has the same gap. Never give two workers the same file.
+- Helpers that share one session id are not kept apart.
+- A session can write its first code file without claiming it.
+- A user's own hook in `.codex/hooks.json` is erased when the harness renews that file.
+- After an upgrade from dev and an uninstall, some user files stay in the backup folder.
+- File size past 800 lines warns and never blocks. Dev blocks. The owner chose this.
+
+## First jobs, in order
+
+1. **Get Windows passing.** The test fix is being made and changes no production code. Commit it, ask the owner to push, then read the result on GitHub.
+2. **Finish `ci-suite`.** Every system must pass on the pushed commit.
+3. **Do `core-freeze`.** Fix the 61% problem above first.
+4. **Do `bench-repair`.** It repairs the faults the trial found.
+5. **Do `clarity-measures`.** It finds fair ways to measure clear words, clear code and records that can be traced.
+6. **Do `handover-test`.** It builds the test of interrupted work.
+7. **Ask the owner about the overnight run.** Bring its size, decision rule and token cap.
 
 ## Start here
+
+Run these from the top folder of the `candidate` checkout. They only read.
 
 ```powershell
 $task = "$HOME/.claude/task-system/task.js"
 git status --short --branch
-git -C private/redesign-build status --short --branch
+git log --oneline -5
 node $task queue status --full
 node $task queue
 ```
 
-Follow the [lead guide](ORCHESTRATOR.md) and [standing rules](task_list/queue/RULES.md). Check for other leads, claims, drafts and uncommitted edits. After the owner releases the pause, run `node $task queue release`, register with `node $task queue lane --mode unattended` and run `node $task next`.
+- **Same session after a compact.** You still hold your claims. Check for running workers, then go on.
+- **New session.** Ask the owner whether the earlier session has ended. If it has, run `node $task adopt <id>` for each of its open tasks. Then run `node $task queue lane --mode unattended` for unattended work.
+- **Next item.** Run `node $task next <id> --brief`. The worker claims it with `node $task begin --from <id> --files <paths>`.
 
-## Known faults
+**Pushing.** The GitHub sign-in on this PC has run out. The owner pushes from a normal terminal with `git push origin candidate`. Commit locally and carry on. Do not wait.
 
-- **Two writers.** Both builds warn about a second claim on the same file and then allow it. Until `exclusive-claims` passes, never give two workers the same file.
-- **Installation check.** Repaired by `fix-validate` and `validate-settings`. It needs an install record and fails when a client is not connected. A user's own hook in `.codex/hooks.json` is still erased when the harness renders. `codex-own-hooks` covers that.
-- **Restart billing.** The reader and Conductor forget a stop after a restart. The DISCERN controller, which runs the practice comparison, is repaired.
+**Before any run that uses a model:**
 
-## Test workers on this PC
+1. The owner has approved that run and its cap.
+2. The owner has opened `/usage` in a Claude terminal session **within the last 30 minutes**. The runner refuses to start without it.
+3. The same command with `--dry` added exits 0 and does not say "Would refuse to start".
 
-Task 247 found no worker kit, but it inspected another PC. Here `C:/tmp/h6` holds Python, rg and the client with the expected hash. WSL holds the pinned runner `de70a479` and catalog `9cd9ca3a`. WSL still lacks `~/scbench/bin/uv` and its managed Python. No isolation check has run here since. `workers-ready` covers both.
+The trial's exact commands are in [fair-benchmark](docs/harness-investigation/build/fair-benchmark.md#the-trial). They have been run, so do not run them again. **There is no start command for the overnight run yet**, because its handover test is not built.
 
-## What the offline work established
+## The overnight run
 
-| Task | Finding and limit |
-|---|---|
-| [245 · Cost](docs/harness-investigation/build/cost-rehearsal.md) | Every controller restarted after a simulated quota refusal. The reader and Conductor also lost charges and resumed with incomplete usage. |
-| [246 · Audit](docs/harness-investigation/build/audit-rehearsal.md) | All five decisions matched their committed evidence. Independent records of helper identity, work used and charges are missing. Keep the final blind audit separate. |
-| [247 · Workers](docs/harness-investigation/build/practice-workers.md) | The Windows launcher would change shared permissions and lacks its Python kit. WSL lacks the pinned runner, catalogue and managed Python. Neither worker ran a job or produced a grade. |
-| [248 · Public studies](docs/harness-investigation/build/practical-runner.md) | All 14 groups passed after two grading fixes. A correct paraphrase still lost credit. The scripts observed only actions through their own drivers. |
-| [249 · Delegation](docs/harness-investigation/build/delegation-rehearsal.md) | The installed and isolated builds permitted a second writer in all 12 probes. The probes stopped before editing. The external grader caught all 12 broken joins. Consistently replacing a simulated job ID escaped detection. |
-| [250 · DISCERN](docs/harness-investigation/build/quota-restart.md) | At `c4cdaab`, a bare restart after quota or incomplete usage started zero jobs. A cleared simulated retry counted both charges once. The [suite receipt](task_list/checks/250.json) records 89 passes, one skip and no failures. Only this offline repair was adopted. |
+It has three sides: no harness (called `stock`), dev `90e0bd3` and the frozen candidate. It uses Claude Haiku 5.5 and Sonnet 5.6 only.
 
-## Before any model run
+The [design](docs/harness-investigation/build/fair-benchmark.md#the-overnight-run) is a first draft. About three quarters of its 226 million expected tokens go on answer scores. The lead is moving that weight to handover, interrupted work and records before asking for approval. It will also measure clear English, clear code, time and how well work can be traced. Each gets its own result, with no combined score. Its decision rule and its proposed cap of 240 million are not approved either.
 
-Require passing isolation, complete usage records, a current allowance and the caps in the plan. Use Claude Haiku 5.5 or GPT-6 Luna only. Stop on unknown cost or a usage limit. Keep all eight reserved problems sealed. A clean Luna run needs a separate sign-in.
+`practice-again` and `second-look-2` are the older comparison with dev. They will be replaced once the owner agrees the new rule. Until then `core-decision` keeps the rule written on the board.
 
-## Boundaries
+## What the owner decided
 
-Installing the smaller core, moving a live board and merging to `main` each need the owner's approval. Keep raw logs and private inputs under `private/`. Do not rewrite pushed commits, because reports cite their IDs.
+The quotes from 30 December are in [STEERS](task_list/queue/STEERS). The [standing rules](task_list/queue/RULES.md) now say the same.
 
-The [previous handover at 85412b6](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/85412b6/HANDOVER.md) has the detailed failure history and setup notes.
+| Date | The owner's words | Standing rule now |
+|---|---|---|
+| 30 December, 17:03 | "going forward, lets only test with sonnet or haiku, no openai if possible" | Tests use Haiku 5.5 or Sonnet 5.6. This replaces "Haiku or GPT-6 Luna". |
+| 30 December, 17:03 | "lets make sure we have a fair benchmark, and lets do a test run of the benchmark (30 minutes or so) of stock, dev and candidate" | The comparison has a side with no harness. A trial came first. |
+| 30 December, 15:32 | "yes it is, absolutely encouraged too for research" | Test sessions may use the internet. |
+| 30 December, 18:31 | "lovely, update all docs, look forward to seeing the test results" | The lead read this as a yes to the trial, at up to 35 million tokens, and to the token risk. It does not cover the overnight run. |
+| 30 December, 19:21 | "if you get stuck pushing dont wory about it jus tpush locally and continue" | If a push fails, commit locally and carry on. |
+| 30 December, 19:27 | "okay we also need to consider english clarity, code clarity, time spent, auditability and traceability etc" | The overnight run measures each of these on its own. |
+| 23 December | "Warn at 800 lines. Do not block." This is the wording in the [plan of that day](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/43efb85/docs/harness-investigation/redesign/plan.md#what-the-owner-decided). | File size only warns in the smaller build. |
+| 23 December | No quote is saved in this repository. The lead's notes record it. | Do not spend large runs on whether answers are correct. Plain language, simple code, long-running work and records that can be audited matter most. |
+
+## What is approved
+
+- **Approved:** offline work on the board that uses no model, and commits to `candidate`.
+- **Used up:** the trial. Its approval does not cover another run.
+- **Not approved:** the overnight run and any other model run, installing the build, moving a board, and merging to `dev` or `main`.
+
+## Questions for the owner
+
+1. May the overnight run start? This needs a yes on its size, decision rule and token cap.
+   Two small real tests may be wanted first: one interrupted pair for `handover-test`, and one session stopped by the clock and one by its token limit. Each needs a yes.
+2. May the blind reader in `tools/redesign/gate/readers.cjs` be repaired? It forgets a stop after a restart. It sits in the frozen comparison folder, so nobody may change it without a yes. Do not start `gate-readers` before then.
+
+Installing on dev, rehearsing a board move and merging to `main` come later. Each needs its own yes.
+
+## Held until after the freeze
+
+- The board note `claims-after-freeze` lists later ideas for claims.
+- `codex-own-hooks` keeps a user's own Codex hooks.
+- `uninstall-restore` puts every user file back. A release needs both.
+
+The board shows the last two as ready. Leave them until `core-freeze` is done, because they change the build.
+
+## Never do
+
+- Start a model run without the owner's yes to that run.
+- Install the smaller build, move a live board or merge to `dev` or `main` without the owner's yes.
+- Edit the installed harness, a frozen build or `tools/redesign/gate/`.
+- Open the eight reserved coding problems.
+- Publish private material, or rewrite pushed commits. Reports cite their IDs.
+
+Earlier failures and setup notes are in the [handover at 85412b6](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/85412b6/HANDOVER.md).
