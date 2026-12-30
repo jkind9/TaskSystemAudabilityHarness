@@ -71,11 +71,16 @@ function globMatch(glob, file) {
   const re = g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/?|\*/g, m => (m === "*" ? "[^/]*" : ".*"));
   try { return g === f || new RegExp("^" + re + "$", "i").test(f); } catch { return false; }
 }
-/** Adds paths to the files: list of an open record. Returns the ones it did not list yet. */
-function addFiles(taskRoot, { id, path: record }, paths) {
-  const text = readText(record), block = text.match(FILES_BLOCK), listed = filesOf(text);
+/** Adds paths to the files: list of an open record. Returns the ones it did not list yet. Throws when
+ *  another session's open task lists one. Callers hold the board's "files" lock. */
+function addFiles(taskRoot, { id, path: record }, paths, share) {
+  const { conflict, recordShare } = require("./shared-files.js");  // it reads the board through this file
+  const text = readText(record), block = text.match(FILES_BLOCK), listed = filesOf(text), owner = ownerOf(text);
   const added = [...new Set(paths)].filter(p => !listed.includes(p));
+  const refusal = conflict(taskRoot, owner, added, share);
+  if (refusal) throw new Error(refusal);
   fs.writeFileSync(record, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
+  if (share) recordShare(taskRoot, owner, added, record);
   journal(taskRoot, "files add " + id + " " + (added.join(",") || "(none new)"));
   return added;
 }

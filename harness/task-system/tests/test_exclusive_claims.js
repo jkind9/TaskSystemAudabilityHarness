@@ -1,0 +1,141 @@
+'use strict';
+// Two sessions cannot both claim one file, however the path is written and however close the calls are.
+// The plain refusal and release after finish are in test_lean_owner.js.
+// Run: node --test task-system/tests/test_exclusive_claims.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
+const { setTimeout: sleep } = require('node:timers/promises');
+const { HARNESS, CLI, env, as, ok, git, repo, writeGoal } = require('./queue-fixture.js');
+
+const open = root => fs.readdirSync(path.join(root, 'task_list/open')).map(name => fs.readFileSync(path.join(root, 'task_list/open', name), 'utf8'));
+const listing = (root, file) => open(root).filter(text => text.includes('\n  - ' + file + '\n')).length;
+const begin = (root, session, files, ...more) => as(root, session, 'begin', 'Work of ' + session, '--files', files, ...more);
+const refused = (run, reason) => { assert.equal(run.status, 1, run.stdout); assert.match(run.stderr, reason); };
+const HELD = /^Open task 00 in another session already lists /;
+
+function commit(root, file, text) {
+  fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+  fs.writeFileSync(path.join(root, file), text);
+  git(root, 'add', '.');
+  git(root, 'commit', '-qm', 'add ' + file);
+}
+
+for (const [held, wanted] of [
+  ['src/a.js', './src//a.js'], ['src/a.js', 'src\\a.js'], ['src/a.js', 'SRC/A.js'], ['src/a.js', 'lib/../src/a.js'],
+  ['./src/a.js', 'src/a.js'], ['src/*.js', 'src/a.js'], ['src/a.js', '**/*.js'], ['src/a*.js', 'src/*b.js'],
+  ['src', 'src/deep/a.js'], ['src/deep/a.js', 'src/'], ['src/deep/a.js', '.'], ['app/[id].js', 'app/[ID].js'],
+]) test('a claim on ' + held + ' refuses ' + wanted, t => {
+  const root = repo(t);
+  ok(begin(root, 'A', held));
+  refused(begin(root, 'B', wanted), HELD);
+  assert.equal(open(root).length, 1);
+});
+
+test('an absolute path is the same claim, and paths that only look alike are free', t => {
+  const root = repo(t);
+  ok(begin(root, 'A', 'src/a.js,docs/*.md'));
+  refused(begin(root, 'B', path.join(root, 'src', 'a.js')), HELD);
+  ok(begin(root, 'B', 'src/a.jsx,src/b.js,src2,docs/sub/x.md,docs/*.txt,a.js'));
+});
+
+test('a renamed file stays with the session that claimed it', t => {
+  const root = repo(t), text = Array.from({ length: 20 }, (_, i) => 'const value' + i + ' = ' + i + ';').join('\n') + '\n';
+  commit(root, 'old.js', text);
+  ok(begin(root, 'A', 'old.js'));
+  fs.renameSync(path.join(root, 'old.js'), path.join(root, 'new.js'));
+  fs.appendFileSync(path.join(root, 'new.js'), 'const extra = 1;\n');
+  refused(begin(root, 'B', 'new.js'), /^Open task 00 in another session already lists new\.js \(renamed from old\.js\)/);
+  assert.equal(git(root, 'status', '--porcelain', '--', '*.js').stdout, ' D old.js\n?? new.js\n', 'the check stages nothing');
+  git(root, 'add', '-A', '--', 'old.js', 'new.js');
+  refused(begin(root, 'B', '*.js'), HELD);
+  git(root, 'commit', '-qm', 'rename');
+  refused(begin(root, 'B', 'new.js'), HELD);
+  ok(as(root, 'A', 'files', 'add', 'new.js'));
+  ok(begin(root, 'B', 'other.js'));
+});
+
+test('a refused queue claim leaves the item free, and one session may list its own file twice', t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, 'owner', 'queue', 'add', 'Wider window', '--id', 'E1'));
+  for (const session of ['A', 'B']) ok(as(root, session, 'queue', 'lane', '--owner-confirmed'));
+  ok(begin(root, 'A', 'a.py'));
+  refused(as(root, 'B', 'begin', '--from', 'E1', '--files', 'a.py'), HELD);
+  assert.equal(open(root).length, 1);
+  assert.match(fs.readFileSync(path.join(root, 'task_list/queue/E1.md'), 'utf8'), /^status: queued$/m);
+  assert.ok(!fs.existsSync(path.join(root, 'task_list/.ids/item-e1')));
+  ok(as(root, 'A', 'files', 'add', './a.py'));
+  assert.match(ok(as(root, 'A', 'begin', '--from', 'E1', '--files', 'a.py')), /Note: open task 00 in this session also lists a\.py\./);
+});
+
+test('adopt moves the claim, so the old session is the one refused', t => {
+  const root = repo(t);
+  ok(begin(root, 'A', 'a.py'));
+  refused(begin(root, 'B', 'a.py'), HELD);
+  ok(as(root, 'B', 'adopt', '00'));
+  ok(as(root, 'B', 'files', 'add', 'src/a.js'));
+  refused(begin(root, 'A', 'a.py'), HELD);
+});
+
+test('--share records the owner\'s decision and covers only the tasks it names', t => {
+  const root = repo(t);
+  ok(begin(root, 'A', 'a.py'));
+  const [, id] = begin(root, 'B', 'a.py').stderr.match(/add --share (\S+)\.$/m);
+  ok(begin(root, 'B', 'a.py', '--share', id));
+  assert.match(open(root)[1], /^shared_with: task 00, a\.py \(owner agreed\)$/m);
+  assert.doesNotMatch(open(root)[0], /shared_with/);
+  refused(begin(root, 'C', 'a.py', '--share', id), /^Open task (?!00)\d+ in another session already lists a\.py/);
+  ok(begin(root, 'C', 'c.py'));
+  const [, both] = as(root, 'C', 'files', 'add', 'a.py').stderr.match(/add --share (\S+)\.$/m);
+  ok(as(root, 'C', 'files', 'add', 'a.py', '--share', both));
+  assert.equal(open(root)[2].match(/^shared_with: /gm).length, 2);
+  assert.equal(listing(root, 'a.py'), 3);
+});
+
+test('the write hook does not add a new file inside a folder another session claimed', t => {
+  const root = repo(t);
+  ok(begin(root, 'A', 'src'));
+  ok(begin(root, 'B', 'b.py'));
+  const input = JSON.stringify({ cwd: root, session_id: 'B', tool_name: 'Write', tool_input: { file_path: path.join(root, 'src/new.js'), content: '1' } });
+  const run = spawnSync(process.execPath, [path.join(HARNESS, 'scripts/hooks/task-gate.js')], { cwd: root, input, env: { ...env, ECC_TASK_FLOW: 'lean' }, encoding: 'utf8', windowsHide: true });
+  assert.equal(run.status, 2);
+  assert.match(run.stderr, /Open task 00 in another session already lists src\/new\.js/);
+  assert.equal(listing(root, 'src/new.js'), 0);
+});
+
+const together = (root, calls) => Promise.all(calls.map(([session, ...args]) => new Promise(resolve => {
+  const child = spawn(process.execPath, [CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: session }, windowsHide: true });
+  let errors = '';
+  child.stderr.on('data', text => { errors += text; });
+  child.on('close', code => resolve({ code, errors }));
+})));
+
+for (let round = 1; round <= 3; round++) test('claims made at the same moment have one winner, round ' + round, async t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, 'owner', 'queue', 'add', 'Wider window', '--id', 'E1'));
+  ok(as(root, 'B', 'queue', 'lane', '--owner-confirmed'));
+  ok(begin(root, 'C', 'notes.txt'));
+  // Holding the lock lets every claim pass its first check before any record exists.
+  const lock = path.join(root, 'task_list/.ids/lock.files'), scans = path.join(root, 'task_list/.baselines');
+  fs.mkdirSync(lock);
+  const claims = together(root, [
+    ['A', 'begin', 'Ordinary task', '--files', 'a.py'],
+    ['B', 'begin', '--from', 'E1', '--files', './a.py'],
+    ['C', 'files', 'add', 'A.py'],
+    ['D', 'begin', 'Another task', '--files', '*.py'],
+  ]);
+  const claimed = () => open(root).filter(text => /^ {2}- (\.\/a|a|A|\*)\.py$/m.test(text)).length;
+  const saved = () => fs.readdirSync(scans).filter(name => name.endsWith('.json')).length;
+  for (let tries = 0; saved() < 4 && tries < 200; tries++) await sleep(50);
+  await sleep(300);
+  assert.equal(claimed(), 0, 'no claim is written while another holds the lock');
+  fs.rmdirSync(lock);
+  const runs = await claims;
+  assert.equal(runs.filter(run => run.code === 0).length, 1, JSON.stringify(runs));
+  for (const run of runs.filter(run => run.code)) assert.match(run.errors, /^Open task \d+ in another session already lists /);
+  assert.equal(claimed(), 1);
+});
