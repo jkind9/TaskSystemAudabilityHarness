@@ -399,17 +399,19 @@ function adopt(a, { taskRoot }) {
   if (!ids.every(id => /^\d+$/.test(id))) die("adopt needs a numeric task id. Nothing was changed.");
   const session = sessionId();
   if (!session) die("this shell has no session id (CLAUDE_CODE_SESSION_ID, CODEX_SESSION_ID or CODEX_THREAD_ID), so task " + ids.join(" ") + " has no session to move to. Nothing was changed.");
+  const seen = new Map(openTasks(taskRoot).map(t => [t.id, ownerOf(t.text)]));
   return withBoardLock(taskRoot, "files", () => {
     const moving = [];
     for (const id of new Set(ids.map(Number))) {
-      const t = adoptable(a, taskRoot, session, id, moving);
-      if (ownerOf(t.text) === session) say("Task " + t.id + " already belongs to this session.");
+      const t = adoptable(a, taskRoot, session, id, moving), owner = ownerOf(t.text);
+      if (owner !== session && seen.has(t.id) && owner !== seen.get(t.id)) die("Session " + owner + " has just adopted task " + t.id + ". Nothing was changed.");
+      if (owner === session) say("Task " + t.id + " already belongs to this session.");
       else moving.push(t);
     }
     const clash = conflict(taskRoot, session, moving.flatMap(t => filesOf(t.text)), a.share, moving.map(t => t.id));
     if (clash) die(clash);
-    for (const t of moving) moveTask(taskRoot, session, t);
-    if (a.share) for (const t of moving) recordShare(taskRoot, session, filesOf(t.text), t.path);
+    moveTasks(taskRoot, session, moving, a.share);
+    for (const t of moving) reportMove(taskRoot, session, t);
     return openIn(taskRoot, session).some(t => ids.map(Number).includes(Number(t.id)) && field(t.text, "item"));
   });
 }
@@ -426,13 +428,30 @@ function adoptable(a, taskRoot, session, id, moving) {
   return t;
 }
 
-function moveTask(taskRoot, session, t) {
-  const text = t.text, was = ownerOf(text), item = field(text, "item");
-  const stamped = was || /^session:/m.test(text) ? text.replace(/^session:.*$/m, "session: " + session) : text.replace(/^status:.*$/m, "$&\nsession: " + session);
-  fs.writeFileSync(t.path, stamped);
-  if (item) queue.reassign(taskRoot, item, session);
+/** Moves every task or none. A step that fails puts back what the earlier ones changed. */
+function moveTasks(taskRoot, session, moving, share) {
+  const undo = [];
+  try {
+    for (const t of moving) {
+      const text = t.text, was = ownerOf(text), item = field(text, "item");
+      if (item) {
+        queue.reassign(taskRoot, item, session);
+        undo.push(() => queue.reassign(taskRoot, item, was));
+      }
+      undo.push(() => fs.writeFileSync(t.path, text));
+      fs.writeFileSync(t.path, was || /^session:/m.test(text) ? text.replace(/^session:.*$/m, "session: " + session) : text.replace(/^status:.*$/m, "$&\nsession: " + session));
+    }
+    if (share) for (const t of moving) recordShare(taskRoot, session, filesOf(t.text), t.path);
+  } catch (e) {
+    for (const back of undo.reverse()) back();
+    throw Object.assign(new Error(e.message + " Nothing was changed."), { expected: e.expected });
+  }
+}
+
+function reportMove(taskRoot, session, t) {
+  const was = ownerOf(t.text), item = field(t.text, "item");
   journal(taskRoot, "adopt " + t.id + " session " + session + " (was " + (was || "none") + ")");
-  say("Task " + t.id + " now belongs to this session" + (was ? " (was " + was + ")" : "") + ". Its files: " + filesOf(stamped).join(", ")
+  say("Task " + t.id + " now belongs to this session" + (was ? " (was " + was + ")" : "") + ". Its files: " + filesOf(t.text).join(", ")
     + (item ? ". Reread SESSION.md before resuming. The queue's lanes are unchanged. If the owner says this session runs the queue, run task.js queue lane." : ""));
 }
 

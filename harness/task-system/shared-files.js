@@ -7,22 +7,26 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { readText, filesOf, ownerOf, openTasks, sessionActivity, repoTop } = require("./lean-board.js");
 const { load } = require("../checks/baseline.cjs");
+const { fromTop, outside } = require("./repository-file.js");
 
 const rootOf = taskRoot => repoTop(taskRoot) || path.dirname(taskRoot);
-const fromRoot = (root, name, base = root) => path.relative(root, path.resolve(base, name)).replace(/\\/g, "/") || ".";
 
-/** A listed path as the record keeps it: from the repository's top folder, which is how the write hook names
- *  files. A path that leaves the repository from there may have been typed in a subfolder. Any other stays as typed. */
-function recorded(root, listed) {
-  const name = listed.replace(/\\/g, "/");
-  const inside = [root, process.cwd()].map(base => fromRoot(root, name, base)).find(found => !/^\.\.(\/|$)/.test(found) && !path.isAbsolute(found));
-  return inside ? inside + (name.endsWith("/") ? "/" : "") : listed;
+/** A listed path seen from the repository's top folder. A pattern keeps its text from the first wildcard on. */
+function place(root, listed, base = root) {
+  const full = path.resolve(base, listed), wild = full.search(/[^\\/]*[*?]/), at = wild < 0 ? full.length : wild;
+  return [fromTop(root, full.slice(0, at)), full.slice(at).replace(/\\/g, "/")].filter(Boolean).join("/") || ".";
 }
 
-/** The patterns one listed path covers, relative to the repository. A folder covers what is inside it. */
+/** A listed path as the record keeps it, which is how the write hook names files. A path that leaves the repository
+ *  from its top folder may have been typed in a subfolder. Any other path outside the repository stays as typed. */
+function recorded(root, listed) {
+  const inside = [root, process.cwd()].map(base => place(root, listed, base)).find(found => !outside(found));
+  return inside ? inside + (/[\\/]$/.test(listed) ? "/" : "") : listed;
+}
+
+/** The patterns one listed path covers. A folder covers what is inside it. Older records can hold absolute paths. */
 function patterns(root, listed) {
-  const given = listed.replace(/\\/g, "/").trim(), folder = given.endsWith("/") || !/[*?]/.test(given);
-  const name = fromRoot(root, given).toLowerCase();
+  const name = place(root, listed).toLowerCase(), folder = /[\\/]$/.test(listed) || !/[*?]/.test(listed);
   if (name === ".") return ["**"];
   return folder ? [name, name + "/**"] : [name];
 }
@@ -54,7 +58,9 @@ function covers(root, listed, file) {
 
 /** [old, new] for each listed file Git sees as renamed since `commit`, staged or not. */
 function renames(root, commit, listed) {
-  const specs = [...new Set(listed.map(name => ":(glob,icase)" + patterns(root, name)[0].replace(/[[\]]/g, "\\$&")))];
+  // Git refuses the whole question when one path lies outside the repository.
+  const named = listed.map(name => patterns(root, name)[0]).filter(name => !outside(name));
+  const specs = [...new Set(named.map(name => ":(glob,icase)" + name.replace(/[[\]]/g, "\\$&")))];
   const git = (args, env) => {
     const run = spawnSync("git", args, { cwd: root, env: { ...process.env, ...env }, encoding: "utf8", windowsHide: true });
     return run.status === 0 ? run.stdout.split("\0").filter(Boolean) : [];

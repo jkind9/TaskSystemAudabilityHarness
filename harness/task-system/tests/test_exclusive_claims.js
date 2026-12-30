@@ -108,24 +108,72 @@ test('two callers without a session id count as one session', t => {
   refused(begin(root, 'A', 'a.py'), HELD);
 });
 
-test('a claim stopped midway is reported in plain words', t => {
-  const root = repo(t), lock = path.join(root, 'task_list/.ids/lock.files'), quick = path.join(root, 'quick.cjs');
-  ok(begin(root, 'A', 'a.py'));
+/** Leaves a lock behind, dated an hour ahead so it cannot expire. Returns a call to task.js that skips the waiting. */
+function stuck(root, name) {
+  const lock = path.join(root, 'task_list/.ids', name), quick = path.join(root, 'quick.cjs'), later = Date.now() / 1000 + 3600;
   fs.mkdirSync(lock);
-  // An hour ahead, so the lock cannot expire while this waits. The waits themselves are skipped.
-  const later = Date.now() / 1000 + 3600;
   fs.utimesSync(lock, later, later);
   fs.writeFileSync(quick, "Atomics.wait = () => 'timed-out';\n");
+  return (session, ...args) => spawnSync(process.execPath, ['--require', quick, CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: session }, encoding: 'utf8', windowsHide: true });
+}
+
+test('an adopt that fails partway puts every task and queue item back', t => {
+  const root = repo(t), ids = ['00', '01', '02'], take = ['adopt', ...ids, '--ended', 'A', '--owner-confirmed'];
+  writeGoal(root);
+  for (const id of ['E1', 'E2']) ok(as(root, 'owner', 'queue', 'add', 'Item ' + id, '--id', id));
+  ok(as(root, 'A', 'queue', 'lane', '--owner-confirmed'));
+  ok(begin(root, 'A', 'a.py'));
+  for (const id of ['E1', 'E2']) ok(as(root, 'A', 'begin', '--from', id, '--files', 'a.py'));
+  const items = () => ['E1', 'E2'].map(id => fs.readFileSync(path.join(root, 'task_list/queue', id + '.md'), 'utf8'));
+  for (const name of ['lock-e1', 'lock-e2']) {
+    const before = [...open(root), ...items()], run = stuck(root, name)('B', ...take);
+    refused(run, /^The board stayed locked .*Nothing was changed\.\n$/);
+    assert.equal(run.stdout, '', 'nothing is reported as moved');
+    assert.deepEqual([...open(root), ...items()], before);
+    assert.doesNotMatch(fs.readFileSync(path.join(root, 'task_list/.journal.log'), 'utf8'), / adopt /);
+    fs.rmdirSync(path.join(root, 'task_list/.ids', name));
+  }
+  ok(as(root, 'B', ...take));
+  for (const text of [...open(root), ...items()]) assert.match(text, /^session: B$/m);
+});
+
+test('two sessions that adopt one task at the same moment: one takes it and the other is told', async t => {
+  const root = repo(t), lock = path.join(root, 'task_list/.ids/lock.files');
+  ok(begin(root, 'A', 'a.py'));
+  fs.mkdirSync(lock);
+  const adopting = together(root, [['B', 'adopt', '00'], ['C', 'adopt', '00']]);
+  await sleep(1500);
+  fs.rmdirSync(lock);
+  const runs = await adopting;
+  assert.equal(runs.filter(run => run.code === 0).length, 1, JSON.stringify(runs));
+  assert.match(runs.find(run => run.code).errors, /^Session [BC] has just adopted task 00\. Nothing was changed\.\n$/);
+});
+
+test('sessions that share a folder can both write inside it', t => {
+  const root = repo(t);
+  commit(root, 'src/a.js', 'x\n');
+  commit(root, 'src/b.js', 'x\n');
+  ok(begin(root, 'A', 'src'));
+  ok(begin(root, 'B', 'src/,b.py', '--share', '00'));
+  for (const session of ['A', 'B']) for (const file of ['src/a.js', 'src/b.js', 'src/new.js']) assert.equal(hook(root, session, file).status, 0, session + ' ' + file);
+  assert.equal(hook(root, 'C', 'src/a.js').status, 2);
+  assert.equal(hook(root, 'B', 'a.py').status, 2, 'a file outside the folder still needs a claim');
+  assert.equal(listing(root, 'src/new.js'), 0, 'the folder already covers a new file');
+});
+
+test('a claim stopped midway is reported in plain words', t => {
+  const root = repo(t);
+  ok(begin(root, 'A', 'a.py'));
+  const run = stuck(root, 'lock.files');
   for (const args of [['begin', 'Second', '--files', 'b.py'], ['files', 'add', 'c.py'], ['adopt', '00']]) {
-    const run = spawnSync(process.execPath, ['--require', quick, CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: args[0] === 'files' ? 'A' : 'B' }, encoding: 'utf8', windowsHide: true });
-    refused(run, /^The board stayed locked \(files\)\. Another claim may have stopped midway\. Wait 30 seconds, then run the command again\.\n$/);
+    refused(run(args[0] === 'files' ? 'A' : 'B', ...args), /^The board stayed locked \(files\)\. Another claim may have stopped midway\. Wait 30 seconds, then run the command again\.\n$/);
   }
 });
 
 test('a renamed file stays with the session that claimed it', t => {
   const root = repo(t), text = Array.from({ length: 20 }, (_, i) => 'const value' + i + ' = ' + i + ';').join('\n') + '\n';
   commit(root, 'old.js', text);
-  ok(begin(root, 'A', 'old.js'));
+  ok(begin(root, 'A', 'old.js,../outside/a.js'));
   fs.renameSync(path.join(root, 'old.js'), path.join(root, 'new.js'));
   fs.appendFileSync(path.join(root, 'new.js'), 'const extra = 1;\n');
   refused(begin(root, 'B', 'new.js'), /^Open task 00 in another session already lists new\.js \(renamed from old\.js\)/);

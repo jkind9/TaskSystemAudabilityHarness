@@ -24,7 +24,7 @@ const { repositoryFile, pathInside } = require('../../task-system/repository-fil
 const { ensureCache } = require('../../checks/baseline.cjs');
 const { isCode } = require('../../task-system/file-size.js');
 const { bashReader } = require('../../task-system/running-script.js');
-const { frontOf, ownerOf, owns, globMatch, addFiles } = require('../../task-system/lean-board.js');
+const { frontOf, ownerOf, owns, addFiles } = require('../../task-system/lean-board.js');
 const { covers } = require('../../task-system/shared-files.js');
 const { withBoardLock } = require('../../task-system/queue-claim.js');
 
@@ -82,7 +82,7 @@ process.stdin.on('end', () => {
     const holding = file => others.filter(a => covers(root, a.files, file)).map(a => a.id);
     // Without quotes the shell splits a path at a space and fills in $id.
     const quoted = /^[\w./-]+$/.test(rel) ? rel : rel.includes("'") ? '"' + rel + '"' : "'" + rel + "'";
-    const elsewhere = file => !active.some(a => a.files.some(g => globMatch(g, file))) && holding(file).length > 0;
+    const elsewhere = file => !active.some(a => covers(root, a.files, file)) && holding(file).length > 0;
     // A task is held by one session at a time, so even a free first-file edit may not touch its files.
     if (elsewhere(rel)) {
       const select = active.length > 1 ? ' --task <id>' : '';
@@ -93,12 +93,12 @@ process.stdin.on('end', () => {
     }
     // Workers spent up to five turns a session listing scripts they were about to create.
     const only = active.length === 1 ? active[0] : null, isNew = !fs.existsSync(absTarget);
-    if (process.env.ECC_TASK_FLOW === 'lean' && isNew && only?.files.length && !only.files.some(g => globMatch(g, rel))) {
+    if (process.env.ECC_TASK_FLOW === 'lean' && isNew && only?.files.length && !covers(root, only.files, rel)) {
       const record = path.join(root, only.path), taskRoot = path.dirname(path.dirname(record));
       withBoardLock(taskRoot, 'files', () => addFiles(taskRoot, { id: only.id, path: record }, [rel]));
       only.files.push(rel);
     }
-    matching = active.find(a => a.files.some(g => globMatch(g, rel)));
+    matching = active.find(a => covers(root, a.files, rel));
     const seen = seenFile(root, session);
     const codeFiles = session ? new Set([...readLines(seen), ...readLines(boardLog(root, session))]) : changedCodeFiles(root);
     // A Codex patch can propose several files before any has landed on disk.
