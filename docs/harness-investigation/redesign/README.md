@@ -1,5 +1,7 @@
 # Research behind the smaller harness
 
+**30 December 2026.** These are earlier studies. For the current design read [the shared workflow](../../workflow.md). For the tests that decide each claim read [the evaluation plan](../../evaluation.md). The [queue](../../../task_list/SESSION.md) holds the current order and owner holds.
+
 Seven studies on 23 December 2026 tested ideas for a smaller harness. [PROJECT_PLAN.md](../../../PROJECT_PLAN.md) says what was decided. This page says where the evidence is.
 
 | # | Question | What it found | Page |

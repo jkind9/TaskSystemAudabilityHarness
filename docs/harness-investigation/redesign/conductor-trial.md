@@ -1,6 +1,8 @@
 # Does one lead with helpers finish more verified work?
 
-**Nothing here has run yet.** The first four sections below are the plan pushed on 26 December 2026 in commit [7886d30](https://github.com/jkind9/TaskSystemAudabilityHarness/commit/7886d30), with two links repaired. The last section says how this project runs it.
+**30 December 2026.** This trial isolates the parts of [workflow B](../../workflow.md). The [verdict check](../build/fix-verdict.md), [15 cases](../build/trial-cases.md) and [four versions](../build/trial-versions.md) are prepared. Model results remain open. The original proposal below is preserved from [7886d30](https://github.com/jkind9/TaskSystemAudabilityHarness/commit/7886d30). The last section gives the current decision rules.
+
+Keep model choice fixed within each comparison. Check that a helper actually ran and contributed. Report any fallback to solo work. The [separate tests](../../evaluation.md) cover cross-provider selection, long projects and transfer to specialist skills. Passing these 15 cases alone cannot settle those questions.
 
 ## The plan
 
@@ -42,7 +44,7 @@ The plan above was written while the queue was paused. The owner released it on 
 | `trial-decision` | Which additions to keep | After `trial-claude` |
 
 - **What counts most.** The owner ranked accuracy first, then token use, then style. So the main figure is correctly finished tasks per million tokens, and any wrongly accepted result rejects a version. Hours and waiting are recorded but do not decide. This replaces the hourly measure in the plan above.
-- **Base.** All four versions start from private build `b7b0d04`. On 27 December it passed the final check against dev `c423e6b`, with 13 of 13 behaviours.
+- **Base.** The prepared versions start from `2f06f5c`. Verify the hashes before use. If the core changes, report the trial against its original base and retest retained behaviour on the assembled version.
 - **Where the work goes.** Scripts and cases go in `tools/redesign/8-conductor/`. Run output goes in `private/conductor-trial/`.
 - **The trial does not change the build being compared with dev.** Anything it keeps joins the harness after `gate-decision`. Otherwise the dev comparison would have to start again.
 - **How many cases.** Use 15 different tasks, three of each kind named above. In [study 1](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/91d8576af38f3e5b1d27366615bd92f93693c140/docs/harness-investigation/redesign/1-change-or-luck.md), 15 tasks run once per build found 88% of simulated 30% token savings. Smaller gains can be missed.

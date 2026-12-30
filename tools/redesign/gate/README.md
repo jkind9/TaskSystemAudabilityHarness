@@ -1,5 +1,7 @@
 # Compare the redesign with dev
 
+This comparison uses historical dev `c423e6b`. Keep its verdict separate from current development, the installed version and optional routing. See the [evaluation plan](../../../docs/evaluation.md) for tests of actual comprehension, maintenance, handover and orchestration. The [release decision](../../../PROJECT_PLAN.md#decision-rules) requires evidence for every included feature.
+
 Keep dev unless the static checks and evidence audit pass and the judge recommends adoption. Report all three outcomes. Adoption leaves the live system unchanged.
 
 The [numerical limits](rules.json) were set on 23 December 2026. The starting build had already been measured. Task 179 clarified the evidence checks before redesign runs. Leave the limits, cases and retry rules unchanged. DISCERN's own long-run verdict uses different criteria.
@@ -14,7 +16,7 @@ The owner delegated the remaining decisions and asked to be judged on accuracy, 
 | The owner reads eight hidden pairs | Fresh Haiku and Luna readers do, blind, after passing a test with planted faults | The owner will not read them. The result is a model preference. |
 | The owner times paired reports | `style-pilot` measures whether readers answer correctly | Reading time no longer matters. |
 | Replay 85 private records | `gate-audit` opens every candidate citation in the new runs | The records are on the first PC. |
-| Coding graded with Docker | `coding-grader` looks for a route without admin rights | Installing Docker needs the owner's password. |
+| Coding graded with Docker | Use the [isolated WSL grader](../../discern/README.md#coding) for both builds | The practice run established a route without administrator rights. Keep older Docker scores separate. |
 
 Two repairs to the runner came first. Dev was being told to use a flag it refuses, and Git sits in a different folder on this PC. On 27 December all 32 tasks loaded in the container, both builds finished a three-item queue there and 276 of 280 published grades reproduced.
 
@@ -99,9 +101,11 @@ The page uses the first pass of eight tasks selected by a fixed hash. Each build
 
 ### Coding and decision
 
+The [practice report](../../../docs/harness-investigation/build/coding-grader.md) estimated 71 million tokens for 16 sessions. The proposed cap is 100 million. Confirm it in `practice-again` and record it in the freeze before running. Stop if the approved cap differs from the command. This budget does not change the score limits.
+
 ```powershell
 $coding = 'private/discern/coding/campaigns/gate-coding'
-node tools/discern/coding.cjs run --name gate-coding --arms "c423e6b,$after" --cap 55 --problems circuit_eval,metric_transform_lang,log_query,cfgpipe,rejector,code_search,l2m,eve_route_planner
+node tools/discern/coding.cjs run --name gate-coding --arms "c423e6b,$after" --cap 100 --problems circuit_eval,metric_transform_lang,log_query,cfgpipe,rejector,code_search,l2m,eve_route_planner
 node tools/discern/coding.cjs grade gate-coding
 node tools/discern/coding.cjs grade gate-coding
 node tools/redesign/gate/judge.cjs decide $analysis $coding $page c423e6b $after

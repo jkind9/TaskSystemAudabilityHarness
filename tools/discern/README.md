@@ -1,5 +1,7 @@
 # Comparing harness builds and other set-ups on DISCERN
 
+Use this benchmark for analysis accuracy and matched usage. The coding runner below tests separate problems. For conversational changes, model selection, long sessions, comprehension and auditability use the [evaluation plan](../../docs/evaluation.md). The [original comparison](../redesign/gate/README.md) retains its own decision rules.
+
 [DISCERN](https://arxiv.org/html/2609.33357) is a published benchmark. It gives a worker real data and a prepared analysis that may hide a fault. Some tasks are clean, so raising a false alarm loses marks. Each answer scores 0 to 3. We use its tasks, prompts and graders unchanged.
 
 This folder runs builds of our harness on the same tasks and compares them. It can also run no harness, or Superpowers, a public set of agent instructions.

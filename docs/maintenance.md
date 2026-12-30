@@ -2,6 +2,8 @@
 
 Notes for the owner. To install or remove the harness, see the [README](../README.md).
 
+For the smaller release, follow the [project plan](../PROJECT_PLAN.md) and [evaluation guide](evaluation.md). Keep the core usable alone. Test optional orchestration and each specialist with separate examples. Validate the chosen combination on both clients in disposable homes before considering deployment.
+
 ## Where the harness lives
 
 | Path | What it is |
@@ -15,17 +17,17 @@ Notes for the owner. To install or remove the harness, see the [README](../READM
 
 ## Branches
 
-Find the live folder first: it is wherever `~/.claude/task-system` links to. The first PC runs `dev` from its main checkout. The second PC runs this `candidate` checkout. The [plan](../PROJECT_PLAN.md#installation) covers moving it to `dev`.
+Resolve the live folder from the target of `~/.claude/task-system` on each machine. Record its revision separately from current dev and the original comparison commit.
 
-1. Make harness code changes under a task record in an isolated worktree. Run the harness suite and `node tools/validate.cjs` before publishing.
-2. Merge the tested change into `dev` while no lane is mid-item. Run `node tools/render.cjs` from `harness/`. If managed profile settings or bindings changed, also run `node tools/install.cjs` from `harness/`.
-3. Commit docs-only changes directly to `dev`. The owner reviews before any merge to `main`.
+1. Keep the project plan, queue, evaluation tools and reports on `candidate`. Leave the installed copy alone.
+2. Keep isolated research in the [working copies](../PROJECT_PLAN.md#working-copy). Never change a build under comparison. Test new combinations separately.
+3. For an installed harness change on this machine, start in the `Harness_Development-dev` worktree on `dev`, under that repository's board. Test and commit there first. Follow the separate installation procedure for an authorised deployment. The owner controls adoption, live migration and merges to `main`.
 
 To recover a removed study, run `git show 91d8576:<path>`.
 
 ## Change the harness
 
-1. Begin a task in this repository with `task.js begin`, listing paths under `harness/`.
+1. For the installed product, begin a task in the dev worktree with `task.js begin`, listing paths under `harness/`. For an experiment use the research procedure above.
 2. Edit and test in `harness/`. Run the tests from that folder with `ECC_TASK_FLOW` unset; with it set to `lean`, `test_harness_invariants.js` fails on the gate's lean wording:
 
    ```bash
@@ -34,8 +36,8 @@ To recover a removed study, run `git show 91d8576:<path>`.
 
    Two tests in `test_install_version.js` need the harness Git history and tags `v1` and `v2`. They run in a clone of `harness-history.bundle` and skip in the product worktree. CI and the separate-install deploy use that history.
 
-3. Update [PROJECT_PLAN.md](../PROJECT_PLAN.md) if a decision changed, then commit.
-4. Update the installed copy using the matching steps below.
+3. Commit the tested change in dev. Record research decisions in [PROJECT_PLAN.md](../PROJECT_PLAN.md) on candidate.
+4. For an authorised deployment, update the installed copy using the matching steps below.
 
 ## Deploy to the live harness
 
