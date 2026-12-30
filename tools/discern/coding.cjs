@@ -7,7 +7,8 @@ const { randomBytes } = require('node:crypto');
 const worker = require('./worker.cjs');
 const { MODEL } = require('./codex.cjs');
 const { schedule, sides } = require('./plan.cjs');
-const { dry } = require('./run.cjs');
+const { dry, status } = require('./run.cjs');
+const company = require('./company.cjs');
 const allowance = require('./allowance.cjs');
 const { dispatch } = require('./meter.cjs');
 const { writePlan, prompt, closed } = require('./queue.cjs');
@@ -73,7 +74,7 @@ async function work(kit, { row, revision, out, client, record, model }) {
   fs.writeFileSync(path.join(out, 'events.jsonl'), events);
   fs.cpSync(folder, path.join(out, 'source'), { recursive: true, filter: f => !SKIP.has(path.basename(f)) && !['.agents', '.codex'].includes(path.basename(f)) });
   const seen = worker.trace(events), kept = path.join(out, 'source');
-  const receipt = { ...row, revision, model: model?.id || MODELS[client], ...r, ...seen, answers: [...seen.answers, ...worker.pointers(kept)], seconds: Math.round((Date.now() - started) / 1000), finished: closed(profile.kind, folder, events, 2), outside: worker.outside(events, dir), quality: quality(sources(folder)) };
+  const receipt = { ...row, revision, model: model?.id || MODELS[client], folder: dir, ...r, ...seen, finishRefused: profile.task ? seen.finishRefused : null, answers: [...seen.answers, ...worker.pointers(kept)], seconds: Math.round((Date.now() - started) / 1000), finished: closed(profile.kind, folder, events, 2), outside: worker.outside(events, dir), quality: quality(sources(folder)) };
   fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify(receipt, null, 1) + '\n');
   return receipt;
 }
@@ -150,7 +151,7 @@ function grade(name, { root = store, grader = runGrader } = {}) {
     fs.renameSync(path.join(dir, 'grade.json'), path.join(dir, 'grade-first.json'));
     grader(folder, [dir]);
   }
-  report(folder, campaign, settle(rows.map((r, i) => ({ ...json(path.join(dirs[i], 'run.json')), hung: !gate && hangs(dirs[i]), grade: json(path.join(dirs[i], 'grade.json')) }))));
+  report(folder, campaign, settle(rows.map((r, i) => ({ ...json(path.join(dirs[i], 'run.json')), company: company.load(dirs[i]), hung: !gate && hangs(dirs[i]), grade: json(path.join(dirs[i], 'grade.json')) }))));
 }
 
 /** Checkpoint 2's suite repeats checkpoint 1's checks, so failures there are requirements the second change broke or the first never met. */
@@ -162,15 +163,16 @@ function score(g) {
 
 function report(folder, campaign, rows) {
   const arms = Object.keys(campaign.arms), of = arm => rows.filter(r => r.arm === arm && r.grade.valid), sum = (arm, f) => of(arm).reduce((n, r) => n + f(r), 0), mean = (arm, f) => sum(arm, f) / of(arm).length;
+  const evenly = company.comparable(rows);
   const line = (label, f) => `| ${label} | ${arms.map(f).join(' | ')} |`, part = (a, b) => arm => { const x = sum(arm, r => score(r.grade)[a]), y = sum(arm, r => score(r.grade)[b]); return `${x} of ${y} (${(100 * x / y).toFixed(0)}%)`; };
   const text = ['# ' + campaign.name, '', `${rows.length} of ${campaign.rows.length} sessions, two changes each, ${campaign.model}.`, '', '| | ' + arms.join(' | ') + ' |', '|---|' + '---:|'.repeat(arms.length),
     line('Official checks passed', part('passed', 'all')), line('...of the first change, after the second', part('first', 'firstAll')), line('Sessions graded', a => of(a).length), line('Sessions that ran out of time', a => sum(a, r => Number(r.late && !r.over))),
     line('Complexity in functions over 10, mean share', a => (100 * mean(a, r => r.quality.share || 0)).toFixed(0) + '%'), line('Repeated lines per 100', a => (100 * sum(a, r => r.quality.repeated) / sum(a, r => r.quality.lines)).toFixed(1)),
-    line('Program lines, mean', a => mean(a, r => r.quality.lines).toFixed(0)), line('Raw tokens, millions', a => (sum(a, r => r.tokens) / 1e6).toFixed(1)), line('Mean minutes per session', a => (mean(a, r => r.seconds) / 60).toFixed(1)), '',
+    line('Program lines, mean', a => mean(a, r => r.quality.lines).toFixed(0)), line('Raw tokens, millions', a => (sum(a, r => r.tokens) / 1e6).toFixed(1)), line('Mean minutes, with equal company', a => { const list = of(a).filter(evenly); return list.length ? (list.reduce((n, r) => n + r.seconds, 0) / list.length / 60).toFixed(1) : '-'; }), '',
     '| Problem | ' + arms.join(' | ') + ' |', '|---|' + '---|'.repeat(arms.length),
     ...[...new Set(rows.map(r => r.task + ' #' + r.pass))].map(k => `| ${k} | ` + arms.map(a => { const r = rows.find(x => x.arm === a && x.task + ' #' + x.pass === k); if (!r) return '-'; const s = score(r.grade); return r.grade.valid ? `${s.passed} of ${s.all}` + (r.hung ? ', program hung' : r.over ? ', token ceiling' : r.late ? ', timed out' : '') : 'not graded'; }).join(' | ') + ' |')].join('\n');
   const all = rows.map(r => { const { passed, all } = score(r.grade); return { ...r, invalid: r.invalid || (r.grade.valid ? null : 'not graded'), part: all ? passed / all : 0, full: all > 0 && passed === all }; });
-  const whole = [text, '', ...sides(all, arms, campaign.rows)].join('\n');
+  const whole = [text, '', ...sides(all, arms, campaign.rows, status(folder))].join('\n');
   fs.writeFileSync(path.join(folder, 'report.md'), whole + '\n');
   fs.writeFileSync(path.join(folder, 'result.json'), JSON.stringify(rows.map(r => ({ ...r, ...score(r.grade), grade: undefined })), null, 1) + '\n');
   console.log(whole);

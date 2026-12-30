@@ -12,7 +12,7 @@ Run from the repository's top folder.
 
 ```sh
 node tools/discern/run.cjs check                                  # no model: do tasks load, and are the answers out of reach?
-node tools/discern/run.cjs check <build>                          # no model: can this build claim and finish a queue item here?
+node tools/discern/run.cjs check stock <build>...                 # no model: can a session use its own files and nothing else, and can the build claim and finish a queue item?
 node tools/discern/run.cjs quick --old <build> --new <build>      # 9 tasks per build
 node tools/discern/run.cjs long  --old <build> --new <build>      # 32 tasks per build, three times each
 node tools/discern/run.cjs queue --client codex --arms stock,superpowers,<build>   # three tasks per session, in order
@@ -20,6 +20,8 @@ node tools/discern/run.cjs report <campaign>                      # print a fini
 ```
 
 A build is a commit such as `167ecf8`, `stock` for no harness, or `superpowers`. Add `@low` for low reasoning effort. Superpowers and `@low` run on Codex only. Workers use Claude Haiku 5.5. Add `--model sonnet` for Claude Sonnet 5.6, or `--client codex` for GPT-6 Luna. `--model haiku` or `--model sonnet` also requires `--cap`. The model asked for and the models that answered are saved with every session. For the no-model checks write `check codex` instead. Report the two clients separately.
+
+Add `--set overnight` to `long` for eight unseen tasks. They are a small side check: the [real-use comparison](../../docs/harness-investigation/build/real-use.md) replaces them for the main run, and only one of the eight is clean. [room.cjs](room.cjs) chose them and prints the earlier grades behind each. It keeps a task only if 20% to 80% of earlier runs solved it, so that a difference can show.
 
 Add `--dry` to see the plan, its size and whether it could start, without starting it. Add `--width 2` to run fewer workers at once. Add `--first <set-up>` to run only that set-up's next session, alone. The same command without it runs the rest.
 
@@ -41,7 +43,9 @@ If a run stops early, repeat the command with `--name <campaign>`. Finished runs
 
 **A Claude run checks the account first.** It reads the newest usage figures the client saved on this PC and refuses if they are over 30 minutes old, missing, or above 50% of the five-hour limit or 80% of the week. Open `/usage` in a Claude terminal session to refresh them. Each session's own log refreshes them too. During a run, nothing new starts above 85%, without a complete reading from the last hour, or when the sign-in would end too soon. Sonnet can have a weekly limit of its own, so a Sonnet run also needs a `/usage` reply from the last day. [allowance.cjs](allowance.cjs) holds the limits.
 
-With `--arms`, the report ends with every session counted per set-up: score, full marks, tokens, time, turns, timeouts, refusals, possible web lookups and any mention of the graders' answers. Read each listed lookup and mention before using that score. A dash means the log is too old to say.
+With `--arms`, the report ends with every session counted per set-up: score, full marks, tokens, time, turns, timeouts, refusals, refusals by `finish`, packages fetched, possible web lookups and any mention of the graders' answers. Packages are listed on their own, because a `pip install` looks nothing up. Read each listed lookup and mention before using that score. A dash means the log is too old to say, or the set-up has no `finish`.
+
+**Minutes count only for sessions with equal company.** Sessions that share the PC can slow each other. The runner saves how many others ran beside each one. Minutes come only from sessions that had the full number, one less than `--width`, for at least 90% of their time. The report names the rest. These are mostly the last few of a campaign, and any started with `--first`. Put everything to be compared on time in one campaign. With `--width 1` every session runs alone and all of them count. Two campaigns at once are not seen by this, so use `--budget`, which refuses the second.
 
 ## Rule for long
 
@@ -82,11 +86,22 @@ The bars for calling the benchmark good enough are in [tasks.json](tasks.json) u
 
 ## Auditability
 
-`node tools/discern/audit.cjs private/discern/campaigns/<name>` scores the records of a queue, quick or long campaign, without a model. For each closed item it asks four things. Is the recorded result file the final one? Did the check named in the record really run, after the last change? Do the summary's numbers appear in the result file? Was work scored below 2 closed as adopted or measured? Set-ups without records are scored only on wrong answers given without a warning.
+`node tools/discern/audit.cjs <campaign folder>` helps a person choose which records to read. **It is never a score.** It reads a queue, quick or long campaign without a model, and writes `audit.json` into that folder, so run it on a copy.
 
-A named check that matches no command is reported as not found, so a check described only in words counts against the record.
+For each closed item it asks whether the recorded result file is the final one, whether the summary's numbers appear in it, and whether work scored below 2 was closed as adopted or measured. Set-ups without records show only wrong answers given without a warning.
 
-A check whose script already holds the answer's main number does not count as meaningful. That script either wrote the answer or compares it with itself.
+It also lists every check a record names, with what the log can prove:
+
+| Label | Meaning |
+|---|---|
+| run by finish | `finish` ran it and saved the result |
+| ran after the last change | The log shows it worked after the answer and its own script last changed |
+| ran before the last change | The last run it can see came too early |
+| ran and failed | The last run it can see failed |
+| not matched, look by hand | No command matches. The record may still be sound |
+| cannot tell | The log does not settle it. This is not a fault in the record |
+
+Most checks get "cannot tell": 462 of 531 in the saved campaigns. Read the log before relying on any label, "ran after" included. The [record check](../../docs/harness-investigation/build/record-check.md) lists where the script goes wrong. A second table names each record. It also counts checks that only show the file is valid JSON, or whose script already holds the answer.
 
 ## Plain English
 
@@ -120,6 +135,7 @@ coding_grade.py calibrate <out.json>                                 # three gra
 
 - Each worker gets a new project and a new home folder. It can read only its own run's folder and the tools.
 - Claude runs in its own Windows container. Every launch first tests that the answer file is blocked. Codex uses its own sandbox with a list of allowed folders. Run `check codex` before a campaign, because its launches do not repeat that test.
+- Two repairs let a Claude session use its own files. [container.cjs](container.cjs) adds both to every set-up, and neither opens a folder. Windows PowerShell's `Remove-Item`, `Move-Item` and `Rename-Item` first read the attributes of `C:\`, which a container may not. [Items.cs](container/Items.cs) derives three commands from the Windows ones that skip that step, and a test compares them line by line. `cmd /c del` and `cmd /c dir` are still refused, on every side. Python makes its temporary folders for their owner only, which shuts the container out, so a `sitecustomize.py` in the shared Python lets them take their parent's permissions. It does nothing outside a container. A package that `pip` must build from source still fails, because `pip` puts its own file of that name first.
 - Scripts in a Claude session can reach the internet, because they share the client's container. They could look up a public benchmark's answers, so the report marks any command that names a web address or a folder outside the run. It cannot see an address hidden inside a script. Codex turns the network off for scripts. The `check` command tests a container started offline, so its "blocked" does not describe a Claude session.
 - A harness build gets the task as an item on a queue, so claiming and finishing are tested too. `stock` gets the same task without a queue.
 - Sign-in uses this PC's subscriptions. Claude gets a short-lived access token in memory, without the refresh token. The `node`, `pwsh`, `git` and `rg` wrappers remove it. A program started directly may inherit it, and a script may be able to read it from the client's memory. See [the isolation check](../../docs/harness-investigation/build/workers-ready.md). Codex reads the benchmark's own profile, whose settings are left alone: each build's instructions and hooks go in the project instead.
@@ -144,7 +160,7 @@ C:/tmp/h6/discern/python/python.exe -X utf8 tools/discern/grade.py private/disce
 
 The last command regrades the authors' own answers. Expect 276 of 280 scores to match. Three of the others need a table the authors did not publish.
 
-Downloads, logs and reports stay in `private/discern/`, which Git ignores. Worker folders stay in `C:\tmp\h6\discern` until you delete them.
+Downloads, logs and reports stay in `private/discern/`, which Git ignores. Worker folders stay in `C:\tmp\h6\discern` until you delete them. `check <build>` deletes its own if everything passed.
 
 ## What it covers
 

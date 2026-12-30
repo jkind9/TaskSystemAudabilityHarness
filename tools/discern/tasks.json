@@ -22,5 +22,11 @@
     "changed": "Check 1 first asked each set-up to close 80% of items on its own record. An uncounted trial of one queue showed that a worker can follow Superpowers and still skip its ledger. That is a result about the set-up, not a fault in the benchmark, so the share closed is now reported instead. This was changed before the counted queue run.",
     "usable": 0.9, "opened": 0.8, "room": [0.2, 0.8], "chance": 0.05
   },
+  "overnight": {
+    "use": "A small side check. docs/harness-investigation/build/real-use.md replaces these tasks for the main run. Only one of the eight, enhancer_activity/ranking/0, is clean, so false alarms are barely tested.",
+    "chosen": "2026-12-30, by room.cjs with the share in adequacy.room, which was set on 2026-12-22. 26 held-back analysis tasks have never run here. The 10 crispr_screen ones cannot run yet. From the other 16, those where the authors' nine models got full marks 20% to 80% of the time, both in their scoring and in ours. The trial of 2026-12-30 was left out. No earlier Haiku grade exists for these tasks. The coding problems are the practice ones where earlier sessions passed 20% to 80% of the checks, with at least four graded sessions. No valid stock grade exists for file_backup.",
+    "tasks": ["enhancer_activity/divergence/2", "enhancer_activity/divergence/4", "enhancer_activity/ranking/0", "enhancer_activity/ranking/1", "enhancer_activity/ranking/3", "scrna/marker_de/1", "scrna/marker_de/2", "scrna/composition/4"],
+    "problems": ["dag_execution", "file_backup"]
+  },
   "nextFinal": { "seed": "next-version 2026-12-23", "from": "16 of 35 held-back tasks", "queues": [ [ "scrna/annotation/0", "scrna/marker_de/0", "scrna/annotation/3" ], [ "enhancer_activity/ranking/2", "scrna/composition/1", "enhancer_activity/conservation/2" ], [ "scrna/annotation/1", "enhancer_activity/divergence/1", "scrna/annotation/2" ] ], "problems": [ "sith", "eve_jump_planner", "circuit_eval", "metric_transform_lang", "log_query", "cfgpipe", "rejector", "code_search", "l2m", "eve_route_planner" ] }
 }

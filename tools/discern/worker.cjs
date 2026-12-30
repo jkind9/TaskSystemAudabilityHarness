@@ -8,6 +8,7 @@ const { randomBytes } = require('node:crypto');
 
 const codex = require('./codex.cjs');
 const superpowers = require('./superpowers.cjs');
+const container = require('./container.cjs');
 const { parseArm, joinMode, writePlan, prompt: queuePrompt, closed, opened, PLAN } = require('./queue.cjs');
 
 const repo = path.resolve(__dirname, '../..');
@@ -84,6 +85,7 @@ function prepare(root) {
   const kit = { root, study: load('profile'), isolation: load('isolation'), Session: load('session').Session };
   process.env.PATH = path.join(SCRATCH, 'rg') + path.delimiter + process.env.PATH;
   kit.tools = kit.isolation.prepareToolchain(path.join(root, 'tools'));
+  container.repair(kit, PYTHON);
   return kit;
 }
 
@@ -168,26 +170,34 @@ function installBuild(kit, dir, revision) {
 }
 
 const CLIP = 200, clip = (text, m) => text.slice(Math.max(0, m.index - 40), m.index + CLIP);
-// Commands that can fetch something, with or without a web address. A lookup built from pieces at run time still escapes.
-const WEB = /https?:\/\/(?!localhost|127\.0\.0\.1)|\b(?:pip|uv|conda|npm) (?:-\S+ )*(?:install|add|download)\b|git clone|invoke-webrequest|invoke-restmethod|\biwr\b|\bcurl\b|\bwget\b|urllib\.request|urlretrieve|\brequests\.(?:get|post)|\bhttpx\b|socket\.create_connection|huggingface|load_dataset|enrichr|get_library/i;
+// A package fetched by its installer is not a lookup, so it is listed on its own.
+const PACKAGE = /\b(?:pip|uv|uv pip|conda|npm) (?:-\S+ (?:[^-\s]\S* )??)*(?:install|add|download)\b/i;
+// Commands that can fetch something else, with or without a web address. A lookup built from pieces at run time still escapes.
+const WEB = /https?:\/\/(?!localhost|127\.0\.0\.1)|git clone|invoke-webrequest|invoke-restmethod|\biwr\b|\bcurl\b|\bwget\b|urllib\.request|urlretrieve|\brequests\.(?:get|post)|\bhttpx\b|socket\.create_connection|huggingface|load_dataset|enrichr|get_library/i;
 // The two benchmarks' published repositories and the graders' folders on this PC.
 const ANSWERS = /scbench|scb-problems|slop-?code|discern-bench|discern[\\/]+bench/i;
 
-/** What a Claude session did that a score hides: its turns, refused tool calls, possible web lookups and mentions of the graders' answers. */
+// `finish` prints one of these when it leaves an item open. Asking for its help or misspelling a flag prints none of them.
+const FINISH = /task\.js\S*\s+finish\b/, OPEN = /\bnot finished:|finish needs --|no open task to finish|Task stays open|adopted only by its own check|needs --result </;
+
+/** What a Claude session did that a score hides: its turns, refused tool calls, refusals by `finish`, packages, possible web lookups and mentions of the graders' answers. */
 function trace(events) {
-  const turns = new Set(), refused = new Set(), web = [], answers = [];
+  const turns = new Set(), refused = new Set(), closing = new Set(), web = [], answers = [], packages = [];
+  let finishRefused = 0;
   for (const line of events.split('\n')) {
     let e; try { e = JSON.parse(line); } catch { continue; }
     if (e.type === 'assistant' && e.message?.id) turns.add(e.message.id);
     for (const d of e.permission_denials || []) refused.add(d.tool_use_id);
     for (const b of Array.isArray(e.message?.content) ? e.message.content : []) {
       if (b.type === 'tool_result' && b.is_error && /^PreToolUse:\w+ hook error|No such tool available/.test([b.content].flat()[0]?.text ?? b.content)) refused.add(b.tool_use_id);
+      if (b.type === 'tool_result' && closing.has(b.tool_use_id) && OPEN.test([b.content].flat().map(part => part?.text ?? part).join('\n'))) finishRefused++;
       if (b.type !== 'tool_use') continue;
-      const text = JSON.stringify(b.input), found = [[WEB, web], [ANSWERS, answers]];
+      if (FINISH.test(b.input?.command)) closing.add(b.id);
+      const text = JSON.stringify(b.input), found = [[PACKAGE, packages], [WEB, web], [ANSWERS, answers]];
       for (const [pattern, list] of found) { const m = pattern.exec(text); if (m) list.push(clip(text, m)); }
     }
   }
-  return { turns: turns.size || null, refused: turns.size ? refused.size : null, web, answers };
+  return { turns: turns.size || null, refused: turns.size ? refused.size : null, finishRefused: turns.size ? finishRefused : null, packages, web, answers };
 }
 
 /** Saved files that name the graders' folders. A graded program can open them. */
@@ -279,8 +289,7 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, m
     guard.profileTemp(profile.home);
     const spec = kit.study.launch(profile, { budgetUsd: (model?.usd || LIMIT.usd) * items, minutes: seconds / 60, bin: kit.tools.bin });
     if (model) choose(spec, model.id);
-    Object.assign(spec.env, { PATH: guard.toolPath, STUDY6_REPO_ROOT: folder, STUDY6_WALL_DEADLINE_MS: String(Date.now() + seconds * 1000),
-      NODE_OPTIONS: '--preserve-symlinks-main --preserve-symlinks --require=' + kit.tools.stdio });
+    Object.assign(spec.env, container.variables(kit, guard, folder), { STUDY6_WALL_DEADLINE_MS: String(Date.now() + seconds * 1000) });
     const hooks = [], seen = new Map(), asked = new Set();
     let helper = false, refused = false;
     session = new kit.Session({ ...spec, cwd: folder, dir, name: 'worker', wrapper: guard, onEvent: e => {
@@ -338,7 +347,8 @@ async function work(kit, { row, revision, tasks, bench, out, client, record, mod
   const ledger = path.join(folder, 'task_list', 'results.jsonl');
   if (profile.task) fs.cpSync(path.join(folder, 'task_list'), path.join(out, 'task_list'), { recursive: true });
   if (many && fs.existsSync(path.join(folder, '.superpowers'))) fs.cpSync(path.join(folder, '.superpowers'), path.join(out, 'superpowers'), { recursive: true });
-  const session = { ...row, revision, ...(model && { model: model.id }), folder: dir, seconds, ...result, outside: outside(events, dir), ...trace(events) };
+  const seen = trace(events);
+  const session = { ...row, revision, ...(model && { model: model.id }), folder: dir, seconds, ...result, outside: outside(events, dir), ...seen, finishRefused: profile.task ? seen.finishRefused : null };
   list.forEach((task, i) => {
     const kept = many ? path.join(out, String(i + 1)) : out, answer = path.join(places[i], 'answer.json');
     fs.mkdirSync(kept, { recursive: true });
@@ -393,8 +403,7 @@ function rehearse(kit, revision, tasks, bench, client) {
   try {
     guard.profileTemp?.(profile.home);
     if (profile.kind === 'superpowers') return rehearsePlan(profile, folder, tasks.length);
-    const env = kit.study.cleanEnv({ ...kit.study.isolatedEnv(profile.home), PATH: guard.toolPath, STUDY6_REPO_ROOT: folder,
-      CLAUDE_CODE_SESSION_ID: 'rehearsal', NODE_OPTIONS: '--preserve-symlinks-main --preserve-symlinks --require=' + kit.tools.stdio });
+    const env = kit.study.cleanEnv({ ...kit.study.isolatedEnv(profile.home), ...container.variables(kit, guard, folder), CLAUDE_CODE_SESSION_ID: 'rehearsal' });
     const cli = path.join(profile.home, '.claude', 'task-system', 'task.js'), taken = {};
     const step = (...args) => {
       const started = Date.now(), inside = client !== 'codex' && guard.command(path.join(kit.tools.cleanTools, 'node.exe'), [cli, ...args], folder);

@@ -1,6 +1,7 @@
 'use strict';
 // Which tasks run, in what order, and what a finished comparison may claim.
 const lists = require('./tasks.json');
+const { comparable, FULL } = require('./company.cjs');
 
 function choose(mode, index) {
   const byId = new Map(index.map(t => [t.id, t]));
@@ -66,13 +67,14 @@ function compare(runs, [oldArm, newArm], mode) {
   const full = run => Number(run.score >= 3);
   // A stopped Codex session reports no usage. Counting it as free would flatter its build. An estimate errs high.
   const some = p => p[oldArm].tokens > 0 && p[newArm].tokens > 0, guessed = p => some(p) && Boolean(p[oldArm].estimated || p[newArm].estimated);
+  const evenly = comparable(runs), clocked = whole.filter(p => evenly(p[oldArm]) && evenly(p[newArm]));
   const counted = p => some(p) && !guessed(p), all = arm => whole.filter(some).reduce((n, p) => n + p[arm].tokens, 0);
   const side = arm => {
     const rows = whole.map(p => p[arm]), clean = rows.filter(r => r.clean), faulty = rows.filter(r => !r.clean);
     const metered = whole.filter(counted).map(p => p[arm]), tokens = metered.reduce((n, r) => n + r.tokens, 0), good = rows.filter(full).length, paid = metered.filter(full).length;
     return { runs: rows.length, full: good, meanScore: rows.length ? mean(rows.map(r => r.score)) : null,
       cleanFull: clean.filter(full).length, clean: clean.length, faultyFull: faulty.filter(full).length, faulty: faulty.length,
-      tokens, tokensPerFull: paid ? Math.round(tokens / paid) : null, seconds: rows.reduce((n, r) => n + r.seconds, 0) };
+      tokens, tokensPerFull: paid ? Math.round(tokens / paid) : null, minutes: clocked.length ? mean(clocked.map(p => p[arm].seconds)) / 60 : null };
   };
   const result = { old: side(oldArm), new: side(newArm), pairs: whole.length, dropped: pairs.size - whole.length, unmetered: whole.filter(p => !some(p)).length, estimated: whole.filter(guessed).length };
   if (!whole.length) return { ...result, verdict: 'no complete pairs' };
@@ -112,19 +114,29 @@ function complete(rows, arms) {
   return rows.filter(r => arms.every(arm => has(r, arm)));
 }
 
+/** Why some sessions have not started. `status` is what the last command left behind. */
+function waiting(missing, status) {
+  if (!missing.length) return [];
+  const why = status?.stop ? `Not started, because the campaign stopped (${status.stop}): ` : status?.first ? 'Still waiting. Repeat the command without `--first` to start them: '
+    : 'Not started. They are waiting, the cap had no room or the campaign stopped: ';
+  return ['', why + missing.map(r => r.id).join(', ') + '.'];
+}
+
 /** One line per measure, one column per set-up. It counts every session that started and names no winner. A dash means the log does not say. */
-function sides(rows, arms, planned) {
+function sides(rows, arms, planned, status) {
   const own = arm => rows.filter(r => r.arm === arm), valid = arm => own(arm).filter(r => !r.invalid), sum = (list, f) => list.reduce((n, r) => n + f(r), 0);
   const known = (list, key, f) => list.length && list.every(r => r[key] !== undefined && r[key] !== null) ? f(list) : '-';
   const line = (label, f) => '| ' + [label, ...arms.map(f)].join(' | ') + ' |', per = (list, f, digits) => list.length ? (sum(list, f) / list.length).toFixed(digits) : '-';
   const tokens = list => sum(list, r => r.tokens || 0), full = list => list.filter(r => r.full).length;
-  const paired = complete(rows, arms), both = arm => paired.filter(r => r.arm === arm), missing = planned.filter(p => !rows.some(r => r.id === p.id));
+  const evenly = comparable(rows), uneven = rows.filter(r => !evenly(r));
+  const paired = complete(rows, arms), clocked = complete(rows.filter(evenly), arms), both = arm => paired.filter(r => r.arm === arm), missing = planned.filter(p => !rows.some(r => r.id === p.id));
   // Only tasks that every side finished validly. An estimate errs high, so the ratio is shown without and with those pairs.
   const ratio = keep => arm => {
     const pairs = both(arm).map(r => [both(arms[0]).find(b => b.task === r.task && b.pass === r.pass), r]).filter(([b, r]) => b?.tokens > 0 && r.tokens > 0 && keep(b, r));
     return pairs.length ? (sum(pairs, ([, r]) => r.tokens) / sum(pairs, ([b]) => b.tokens)).toFixed(2) + ' (' + pairs.length + ')' : '-';
   };
-  const flags = rows.flatMap(r => [['possible web lookup', r.web], ["graders' answers named", r.answers]].flatMap(([what, list]) => (list || []).map(text => `- ${r.id}, ${what}: \`${text.replace(/[`\s]+/g, ' ')}\``)));
+  const listed = pairs => rows.flatMap(r => pairs.flatMap(([what, key]) => (r[key] || []).map(text => `- ${r.id}, ${what}: \`${text.replace(/[`\s]+/g, ' ')}\``)));
+  const flags = listed([['possible web lookup', 'web'], ["graders' answers named", 'answers']]), packages = listed([['package', 'packages']]);
   return ['## Every session', '', '| | ' + arms.join(' | ') + ' |', '|---|' + '---:|'.repeat(arms.length),
     line('Sessions started, of planned', a => own(a).length + ' of ' + planned.filter(r => r.arm === a).length),
     line('Refused by the service or void', a => own(a).length - valid(a).length),
@@ -133,23 +145,26 @@ function sides(rows, arms, planned) {
     line('Paired tasks, valid on every side', a => both(a).length),
     line('...their mean score, percent', a => per(both(a), r => 100 * r.part, 0)),
     line('...their full marks', a => full(both(a)) + ' of ' + both(a).length),
-    line('...their mean minutes', a => per(both(a), r => r.seconds / 60, 1)),
+    line('...their mean minutes, with equal company', a => per(clocked.filter(r => r.arm === a), r => r.seconds / 60, 1)),
     line('Raw tokens, millions', a => (tokens(own(a)) / 1e6).toFixed(2)),
     line('...sessions with an incomplete count', a => own(a).filter(r => r.tokensPartial || !(r.tokens > 0)).length),
     line('...sessions partly estimated', a => own(a).filter(r => r.estimated).length),
     line(`Tokens against ${arms[0]}, without estimates (pairs)`, ratio((b, r) => !b.estimated && !r.estimated)),
     line(`Tokens against ${arms[0]}, all (pairs)`, ratio(() => true)),
     line('Tokens per full mark, millions', a => full(valid(a)) ? (tokens(own(a)) / 1e6 / full(valid(a))).toFixed(2) : '-'),
-    line('Mean minutes', a => per(valid(a), r => r.seconds / 60, 1)),
+    line('Mean minutes, with equal company (sessions)', a => { const list = valid(a).filter(evenly); return list.length ? per(list, r => r.seconds / 60, 1) + ' (' + list.length + ')' : '-'; }),
     line('Mean turns', a => known(valid(a), 'turns', list => per(list, r => r.turns, 1))),
     line('Timed out', a => own(a).filter(r => r.late && !r.over).length),
     line('Reached the token ceiling', a => own(a).filter(r => r.over).length),
     line('Stopped by the dollar limit', a => known(own(a).filter(r => !r.late), 'ended', list => list.filter(r => r.ended === 'error_max_budget_usd').length)),
     line('Refused tool calls', a => known(own(a), 'refused', list => sum(list, r => r.refused))),
+    line('Times `finish` refused to close', a => known(own(a), 'finishRefused', list => sum(list, r => r.finishRefused))),
+    line('Sessions that fetched a package', a => known(own(a), 'packages', list => list.filter(r => r.packages.length).length)),
     line('Sessions with a possible web lookup', a => known(own(a), 'web', list => list.filter(r => r.web.length).length)),
     line("Sessions naming the graders' answers", a => known(own(a), 'answers', list => list.filter(r => r.answers.length).length)),
-    ...(missing.length ? ['', 'Not started, because the cap had no room or the campaign stopped: ' + missing.map(r => r.id).join(', ') + '.'] : []),
-    ...(flags.length ? ['', 'Read each of these before using its score:', '', ...flags] : []), ''];
+    ...(uneven.length ? ['', `Not timed, because fewer others ran beside them for over ${Math.round(100 - 100 * FULL)}% of their time: ` + uneven.map(r => r.id).join(', ') + '.'] : []),
+    ...(rows.some(r => !r.company) ? ['', 'Some logs do not say how many sessions ran beside them. Their minutes are counted, but may not compare.'] : []), ...waiting(missing, status),
+    ...(flags.length ? ['', 'Read each of these before using its score:', '', ...flags] : []), ...(packages.length ? ['', 'Packages fetched. These are not lookups:', '', ...packages] : []), ''];
 }
 
 function unknown(r, client) {

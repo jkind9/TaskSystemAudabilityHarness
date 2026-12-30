@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 268
 id: bench-repair
 title: Repair the faults the trial found in the benchmark
-status: queued
+status: done
 rank: 6.91
 waits_on: trial-run:adopted
 adopt_if: In a check without a model a session can delete its own files and use a Python temporary folder on all three sides and still cannot reach any private path. Refusals by finish are counted. Pip is listed apart from lookups. The report faults are corrected. A fresh checker agrees.

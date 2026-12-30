@@ -7,6 +7,7 @@ const path = require('node:path');
 const { choose, schedule, pool, compare, complete, sides, signTest } = require('../plan.cjs');
 const { keepTable, outside, pointers, trace } = require('../worker.cjs');
 const { options, run } = require('../run.cjs');
+const { overnight } = require('../tasks.json');
 const codex = require('../codex.cjs');
 const { pick } = require('../pick.cjs');
 
@@ -153,6 +154,20 @@ test('the pick is fixed by its seed, keeps two clean tasks and repeats none', ()
   }
 });
 
+test('long takes a named list of tasks, held-back ones included, and says when one is missing', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'set-')), printed = [];
+  t.after(() => fs.rmSync(root, { recursive: true }));
+  t.mock.method(console, 'log', line => printed.push(line));
+  const go = ids => {
+    fs.writeFileSync(path.join(root, 'index.json'), JSON.stringify({ tasks: ids.map(id => ({ id, pool: 'held-back' })) }));
+    return run('long', options(['--arms', 'stock,stock@high', '--set', 'overnight', '--passes', '1', '--dry']), { root, launch: assert.fail });
+  };
+  await go(overnight.tasks);
+  assert.equal(printed.filter(line => /^stock\./.test(line)).length, overnight.tasks.length);
+  await assert.rejects(go(overnight.tasks.slice(1)), /lacks tasks of overnight/);
+  await assert.rejects(run('queue', options(['--arms', 'stock,stock@high', '--set', 'overnight', '--dry']), { root }), /--set names a list/);
+});
+
 test('a misspelt option stops the command', () => {
   assert.throws(() => options(['--olde', 'x']), /Usage/);
   assert.throws(() => options(['old', 'x']), /Usage/);
@@ -173,15 +188,25 @@ test('a model is chosen by name, needs a cap to run and cannot be mixed with Cod
 });
 
 test('refusals, lookups and mentions of the answers are read from the log', () => {
-  const lines = [{ type: 'assistant', message: { id: 'a', content: [{ type: 'tool_use', id: '1', input: { command: 'python -m pip install x' } }] } },
+  const lines = [{ type: 'assistant', message: { id: 'a', content: [{ type: 'tool_use', id: '1', input: { command: 'python -m pip --python a\\python.exe install x' } }, { type: 'tool_use', id: '5', input: { command: 'curl example.org' } }] } },
     { type: 'assistant', message: { id: 'a', content: [{ type: 'tool_use', id: '2', input: { file_path: 'x.py', content: 'open("/home/u/scbench/catalog/a")' } }] } },
     { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '2', is_error: true, content: 'PreToolUse:Write hook error: no task' }] } },
     { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', is_error: true, content: [{ type: 'text', text: 'Exit code 1' }] }, { type: 'tool_result', tool_use_id: '4', is_error: true, content: '<tool_use_error>Error: No such tool available: Agent' }] } },
     { type: 'assistant', message: { id: 'b', content: [{ type: 'text', text: 'see https://example.org' }] } },
     { type: 'result', permission_denials: [{ tool_use_id: '3' }] }, { type: 'result', permission_denials: [{ tool_use_id: '3' }] }];
   const seen = trace(lines.map(l => JSON.stringify(l)).join('\n') + '\n{"cut');
-  assert.deepEqual([seen.turns, seen.refused, seen.web.length, seen.answers.length], [2, 3, 1, 1]);
-  assert.deepEqual(trace(JSON.stringify({ message: { content: [{ type: 'tool_use', input: { command: 'python fit.py --url http://localhost:1' } }] } })), { turns: null, refused: null, web: [], answers: [] });
+  assert.deepEqual([seen.turns, seen.refused, seen.packages.length, seen.web.length, seen.answers.length], [2, 3, 1, 1, 1]);
+  assert.match(seen.web[0], /curl/);
+  assert.deepEqual(trace(JSON.stringify({ message: { content: [{ type: 'tool_use', input: { command: 'python fit.py --url http://localhost:1' } }] } })), { turns: null, refused: null, finishRefused: null, packages: [], web: [], answers: [] });
+});
+
+test('each refusal by finish is counted once, and a close, its help or a printed refusal is not', () => {
+  const call = (id, command, text) => [{ type: 'assistant', message: { id, content: [{ type: 'tool_use', id, input: { command } }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, is_error: false, content: [{ type: 'text', text }] }] } }];
+  const finish = 'node "$HOME/.claude/task-system/task.js" finish --item ANALYSIS --checked "a -> b"', copy = 'Exit code 1\nTask 00 not finished:\n  1 new duplicate block(s)';
+  const lines = [...call('a', finish, copy), ...call('b', finish, 'node : ' + copy), ...call('c', finish, 'Task 00 done: x.md'), ...call('d', 'node task.js finish', 'finish needs --checked "<command you ran>"'),
+    ...call('e', 'node task.js finish --help', 'unknown flag --help for finish'), ...call('f', 'Get-Content log.txt', copy)];
+  assert.equal(trace(lines.map(l => JSON.stringify(l)).join('\n')).finishRefused, 3);
 });
 
 test('a saved program that names the answers folder is listed', t => {
@@ -201,7 +226,25 @@ test('the three-way table counts every session and shows a dash for what an old 
     { id: 'd.3', arm: 'dev', task: 'v', pass: 1, part: .5, tokens: 0, seconds: 60 }];
   const text = sides(list, ['stock', 'dev'], [...list, { id: 'd.4', arm: 'dev' }]).join('\n');
   for (const line of ['Sessions started, of planned | 3 of 3 | 3 of 4', 'Refused by the service or void | 1 | 0', 'Mean score, percent | 50 | 50', 'Full marks | 1 of 2 | 0 of 3', 'Raw tokens, millions | 4.00 | 4.00', '...sessions partly estimated | 0 | 1', 'without estimates (pairs) | 1.00 (2) | 0.50 (1)', 'stock, all (pairs) | 1.00 (2) | 1.33 (2)', 'Reached the token ceiling | 0 | 1', 'Paired tasks, valid on every side | 2 | 2', '...their mean score, percent | 50 | 50', '...their full marks | 1 of 2 | 0 of 2', 'campaign stopped: d.4.',
-    '...sessions with an incomplete count | 0 | 1', 'Tokens per full mark, millions | 4.00 | -', 'Mean turns | 10.0 | -', 'Timed out | 1 | 0', 'Refused tool calls | 3 | -', 'Sessions with a possible web lookup | 1 | -', '- s.2, possible web lookup: `curl | x`']) assert.ok(text.includes(line), line + '\n' + text);
+    '...sessions with an incomplete count | 0 | 1', 'Times `finish` refused to close | - | -', 'Mean minutes, with equal company (sessions) | 1.0 (2) | 1.0 (3)', 'Tokens per full mark, millions | 4.00 | -', 'Mean turns | 10.0 | -', 'Timed out | 1 | 0', 'Refused tool calls | 3 | -', 'Sessions with a possible web lookup | 1 | -', '- s.2, possible web lookup: `curl | x`', 'do not say how many sessions ran beside them']) assert.ok(text.includes(line), line + '\n' + text);
+});
+
+test('minutes come only from tasks whose sessions all had equal company', () => {
+  const run = (id, task, arm, seconds, share, full = 3) => ({ id, task, arm, pass: 1, part: 1, full: true, score: 3, tokens: 1, seconds, company: { mean: 1, full, share } });
+  const rows = [run('a', 't', 's', 60, 1), run('b', 't', 'd', 120, .95), run('c', 'u', 's', 60, 1), run('d', 'u', 'd', 600, .2), run('e', 'v', 's', 600, 1, 1), run('f', 'v', 'd', 60, 1)];
+  const text = sides(rows, ['s', 'd'], rows).join('\n');
+  assert.ok(text.includes('...their mean minutes, with equal company | 1.0 | 2.0'), text);
+  assert.ok(text.includes('with equal company (sessions) | 1.0 (2) | 1.5 (2)'), text);
+  assert.match(text, /Not timed, .*: d, e\./);
+  assert.doesNotMatch(text, /do not say how many/);
+  assert.deepEqual(['old', 'new'].map(k => compare(rows, ['s', 'd'], 'long')[k].minutes), [1, 2]);
+  assert.equal(compare(rows.slice(2, 4), ['s', 'd'], 'long').old.minutes, null);
+});
+
+test('the report says whether missing sessions are waiting or were stopped', () => {
+  const planned = [{ id: 's.1', arm: 's' }, { id: 'd.1', arm: 'd' }], said = status => sides([], ['s', 'd'], planned, status).join('\n');
+  assert.match(said({ stop: null, first: 's' }), /Still waiting\. .*: s\.1, d\.1\./);
+  assert.match(said({ stop: 'token cap reached', first: 's' }), /campaign stopped \(token cap reached\): s\.1/);
 });
 
 test('an estimated session is left out of the token ratio, which is also given with it', () => {

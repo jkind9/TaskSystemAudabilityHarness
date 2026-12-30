@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 1 ready, 4 taken, 34 waiting, 18 done. So far: 18 items, 808 min, 40,145,567 priced tokens from 11 of 18 items.
+Queue: 1 ready, 3 taken, 34 waiting, 19 done. So far: 19 items, 883 min, 51,485,184 priced tokens from 12 of 19 items.
 
 ## Latest changes
 
@@ -50,10 +50,10 @@ Queue: 1 ready, 4 taken, 34 waiting, 18 done. So far: 18 items, 808 min, 40,145,
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
 - trim-messages Trim the messages so the build passes the reading limit (task 267)
 - record-check Find out why the checks named in records do not match commands that ran (task 269)
-- bench-repair Repair the faults the trial found in the benchmark (task 268)
 
 ## Done, newest first
 
+- **bench-repair Repair the faults the trial found in the benchmark**: adopted (2026-12-30 20:50, task 268, 75 min, 16,088,489 priced tokens). Test sessions can delete their own files and use Python temporary folders on all three sides. An independent checker found no way out of the container and no difference between the sides. Finish refusals are counted and packages are listed apart from lookups. Results: docs/harness-investigation/build/bench-repair.md.
 - **real-use Design a benchmark of how the owner really uses the harness**: adopted (2026-12-30 20:05, task 270, 16 min, 4,748,873 priced tokens). Four sides on three kinds of job built from counted real use. The main question is whether either build beats one page of plain advice. The rule can say stop. An independent critic rebuilt the figures and says it is fit to build. Results: docs/harness-investigation/build/real-use.md.
 - **trial-run Trial run of stock, dev and candidate**: adopted (2026-12-30 19:23, task 265, 33 min, 1,957,455 priced tokens). The benchmark runs, counts and grades correctly, but it is not ready for an overnight run. All 15 sessions are accounted for and no winner is declared. The test container stops sessions deleting their own files, which can cost only our builds, and it breaks Python's temporary folders on every side. Results: docs/harness-investigation/build/trial-run.md.
 - **fair-benchmark Make the comparison fair and ready for three sides**: adopted (2026-12-30 18:42, task 263, 96 min, 13,872,462 priced tokens). Stock, dev 90e0bd3 and the candidate 239d162 get the same tasks, model, effort, limits and rotating order. Haiku and Sonnet both work in a dry run. A second independent check found it fit to start and saw no side favoured. The trial runs with a cap of 32 million tokens. No model was called, so real sessions are untested. Results: docs/harness-investigation/build/fair-benchmark.md.
@@ -89,8 +89,8 @@ Queue: 1 ready, 4 taken, 34 waiting, 18 done. So far: 18 items, 808 min, 40,145,
 
 ## Waiting on other items
 
-- team-test Test one lead with several helpers on all three sides: waits on bench-repair (needs adopted)
-- handover-test Build the test of interrupted work and handover: waits on bench-repair (needs adopted), team-test (needs adopted)
+- team-test Test one lead with several helpers on all three sides: waits on bench-repair (needs adopted: docs/harness-investigation/build/bench-repair.md is not committed yet)
+- handover-test Build the test of interrupted work and handover: waits on bench-repair (needs adopted: docs/harness-investigation/build/bench-repair.md is not committed yet), team-test (needs adopted)
 - core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted), trim-messages (needs adopted), record-check (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again

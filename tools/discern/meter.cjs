@@ -5,6 +5,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { pool, unknown } = require('./plan.cjs');
 const worker = require('./worker.cjs');
+const company = require('./company.cjs');
 
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const write = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 1) + '\n', { flag: 'wx' });
@@ -92,6 +93,8 @@ async function dispatchOne(job, width, cap, bound, cutoff) {
   try {
     if (cutoff) console.warn(`The ${cap} raw token cutoff controls new starts only. Running jobs may add charges beyond it.`);
     const result = await runLocked(job, width, cap, bound);
+    // The report says why a session has not started, also when it is printed again later.
+    fs.writeFileSync(path.join(folder, 'status.json'), JSON.stringify({ stop: result.stop, first: job.options.first || null }) + '\n');
     if (cutoff && result.spent !== null) {
       const excess = Math.max(0, result.spent - cap);
       console.warn(`Recorded charges including jobs already running total ${result.spent} raw tokens (${excess} above the cutoff).`);
@@ -160,6 +163,7 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare, hol
     if (held) throw Error(held);
     return os.freemem() < 3.5 * 2 ** 30 && new Promise(resolve => setTimeout(resolve, 5000));
   }
+  const beside = company.follow(width);
   return pool(due, width, async ({ row, out, past, previous, attempt }) => {
     if (previous) {
       fs.mkdirSync(past, { recursive: true });
@@ -172,6 +176,7 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare, hol
     fs.appendFileSync(log, JSON.stringify(row.id) + '\n');
     const charge = path.join(out, 'charge.json');
     const record = result => write(charge, result);
+    beside.start(row.id);
     try {
       await launch(kit, { row, out, revision: arms[row.arm], client, record });
       const r = receipt(out, row);
@@ -180,7 +185,7 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare, hol
     } catch (error) {
       if (!fs.existsSync(charge)) throw error;
       return { ...json(charge), invalid: row.id + ': ' + error.message };
-    }
+    } finally { company.save(out, beside.end(row.id)); }
   }, cap, spent + elsewhere, { bound, delay, client });
 }
 
