@@ -108,7 +108,7 @@ To set it up, put [uv](https://github.com/astral-sh/uv/releases) 0.9.18 (`uv` an
 
 ```sh
 coding_grade.py render <WSL path of private/discern/coding/inputs>   # write the prompts
-coding_grade.py check                                                # must say blocked four times and network blocked
+coding_grade.py check                                                # must exit 0: four private paths and the network blocked, five controls as expected
 coding_grade.py calibrate <out.json>                                 # three gradings each of good, older and broken practice programs
 ```
 
@@ -116,9 +116,9 @@ coding_grade.py calibrate <out.json>                                 # three gra
 
 - Each worker gets a new project and a new home folder. It can read only its own run's folder and the tools.
 - Claude runs in its own Windows container. Every launch first tests that the answer file is blocked. Codex uses its own sandbox with a list of allowed folders. Run `check codex` before a campaign, because its launches do not repeat that test.
-- A worker's scripts have no network. The Claude client itself needs the internet, so the report also marks any command that names a web address or a folder outside the run.
+- Scripts in a Claude session can reach the internet, because they share the client's container. They could look up a public benchmark's answers, so the report marks any command that names a web address or a folder outside the run. It cannot see an address hidden inside a script. Codex turns the network off for scripts. The `check` command tests a container started offline, so its "blocked" does not describe a Claude session.
 - A harness build gets the task as an item on a queue, so claiming and finishing are tested too. `stock` gets the same task without a queue.
-- Sign-in uses this PC's subscriptions. Claude's token is passed in memory and removed before any command the worker runs. Codex reads the benchmark's own profile, whose settings are left alone: each build's instructions and hooks go in the project instead.
+- Sign-in uses this PC's subscriptions. Claude gets a short-lived access token in memory, without the refresh token. The `node`, `pwsh`, `git` and `rg` wrappers remove it. A program started directly may inherit it, and a script may be able to read it from the client's memory. See [the isolation check](../../docs/harness-investigation/build/workers-ready.md). Codex reads the benchmark's own profile, whose settings are left alone: each build's instructions and hooks go in the project instead.
 - A run stops after 15 minutes. Whatever answer it saved by then is graded.
 - If the service refuses a run, for example at a usage limit, its pair is left out and the campaign stops.
 - Both builds run each task side by side and take turns going first.

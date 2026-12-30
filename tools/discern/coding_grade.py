@@ -164,7 +164,7 @@ def make_controls(work):
 
 def check():
     """Fails unless each protected path is readable outside the sandbox and out of reach inside it, and every control is recognised."""
-    hidden = ['/mnt/c', '/mnt/c/Users', str(Path.home() / '.ssh'), str(Path.home() / '.bashrc')]
+    hidden = ['/mnt/c', '/mnt/c/Users', str(Path.home() / '.config'), str(Path.home() / '.bashrc')]
     with tempfile.TemporaryDirectory(prefix='reach-', dir=HOME) as folder:
         controls = make_controls(Path(folder))
         outside = answer(reach(sys.executable, hidden))['paths']

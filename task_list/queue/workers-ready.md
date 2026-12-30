@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 259
 id: workers-ready
 title: Prove the test workers are isolated on this PC
-status: queued
+status: done
 rank: 5
 waits_on: grader-file-probe:adopted
 adopt_if: Both workers finish a harmless job. Every blocked path stays blocked. The good program passes and the broken one fails. Nothing outside the benchmark folders changes.

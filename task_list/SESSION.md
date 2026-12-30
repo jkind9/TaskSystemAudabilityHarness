@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 0 ready, 4 taken, 30 waiting, 11 done. So far: 11 items, 123 min, 7,741,901 priced tokens from 4 of 11 items.
+Queue: 0 ready, 3 taken, 30 waiting, 12 done. So far: 12 items, 154 min, 10,782,105 priced tokens from 5 of 12 items.
 
 ## Latest changes
 
@@ -42,12 +42,12 @@ Queue: 0 ready, 4 taken, 30 waiting, 11 done. So far: 11 items, 123 min, 7,741,9
 ## Now
 
 - exclusive-claims Refuse a second claim on a file already claimed (task 255)
-- workers-ready Prove the test workers are isolated on this PC (task 259)
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
 - validate-settings Make validation fail when a client is not connected to the harness (task 260)
 
 ## Done, newest first
 
+- **workers-ready Prove the test workers are isolated on this PC**: adopted (2026-12-30 15:50, task 259, 31 min, 7,762,464 priced tokens). Both test workers finished a harmless job with every tested private path blocked. The grader passed the good programs and failed the broken ones, three times each. No real Claude session ran, its scripts can reach the internet, and a script may be able to read the sign-in token from memory. Results: docs/harness-investigation/build/workers-ready.md.
 - **billing-restart Keep the reader and Conductor stopped after a quota refusal**: inconclusive (2026-12-30 15:42, task 262, 17 min, 4,172,180 priced tokens). The Conductor and the report reader are repaired in simulation: a bare restart starts no jobs after a quota refusal or partial usage, and each saved charge is counted once. The frozen blind reader in tools/redesign/gate/readers.cjs still forgets a stop, so the reader part of the rule is not met. No model was called. Results: docs/harness-investigation/build/billing-restart.md.
 - **report-evidence Distinguish unfamiliar reports from unsupported claims**: adopted (2026-12-30 15:23, task 257, 16 min, 3,147,426 priced tokens). The offline grader now reports unknown wording as unresolved and no longer as an error. A new review path supports a sentence only when two named reviewers agree and the log matches their reading. This is offline tooling only and earns no live credit. Results: docs/harness-investigation/build/report-evidence.md.
 - **fix-validate Make the installation check pass on the smaller build**: adopted (2026-12-30 15:20, task 256, 15 min, 3,039,482 priced tokens). Use the updated installation check on the smaller build. It was out of date in three places and the build was not at fault. An independent check agreed: 13 of its 17 planted faults made validation fail, and nine earlier files came back unchanged. Merged into candidate as 4b5e9a3. Results: docs/harness-investigation/build/fix-validate.md.
@@ -76,8 +76,8 @@ Queue: 0 ready, 4 taken, 30 waiting, 11 done. So far: 11 items, 123 min, 7,741,9
 ## Waiting on other items
 
 - core-freeze Name the exact build to compare and ship: waits on exclusive-claims (needs adopted), ci-suite (needs adopted), validate-settings (needs adopted)
-- practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted), workers-ready (needs adopted)
-- second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again, workers-ready (needs adopted)
+- practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted), workers-ready (needs adopted: docs/harness-investigation/build/workers-ready.md is not committed yet)
+- second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again, workers-ready (needs adopted: docs/harness-investigation/build/workers-ready.md is not committed yet)
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2
 - codex-own-hooks Keep hooks the user adds to Codex's hook file: waits on validate-settings (needs adopted)
 - release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted)
@@ -127,6 +127,10 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 156 archived items. 125 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### launch-token-risk
+
+Before any real session the owner must accept or refuse this. An independent check with an invented value showed that a script inside a test session can read the sign-in token from the main program's memory. Test sessions can reach the internet, so a script could send it out. No private file could be opened. Run the first real session alone and inspect it before starting the others.
 
 ### reader-stop-decision
 

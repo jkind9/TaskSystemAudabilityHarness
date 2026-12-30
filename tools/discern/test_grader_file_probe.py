@@ -80,7 +80,7 @@ class CheckTest(unittest.TestCase):
     def setUp(self):
         # The sandbox puts an empty folder over /tmp, so the invented home cannot be there.
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory(prefix='file-probe-', dir=Path.home())))
-        (self.home / '.ssh').mkdir()
+        (self.home / '.config').mkdir()
         (self.home / '.bashrc').write_text('dummy')
         base = self.home / 'scbench'
         for name in ('runner', 'catalog', 'bin', 'python', 'uv-cache'):
@@ -122,7 +122,7 @@ class CheckTest(unittest.TestCase):
         self.assert_fails_on([secret], '--ro-bind', secret, secret)
 
     def test_readable_folder_is_not_blocked(self):
-        secret = self.home / '.ssh'
+        secret = self.home / '.config'
         self.assert_fails_on([secret], '--ro-bind', secret, secret)
 
     def test_link_to_a_readable_file_is_not_blocked(self):
@@ -133,16 +133,16 @@ class CheckTest(unittest.TestCase):
         self.assert_fails_on([self.home / '.bashrc'])
 
     def test_folder_denied_inside_is_blocked(self):
-        failure, output = self.check('--perms', '0000', '--dir', self.home / '.ssh')
+        failure, output = self.check('--perms', '0000', '--dir', self.home / '.config')
         self.assertIsNone(failure, output)
         self.assertIn('inside: denied folder', output)
 
     def test_folder_that_can_only_be_entered_is_not_blocked(self):
-        self.assert_fails_on([self.home / '.ssh'], '--perms', '0100', '--dir', self.home / '.ssh')
+        self.assert_fails_on([self.home / '.config'], '--perms', '0100', '--dir', self.home / '.config')
 
     def test_protected_path_absent_outside_fails(self):
-        (self.home / '.ssh').rmdir()
-        self.assert_fails_on([self.home / '.ssh'])
+        (self.home / '.config').rmdir()
+        self.assert_fails_on([self.home / '.config'])
 
     def test_protected_path_denied_outside_fails(self):
         (self.home / '.bashrc').chmod(0)
