@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 30 waiting, 8 done. So far: 8 items, 56 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 29 waiting, 9 done. So far: 9 items, 85 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -36,11 +36,12 @@ Queue: 0 ready, 2 taken, 30 waiting, 8 done. So far: 8 items, 56 min, token usag
 
 ## Now
 
-- board-integrity Prove that claims and summaries survive interruptions (task 230)
 - grader-proof Test the graders before testing models (task 232)
+- practice-meter Stop practice launches on incomplete costs or insufficient allowance (task 234)
 
 ## Done, newest first
 
+- **board-integrity Prove that claims and summaries survive interruptions**: adopted (2026-12-30 12:12, task 230, 29 min, finish refused 1 time). Retain isolated build 133014a. It rechecks evidence before claiming work and repairs stale summaries. Two concurrent owners kept their records and drafts. Results: docs/harness-investigation/build/board-integrity.md.
 - **meter-preflight Check launch and spending controls without calling a model**: adopted (2026-12-30 12:08, task 233, 11 min). The offline checks found missing worker tools and a spending control that can start work with unknown charges. Hold benchmark launches. Test practice-meter with synthetic receipts. Results: docs/harness-investigation/build/meter-preflight.md.
 - **benchmark-plan Choose a separate benchmark for each claim**: adopted (2026-12-30 11:55, task 231, 6 min). The schedule assigns controls and limits to each claim. Small samples test required behaviour. Use the plan to rehearse the graders without model calls. Results: docs/harness-investigation/build/benchmark-plan.md.
 - **isolated-cli Keep scratch instructions on the tested command**: adopted (2026-12-30 11:52, task 229, 10 min, finish refused 1 time). A fixed home path redirected scratch workers. Both locations now select their own CLI and record the marker. Keep d6fac0f in the isolated redesign. Results: docs/harness-investigation/build/isolated-cli.md.
@@ -62,8 +63,7 @@ Queue: 0 ready, 2 taken, 30 waiting, 8 done. So far: 8 items, 56 min, token usag
 
 ## Waiting on other items
 
-- core-parity Check and repair regressions against current development: waits on board-integrity (needs adopted)
-- practice-meter Stop practice launches on incomplete costs or insufficient allowance: waits on meter-preflight (needs adopted: docs/harness-investigation/build/meter-preflight.md is not committed yet)
+- core-parity Check and repair regressions against current development: waits on board-integrity (needs adopted: docs/harness-investigation/build/board-integrity.md is not committed yet)
 - practice-again Repeat the practice coding run after the unreadable-folder fix: waits on core-parity (needs adopted), grader-proof (needs adopted)
 - second-look-2 Look again at token use after the fixes, second try: waits on practice-again
 - language-test Measure what people understand from a report: waits on grader-proof (needs adopted), core-parity (needs adopted)
