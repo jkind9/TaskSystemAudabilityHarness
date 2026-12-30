@@ -340,7 +340,7 @@ test('finish keeps reported test failures open even after a retry', t => {
   const root = repo(t);
   ok(cli(root, 'begin', 'T', '--files', 'pkg/core.py'));
   for (const checked of ['python -m unittest -> 40 failed', 'lint -> clean; pytest → 3 failed', 'pytest 1 failed',
-    'node --test -> # fail 1', 'python -m unittest -> FAILED (errors=1)', 'pytest -> 2 errors']) {
+    'node --test -> # fail 1', 'node --test -> ℹ fail 1', 'python -m unittest -> FAILED (errors=1)', 'pytest -> 2 errors']) {
     const r = cli(root, 'finish', '--checked', checked);
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /reported failures/);
@@ -639,4 +639,11 @@ test('begin flags missing literal paths and still permits new files and globs', 
   const root = repo(t);
   const out = ok(cli(root, 'begin', 'Paths', '--files', 'pkg/croe.py,pkg/core.py,tests/**,new.py'));
   assert.match(out, /Missing paths.*pkg\/croe\.py, new\.py$/m);
+});
+
+test('a runner flag is not a reported failure count', t => {
+  const root = repo(t);
+  ok(cli(root, 'begin', 'Run proof', '--files', 'proof.js'));
+  fs.writeFileSync(path.join(root, 'proof.js'), 'console.log(JSON.stringify([{claim:"value",actual:1,expected:1}]))\n');
+  ok(cli(root, 'finish', '--run', 'node', 'proof.js', '--max-errors=1'));
 });
