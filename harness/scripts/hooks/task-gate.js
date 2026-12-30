@@ -99,7 +99,7 @@ process.stdin.on('end', () => {
       withBoardLock(taskRoot, 'files', () => addFiles(taskRoot, { id: only.id, path: record }, [rel]));
       only.files.push(rel);
     }
-    if (!session) for (const f of codeFiles) if (elsewhere(f)) codeFiles.delete(f);
+    if (!session) for (const f of [...codeFiles].filter(elsewhere)) codeFiles.delete(f);
     if (codeFiles.size <= 1) { remember(seen, rel); console.log(d); process.exit(0); }  // trivial single-file escape
 
     if (active.length === 0 && process.env.ECC_TASK_FLOW === 'lean') {
