@@ -3,6 +3,7 @@
 Graded programs run in a bubblewrap sandbox: no network, no Windows drives and no home folder.
 
 usage: coding_grade.py render <folder>        write each problem's prompts and starting files
+       coding_grade.py render-practice <folder>   prepare only file_backup and etl_pipeline
        coding_grade.py grade <jobs.json>      grade saved folders: [{"source", "problem", "checkpoint", "out"}]
        coding_grade.py check                  show what a program can reach from inside the sandbox
        coding_grade.py calibrate <out.json>   three gradings of good, older and broken practice programs
@@ -70,12 +71,12 @@ def fetch_packages(source):
                 return
 
 
-def render(folder):
+def render(folder, problems=PROBLEMS):
     from slop_code.entrypoints.commands.common import load_problem_config_or_exit
     from slop_code.entrypoints.commands.render_prompts import _process_problem
     from slop_code.entrypoints.config.loader import resolve_environment
     environment, template = resolve_environment(str(ENVIRONMENT)), (RUNNER / 'configs/prompts/just-solve.jinja').read_text()
-    for name in PROBLEMS:
+    for name in problems:
         config = load_problem_config_or_exit(CATALOG / name, name)
         _process_problem(config, template, environment, folder / name / 'prompts')
         for key, spec in (config.static_assets or {}).items():
@@ -146,18 +147,27 @@ def calibrate(out):
             print(problem, 'of', max(r.get('collected') or 0 for r in results if r['problem'] == problem), counts)
 
 
-if __name__ == '__main__':
+def main(args):
+    commands = ('render', 'render-practice', 'grade', 'calibrate')
+    if args != ['check'] and (len(args) != 2 or args[0] not in commands):
+        raise SystemExit(__doc__)
     check_pins()
-    mode, *rest = sys.argv[1:]
+    mode, *rest = args
     if mode == 'render':
         render(Path(rest[0]))
+    elif mode == 'render-practice':
+        render(Path(rest[0]), ['file_backup', 'etl_pipeline'])
     elif mode == 'check':
         check()
     elif mode == 'calibrate':
         calibrate(rest[0])
-    else:
+    elif mode == 'grade':
         jobs = json.loads(Path(rest[0]).read_text())
         fetch_test_tools(job['problem'] for job in jobs)
         with ThreadPoolExecutor(2) as pool:
             for r in pool.map(grade, jobs):
                 print(r['problem'], r['checkpoint'], f"{r.get('passed')} of {r.get('collected')}" if r['valid'] else 'NOT GRADED: ' + str(r['error']))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

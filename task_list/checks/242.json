@@ -1,0 +1,28 @@
+{
+  "task": "242",
+  "item": "practice-input-scope",
+  "cwd": ".",
+  "argv": [
+    "python",
+    "-B",
+    "tools/discern/test_practice_render.py",
+    "-v"
+  ],
+  "exit": 0,
+  "stdout": "",
+  "stderr": "test_full_catalog (__main__.RenderTest.test_full_catalog) ... ok\r\ntest_invalid_selection (__main__.RenderTest.test_invalid_selection) ... ok\r\ntest_practice_pair (__main__.RenderTest.test_practice_pair) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 3 tests in 0.001s\r\n\r\nOK\r\n",
+  "inputs": [
+    [
+      "docs/harness-investigation/build/practice-input-scope.md",
+      "7804e13aeb86454f3c47a4598b27d269139cce395947d9de0dfa3b33bb4e16a1"
+    ],
+    [
+      "tools/discern/coding_grade.py",
+      "314c2287010da788fdb91cbcccbdbf4cec7c4bd826c87cee585317592c342bdc"
+    ],
+    [
+      "tools/discern/test_practice_render.py",
+      "9df7b3151304c87e4afac761ce14c9e2cec7c30fd743ae036807a0c61e65afd4"
+    ]
+  ]
+}

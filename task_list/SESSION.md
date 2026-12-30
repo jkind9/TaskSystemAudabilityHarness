@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 4 ready, 1 taken, 20 waiting, 18 done. So far: 18 items, 175 min, token usage unmeasured.
+Queue: 4 ready, 0 taken, 20 waiting, 19 done. So far: 19 items, 179 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -36,10 +36,11 @@ Queue: 4 ready, 1 taken, 20 waiting, 18 done. So far: 18 items, 175 min, token u
 
 ## Now
 
-- practice-input-scope Prepare only the two approved coding practice cases (task 242)
+- nothing running
 
 ## Done, newest first
 
+- **practice-input-scope Prepare only the two approved coding practice cases**: adopted (2026-12-30 12:48, task 242, 4 min). The fake loader and renderer saw only file_backup and etl_pipeline in practice. Full rendering still selected the entire list. Invalid commands stopped before the pin check. Results: task_list/checks/242.json.
 - **practice-setup Verify the isolated coding practice setup on this PC**: inconclusive (2026-12-30 12:47, task 241, 6 min). Both pinned tool archives verified. This PC lacks the Windows worker kit and practice prompts. Ubuntu's available bubblewrap package lacks the two flags the grader needs, so practice stays on hold. Results: docs/harness-investigation/build/practice-setup.md.
 - **core-parity Check and repair regressions against current development**: adopted (2026-12-30 12:42, task 235, 29 min). Retain isolated build 019c080. The reviewer confirmed the scope and evidence repairs. The retained build passed the practical replays and the historical comparison. Results: docs/harness-investigation/build/core-parity.md.
 - **practice-compat Preserve the original practice stopping rule**: adopted (2026-12-30 12:40, task 240, 3 min). Both practice commands again stop new starts at the selected cap and report charges from active jobs. Workers with an enforced maximum still reserve it. See docs/harness-investigation/build/practice-compat.md. Results: task_list/checks/240.json.
@@ -119,6 +120,10 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 136 archived items. 105 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### release-checkpoint-2026-12-30
+
+Keep dev. Research build 019c080 passed 13 of 13 scripted checks and 408 suite tests with two installation skips. The estimate fell from 5952 to 3526 reading tokens. Savings in real sessions remain unknown. No benchmark model ran. Omit the three optional trial additions and both unverified routes. The four ready studies require live evidence. Keep them queued under launch-controls. Practice-setup found the Windows kit absent and the Ubuntu sandbox package missing both overlay options. Prepare an isolated kit, verify access and allowance, then repeat the two approved coding problems on the named historical builds. Repeat affected checks on the release candidate. The original comparison and replay audit still precede release-decision. No installation, board move or merge.
 
 ### launch-controls
 
