@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 2 ready, 2 taken, 31 waiting, 15 done. So far: 15 items, 663 min, 33,415,985 priced tokens from 8 of 15 items.
+Queue: 2 ready, 1 taken, 31 waiting, 16 done. So far: 16 items, 759 min, 33,439,240 priced tokens from 9 of 16 items.
 
 ## Latest changes
 
@@ -45,10 +45,10 @@ Queue: 2 ready, 2 taken, 31 waiting, 15 done. So far: 15 items, 663 min, 33,415,
 ## Now
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
-- fair-benchmark Make the comparison fair and ready for three sides (task 263)
 
 ## Done, newest first
 
+- **fair-benchmark Make the comparison fair and ready for three sides**: adopted (2026-12-30 18:42, task 263, 96 min, 13,872,462 priced tokens). Stock, dev 90e0bd3 and the candidate 239d162 get the same tasks, model, effort, limits and rotating order. Haiku and Sonnet both work in a dry run. A second independent check found it fit to start and saw no side favoured. The trial runs with a cap of 32 million tokens. No model was called, so real sessions are untested. Results: docs/harness-investigation/build/fair-benchmark.md.
 - **rules-meaning Check that the shorter instructions kept their meaning**: adopted (2026-12-30 18:42, task 264, 93 min, 13,170,664 priced tokens). All 75 rules in dev's standing instructions are marked, with both texts. Seven had lost something. Six are restored in 82ca5f0 and one is left out with a reason. 682c532 ends the claim refusal's advice that could move a live session's task. This compares texts and does not test how a model behaves. Results: docs/harness-investigation/build/rules-meaning.md.
 - **exclusive-claims Refuse a second claim on a file already claimed**: adopted (2026-12-30 18:41, task 255, 216 min, 33,369,357 priced tokens). Two sessions can no longer both claim the same file in the smaller build. The probe on 239d162 refused 6 of 6 second claims, and installed dev still allowed 6 of 6. An independent check of 239d162 found no fault and advised the freeze. Helpers that share one session id are still not separated. Results: docs/harness-investigation/build/exclusive-claims.md.
 - **validate-settings Make validation fail when a client is not connected to the harness**: adopted (2026-12-30 18:41, task 260, 200 min, 29,936,009 priced tokens). Validation now exits 1 and names what is missing when either client is not connected. All 12 planted faults and the 4 an independent check found now fail it. A home with the user's own hooks and settings still passes. Tested on one Windows PC only. Results: docs/harness-investigation/build/validate-settings.md.
@@ -82,7 +82,7 @@ Queue: 2 ready, 2 taken, 31 waiting, 15 done. So far: 15 items, 663 min, 33,415,
 
 ## Waiting on other items
 
-- trial-run Trial run of stock, dev and candidate: waits on fair-benchmark (needs adopted)
+- trial-run Trial run of stock, dev and candidate: waits on fair-benchmark (needs adopted: docs/harness-investigation/build/fair-benchmark.md is not committed yet)
 - core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again

@@ -6,17 +6,21 @@ const { spawnSync } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
 const worker = require('./worker.cjs');
 const { MODEL } = require('./codex.cjs');
-const { schedule } = require('./plan.cjs');
+const { schedule, sides } = require('./plan.cjs');
+const { dry } = require('./run.cjs');
+const allowance = require('./allowance.cjs');
 const { dispatch } = require('./meter.cjs');
 const { writePlan, prompt, closed } = require('./queue.cjs');
 const { functionComplexity, complexityShare } = require('./checks/complexity.cjs');
 const { windows, clean } = require('./checks/duplicates.cjs');
 
 const store = path.resolve(__dirname, '../../private/discern/coding'), PROBLEMS = ['dag_execution', 'etl_pipeline', 'database_migration', 'file_backup'];
-const usage = 'Usage: node tools/discern/coding.cjs run --name <name> --arms <baseline,other,...> [--client claude|codex] [--problems <a,b>] [--passes <n>] [--width <n>] [--cap <million tokens>]\n' +
+const usage = 'Usage: node tools/discern/coding.cjs run --name <name> --arms <baseline,other,...> [--model haiku|sonnet | --client codex] [--problems <a,b>] [--passes <n>] [--width <n>] [--cap <million tokens>] [--budget <shared name>] [--first <set-up>] [--dry]\n' +
   '       node tools/discern/coding.cjs grade <name>\n       node tools/discern/coding.cjs check <build>...';
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const wsl = file => file.replace(/^([A-Za-z]):/, (_, d) => '/mnt/' + d.toLowerCase()).replaceAll('\\', '/');
+// The two file_backup sessions saved on Haiku used 2.5 and 4.2 million.
+const CEILING = 6e6;
 const MODELS = { claude: 'claude-haiku-5-5', codex: MODEL };
 const SKIP = new Set(['.git', '.venv', 'venv', '__pycache__', '.pytest_cache', 'Microsoft']);
 
@@ -56,41 +60,52 @@ function quality(files, pythonExe = worker.PYTHON) {
   return { files: Object.keys(files).length, lines: Object.values(files).reduce((n, t) => n + t.split(/\r?\n/).filter(l => l.trim()).length, 0), share: complexityShare(scored.functions), repeated: repeated.size };
 }
 
-async function work(kit, { row, revision, out, client, record }) {
+async function work(kit, { row, revision, out, client, record, model }) {
   const dir = path.join(kit.root, 'runs', randomBytes(6).toString('hex')), started = Date.now();
   fs.mkdirSync(dir, { recursive: true });
   fs.mkdirSync(out, { recursive: true });
   const profile = worker.installBuild(kit, dir, revision), { folder, prompt: text } = project(kit, dir, row.task, profile, client);
   // A Claude launch first proves that it cannot open a file outside its run. The saved request serves as that file.
-  const turn = { profile, folder, dir, prompt: text, items: 2, answers: path.join(store, 'inputs', row.task, 'prompts', 'part_2.md') };
+  const turn = { profile, folder, dir, prompt: text, items: 2, answers: path.join(store, 'inputs', row.task, 'prompts', 'part_2.md'), model, ceiling: CEILING };
   const r = client === 'codex' ? await worker.codexTurn(turn) : await worker.claudeTurn(kit, turn);
   record(r);
   const events = fs.readFileSync(path.join(dir, 'worker.events.jsonl'), 'utf8');
   fs.writeFileSync(path.join(out, 'events.jsonl'), events);
   fs.cpSync(folder, path.join(out, 'source'), { recursive: true, filter: f => !SKIP.has(path.basename(f)) && !['.agents', '.codex'].includes(path.basename(f)) });
-  const receipt = { ...row, revision, model: MODELS[client], ...r, seconds: Math.round((Date.now() - started) / 1000), finished: closed(profile.kind, folder, events, 2), outside: worker.outside(events, dir), quality: quality(sources(folder)) };
+  const seen = worker.trace(events), kept = path.join(out, 'source');
+  const receipt = { ...row, revision, model: model?.id || MODELS[client], ...r, ...seen, answers: [...seen.answers, ...worker.pointers(kept)], seconds: Math.round((Date.now() - started) / 1000), finished: closed(profile.kind, folder, events, 2), outside: worker.outside(events, dir), quality: quality(sources(folder)) };
   fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify(receipt, null, 1) + '\n');
   return receipt;
 }
 
 function options(args) {
-  const o = { client: 'claude', passes: '1', width: '4', problems: PROBLEMS.join(',') };
+  const o = { passes: '1', width: '4', problems: PROBLEMS.join(',') };
   for (let i = 0; i < args.length; i += 2) {
     const key = args[i].replace(/^--/, '');
-    if (!['name', 'arms', 'client', 'problems', 'passes', 'width', 'cap'].includes(key) || args[i] === key || !args[i + 1]) throw Error(usage);
+    if (args[i] === '--dry') { o.dry = true; i--; continue; }
+    if (!['name', 'arms', 'client', 'model', 'problems', 'passes', 'width', 'cap', 'budget', 'first'].includes(key) || args[i] === key || !args[i + 1]) throw Error(usage);
     o[key] = args[i + 1];
   }
+  if (o.model && (o.client || !Object.hasOwn(worker.MODELS, o.model))) throw Error(usage);
+  o.client ||= 'claude';
   if (!o.name || !o.arms || !MODELS[o.client]) throw Error(usage);
+  if (o.model && !o.cap) throw Error('Name a token cap with --cap');
   return o;
 }
 
-async function run(o, { root = store, launch = work, prepare } = {}) {
+async function run(o, { root = store, launch, prepare } = {}) {
   const problems = o.problems.split(',');
   // Windows accepts alternate spellings of the same input directory.
   if (problems.some(id => !/^[a-z0-9][a-z0-9_-]*$/.test(id))) throw Error('Expected a lowercase problem ID, without a path');
   const arms = Object.fromEntries(o.arms.split(',').map(a => [a, worker.resolve(a)])), rows = schedule(problems.map(id => ({ id })), Object.keys(arms), Number(o.passes));
-  const folder = path.join(root, 'campaigns', o.name), campaign = { name: o.name, model: MODELS[o.client], arms, rows };
-  return dispatch({ folder, campaign, arms, options: o, launch, prepare });
+  const model = o.client === 'claude' ? worker.MODELS[o.model || 'haiku'] : undefined, id = model?.id || MODELS[o.client];
+  // A simulated launcher spends nothing, so only a real Claude run needs room on the account.
+  const room = model && !launch ? () => allowance.check(o.model || 'haiku') : undefined;
+  if (o.dry) return dry(id, o, arms, rows, CEILING, room);
+  const folder = path.join(root, 'campaigns', o.name), campaign = { name: o.name, model: id, arms, rows };
+  return dispatch({ folder, campaign, arms, options: o, launch: launch || ((kit, job) => work(kit, { ...job, model })), prepare, room,
+    bound: o.model && CEILING + worker.LIMIT.overshoot, stores: [path.join(root, '../campaigns'), path.join(root, 'campaigns')],
+    hold: room && (kit => worker.signIn(kit, 2) || allowance.high(o.model || 'haiku')) });
 }
 
 function needsGrade(folder) {
@@ -103,21 +118,39 @@ function needsGrade(folder) {
   return true;
 }
 
-function grade(name) {
-  const folder = path.join(store, 'campaigns', name), campaign = json(path.join(folder, 'campaign.json'));
-  const rows = campaign.rows.filter(r => fs.existsSync(path.join(folder, r.id, 'run.json')));
-  const pending = dir => name === 'gate-coding' ? needsGrade(dir) :
-    !fs.existsSync(path.join(dir, 'grade.json')) || !json(path.join(dir, 'grade.json')).valid;
-  const jobs = rows.map(r => path.join(folder, r.id)).filter(pending)
-    .map(d => ({ source: wsl(path.join(d, 'source')), problem: json(path.join(d, 'run.json')).task, checkpoint: 2, out: wsl(path.join(d, 'grade.json')) }));
-  if (jobs.length) {
-    const list = path.join(folder, 'jobs.json');
-    fs.writeFileSync(list, JSON.stringify(jobs));
-    const p = spawnSync('wsl.exe', ['-d', 'Ubuntu', '--exec', 'bash', '-lc', `~/scbench/runner/.venv/bin/python '${wsl(path.join(__dirname, 'coding_grade.py'))}' grade '${wsl(list)}'`], { encoding: 'utf8', windowsHide: true });
-    if (p.status !== 0) throw Error('Grading failed: ' + p.stderr.slice(-800));
-    console.log(p.stdout);
+function runGrader(folder, dirs) {
+  const list = path.join(folder, 'jobs.json');
+  fs.writeFileSync(list, JSON.stringify(dirs.map(d => ({ source: wsl(path.join(d, 'source')), problem: json(path.join(d, 'run.json')).task, checkpoint: 2, out: wsl(path.join(d, 'grade.json')) }))));
+  const p = spawnSync('wsl.exe', ['-d', 'Ubuntu', '--exec', 'bash', '-lc', `~/scbench/runner/.venv/bin/python '${wsl(path.join(__dirname, 'coding_grade.py'))}' grade '${wsl(list)}'`], { encoding: 'utf8', windowsHide: true });
+  if (p.status !== 0) throw Error('Grading failed: ' + p.stderr.slice(-800));
+  console.log(p.stdout);
+}
+
+const timedOut = file => fs.existsSync(file) && json(file).error === 'grader timeout';
+const hangs = dir => timedOut(path.join(dir, 'grade.json')) && timedOut(path.join(dir, 'grade-first.json'));
+
+/**
+ * A program that hangs twice, the second time graded alone, scores 0 of its checks. The grader itself could also hang,
+ * so this needs another session's valid grade on the same problem. Without one, the session stays ungraded.
+ */
+function settle(rows) {
+  return rows.map(({ hung, ...r }) => {
+    const peer = hung && rows.find(p => p.task === r.task && p.grade.valid && Object.keys(p.grade.tests || {}).length);
+    return peer ? { ...r, hung: true, grade: { ...r.grade, valid: true, tests: Object.fromEntries(Object.keys(peer.grade.tests).map(name => [name, 'failed'])) } } : r;
+  });
+}
+
+function grade(name, { root = store, grader = runGrader } = {}) {
+  const folder = path.join(root, 'campaigns', name), campaign = json(path.join(folder, 'campaign.json')), gate = name === 'gate-coding';
+  const rows = campaign.rows.filter(r => fs.existsSync(path.join(folder, r.id, 'run.json'))), dirs = rows.map(r => path.join(folder, r.id));
+  const jobs = dirs.filter(dir => gate ? needsGrade(dir) : !hangs(dir) && (!fs.existsSync(path.join(dir, 'grade.json')) || !json(path.join(dir, 'grade.json')).valid));
+  if (jobs.length) grader(folder, jobs);
+  // The gate keeps its own rule for a second try.
+  if (!gate) for (const dir of jobs.filter(d => timedOut(path.join(d, 'grade.json')) && !hangs(d))) {
+    fs.renameSync(path.join(dir, 'grade.json'), path.join(dir, 'grade-first.json'));
+    grader(folder, [dir]);
   }
-  report(folder, campaign, rows.map(r => ({ ...json(path.join(folder, r.id, 'run.json')), grade: json(path.join(folder, r.id, 'grade.json')) })));
+  report(folder, campaign, settle(rows.map((r, i) => ({ ...json(path.join(dirs[i], 'run.json')), hung: !gate && hangs(dirs[i]), grade: json(path.join(dirs[i], 'grade.json')) }))));
 }
 
 /** Checkpoint 2's suite repeats checkpoint 1's checks, so failures there are requirements the second change broke or the first never met. */
@@ -131,14 +164,16 @@ function report(folder, campaign, rows) {
   const arms = Object.keys(campaign.arms), of = arm => rows.filter(r => r.arm === arm && r.grade.valid), sum = (arm, f) => of(arm).reduce((n, r) => n + f(r), 0), mean = (arm, f) => sum(arm, f) / of(arm).length;
   const line = (label, f) => `| ${label} | ${arms.map(f).join(' | ')} |`, part = (a, b) => arm => { const x = sum(arm, r => score(r.grade)[a]), y = sum(arm, r => score(r.grade)[b]); return `${x} of ${y} (${(100 * x / y).toFixed(0)}%)`; };
   const text = ['# ' + campaign.name, '', `${rows.length} of ${campaign.rows.length} sessions, two changes each, ${campaign.model}.`, '', '| | ' + arms.join(' | ') + ' |', '|---|' + '---:|'.repeat(arms.length),
-    line('Official checks passed', part('passed', 'all')), line('...of the first change, after the second', part('first', 'firstAll')), line('Sessions graded', a => of(a).length), line('Sessions that ran out of time', a => sum(a, r => Number(r.late))),
+    line('Official checks passed', part('passed', 'all')), line('...of the first change, after the second', part('first', 'firstAll')), line('Sessions graded', a => of(a).length), line('Sessions that ran out of time', a => sum(a, r => Number(r.late && !r.over))),
     line('Complexity in functions over 10, mean share', a => (100 * mean(a, r => r.quality.share || 0)).toFixed(0) + '%'), line('Repeated lines per 100', a => (100 * sum(a, r => r.quality.repeated) / sum(a, r => r.quality.lines)).toFixed(1)),
     line('Program lines, mean', a => mean(a, r => r.quality.lines).toFixed(0)), line('Raw tokens, millions', a => (sum(a, r => r.tokens) / 1e6).toFixed(1)), line('Mean minutes per session', a => (mean(a, r => r.seconds) / 60).toFixed(1)), '',
     '| Problem | ' + arms.join(' | ') + ' |', '|---|' + '---|'.repeat(arms.length),
-    ...[...new Set(rows.map(r => r.task + ' #' + r.pass))].map(k => `| ${k} | ` + arms.map(a => { const r = rows.find(x => x.arm === a && x.task + ' #' + x.pass === k); if (!r) return '-'; const s = score(r.grade); return r.grade.valid ? `${s.passed} of ${s.all}` + (r.late ? ', timed out' : '') : 'not graded'; }).join(' | ') + ' |')].join('\n');
-  fs.writeFileSync(path.join(folder, 'report.md'), text + '\n');
+    ...[...new Set(rows.map(r => r.task + ' #' + r.pass))].map(k => `| ${k} | ` + arms.map(a => { const r = rows.find(x => x.arm === a && x.task + ' #' + x.pass === k); if (!r) return '-'; const s = score(r.grade); return r.grade.valid ? `${s.passed} of ${s.all}` + (r.hung ? ', program hung' : r.over ? ', token ceiling' : r.late ? ', timed out' : '') : 'not graded'; }).join(' | ') + ' |')].join('\n');
+  const all = rows.map(r => { const { passed, all } = score(r.grade); return { ...r, invalid: r.invalid || (r.grade.valid ? null : 'not graded'), part: all ? passed / all : 0, full: all > 0 && passed === all }; });
+  const whole = [text, '', ...sides(all, arms, campaign.rows)].join('\n');
+  fs.writeFileSync(path.join(folder, 'report.md'), whole + '\n');
   fs.writeFileSync(path.join(folder, 'result.json'), JSON.stringify(rows.map(r => ({ ...r, ...score(r.grade), grade: undefined })), null, 1) + '\n');
-  console.log(text);
+  console.log(whole);
 }
 
 /** No model: every problem lays out for every build, with both requests, a queue and a first commit. */
@@ -160,4 +195,4 @@ if (require.main === module) {
     .then(result => { if (result?.stop) throw Error('Stopped early: ' + result.stop); })
     .catch(e => { console.error(e.message); process.exitCode = 1; });
 }
-module.exports = { quality, score, sources, needsGrade, run, options };
+module.exports = { quality, score, sources, needsGrade, grade, run, options };

@@ -64,8 +64,9 @@ function compare(runs, [oldArm, newArm], mode) {
   }
   const whole = [...pairs.values()].filter(p => [p[oldArm], p[newArm]].every(r => r && !r.invalid));
   const full = run => Number(run.score >= 3);
-  // A stopped Codex session reports no usage. Counting it as free would flatter its build.
-  const counted = p => p[oldArm].tokens > 0 && p[newArm].tokens > 0;
+  // A stopped Codex session reports no usage. Counting it as free would flatter its build. An estimate errs high.
+  const some = p => p[oldArm].tokens > 0 && p[newArm].tokens > 0, guessed = p => some(p) && Boolean(p[oldArm].estimated || p[newArm].estimated);
+  const counted = p => some(p) && !guessed(p), all = arm => whole.filter(some).reduce((n, p) => n + p[arm].tokens, 0);
   const side = arm => {
     const rows = whole.map(p => p[arm]), clean = rows.filter(r => r.clean), faulty = rows.filter(r => !r.clean);
     const metered = whole.filter(counted).map(p => p[arm]), tokens = metered.reduce((n, r) => n + r.tokens, 0), good = rows.filter(full).length, paid = metered.filter(full).length;
@@ -73,7 +74,7 @@ function compare(runs, [oldArm, newArm], mode) {
       cleanFull: clean.filter(full).length, clean: clean.length, faultyFull: faulty.filter(full).length, faulty: faulty.length,
       tokens, tokensPerFull: paid ? Math.round(tokens / paid) : null, seconds: rows.reduce((n, r) => n + r.seconds, 0) };
   };
-  const result = { old: side(oldArm), new: side(newArm), pairs: whole.length, dropped: pairs.size - whole.length, unmetered: whole.filter(p => !counted(p)).length };
+  const result = { old: side(oldArm), new: side(newArm), pairs: whole.length, dropped: pairs.size - whole.length, unmetered: whole.filter(p => !some(p)).length, estimated: whole.filter(guessed).length };
   if (!whole.length) return { ...result, verdict: 'no complete pairs' };
   const groups = (pick, keep = () => true) => {
     const tasks = new Map();
@@ -89,6 +90,7 @@ function compare(runs, [oldArm, newArm], mode) {
   result.cleanChange = clean.length ? mean(clean.flat()) : null;
   result.differ = whole.filter(p => p[oldArm].score !== p[newArm].score).length / whole.length;
   result.tokenRatio = result.new.tokens / result.old.tokens;
+  result.tokenRatioAll = all(newArm) / all(oldArm);
   result.verdict = verdict(result, mode);
   return result;
 }
@@ -104,8 +106,56 @@ function verdict(r, mode) {
   return 'inconclusive';
 }
 
+/** The runs of tasks that every set-up finished validly. A task that one side lacks says nothing about the others. */
+function complete(rows, arms) {
+  const has = (r, arm) => rows.some(x => x.arm === arm && x.task === r.task && x.pass === r.pass && !x.invalid);
+  return rows.filter(r => arms.every(arm => has(r, arm)));
+}
+
+/** One line per measure, one column per set-up. It counts every session that started and names no winner. A dash means the log does not say. */
+function sides(rows, arms, planned) {
+  const own = arm => rows.filter(r => r.arm === arm), valid = arm => own(arm).filter(r => !r.invalid), sum = (list, f) => list.reduce((n, r) => n + f(r), 0);
+  const known = (list, key, f) => list.length && list.every(r => r[key] !== undefined && r[key] !== null) ? f(list) : '-';
+  const line = (label, f) => '| ' + [label, ...arms.map(f)].join(' | ') + ' |', per = (list, f, digits) => list.length ? (sum(list, f) / list.length).toFixed(digits) : '-';
+  const tokens = list => sum(list, r => r.tokens || 0), full = list => list.filter(r => r.full).length;
+  const paired = complete(rows, arms), both = arm => paired.filter(r => r.arm === arm), missing = planned.filter(p => !rows.some(r => r.id === p.id));
+  // Only tasks that every side finished validly. An estimate errs high, so the ratio is shown without and with those pairs.
+  const ratio = keep => arm => {
+    const pairs = both(arm).map(r => [both(arms[0]).find(b => b.task === r.task && b.pass === r.pass), r]).filter(([b, r]) => b?.tokens > 0 && r.tokens > 0 && keep(b, r));
+    return pairs.length ? (sum(pairs, ([, r]) => r.tokens) / sum(pairs, ([b]) => b.tokens)).toFixed(2) + ' (' + pairs.length + ')' : '-';
+  };
+  const flags = rows.flatMap(r => [['possible web lookup', r.web], ["graders' answers named", r.answers]].flatMap(([what, list]) => (list || []).map(text => `- ${r.id}, ${what}: \`${text.replace(/[`\s]+/g, ' ')}\``)));
+  return ['## Every session', '', '| | ' + arms.join(' | ') + ' |', '|---|' + '---:|'.repeat(arms.length),
+    line('Sessions started, of planned', a => own(a).length + ' of ' + planned.filter(r => r.arm === a).length),
+    line('Refused by the service or void', a => own(a).length - valid(a).length),
+    line('Mean score, percent', a => per(valid(a), r => 100 * r.part, 0)),
+    line('Full marks', a => full(valid(a)) + ' of ' + valid(a).length),
+    line('Paired tasks, valid on every side', a => both(a).length),
+    line('...their mean score, percent', a => per(both(a), r => 100 * r.part, 0)),
+    line('...their full marks', a => full(both(a)) + ' of ' + both(a).length),
+    line('...their mean minutes', a => per(both(a), r => r.seconds / 60, 1)),
+    line('Raw tokens, millions', a => (tokens(own(a)) / 1e6).toFixed(2)),
+    line('...sessions with an incomplete count', a => own(a).filter(r => r.tokensPartial || !(r.tokens > 0)).length),
+    line('...sessions partly estimated', a => own(a).filter(r => r.estimated).length),
+    line(`Tokens against ${arms[0]}, without estimates (pairs)`, ratio((b, r) => !b.estimated && !r.estimated)),
+    line(`Tokens against ${arms[0]}, all (pairs)`, ratio(() => true)),
+    line('Tokens per full mark, millions', a => full(valid(a)) ? (tokens(own(a)) / 1e6 / full(valid(a))).toFixed(2) : '-'),
+    line('Mean minutes', a => per(valid(a), r => r.seconds / 60, 1)),
+    line('Mean turns', a => known(valid(a), 'turns', list => per(list, r => r.turns, 1))),
+    line('Timed out', a => own(a).filter(r => r.late && !r.over).length),
+    line('Reached the token ceiling', a => own(a).filter(r => r.over).length),
+    line('Stopped by the dollar limit', a => known(own(a).filter(r => !r.late), 'ended', list => list.filter(r => r.ended === 'error_max_budget_usd').length)),
+    line('Refused tool calls', a => known(own(a), 'refused', list => sum(list, r => r.refused))),
+    line('Sessions with a possible web lookup', a => known(own(a), 'web', list => list.filter(r => r.web.length).length)),
+    line("Sessions naming the graders' answers", a => known(own(a), 'answers', list => list.filter(r => r.answers.length).length)),
+    ...(missing.length ? ['', 'Not started, because the cap had no room or the campaign stopped: ' + missing.map(r => r.id).join(', ') + '.'] : []),
+    ...(flags.length ? ['', 'Read each of these before using its score:', '', ...flags] : []), ''];
+}
+
 function unknown(r, client) {
   if (!Number.isSafeInteger(r?.tokens) || r.tokens <= 0 || r.tokensPartial || r.helpers?.length) return 'unknown token spend';
+  // The controller stopped this session and charged the high end of what the client did not report.
+  if (r.late && r.estimated) return null;
   if (client && (r.tokensPartial !== false || !Number.isInteger(r.exit))) return 'incomplete receipt';
   if (client === 'claude' && !(Number.isFinite(r.usd) && r.usd > 0)) return 'unknown USD spend';
   return null;
@@ -132,8 +182,9 @@ async function pool(waiting, width, work, cap = Infinity, spent = 0, { bound, de
       try {
         const r = await work(row);
         if (Number.isSafeInteger(r?.tokens) && r.tokens > 0) spent += r.tokens;
-        stop ||= r?.invalid || unknown(r, client) || (r.exit ? 'worker failed' : null);
-        if (r?.tokens > bound) stop = 'worker exceeded its token bound';
+        stop ||= r?.invalid || unknown(r, client) || (r.exit && !r.late ? 'worker failed' : null);
+        // A session past its reservation was stopped at its ceiling. Its charge already leaves less room for the rest.
+        if (r?.tokens > bound && !r.over) stop = 'worker exceeded its token bound';
       } catch (e) { stop ||= row.id + ': ' + e.message; }
       finally { reserved -= bound || 0; }
     }
@@ -142,4 +193,4 @@ async function pool(waiting, width, work, cap = Infinity, spent = 0, { bound, de
   return { stop, spent };
 }
 
-module.exports = { choose, schedule, pool, compare, interval, signTest, unknown };
+module.exports = { complete, sides, choose, schedule, pool, compare, interval, signTest, unknown };

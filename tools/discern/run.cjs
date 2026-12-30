@@ -3,27 +3,30 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { choose, schedule, compare } = require('./plan.cjs');
+const { choose, schedule, compare, complete, sides } = require('./plan.cjs');
 const { dispatch } = require('./meter.cjs');
 const { adequacy } = require('./queue.cjs');
 const lists = require('./tasks.json');
 const worker = require('./worker.cjs');
 const codex = require('./codex.cjs');
+const allowance = require('./allowance.cjs');
 
 const store = path.resolve(__dirname, '../../private/discern'), bench = path.join(store, 'bench');
-const usage = 'Usage: node tools/discern/run.cjs <quick|long> --old <build> --new <build> [--client claude|codex] [--name <campaign>] [--passes <n>] [--width <n>] [--tasks <id,id>] [--cap <million tokens>] [--set <list in tasks.json>] [--dry]\n' +
+const usage = 'Usage: node tools/discern/run.cjs <quick|long> --old <build> --new <build> [--model haiku|sonnet | --client codex] [--name <campaign>] [--passes <n>] [--width <n>] [--tasks <id,id>] [--cap <million tokens>] [--set <list in tasks.json>] [--budget <shared name>] [--first <set-up>] [--dry]\n' +
   '       node tools/discern/run.cjs <queue|long> --arms <baseline,other,...> [same options]\n' +
   '       node tools/discern/run.cjs report <campaign>\n       node tools/discern/run.cjs check [claude|codex] [<build>...]\nA build is a commit, "stock" for no harness, or "superpowers" (Codex only). Add @low to run it at low effort.';
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 function options(args) {
-  const o = { width: '4', client: 'claude' };
+  const o = { width: '4' };
   for (let i = 0; i < args.length; i++) {
     const key = args[i].replace(/^--/, '');
     if (args[i] === '--dry') o.dry = true;
-    else if (['old', 'new', 'name', 'passes', 'width', 'tasks', 'client', 'arms', 'cap', 'set'].includes(key) && args[i] !== key && args[i + 1]) o[key] = args[++i];
+    else if (['old', 'new', 'name', 'passes', 'width', 'tasks', 'client', 'model', 'arms', 'cap', 'set', 'budget', 'first'].includes(key) && args[i] !== key && args[i + 1]) o[key] = args[++i];
     else throw Error(usage);
   }
+  if (o.model && (o.client || !Object.hasOwn(worker.MODELS, o.model))) throw Error(usage);
+  o.client ||= 'claude';
   if (!['claude', 'codex'].includes(o.client)) throw Error(usage);
   return o;
 }
@@ -69,7 +72,7 @@ function publish(folder, text) {
 function taskTable(rows, arms) {
   const cell = (key, arm) => {
     const r = rows.find(x => x.task + ' #' + x.pass === key && x.arm === arm);
-    return !r ? '-' : r.invalid ? 'void: ' + r.invalid : [String(r.score), r.late && 'timed out', !r.answered && 'no answer', r.finished === false && 'item left open',
+    return !r ? '-' : r.invalid ? 'void: ' + r.invalid : [String(r.score), r.over ? 'token ceiling' : r.late && 'timed out', !r.answered && 'no answer', r.finished === false && 'item left open',
       r.outside.length > 0 && 'tried to reach outside'].filter(Boolean).join(', ');
   };
   return ['|---|' + '---|'.repeat(arms.length), ...[...new Set(rows.map(r => r.task + ' #' + r.pass))].map(key => '| ' + [key, ...arms.map(a => cell(key, a))].join(' | ') + ' |')];
@@ -77,16 +80,18 @@ function taskTable(rows, arms) {
 
 /** The last arm is the candidate. The decision rule is applied to it against each of the others. */
 function reportLong(folder, campaign, arms, rows) {
-  const pct = n => (100 * n).toFixed(0) + '%', last = arms.at(-1), against = arms.slice(0, -1).map(a => compare(rows, [a, last], 'long'));
+  // Older campaigns keep the pairs they were first reported with.
+  const paired = campaign.bound ? complete(rows, arms) : rows;
+  const pct = n => (100 * n).toFixed(0) + '%', last = arms.at(-1), against = arms.slice(0, -1).map(a => compare(paired, [a, last], 'long'));
   const side = a => a === last ? against[0].new : against[arms.indexOf(a)].old, row = (label, f) => '| ' + [label, ...arms.map(a => f(side(a)))].join(' | ') + ' |';
   fs.writeFileSync(path.join(folder, 'result.json'), JSON.stringify({ candidate: last, against: Object.fromEntries(arms.slice(0, -1).map((a, i) => [a, against[i]])), rows }, null, 1) + '\n');
   const text = ['# ' + campaign.name, '', `long, ${campaign.model}. ${rows.length} of ${campaign.rows.length} runs finished. ${last} is judged against each of the others.`, ''];
   against.forEach((r, i) => text.push(`**${last} against ${arms[i]}: ${r.verdict}.**` + (r.pairs ? ` Full marks ${pct(r.gain)} (95% interval ${r.gainInterval.map(pct).join(' to ')}), chance alone ${pct(r.chance)}. ` +
-    `Mean score ${r.scoreGain.toFixed(2)}, chance alone ${pct(r.scoreChance)}. Clean tasks ${r.cleanChange?.toFixed(2)}. Tokens ${r.tokenRatio.toFixed(2)} times. ${r.dropped} pairs left out.` + unmetered(r) : ''), ''));
+    `Mean score ${r.scoreGain.toFixed(2)}, chance alone ${pct(r.scoreChance)}. Clean tasks ${r.cleanChange?.toFixed(2)}. Tokens ${r.tokenRatio.toFixed(2)} times${r.estimated ? ', or ' + r.tokenRatioAll.toFixed(2) + ' with the ' + r.estimated + ' partly estimated pairs' : ''}. ${r.dropped} pairs left out.` + unmetered(r) : ''), ''));
   if (against.every(r => r.pairs)) text.push('| | ' + arms.join(' | ') + ' |', '|---|' + '---:|'.repeat(arms.length), row('Full marks', s => s.full + ' of ' + s.runs),
     row('Mean score, out of 3', s => s.meanScore.toFixed(2)), row('Faulty tasks with full marks', s => s.faultyFull + ' of ' + s.faulty), row('Clean tasks with full marks', s => s.cleanFull + ' of ' + s.clean),
     row('Raw tokens, millions', s => (s.tokens / 1e6).toFixed(1)), row('Mean minutes per run', s => (s.seconds / s.runs / 60).toFixed(1)), '');
-  text.push('| Task | ' + arms.join(' | ') + ' |', ...taskTable(rows, arms));
+  text.push(...sides(rows.map(r => ({ ...r, part: r.score / 3, full: r.score >= 3 })), arms, campaign.rows), '| Task | ' + arms.join(' | ') + ' |', ...taskTable(rows, arms));
   publish(folder, text);
 }
 
@@ -110,9 +115,19 @@ function reportQueue(folder, campaign, arms, rows) {
 const unmetered = r => r.unmetered ? ` ${r.unmetered} pairs have no token count and are left out of the token figures.` : '';
 const pick = ({ score, answered }) => ({ score: answered && score !== null ? score : 0, answered });
 
+/** Prints what a real run would start, without starting it. */
+function dry(model, o, arms, rows, ceiling, room) {
+  const ready = room?.();
+  console.log(`Model ${model}. Cap ${o.cap ? o.cap + ' million tokens' : 'none'}${o.budget ? ', shared as ' + o.budget : ''}.` + (o.model ? ` Each session is stopped by ${ceiling / 1e6} million.` : '') + (ready ? ` ${ready.ok ? 'Would start.' : 'Would refuse to start.'} ${ready.text}` : ''));
+  for (const [name, commit] of Object.entries(arms)) console.log(name + ' is ' + commit);
+  for (const r of o.first ? rows.filter(r => r.arm === o.first).slice(0, 1) : rows) console.log(r.id);
+}
+
 async function run(mode, o, { root = store, launch, prepare } = {}) {
   const queue = mode === 'queue', named = queue || o.arms ? (o.arms || '').split(',').filter(Boolean) : [o.old, o.new].filter(Boolean);
   if (named.length < 2 || o.cap && !(Number(o.cap) > 0)) throw Error(usage);
+  if (o.model && !o.cap) throw Error('Name a token cap with --cap');
+  const chosen = worker.MODELS[o.model || 'haiku'];
   o.passes ||= mode === 'long' ? '3' : '1';
   const index = json(path.join(root, 'index.json')).tasks, find = id => index.find(t => t.id === id);
   if (o.set && (!queue || !lists[o.set]?.queues)) throw Error('--set names a list with queues in tasks.json, and works with queue');
@@ -122,17 +137,21 @@ async function run(mode, o, { root = store, launch, prepare } = {}) {
   const rows = schedule(tasks, Object.keys(arms), Number(o.passes)), width = Number(o.width), { old, new: next } = arms;
   // Measured per run on 22 December: Haiku 1.5 M tokens and 6.1 minutes, Luna 0.3 M and 2.7.
   const [each, size] = o.client === 'codex' ? [2.7, .3] : [6.1, 1.5], items = rows.length * (queue ? 3 : 1), minutes = Math.ceil(items / width * each);
-  console.log(`${rows.length} runs, ${width} at once. About ${minutes} minutes and ${(items * size).toFixed(0)} million raw tokens.`);
-  if (o.dry) return rows.forEach(r => console.log(r.id));
+  console.log(`${rows.length} runs, ${width} at once. About ${minutes} minutes and ${(items * size).toFixed(0)} million raw tokens.` + (o.model === 'sonnet' ? " That is Haiku's figure. Sonnet has not been measured here." : ''));
+  const ceiling = worker.LIMIT.tokens * (queue ? 3 : 1);
+  // A simulated launcher spends nothing, so only a real Claude run needs room on the account.
+  const room = o.client === 'claude' && !launch ? () => allowance.check(o.model || 'haiku') : undefined;
+  if (o.dry) return dry(o.client === 'claude' ? chosen.id : codex.MODEL, o, arms, rows, ceiling, room);
   const name = o.name || mode + '-' + new Date().toISOString().slice(0, 16).replace(/[-:]/g, '');
   const folder = path.join(root, 'campaigns', name);
-  const campaign = { name, mode, model: o.client === 'codex' ? codex.MODEL : 'claude-haiku-5-5', client: o.client,
+  const campaign = { name, mode, model: o.client === 'codex' ? codex.MODEL : chosen.id, client: o.client,
     codex: o.client === 'codex' ? codex.binary() : undefined, ...(queue || o.arms ? { arms } : { old, new: next }), passes: Number(o.passes), rows };
   function work(kit, job) {
     const task = tasks.find(t => t.id === job.row.task);
-    return worker.work(kit, { ...job, tasks: queue ? task.tasks : task, bench });
+    return worker.work(kit, { ...job, tasks: queue ? task.tasks : task, bench, model: o.client === 'claude' ? chosen : undefined });
   }
-  const result = await dispatch({ folder, campaign, arms, options: o, launch: launch || work, prepare });
+  const result = await dispatch({ folder, campaign, arms, options: o, launch: launch || work, prepare, room, bound: o.model && ceiling + worker.LIMIT.overshoot, stores: [path.join(root, 'campaigns'), path.join(root, 'coding/campaigns')],
+    hold: room && (kit => worker.signIn(kit, queue ? 3 : 1) || allowance.high(o.model || 'haiku')) });
   return { ...result, folder };
 }
 
@@ -165,4 +184,4 @@ if (require.main === module) {
     });
   }).catch(e => { console.error(e.message); process.exitCode = 1; });
 }
-module.exports = { options, run };
+module.exports = { options, run, dry };

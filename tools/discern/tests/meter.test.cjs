@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pool } = require('../plan.cjs');
+const { dispatch } = require('../meter.cjs');
 const coding = require('../coding.cjs');
 const analysis = require('../run.cjs');
 const worker = require('../worker.cjs');
@@ -338,4 +339,203 @@ test('Claude checks the final usage fields, outstanding messages, helper coverag
   assert.ok((await turn({ is_error: true })).invalid);
   assert.ok((await turn({}, { type: 'assistant', error: 'authentication_failed' })).invalid);
   assert.equal((await turn({ is_error: true, subtype: 'error_max_budget_usd' })).invalid, null);
+});
+
+for (const mode of ['coding', 'quick']) {
+  test(mode + ' can run one session alone, and the same command then finishes the rest', async t => {
+    const { run } = fixture(t, mode === 'coding'), launch = unbounded(), plan = { name: 'trial', cap: '0.001', width: '4' }, side = mode === 'coding' ? 'next' : 'new';
+    const alone = await run({ ...plan, first: side }, launch);
+    assert.deepEqual([alone.stop, alone.spent, launch.starts.length, launch.starts[0].split('.')[0]], [null, 3, 1, side]);
+    await assert.rejects(run({ ...plan, first: 'absent' }, launch), /No session of absent/);
+    const all = mode === 'coding' ? 4 : 18, rest = await run(plan, launch);
+    assert.deepEqual([rest.stop, rest.spent, new Set(launch.starts).size, launch.starts.length], [null, 3 * all, all, all]);
+  });
+}
+
+test('a metered timeout goes on, but an unmetered one or a failed exit stops', async () => {
+  const go = async change => (await pool(rows(), 1, async () => ({ ...ok, ...change }), 100, 0, { client: 'claude' })).stop;
+  assert.equal(await go({ late: true, exit: 1 }), null);
+  assert.equal(await go({ late: true, tokensPartial: true }), 'unknown token spend');
+  assert.equal(await go({ late: true, estimated: 2, usd: null, exit: null }), null);
+  assert.equal(await go({ estimated: 2, usd: null }), 'unknown USD spend');
+  assert.equal(await go({ exit: 1 }), 'worker failed');
+});
+
+const haiku = worker.MODELS.haiku.id;
+const usage = n => ({ inputTokens: n, cacheCreationInputTokens: 0, cacheReadInputTokens: 0, outputTokens: 0 });
+
+/** One simulated Claude session. `script` sends events, and `interrupted` answers the clock. */
+function session(t, { script = () => {}, interrupted, model = worker.MODELS.haiku, ceiling }) {
+  const spec = { env: {}, args: ['-p', '--model', 'old', '--disallowedTools', 'Bash,WebSearch'] }, budgets = [];
+  class Session {
+    constructor({ onEvent, ...made }) {
+      Object.assign(this, { made, results: 0, init: true, unmetered: new Map(), exited: null });
+      this.done = new Promise(resolve => { this.finish = resolve; });
+      this.emit = e => {
+        if (e.type === 'assistant') this.unmetered.set(e.message.id, e.message.usage);
+        if (e.type === 'result') { this.results++; this.lastResult = e; this.unmetered.clear(); }
+        onEvent(e);
+      };
+      this.child = { stdin: { write: text => { assert.equal(JSON.parse(text).request.subtype, 'interrupt'); interrupted?.(this); } } };
+    }
+    start() { return this; }
+    send() { script(this); }
+    close() { this.exited ||= { code: 0 }; this.finish(); }
+    kill() { this.exited ||= { code: null }; this.finish(); }
+  }
+  const kit = { Session, tools: {}, isolation: { boundary: () => ({ profileTemp() {}, dispose() {} }) }, study: { launch: (_, o) => { budgets.push(o.budgetUsd); return spec; } } };
+  return { spec, budgets, turn: () => worker.claudeTurn(kit, { profile: { effort: 'high' }, items: 1, model, ceiling }) };
+}
+
+test('the chosen model reaches the session and its helpers, and helpers are off for every set-up', async t => {
+  for (const [name, budget] of [['haiku', .6], ['sonnet', 15]]) {
+    const model = worker.MODELS[name];
+    const s = session(t, { model, script: x => x.emit({ type: 'result', subtype: 'success', total_cost_usd: 1, modelUsage: { [model.id]: usage(5) } }) }), r = await s.turn();
+    assert.deepEqual(s.spec.args, ['-p', '--model', model.id, '--disallowedTools', 'Bash,WebSearch,Agent,Task,Workflow']);
+    assert.deepEqual([s.spec.env.CLAUDE_CODE_SUBAGENT_MODEL, s.budgets[0], r.invalid, r.ran, r.ended], [model.id, budget, null, [model.id], 'success']);
+  }
+});
+
+test('a session answered by another model does not count', async t => {
+  const r = await session(t, { script: x => x.emit({ type: 'result', total_cost_usd: 1, modelUsage: { [haiku]: usage(5), 'claude-opus-5-5': usage(1) } }) }).turn();
+  assert.equal(r.invalid, 'answered by claude-opus-5-5');
+});
+
+test('paid extra usage stops the campaign', async t => {
+  const r = await session(t, { script: x => { x.emit({ type: 'rate_limit_event', rate_limit_info: { status: 'allowed', isUsingOverage: true } });
+    x.emit({ type: 'result', total_cost_usd: 1, modelUsage: { [haiku]: usage(5) } }); } }).turn();
+  assert.equal(r.invalid, 'service refused the request');
+});
+
+test('a session that reports a running total twice is counted once, from the last', async t => {
+  const r = await session(t, { script: x => { for (const n of [5, 9]) x.emit({ type: 'result', total_cost_usd: 1, modelUsage: { [haiku]: usage(n) } }); } }).turn();
+  assert.deepEqual([r.tokens, r.tokensPartial], [9, false]);
+});
+
+const reply = (id, tokens) => ({ type: 'assistant', message: { id, usage: { input_tokens: tokens } } });
+const total = tokens => ({ type: 'result', subtype: 'error_during_execution', is_error: true, total_cost_usd: 1, modelUsage: { [haiku]: usage(tokens) } });
+
+/** Runs a session until the clock stops it, and then for as long as it is given to answer. */
+async function late(t, options) {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const running = session(t, options).turn();
+  t.mock.timers.tick(worker.LIMIT.seconds * 1000);
+  t.mock.timers.tick(20000);
+  return running;
+}
+
+test('a timed-out session is charged the high end of whatever its client did not report', async t => {
+  const script = x => { x.emit(reply('a', 3000)); x.emit(reply('b', 4000)); }, ceiling = 3e6, spare = 54000;
+  const told = await late(t, { script, ceiling, interrupted: x => x.emit(total(8000)) });
+  assert.deepEqual([told.late, told.over, told.tokens, told.estimated, told.tokensPartial, told.invalid], [true, false, 8000 + spare, spare, false, null]);
+  t.mock.timers.reset();
+  const silent = await late(t, { script, ceiling });
+  assert.deepEqual([silent.tokens, silent.estimated, silent.tokensPartial, silent.usd], [7561 + spare, 7561 + spare, false, null]);
+  t.mock.timers.reset();
+  const mute = await late(t, { ceiling });
+  assert.deepEqual([mute.tokens, mute.estimated], [ceiling, ceiling]);
+  t.mock.timers.reset();
+  assert.equal((await late(t, { script })).tokensPartial, true, 'without a ceiling there is nothing to charge');
+});
+
+test('a session is stopped before its ceiling, and is charged no more than that', async t => {
+  let asked = 0;
+  const script = x => { for (let n = 1; !asked; n++) x.emit(reply('r' + n, 100000)); };
+  const interrupted = x => { asked = x.unmetered.size; x.emit(total(asked * 100000 * 1.05)); };
+  const r = await session(t, { script, interrupted, ceiling: 3e6 }).turn();
+  assert.equal(asked, 26);
+  assert.deepEqual([r.late, r.over, r.invalid, r.tokensPartial], [true, true, null, false]);
+  assert.ok(r.tokens > 2.73e6 && r.tokens <= 3e6, String(r.tokens));
+});
+
+for (const kind of ['coding', 'analysis']) {
+  test('campaigns on one budget share its cap, starting from ' + kind, async t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'budget-')), stores = [path.join(root, 'campaigns'), path.join(root, 'coding/campaigns')];
+    t.after(() => fs.rmSync(root, { recursive: true }));
+    t.mock.method(os, 'freemem', () => 4 * 2 ** 30);
+    const at = kind === 'coding' ? [stores[1], stores[0]] : stores;
+    const go = (folder, name, launch, { cap = '0.00002', budget = 'trial', bound = 5 } = {}) => dispatch({ folder: path.join(folder, name), campaign: { name, rows: ['a', 'b'].map(id => ({ id, arm: 'x' })) },
+      arms: { x: 'x' }, options: { width: 1, client: 'claude', cap, budget }, launch, prepare: () => ({}), bound, stores });
+    assert.equal((await go(at[0], 'one', unbounded())).spent, 6);
+    // A refused session with no count is charged its whole ceiling, and does not stop the other campaigns.
+    assert.equal((await go(at[1], 'two', unbounded({ ...ok, tokens: 0, tokensPartial: true, invalid: 'service refused the request' }))).stop, 'service refused the request');
+    assert.equal((await go(at[1], 'aside', unbounded(), { budget: 'other' })).spent, 6);
+    const last = unbounded();
+    assert.deepEqual([(await go(at[0], 'three', last)).spent, last.starts.length], [17, 2]);
+    const none = unbounded();
+    assert.deepEqual([(await go(at[1], 'four', none)).stop, none.starts.length], ['insufficient token allowance', 0]);
+    await assert.rejects(go(at[0], 'five', none, { cap: '0.00003' }), /another cap/);
+    await assert.rejects(go(at[1], 'seven', none, { bound: null }), /needs --model/);
+    assert.equal(none.starts.length, 0);
+  });
+}
+
+test('a hold stops before a job is taken, and the campaign can go on afterwards', async t => {
+  const { folder } = fixture(t, false), launch = unbounded(), jobs = [{ id: 'a', arm: 'x' }, { id: 'b', arm: 'x' }];
+  const go = hold => dispatch({ folder, campaign: { name: 'held', rows: jobs }, arms: { x: 'x' }, options: { width: 1, client: 'claude' }, launch, prepare: () => ({}), hold });
+  let calls = 0;
+  assert.deepEqual(await go(() => calls++ ? 'sign-in short' : null), { stop: 'sign-in short', spent: 3 });
+  assert.deepEqual(launch.starts, ['a']);
+  assert.deepEqual(await go(() => null), { stop: null, spent: 6 });
+  assert.deepEqual(launch.starts, ['a', 'b']);
+});
+
+test('a sign-in that could end before the session refuses the start', () => {
+  const kit = left => ({ study: { token: () => ({ minutesLeft: left }) } });
+  assert.deepEqual([worker.signIn(kit(41), 1), worker.signIn(kit(55), 2)], [null, null]);
+  assert.match(worker.signIn(kit(39), 1), /39 minutes left and a session needs 40/);
+});
+
+test('of two starts at the same moment on one budget, only one goes on', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'budget-')), stores = [path.join(root, 'campaigns'), path.join(root, 'coding/campaigns')];
+  t.after(() => fs.rmSync(root, { recursive: true }));
+  t.mock.method(os, 'freemem', () => 4 * 2 ** 30);
+  const launch = unbounded(), slow = Object.assign(async (kit, job) => { await tick(); return launch(kit, job); }, {});
+  const go = (store, name, run = slow) => dispatch({ folder: path.join(store, name), campaign: { name, rows: [{ id: 'a', arm: 'x' }] }, arms: { x: 'x' },
+    options: { width: 1, client: 'claude', cap: '0.000009', budget: 'trial' }, launch: run, prepare: () => ({}), bound: 5, stores });
+  // The second start arrives after the first has counted the budget and before it has saved its own plan.
+  const save = fs.writeFileSync;
+  let second;
+  const mock = t.mock.method(fs, 'writeFileSync', (file, ...rest) => {
+    if (!second && String(file).endsWith(path.join('one', 'campaign.json'))) second = go(stores[1], 'two');
+    return save(file, ...rest);
+  });
+  const first = go(stores[0], 'one'), both = await Promise.allSettled([first, second]);
+  mock.mock.restore();
+  assert.deepEqual(both.map(r => r.status), ['fulfilled', 'rejected']);
+  assert.match(both[1].reason.message, /Another campaign is using this budget/);
+  assert.equal(launch.starts.length, 1);
+  assert.equal((await go(stores[1], 'two')).spent, 6, 'the lock is released');
+  await assert.rejects(dispatch({ folder: path.join(root, 'x'), campaign: { name: 'x', rows: [] }, arms: {}, options: { width: 1, cap: '1', budget: '../x' }, launch, bound: 5, stores }), /lowercase/);
+});
+
+test('a session past its ceiling and its reservation counts as a ceiling stop, now and on a restart', async t => {
+  const { folder } = fixture(t, false), launch = unbounded({ ...ok, tokens: 9, over: true });
+  const go = () => dispatch({ folder, campaign: { name: 'over', rows: [{ id: 'a', arm: 'x' }, { id: 'b', arm: 'x' }] }, arms: { x: 'x' }, options: { width: 1, client: 'claude', cap: '0.00002' }, launch, prepare: () => ({}), bound: 5 });
+  assert.deepEqual(await go(), { stop: null, spent: 12 });
+  assert.deepEqual(await go(), { stop: null, spent: 12 });
+  assert.equal(launch.starts.length, 2);
+});
+
+test('a session starts only if the cap holds its ceiling and one likely overshoot', async t => {
+  const { ceiling, overshoot } = { ceiling: worker.LIMIT.tokens, overshoot: worker.LIMIT.overshoot };
+  assert.ok(overshoot >= 2 * 119779);
+  for (const [cap, starts] of [[ceiling + overshoot, 1], [ceiling + overshoot - 1, 0]]) {
+    const { run } = fixture(t, false), launch = unbounded(), r = await run({ name: 'room-' + starts, mode: 'long', arms: 'stock,b', tasks: quick[0], model: 'haiku', cap: String(cap / 1e6) }, launch);
+    assert.deepEqual([launch.starts.length, r.stop], [starts, 'insufficient token allowance']);
+  }
+});
+
+test('a much larger last reply is reported as reaching the ceiling', async t => {
+  const script = x => { x.emit(reply('a', 1000)); x.emit({ type: 'result', subtype: 'success', total_cost_usd: 1, modelUsage: { [haiku]: usage(3.4e6) } }); };
+  const r = await session(t, { script, ceiling: 3e6 }).turn();
+  assert.deepEqual([r.over, r.late, r.tokens, r.tokensPartial, r.invalid], [true, false, 3.4e6, false, null]);
+});
+
+test('a refused call to a disabled helper costs nothing, and an answered one still leaves the count open', async t => {
+  const call = { type: 'assistant', message: { id: 'a', usage: { input_tokens: 1 }, content: [{ type: 'tool_use', id: '1', name: 'Agent', input: {} }] } };
+  const answer = is_error => ({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', is_error, content: 'x' }] } });
+  const go = events => session(t, { ceiling: 3e6, script: x => { for (const e of [...events, { type: 'result', total_cost_usd: 1, modelUsage: { [haiku]: usage(5) } }]) x.emit(e); } }).turn();
+  assert.deepEqual([(await go([call, answer(true)])).tokensPartial, (await go([call, answer(false)])).tokensPartial], [false, true]);
+  assert.equal((await go([{ type: 'assistant', parent_tool_use_id: '1', message: { id: 'b', usage: { input_tokens: 1 } } }])).tokensPartial, true);
 });

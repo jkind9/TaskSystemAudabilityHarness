@@ -19,9 +19,9 @@ node tools/discern/run.cjs queue --client codex --arms stock,superpowers,<build>
 node tools/discern/run.cjs report <campaign>                      # print a finished comparison again
 ```
 
-A build is a commit such as `167ecf8`, `stock` for no harness, or `superpowers`. Add `@low` for low reasoning effort. Superpowers and `@low` run on Codex only. Workers use Claude Haiku 5.5 unless you add `--client codex`, which uses GPT-6 Luna. For the no-model checks write `check codex` instead. Report the two clients separately.
+A build is a commit such as `167ecf8`, `stock` for no harness, or `superpowers`. Add `@low` for low reasoning effort. Superpowers and `@low` run on Codex only. Workers use Claude Haiku 5.5. Add `--model sonnet` for Claude Sonnet 5.6, or `--client codex` for GPT-6 Luna. `--model haiku` or `--model sonnet` also requires `--cap`. The model asked for and the models that answered are saved with every session. For the no-model checks write `check codex` instead. Report the two clients separately.
 
-Add `--dry` to see the plan and its size without starting it. Add `--width 2` to run fewer workers at once.
+Add `--dry` to see the plan, its size and whether it could start, without starting it. Add `--width 2` to run fewer workers at once. Add `--first <set-up>` to run only that set-up's next session, alone. The same command without it runs the rest.
 
 | | Quick | Long |
 |---|---|---|
@@ -37,7 +37,11 @@ The estimate printed at the start is too low for our builds. On 23 December a si
 
 A Codex session stopped by the clock reports no tokens. Its pair is left out of the token figures, and the report says so.
 
-If a run stops early, repeat the command with `--name <campaign>`. Finished runs are kept.
+If a run stops early, repeat the command with `--name <campaign>`. Finished runs are kept. A campaign stopped by a refused or unmetered session stays stopped.
+
+**A Claude run checks the account first.** It reads the newest usage figures the client saved on this PC and refuses if they are over 30 minutes old, missing, or above 50% of the five-hour limit or 80% of the week. Open `/usage` in a Claude terminal session to refresh them. Each session's own log refreshes them too. During a run, nothing new starts above 85%, without a complete reading from the last hour, or when the sign-in would end too soon. Sonnet can have a weekly limit of its own, so a Sonnet run also needs a `/usage` reply from the last day. [allowance.cjs](allowance.cjs) holds the limits.
+
+With `--arms`, the report ends with every session counted per set-up: score, full marks, tokens, time, turns, timeouts, refusals, possible web lookups and any mention of the graders' answers. Read each listed lookup and mention before using that score. A dash means the log is too old to say.
 
 ## Rule for long
 
@@ -92,7 +96,7 @@ A check whose script already holds the answer's main number does not count as me
 
 ## Coding
 
-[SlopCodeBench](https://github.com/SprocketLab/slop-code-bench) is a public benchmark where one program is changed in steps. We use the first two steps of each problem: four for practice, two that were used on 23 December and eight reserved for the comparison with dev. Each runs as two items in one session, with its prompts and grader unchanged. Workers use Haiku unless you add `--client codex`.
+[SlopCodeBench](https://github.com/SprocketLab/slop-code-bench) is a public benchmark where one program is changed in steps. We use the first two steps of each problem: four for practice, two that were used on 23 December and eight reserved for the comparison with dev. Each runs as two items in one session, with its prompts and grader unchanged. It takes the same `--model`, `--first` and `--dry` options.
 
 ```sh
 node tools/discern/coding.cjs check <build>                                    # no model: does every problem lay out?
@@ -100,7 +104,7 @@ node tools/discern/coding.cjs run --name <name> --arms stock,<old>,<new>
 node tools/discern/coding.cjs grade <name>
 ```
 
-The report gives official checks passed, and how many of the first change's checks still pass after the second. It also gives tangled code, repeated lines, size and tokens for the program itself, without its tests. A program that hangs is reported as `grader timeout` after 6 minutes.
+The report gives official checks passed, and how many of the first change's checks still pass after the second. It also gives tangled code, repeated lines, size and tokens for the program itself, without its tests. A program that hangs is stopped after 6 minutes and graded again on its own. If it hangs twice, it scores 0 of its checks. That needs another session's valid grade on the same problem, to show that the grader works. Without one it stays "not graded".
 
 **The grader runs in WSL without Docker or admin rights.** Each graded program runs in a [bubblewrap](https://github.com/containers/bubblewrap) sandbox. It has no network and cannot see the Windows drives or your home folder. Packages a program asks for are downloaded before any of its code runs. Scores from the Docker grader used in November and December should not be compared with these.
 
@@ -119,7 +123,9 @@ coding_grade.py calibrate <out.json>                                 # three gra
 - Scripts in a Claude session can reach the internet, because they share the client's container. They could look up a public benchmark's answers, so the report marks any command that names a web address or a folder outside the run. It cannot see an address hidden inside a script. Codex turns the network off for scripts. The `check` command tests a container started offline, so its "blocked" does not describe a Claude session.
 - A harness build gets the task as an item on a queue, so claiming and finishing are tested too. `stock` gets the same task without a queue.
 - Sign-in uses this PC's subscriptions. Claude gets a short-lived access token in memory, without the refresh token. The `node`, `pwsh`, `git` and `rg` wrappers remove it. A program started directly may inherit it, and a script may be able to read it from the client's memory. See [the isolation check](../../docs/harness-investigation/build/workers-ready.md). Codex reads the benchmark's own profile, whose settings are left alone: each build's instructions and hooks go in the project instead.
-- A run stops after 15 minutes. Whatever answer it saved by then is graded.
+- A run stops after 15 minutes. Whatever answer it saved by then is graded. Claude is asked to stop, so that it still reports its tokens, and is killed 20 seconds later if it has not. Whatever it did not report is charged at the high end and the session is marked partly estimated. Token ratios are shown without and with such sessions. This has only been tested with simulated sessions.
+- A Claude session is stopped in the same way before it passes 3 million tokens per analysis, or 6 million per coding problem. With `--model`, a session starts only if the cap still has room for that amount plus 0.25 million for an overshoot. Add `--budget <name>` to several campaigns to share one cap. Only one of them can run at a time. The report names any session that could not start, and leaves its task out of the paired figures on every side.
+- Helper agents are off in Claude sessions for every set-up. Trying one counts as a refused tool call.
 - If the service refuses a run, for example at a usage limit, its pair is left out and the campaign stops.
 - Both builds run each task side by side and take turns going first.
 - No worker starts while less than 3.5 GB of memory is free.

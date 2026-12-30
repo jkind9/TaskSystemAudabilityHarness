@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { quality, score, sources, needsGrade } = require('../coding.cjs');
+const { quality, score, sources, needsGrade, grade } = require('../coding.cjs');
 const { prompt, writePlan, PLAN } = require('../queue.cjs');
 
 test('a retry preserves the first grading failure and leaves valid grades alone', t => {
@@ -71,4 +71,39 @@ test('coding queues give every set-up the same steps', () => {
   for (const text of [fs.readFileSync(path.join(dir, 'QUEUE.md'), 'utf8'), fs.readFileSync(path.join(dir, 'docs/superpowers/plans/2026-12-22-analyses.md'), 'utf8'), added.join('\n')]) for (const w of wanted) assert.ok(text.includes(w), w);
   for (const s of ['stock', 'superpowers', 'harness']) assert.doesNotMatch(prompt(s, 2, 'coding').replace(PLAN, ''), /answer\.json|analys/i);
   fs.rmSync(dir, { recursive: true });
+});
+
+/** Grades one simulated coding campaign. `results` holds each side's gradings in order. */
+function graded(t, results) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hang-')), folder = path.join(root, 'campaigns/c'), arms = Object.keys(results), batches = [];
+  t.after(() => fs.rmSync(root, { recursive: true }));
+  t.mock.method(console, 'log', () => {});
+  const rows = arms.map(arm => ({ id: arm + '.p.1', task: 'p', arm, pass: 1 }));
+  for (const r of rows) {
+    fs.mkdirSync(path.join(folder, r.id), { recursive: true });
+    fs.writeFileSync(path.join(folder, r.id, 'run.json'), JSON.stringify({ ...r, tokens: 10, seconds: 60, late: false, quality: { share: 0, repeated: 0, lines: 10 } }));
+  }
+  fs.writeFileSync(path.join(folder, 'campaign.json'), JSON.stringify({ name: 'c', model: 'm', arms, rows }).replace(JSON.stringify(arms), JSON.stringify(Object.fromEntries(arms.map(a => [a, a])))));
+  const grader = (_, dirs) => { batches.push(dirs.length); for (const d of dirs) fs.writeFileSync(path.join(d, 'grade.json'), JSON.stringify(results[path.basename(d).split('.')[0]].shift())); };
+  const go = () => { grade('c', { root, grader }); return fs.readFileSync(path.join(folder, 'report.md'), 'utf8'); };
+  return { go, batches };
+}
+const works = { valid: true, tests: { 'checkpoint_1-Core/a': 'passed', 'checkpoint_2-Core/b': 'passed' } }, hang = { valid: false, error: 'grader timeout' };
+
+test('a program that hangs twice scores 0 of its checks on any side', t => {
+  for (const side of ['stock', 'dev']) {
+    const other = side === 'stock' ? 'dev' : 'stock', { go, batches } = graded(t, { [side]: [hang, hang], [other]: [works] }), text = go();
+    assert.deepEqual(batches, [2, 1], 'the second try runs alone');
+    assert.match(text, /0 of 2, program hung/);
+    assert.match(text, /Refused by the service or void \| 0 \| 0/);
+    assert.match(text, /Paired tasks, valid on every side \| 1 \| 1/);
+    go();
+    assert.equal(batches.length, 2, 'a settled hang is not graded again');
+  }
+});
+
+test('a hang that could be the grader, or that a second try clears, is not scored 0', t => {
+  assert.match(graded(t, { stock: [hang, hang], dev: [hang, hang] }).go(), /not graded \| not graded/);
+  assert.match(graded(t, { stock: [{ valid: false, error: 'offline' }], dev: [works] }).go(), /not graded \| 2 of 2/);
+  assert.match(graded(t, { stock: [hang, works], dev: [works] }).go(), /2 of 2 \| 2 of 2/);
 });

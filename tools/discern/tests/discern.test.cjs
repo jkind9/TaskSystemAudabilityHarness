@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { choose, schedule, pool, compare, signTest } = require('../plan.cjs');
-const { keepTable, outside } = require('../worker.cjs');
-const { options } = require('../run.cjs');
+const { choose, schedule, pool, compare, complete, sides, signTest } = require('../plan.cjs');
+const { keepTable, outside, pointers, trace } = require('../worker.cjs');
+const { options, run } = require('../run.cjs');
 const codex = require('../codex.cjs');
 const { pick } = require('../pick.cjs');
 
@@ -164,4 +164,59 @@ test('Codex tokens count cached input once, and a killed turn is marked incomple
   assert.deepEqual(codex.usage(log(lines)), { started: true, tokens: 950, output: 50, complete: true, failure: null });
   assert.equal(codex.usage(log(lines.slice(0, 1)) + '\n{"type":"tur').complete, false);
   assert.equal(codex.usage(log([lines[0], { type: 'turn.failed', error: { message: 'usage limit' } }])).failure, 'usage limit');
+});
+
+test('a model is chosen by name, needs a cap to run and cannot be mixed with Codex', async () => {
+  assert.deepEqual([options([]).client, options(['--model', 'sonnet']).model, options(['--first', 'stock']).first], ['claude', 'sonnet', 'stock']);
+  for (const bad of [['--model', 'opus'], ['--model', 'toString'], ['--model', 'haiku', '--client', 'codex']]) assert.throws(() => options(bad), /Usage/);
+  await assert.rejects(run('long', { ...options(['--model', 'haiku', '--arms', 'stock,a']) }), /cap/);
+});
+
+test('refusals, lookups and mentions of the answers are read from the log', () => {
+  const lines = [{ type: 'assistant', message: { id: 'a', content: [{ type: 'tool_use', id: '1', input: { command: 'python -m pip install x' } }] } },
+    { type: 'assistant', message: { id: 'a', content: [{ type: 'tool_use', id: '2', input: { file_path: 'x.py', content: 'open("/home/u/scbench/catalog/a")' } }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '2', is_error: true, content: 'PreToolUse:Write hook error: no task' }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', is_error: true, content: [{ type: 'text', text: 'Exit code 1' }] }, { type: 'tool_result', tool_use_id: '4', is_error: true, content: '<tool_use_error>Error: No such tool available: Agent' }] } },
+    { type: 'assistant', message: { id: 'b', content: [{ type: 'text', text: 'see https://example.org' }] } },
+    { type: 'result', permission_denials: [{ tool_use_id: '3' }] }, { type: 'result', permission_denials: [{ tool_use_id: '3' }] }];
+  const seen = trace(lines.map(l => JSON.stringify(l)).join('\n') + '\n{"cut');
+  assert.deepEqual([seen.turns, seen.refused, seen.web.length, seen.answers.length], [2, 3, 1, 1]);
+  assert.deepEqual(trace(JSON.stringify({ message: { content: [{ type: 'tool_use', input: { command: 'python fit.py --url http://localhost:1' } }] } })), { turns: null, refused: null, web: [], answers: [] });
+});
+
+test('a saved program that names the answers folder is listed', t => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'pointers-'));
+  t.after(() => fs.rmSync(folder, { recursive: true }));
+  fs.mkdirSync(path.join(folder, 'files'));
+  fs.writeFileSync(path.join(folder, 'files/a.py'), 'p = "~/scbench/catalog"');
+  fs.writeFileSync(path.join(folder, 'b.py'), 'p = 1');
+  assert.deepEqual(pointers(folder), ['saved file ' + path.join('files', 'a.py')]);
+});
+
+test('the three-way table counts every session and shows a dash for what an old log lacks', () => {
+  const base = { task: 't', pass: 1, seconds: 60, late: false, ended: 'success', turns: 10, refused: 1, web: [], answers: [] };
+  const list = [{ ...base, id: 's.1', arm: 'stock', part: 1, full: true, tokens: 2e6 },
+    { ...base, id: 's.2', arm: 'stock', task: 'u', part: 0, tokens: 1e6, late: true, web: ['curl | x'] }, { ...base, id: 's.3', arm: 'stock', task: 'v', invalid: 'usage limit', part: 0, tokens: 1e6 },
+    { id: 'd.1', arm: 'dev', task: 't', pass: 1, part: .5, tokens: 1e6, seconds: 60 }, { id: 'd.2', arm: 'dev', task: 'u', pass: 1, part: .5, tokens: 3e6, estimated: 1e6, late: true, over: true, seconds: 60 },
+    { id: 'd.3', arm: 'dev', task: 'v', pass: 1, part: .5, tokens: 0, seconds: 60 }];
+  const text = sides(list, ['stock', 'dev'], [...list, { id: 'd.4', arm: 'dev' }]).join('\n');
+  for (const line of ['Sessions started, of planned | 3 of 3 | 3 of 4', 'Refused by the service or void | 1 | 0', 'Mean score, percent | 50 | 50', 'Full marks | 1 of 2 | 0 of 3', 'Raw tokens, millions | 4.00 | 4.00', '...sessions partly estimated | 0 | 1', 'without estimates (pairs) | 1.00 (2) | 0.50 (1)', 'stock, all (pairs) | 1.00 (2) | 1.33 (2)', 'Reached the token ceiling | 0 | 1', 'Paired tasks, valid on every side | 2 | 2', '...their mean score, percent | 50 | 50', '...their full marks | 1 of 2 | 0 of 2', 'campaign stopped: d.4.',
+    '...sessions with an incomplete count | 0 | 1', 'Tokens per full mark, millions | 4.00 | -', 'Mean turns | 10.0 | -', 'Timed out | 1 | 0', 'Refused tool calls | 3 | -', 'Sessions with a possible web lookup | 1 | -', '- s.2, possible web lookup: `curl | x`']) assert.ok(text.includes(line), line + '\n' + text);
+});
+
+test('an estimated session is left out of the token ratio, which is also given with it', () => {
+  const run = (task, arm, tokens, estimated) => ({ task, arm, pass: 1, score: 3, clean: false, tokens, estimated, seconds: 1 });
+  const r = compare([run('a', 'old', 100), run('a', 'new', 50), run('b', 'old', 100), run('b', 'new', 250, 90)], ['old', 'new'], 'long');
+  assert.deepEqual([r.pairs, r.unmetered, r.estimated, r.tokenRatio, r.tokenRatioAll], [2, 0, 1, .5, 1.5]);
+});
+
+test('the analysis request makes no claim about the network', () => {
+  assert.doesNotMatch(fs.readFileSync(require.resolve('../worker.cjs'), 'utf8'), /network is off/i);
+});
+
+test('a task that one side lacks leaves the comparison of the others too', () => {
+  const run = (task, arm, score, invalid) => ({ id: arm + task, task, arm, pass: 1, score, invalid, clean: false, tokens: 10, seconds: 1 });
+  const rows = [run('a', 's', 3), run('a', 'd', 3), run('a', 'c', 1), run('b', 'd', 0), run('b', 'c', 3), run('c', 's', 1, 'refused'), run('c', 'd', 0), run('c', 'c', 3)];
+  assert.deepEqual(complete(rows, ['s', 'd', 'c']).map(r => r.id), ['sa', 'da', 'ca']);
+  assert.equal(compare(complete(rows, ['s', 'd', 'c']), ['d', 'c'], 'long').pairs, 1);
 });

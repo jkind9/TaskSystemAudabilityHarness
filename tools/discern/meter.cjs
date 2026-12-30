@@ -37,7 +37,7 @@ function resume(folder, rows, client, bound, starts, originals) {
     const r = receipt(dir, row, original);
     if (Number.isSafeInteger(r.tokens) && r.tokens > 0) spent += r.tokens;
     if (!r.id) stop = r.invalid;
-    else if (bound && r.tokens > bound) stop = 'worker exceeded its token bound';
+    else if (bound && r.tokens > bound && !r.over) stop = 'worker exceeded its token bound';
     else stop ||= unknown(r, client);
     return r;
   }
@@ -63,11 +63,30 @@ async function dispatch(job) {
   if ((options.cap !== undefined && (!Number.isSafeInteger(cap) || cap <= 0)) || (limit && cap > limit)) {
     throw Error('Set a positive token cap within the campaign allowance');
   }
+  const room = job.room?.();
+  if (room && !room.ok) throw Error('Not started. ' + room.text);
   // The original practice commands stop new starts at completed spend. Reserve only an enforced maximum.
-  const bound = limit ? launch.maxTokens : undefined;
+  const bound = job.bound || (limit ? launch.maxTokens : undefined);
   if (bound !== undefined && !(Number.isSafeInteger(bound) && bound > 0)) return { stop: 'no verified token bound', spent: null };
-  const cutoff = limit && bound === undefined;
-  const lock = path.join(folder, 'controller.lock');
+  const { budget } = options;
+  if (budget && !(bound && Number.isFinite(cap))) throw Error('A shared budget needs --model and --cap');
+  if (budget && !/^[a-z0-9-]+$/.test(budget)) throw Error('Name a budget with lowercase letters, digits and dashes');
+  return holding(budget && path.join(job.stores[0], `budget-${budget}.lock`), () => dispatchOne(job, width, cap, bound, limit && bound === undefined));
+}
+
+/** One lock covers a whole budget, from before the others are counted until the last session is charged. */
+async function holding(file, work) {
+  if (!file) return work();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  try { write(file, { pid: process.pid }); } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    throw Error('Another campaign is using this budget. If none is running, delete ' + file);
+  }
+  try { return await work(); } finally { fs.unlinkSync(file); }
+}
+
+async function dispatchOne(job, width, cap, bound, cutoff) {
+  const { folder } = job, lock = path.join(folder, 'controller.lock');
   fs.mkdirSync(folder, { recursive: true });
   write(lock, { pid: process.pid });
   try {
@@ -83,9 +102,26 @@ async function dispatch(job) {
   }
 }
 
-async function runLocked({ folder, campaign, arms, options, launch, prepare }, width, cap, bound) {
-  const { client } = options;
-  const plan = { ...campaign, ...(Number.isFinite(cap) && { cap }), bound, meter: 1 };
+/** What other campaigns on the same budget have used. A start without a full count is charged at its ceiling. */
+function shared(budget, folder, cap, stores) {
+  let spent = 0;
+  for (const store of stores.filter(s => fs.existsSync(s))) for (const name of fs.readdirSync(store)) {
+    const other = path.join(store, name), file = path.join(other, 'campaign.json');
+    if (path.resolve(other) === path.resolve(folder) || !fs.existsSync(file) || json(file).budget !== budget) continue;
+    const plan = json(file);
+    if (plan.cap !== cap) throw Error(name + ' shares this budget with another cap');
+    const starts = fs.readFileSync(path.join(other, 'starts.jsonl'), 'utf8').split('\n').filter(Boolean).length - 1;
+    const charges = fs.readdirSync(other, { recursive: true }).filter(f => path.basename(f) === 'charge.json').map(f => json(path.join(other, f)));
+    const full = charges.filter(c => Number.isSafeInteger(c.tokens) && c.tokens > 0 && !c.tokensPartial);
+    spent += full.reduce((n, c) => n + c.tokens, 0) + (starts - full.length) * plan.bound;
+  }
+  return spent;
+}
+
+async function runLocked({ folder, campaign, arms, options, launch, prepare, hold, stores }, width, cap, bound) {
+  const { client, budget } = options;
+  const plan = { ...campaign, ...(Number.isFinite(cap) && { cap }), ...(budget && { budget }), bound, meter: 1 };
+  const elsewhere = budget ? shared(budget, folder, cap, stores) : 0;
   const file = path.join(folder, 'campaign.json'), log = path.join(folder, 'starts.jsonl');
   const saved = fs.existsSync(file) && json(file);
   const legacy = cap === Infinity && saved && JSON.stringify(saved) === JSON.stringify(campaign);
@@ -113,12 +149,18 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare }, w
       return { stop: refused[0].previous.invalid, spent, hold };
     }
   }
+  // The first session of a campaign can run alone. Repeating the command without `first` starts the rest.
+  const due = options.first ? waiting.filter(job => job.row.arm === options.first).slice(0, 1) : waiting;
+  if (!due.length) throw Error('No session of ' + options.first + ' is waiting');
   let kit;
   function delay() {
     kit ||= prepare ? prepare() : worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, campaign.name + '-')));
+    // Stopping before a job is taken lets the same command go on later. A session that fails to start or is refused does not.
+    const held = hold?.(kit);
+    if (held) throw Error(held);
     return os.freemem() < 3.5 * 2 ** 30 && new Promise(resolve => setTimeout(resolve, 5000));
   }
-  return pool(waiting, width, async ({ row, out, past, previous, attempt }) => {
+  return pool(due, width, async ({ row, out, past, previous, attempt }) => {
     if (previous) {
       fs.mkdirSync(past, { recursive: true });
       const archived = path.join(past, String(attempt));
@@ -139,7 +181,7 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare }, w
       if (!fs.existsSync(charge)) throw error;
       return { ...json(charge), invalid: row.id + ': ' + error.message };
     }
-  }, cap, spent, { bound, delay, client });
+  }, cap, spent + elsewhere, { bound, delay, client });
 }
 
 module.exports = { dispatch };

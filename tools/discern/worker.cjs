@@ -17,9 +17,19 @@ const PYTHON = path.join(SCRATCH, 'python', 'python.exe');
 const SUPERPOWERS = path.join(repo, 'private/discern/setups/obra');
 // The redesign sessions each commit to a copy of their own, private/lab-<number>-<topic>.
 const LABS = fs.existsSync(path.join(repo, 'private')) ? fs.readdirSync(path.join(repo, 'private')).filter(name => name.startsWith('lab-')).map(name => 'private/' + name) : [];
-const BUILDS = ['.', 'private/release-120', 'private/fixed-88db08d', 'private/candidate-overnight', 'private/redesign-build', ...LABS].filter(p => fs.existsSync(path.join(repo, p))).map(p => path.join(repo, p));
+const BUILDS = ['.', 'private/release-120', 'private/fixed-88db08d', 'private/candidate-overnight', 'private/redesign-build', 'private/core-join', ...LABS].filter(p => fs.existsSync(path.join(repo, p))).map(p => path.join(repo, p));
 const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
-const LIMIT = { seconds: 900, usd: 0.60 };
+// The overshoot is about twice the largest single reply in those sessions, 119,779 tokens.
+const LIMIT = { seconds: 900, usd: 0.60, tokens: 3e6, overshoot: 25e4 };
+// Measured on 45 saved Haiku sessions. The log ran at most 6% behind the client's own total, and no reply was more than
+// 18,000 tokens above the largest before it.
+const BEHIND = 1.08, REPLY = 5e4;
+// The dollar limit is only a backstop: the clock and the campaign's token cap should end a session first. Client
+// 2.1.332 does not know Sonnet 5.6 and would price it from its fallback table, where $0.60 is under half a session.
+const MODELS = { haiku: { id: 'claude-haiku-5-5', usd: LIMIT.usd }, sonnet: { id: 'claude-sonnet-5-6', usd: 15 } };
+// A helper's tokens cannot be separated from its session's, and an unmetered session stops the campaign.
+const HELPERS = ['Agent', 'Task', 'Workflow'];
+const GRACE = 20;
 
 function checked(command, args, options) {
   const p = spawnSync(command, args, { windowsHide: true, maxBuffer: 1 << 28, ...options });
@@ -79,7 +89,7 @@ function prepare(root) {
 
 const NOTE = `
 
-Runtime note. Here \`run_python\` is your PowerShell terminal: save a script in this folder and run it with \`python <script>.py\`. Start each script with \`from preload import *\` to get the preloaded variables. Run it from this folder, which is also your working directory. The network is off for your scripts.
+Runtime note. Here \`run_python\` is your PowerShell terminal: save a script in this folder and run it with \`python <script>.py\`. Start each script with \`from preload import *\` to get the preloaded variables. Run it from this folder, which is also your working directory.
 Save the final JSON object to answer.json in this folder as well.`;
 const QUEUE = `
 
@@ -157,6 +167,35 @@ function installBuild(kit, dir, revision) {
   return profile;
 }
 
+const CLIP = 200, clip = (text, m) => text.slice(Math.max(0, m.index - 40), m.index + CLIP);
+// Commands that can fetch something, with or without a web address. A lookup built from pieces at run time still escapes.
+const WEB = /https?:\/\/(?!localhost|127\.0\.0\.1)|\b(?:pip|uv|conda|npm) (?:-\S+ )*(?:install|add|download)\b|git clone|invoke-webrequest|invoke-restmethod|\biwr\b|\bcurl\b|\bwget\b|urllib\.request|urlretrieve|\brequests\.(?:get|post)|\bhttpx\b|socket\.create_connection|huggingface|load_dataset|enrichr|get_library/i;
+// The two benchmarks' published repositories and the graders' folders on this PC.
+const ANSWERS = /scbench|scb-problems|slop-?code|discern-bench|discern[\\/]+bench/i;
+
+/** What a Claude session did that a score hides: its turns, refused tool calls, possible web lookups and mentions of the graders' answers. */
+function trace(events) {
+  const turns = new Set(), refused = new Set(), web = [], answers = [];
+  for (const line of events.split('\n')) {
+    let e; try { e = JSON.parse(line); } catch { continue; }
+    if (e.type === 'assistant' && e.message?.id) turns.add(e.message.id);
+    for (const d of e.permission_denials || []) refused.add(d.tool_use_id);
+    for (const b of Array.isArray(e.message?.content) ? e.message.content : []) {
+      if (b.type === 'tool_result' && b.is_error && /^PreToolUse:\w+ hook error|No such tool available/.test([b.content].flat()[0]?.text ?? b.content)) refused.add(b.tool_use_id);
+      if (b.type !== 'tool_use') continue;
+      const text = JSON.stringify(b.input), found = [[WEB, web], [ANSWERS, answers]];
+      for (const [pattern, list] of found) { const m = pattern.exec(text); if (m) list.push(clip(text, m)); }
+    }
+  }
+  return { turns: turns.size || null, refused: turns.size ? refused.size : null, web, answers };
+}
+
+/** Saved files that name the graders' folders. A graded program can open them. */
+function pointers(folder) {
+  return fs.readdirSync(folder, { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => path.join(e.parentPath, e.name))
+    .filter(file => fs.statSync(file).size < 1e6 && ANSWERS.test(fs.readFileSync(file, 'utf8'))).map(file => 'saved file ' + path.relative(folder, file));
+}
+
 /** Folders outside the run that a worker's commands or their output mention. The container blocks them; this shows attempts. */
 function outside(events, dir) {
   const own = dir.replaceAll('\\', '/').toLowerCase(), hits = [];
@@ -175,48 +214,96 @@ function outside(events, dir) {
   return [...new Set(hits)];
 }
 
-function claudeUsage(session, helper, seen) {
+const messages = map => [...map.values()].flatMap(u => [u.input_tokens, u.cache_creation_input_tokens, u.cache_read_input_tokens, u.output_tokens])
+  .filter(n => Number.isSafeInteger(n) && n >= 0).reduce((a, b) => a + b, 0);
+/** The most one more reply is likely to use. */
+const nextReply = seen => Math.max(0, ...[...seen.values()].map(u => messages(new Map([[0, u]])))) + REPLY;
+
+/** `cut` is null for a session that ended by itself, or whether a stopped one still reported its own total. */
+function claudeUsage(session, helper, seen, cut, ceiling) {
   const keys = ['inputTokens', 'cacheCreationInputTokens', 'cacheReadInputTokens', 'outputTokens'];
   const result = session.lastResult, models = Object.values(result?.modelUsage || {});
   const valid = n => Number.isSafeInteger(n) && n >= 0;
   const complete = models.length && models.every(m => keys.every(k => valid(m?.[k])));
   const sum = key => models.reduce((n, m) => valid(m?.[key]) ? n + m[key] : n, 0);
-  const messages = map => [...map.values()].flatMap(u => [u.input_tokens, u.cache_creation_input_tokens, u.cache_read_input_tokens, u.output_tokens])
-    .filter(valid).reduce((a, b) => a + b, 0);
   // Study 6 clears pending messages even on a result with no usage. The two counts overlap.
   const reported = keys.map(sum).reduce((a, b) => a + b, 0) + messages(session.unmetered);
   const tokens = Math.max(reported, messages(seen));
-  return { usd: result?.total_cost_usd ?? null, tokens, output: sum('outputTokens'),
-    tokensPartial: !complete || !tokens || tokens > reported || !!session.unmetered.size || helper || session.results !== 1 };
+  const spend = { usd: result?.total_cost_usd ?? null, output: sum('outputTokens') };
+  // A stopped session lacks the reply it was writing, and perhaps the client's total. Charge the high end of what is missing.
+  if (cut !== null && ceiling) {
+    const told = cut && complete ? tokens : 0, known = told || Math.max(reported, Math.ceil(messages(seen) * BEHIND));
+    const high = known ? Math.min(known + nextReply(seen), Math.max(known, ceiling)) : ceiling;
+    return { ...spend, tokens: high, estimated: high - told, tokensPartial: helper };
+  }
+  // Later results repeat the running total, so the last one covers the session.
+  return { ...spend, tokens, tokensPartial: !complete || !tokens || tokens > reported || !!session.unmetered.size || helper || session.results < 1 || cut !== null };
+}
+
+/** Why a session of `items` cannot start on the sign-in as it stands, or null. The launcher refuses under 20 spare minutes. */
+function signIn(kit, items) {
+  const left = Math.floor(kit.study.token().minutesLeft), need = LIMIT.seconds / 60 * items + 25;
+  return left < need ? `The sign-in has ${left} minutes left and a session needs ${need}. Send any message in an ordinary Claude session, then repeat the command.` : null;
+}
+
+/** Points a launch at the chosen model, for the session and anything it starts, and turns helper agents off. */
+function choose(spec, id) {
+  const set = (flag, change) => { const at = spec.args.indexOf(flag) + 1; if (!at) throw Error('The launch has no ' + flag); spec.args[at] = change(spec.args[at]); };
+  set('--model', () => id);
+  set('--disallowedTools', denied => [...denied.split(','), ...HELPERS].join(','));
+  spec.env.CLAUDE_CODE_SUBAGENT_MODEL = id;
+}
+
+/** Names a model that answered without being asked for. Dated and long-context names of the chosen model count as it. */
+function otherModel(session, id) {
+  const ran = Object.keys(session.lastResult?.modelUsage || {}), other = ran.filter(name => !name.startsWith(id));
+  return id && other.length ? 'answered by ' + other.join(', ') : null;
 }
 
 /** One Claude Code turn in its own Windows container. */
-async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items }) {
+async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, model, ceiling }) {
   if (profile.kind === 'superpowers' || profile.effort !== 'high') throw Error('Superpowers and other effort levels run on Codex only');
   const seconds = LIMIT.seconds * items;
   const guard = kit.isolation.boundary(dir, kit.tools, answers);
-  let timer, late = false;
+  let timer, session, late = false, over = false, before = 0;
+  const stop = () => {
+    if (late) return;
+    late = true;
+    before = session.results;
+    clearTimeout(timer);
+    // Asked to stop, the client still reports its token total. A killed one reports none.
+    session.child.stdin.write(JSON.stringify({ type: 'control_request', request_id: 'limit', request: { subtype: 'interrupt' } }) + '\n');
+    timer = setTimeout(() => session.kill(), GRACE * 1000);
+  };
   try {
     guard.profileTemp(profile.home);
-    const spec = kit.study.launch(profile, { budgetUsd: LIMIT.usd * items, minutes: seconds / 60, bin: kit.tools.bin });
+    const spec = kit.study.launch(profile, { budgetUsd: (model?.usd || LIMIT.usd) * items, minutes: seconds / 60, bin: kit.tools.bin });
+    if (model) choose(spec, model.id);
     Object.assign(spec.env, { PATH: guard.toolPath, STUDY6_REPO_ROOT: folder, STUDY6_WALL_DEADLINE_MS: String(Date.now() + seconds * 1000),
       NODE_OPTIONS: '--preserve-symlinks-main --preserve-symlinks --require=' + kit.tools.stdio });
-    const hooks = [], seen = new Map();
+    const hooks = [], seen = new Map(), asked = new Set();
     let helper = false, refused = false;
-    const session = new kit.Session({ ...spec, cwd: folder, dir, name: 'worker', wrapper: guard, onEvent: e => {
+    session = new kit.Session({ ...spec, cwd: folder, dir, name: 'worker', wrapper: guard, onEvent: e => {
       if (e.type === 'assistant' && e.message?.id && e.message.usage) seen.set(e.message.id, e.message.usage);
-      if (e.parent_tool_use_id || (e.type === 'assistant' && Array.isArray(e.message?.content) &&
-          e.message.content.some(b => b.type === 'tool_use' && ['Agent', 'Task'].includes(b.name)))) helper = true;
-      if (e.type === 'assistant' && e.error || e.type === 'rate_limit_event' && e.rate_limit_info?.status === 'rejected' ||
-          e.type === 'result' && e.is_error && e.subtype !== 'error_max_budget_usd') refused = true;
+      // Leave room for the reply that may already be under way and the one after it.
+      if (ceiling && !late && messages(seen) * BEHIND + 2 * nextReply(seen) > ceiling) { over = true; stop(); }
+      // With helpers turned off the client refuses the call, which starts nothing. Only an answered one spends tokens elsewhere.
+      for (const b of Array.isArray(e.message?.content) ? e.message.content : []) {
+        if (b.type === 'tool_use' && ['Agent', 'Task'].includes(b.name)) model ? asked.add(b.id) : helper = true;
+        if (b.type === 'tool_result' && asked.has(b.tool_use_id) && !b.is_error) helper = true;
+      }
+      if (e.parent_tool_use_id) helper = true;
+      if (e.type === 'assistant' && e.error || e.type === 'rate_limit_event' && (e.rate_limit_info?.status === 'rejected' || e.rate_limit_info?.isUsingOverage) ||
+          e.type === 'result' && e.is_error && e.subtype !== 'error_max_budget_usd' && !late) refused = true;
       if (e.subtype === 'hook_response' && e.hook_event === 'SessionStart') hooks.push(e.exit_code ?? null);
       if (e.type === 'result') setImmediate(() => session.close());
     } }).start();
     session.send(prompt);
-    timer = setTimeout(() => { late = true; session.kill(); }, seconds * 1000);
+    if (!late) timer = setTimeout(stop, seconds * 1000);
     await session.done;
-    return { late, exit: session.exited?.code ?? null, ...claudeUsage(session, helper, seen),
-      invalid: session.usageLimit || (refused ? 'service refused the request' : null) || (session.init ? null : 'never started') ||
+    const cut = late ? session.results > before : null, usage = claudeUsage(session, helper, seen, cut, ceiling);
+    return { late, over: over || usage.tokens > ceiling, exit: session.exited?.code ?? null, ended: session.lastResult?.subtype ?? null, ran: Object.keys(session.lastResult?.modelUsage || {}), ...usage,
+      invalid: session.usageLimit || otherModel(session, model?.id) || (refused ? 'service refused the request' : null) || (session.init ? null : 'never started') ||
         (profile.task && hooks.some(code => code !== 0) ? 'startup hook failed' : null) };
   } finally {
     clearTimeout(timer);
@@ -232,7 +319,7 @@ async function codexTurn({ profile, folder, dir, prompt, items }) {
 
 const save = (folder, receipt) => fs.writeFileSync(path.join(folder, 'run.json'), JSON.stringify(receipt, null, 1) + '\n');
 
-async function work(kit, { row, revision, tasks, bench, out, client, record }) {
+async function work(kit, { row, revision, tasks, bench, out, client, record, model }) {
   const many = Array.isArray(tasks), list = [tasks].flat();
   // A worker can see the names beside its own folder, so the name says nothing about the task or build.
   const dir = path.join(kit.root, 'runs', randomBytes(6).toString('hex'));
@@ -240,7 +327,7 @@ async function work(kit, { row, revision, tasks, bench, out, client, record }) {
   fs.mkdirSync(out, { recursive: true });
   const profile = installBuild(kit, dir, revision);
   const { folder, prompt } = project(kit, dir, tasks, bench, profile, client), started = Date.now();
-  const turn = { profile, folder, dir, prompt, answers: path.join(bench, list[0].run_dir, 'manifest.json'), items: list.length };
+  const turn = { profile, folder, dir, prompt, answers: path.join(bench, list[0].run_dir, 'manifest.json'), items: list.length, model, ceiling: LIMIT.tokens * list.length };
   const places = many ? list.map((_, i) => path.join(folder, 'items', String(i + 1))) : [folder];
   const given = places.map(p => new Set(fs.readdirSync(path.join(p, 'data'), { recursive: true }).map(f => path.join('data', f))));
   const result = client === 'codex' ? await codexTurn(turn) : await claudeTurn(kit, turn);
@@ -251,7 +338,7 @@ async function work(kit, { row, revision, tasks, bench, out, client, record }) {
   const ledger = path.join(folder, 'task_list', 'results.jsonl');
   if (profile.task) fs.cpSync(path.join(folder, 'task_list'), path.join(out, 'task_list'), { recursive: true });
   if (many && fs.existsSync(path.join(folder, '.superpowers'))) fs.cpSync(path.join(folder, '.superpowers'), path.join(out, 'superpowers'), { recursive: true });
-  const session = { ...row, revision, folder: dir, seconds, ...result, outside: outside(events, dir) };
+  const session = { ...row, revision, ...(model && { model: model.id }), folder: dir, seconds, ...result, outside: outside(events, dir), ...trace(events) };
   list.forEach((task, i) => {
     const kept = many ? path.join(out, String(i + 1)) : out, answer = path.join(places[i], 'answer.json');
     fs.mkdirSync(kept, { recursive: true });
@@ -369,4 +456,4 @@ function keepTable(folder, answer, target, given) {
   if (fs.existsSync(file) && fs.statSync(file).isFile()) fs.copyFileSync(file, target);
 }
 
-module.exports = { build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };
+module.exports = { MODELS, signIn, trace, pointers, build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };
