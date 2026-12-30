@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 32 waiting, 3 done. So far: 3 items, 15 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 32 waiting, 4 done. So far: 4 items, 23 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -36,18 +36,19 @@ Queue: 1 ready, 2 taken, 32 waiting, 3 done. So far: 3 items, 15 min, token usag
 
 ## Now
 
-- current-dev Identify the installed fixes the smaller build must keep (task 225)
+- isolated-cli Keep scratch instructions on the tested command (task 229)
 - route-plan Set model selection and fallback rules (task 228)
 
 ## Done, newest first
 
+- **current-dev Identify the installed fixes the smaller build must keep**: adopted (2026-12-30 11:42, task 225, 8 min). The installed tree matches current dev. The inventory links each fix to a replay or exclusion. Keep c423e6b for the historical comparison. Results: docs/harness-investigation/build/current-dev.md.
 - **codex-lead-bug Find out why Codex could not run the queue**: adopted (2026-12-30 11:41, task 226, 7 min). Windows denied shell startup before Node ran. Per-command approval let Codex claim, write and commit three scratch items. The installed command needs a separate Git commit. Results: docs/harness-investigation/build/codex-lead-bug.md.
 - **workflow-spec Define one optional workflow and its specialist inputs**: adopted (2026-12-30 11:39, task 227, 5 min). Traced one lead through a CSV fix and a game change. Both preserve prior decisions and recover a lost picture with one capture. The solo fix needs no helper. Results: docs/harness-investigation/build/workflow-spec.md.
 - **use-cases Define the jobs the harness must support**: adopted (2026-12-30 11:32, task 224, 3 min). Mapped the two reviews to public cases for the core, the lead and both specialist examples. Use the map for workflow design. Costs and performance remain open. Results: docs/harness-investigation/build/use-cases.md.
 
 ## Next
 
-1. isolated-cli Keep scratch instructions on the tested command
+- nothing ready
 
 ## Waiting on you
 
@@ -57,8 +58,8 @@ Queue: 1 ready, 2 taken, 32 waiting, 3 done. So far: 3 items, 15 min, token usag
 
 ## Waiting on other items
 
-- board-integrity Prove that claims and summaries survive interruptions: waits on current-dev (needs adopted)
-- core-parity Check and repair regressions against current development: waits on current-dev (needs adopted), board-integrity (needs adopted)
+- board-integrity Prove that claims and summaries survive interruptions: waits on current-dev (needs adopted: docs/harness-investigation/build/current-dev.md is not committed yet)
+- core-parity Check and repair regressions against current development: waits on current-dev (needs adopted: docs/harness-investigation/build/current-dev.md is not committed yet), board-integrity (needs adopted)
 - benchmark-plan Choose a separate benchmark for each claim: waits on route-plan (needs adopted)
 - grader-proof Test the graders before testing models: waits on benchmark-plan (needs adopted)
 - practice-again Repeat the practice coding run after the unreadable-folder fix: waits on core-parity (needs adopted), grader-proof (needs adopted)
