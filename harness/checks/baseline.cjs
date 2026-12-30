@@ -8,6 +8,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { gitDir, headFiles, hiding, workingFiles } = require('./gitread.cjs');
 const { locate } = require('../task-system/locate.js');
+const { withBoardLock } = require('../task-system/queue-claim.js');
 
 const BOARD = /^(task_list|docs\/tasks)\//;
 // Larger or binary files are kept as a hash: finish can tell whether they changed, not how.
@@ -35,7 +36,9 @@ function capture(root, id) {
   const now = new Set(present);
   for (const name of head.files.keys()) if (!now.has(name) && !BOARD.test(name)) changed[name] = null;
   const file = fileOf(root, id);
-  protectCache(path.dirname(file));
+  // A second begin must not read the ignore file between its creation and the first write.
+  const dir = path.dirname(file);
+  withBoardLock(path.dirname(dir), 'baseline-cache', () => protectCache(dir));
   fs.writeFileSync(file, JSON.stringify({ commit: head.sha, changed }), { flag: 'wx' });
   return head.sha;
 }

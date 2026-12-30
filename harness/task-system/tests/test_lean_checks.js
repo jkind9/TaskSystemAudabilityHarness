@@ -191,6 +191,27 @@ test('a custom cache ignore file is preserved and must protect the snapshots', t
   assert.deepEqual(fs.readdirSync(cache), ['.gitignore', '01.json']);
 });
 
+test('a second begin waits until the first has finished writing the cache ignore file', t => {
+  const q = require('./queue-fixture.js'), fs = require('node:fs'), root = q.repo(t);
+  const board = path.join(root, 'task_list'), ignore = path.join(board, '.baselines/.gitignore');
+  const lock = path.join(board, '.ids/lock.baseline-cache');
+  fs.mkdirSync(lock, { recursive: true });
+  fs.mkdirSync(path.dirname(ignore));
+  fs.writeFileSync(ignore, '');
+  const mkdir = fs.mkdirSync;
+  t.mock.method(fs, 'mkdirSync', (name, ...args) => {
+    if (name === lock && fs.existsSync(lock)) {
+      fs.appendFileSync(ignore, '*\n');
+      fs.rmdirSync(lock);
+      throw Object.assign(Error('busy'), { code: 'EEXIST' });
+    }
+    return mkdir(name, ...args);
+  });
+  require('../../checks/baseline.cjs').capture(root, '01');
+  assert.equal(fs.readFileSync(ignore, 'utf8'), '*\n');
+  assert.ok(fs.existsSync(path.join(board, '.baselines/01.json')));
+});
+
 test('a saved file at the next snapshot path survives a refused begin', t => {
   const q = require('./queue-fixture.js'), fs = require('node:fs'), root = q.repo(t);
   const saved = path.join(root, 'task_list/.baselines/00.json');
