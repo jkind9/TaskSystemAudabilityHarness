@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 32 waiting, 4 done. So far: 4 items, 23 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 31 waiting, 5 done. So far: 5 items, 29 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -36,11 +36,12 @@ Queue: 0 ready, 2 taken, 32 waiting, 4 done. So far: 4 items, 23 min, token usag
 
 ## Now
 
+- board-integrity Prove that claims and summaries survive interruptions (task 230)
 - isolated-cli Keep scratch instructions on the tested command (task 229)
-- route-plan Set model selection and fallback rules (task 228)
 
 ## Done, newest first
 
+- **route-plan Set model selection and fallback rules**: adopted (2026-12-30 11:47, task 228, 6 min). Replayed synthetic receipts in both directions. Hold a required pairing at quota and preserve the draft. Use the design to test live handoffs. Results: docs/harness-investigation/build/route-plan.md.
 - **current-dev Identify the installed fixes the smaller build must keep**: adopted (2026-12-30 11:42, task 225, 8 min). The installed tree matches current dev. The inventory links each fix to a replay or exclusion. Keep c423e6b for the historical comparison. Results: docs/harness-investigation/build/current-dev.md.
 - **codex-lead-bug Find out why Codex could not run the queue**: adopted (2026-12-30 11:41, task 226, 7 min). Windows denied shell startup before Node ran. Per-command approval let Codex claim, write and commit three scratch items. The installed command needs a separate Git commit. Results: docs/harness-investigation/build/codex-lead-bug.md.
 - **workflow-spec Define one optional workflow and its specialist inputs**: adopted (2026-12-30 11:39, task 227, 5 min). Traced one lead through a CSV fix and a game change. Both preserve prior decisions and recover a lost picture with one capture. The solo fix needs no helper. Results: docs/harness-investigation/build/workflow-spec.md.
@@ -58,9 +59,8 @@ Queue: 0 ready, 2 taken, 32 waiting, 4 done. So far: 4 items, 23 min, token usag
 
 ## Waiting on other items
 
-- board-integrity Prove that claims and summaries survive interruptions: waits on current-dev (needs adopted: docs/harness-investigation/build/current-dev.md is not committed yet)
-- core-parity Check and repair regressions against current development: waits on current-dev (needs adopted: docs/harness-investigation/build/current-dev.md is not committed yet), board-integrity (needs adopted)
-- benchmark-plan Choose a separate benchmark for each claim: waits on route-plan (needs adopted)
+- core-parity Check and repair regressions against current development: waits on board-integrity (needs adopted)
+- benchmark-plan Choose a separate benchmark for each claim: waits on route-plan (needs adopted: docs/harness-investigation/build/route-plan.md is not committed yet)
 - grader-proof Test the graders before testing models: waits on benchmark-plan (needs adopted)
 - practice-again Repeat the practice coding run after the unreadable-folder fix: waits on core-parity (needs adopted), grader-proof (needs adopted)
 - second-look-2 Look again at token use after the fixes, second try: waits on practice-again
@@ -70,7 +70,7 @@ Queue: 0 ready, 2 taken, 32 waiting, 4 done. So far: 4 items, 23 min, token usag
 - trial-plan Fix the trial plan and estimate its cost: waits on grader-proof (needs adopted)
 - trial-claude Run the four versions on Claude Haiku 5.5: waits on trial-plan (needs adopted)
 - trial-decision Decide which trial additions to keep: waits on trial-claude
-- cross-routing Let Claude Code and Codex each lead and use the other as a helper: waits on route-plan (needs adopted), grader-proof (needs adopted)
+- cross-routing Let Claude Code and Codex each lead and use the other as a helper: waits on route-plan (needs adopted: docs/harness-investigation/build/route-plan.md is not committed yet), grader-proof (needs adopted)
 - freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2, core-parity (needs adopted), grader-proof (needs adopted)
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
@@ -79,9 +79,9 @@ Queue: 0 ready, 2 taken, 32 waiting, 4 done. So far: 4 items, 23 min, token usag
 - gate-coding Compare coding with dev: waits on gate-setup (needs adopted)
 - gate-readers Have models read the eight hidden pairs: waits on gate-audit (needs a result)
 - gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
-- workflow-build Assemble the smallest supported workflow in isolation: waits on trial-decision, route-plan (needs adopted), core-parity (needs adopted), grader-proof (needs adopted), gate-decision
+- workflow-build Assemble the smallest supported workflow in isolation: waits on trial-decision, route-plan (needs adopted: docs/harness-investigation/build/route-plan.md is not committed yet), core-parity (needs adopted), grader-proof (needs adopted), gate-decision
 - specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on workflow-build (needs adopted), grader-proof (needs adopted)
-- routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted), route-plan (needs adopted), cross-routing, grader-proof (needs adopted)
+- routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted), route-plan (needs adopted: docs/harness-investigation/build/route-plan.md is not committed yet), cross-routing, grader-proof (needs adopted)
 - long-run Test sustained work through failures and a lead change: waits on workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
 - replay-audit Reconstruct decisions without the conversation: waits on language-test, coding-test, dialogue-test, trial-decision, gate-decision, specialist-test, routing-test, long-run
 - release-decision Decide separately on the core, orchestration and each skill: waits on replay-audit, gate-decision, core-parity, trial-decision
