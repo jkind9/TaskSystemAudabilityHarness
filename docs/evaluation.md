@@ -2,7 +2,7 @@
 
 **Evaluation plan, 30 December 2026.** Start with the [jobs people need to do](workflow.md). Choose a test that can expose a failure of that job. A shorter instruction file measures reading overhead. A model preference measures what that reader liked. Neither establishes that a new lead will finish the right work.
 
-**Owner's limits.** Tests use Claude Haiku 5.5 and Sonnet 5.6 only, and no OpenAI models. Sessions may use the internet, so report every lookup. Do not spend large runs on whether answers are correct. Put the weight on handover, interrupted work, plain language, simple code, time and records. Report each on its own, with no combined score. The next comparison has three sides: no harness, dev and the smaller build. Its [design](harness-investigation/build/fair-benchmark.md#the-overnight-run) is a first draft and is not approved. The [trial](harness-investigation/build/trial-run.md) lists what to repair first.
+**Owner's limits.** Tests use Claude Haiku 5.5 and Sonnet 5.6 only, and no OpenAI models. Sessions may use the internet, so report every lookup. Do not spend large runs on whether answers are correct. The next comparison has three sides: no harness, dev and the smaller build. It will report seven things side by side, with no combined score: handover, traceability, clear English, clear code, correct work, time and tokens. Most of the effort goes on handover, interrupted work and records. Its [design](harness-investigation/build/fair-benchmark.md#the-overnight-run) is a first draft and is not approved. The [trial](harness-investigation/build/trial-run.md) lists what to repair first.
 
 ## Choose the test by the claim
 

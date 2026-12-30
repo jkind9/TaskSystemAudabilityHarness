@@ -51,7 +51,7 @@ The [board](task_list/SESSION.md) shows the live state. Each item has its own pl
 
 **The older comparison.** `practice-again` and `second-look-2` compare only dev and the build. They will be replaced once the owner agrees the rule for step 6. Until then `core-decision` keeps its written rule.
 
-**The overnight design is a first draft.** [It](docs/harness-investigation/build/fair-benchmark.md#the-overnight-run) spends most of its tokens on answer scores. On 23 December the owner chose not to spend large runs on that. The lead is moving the weight to handover, interrupted work and records before asking for approval.
+**The overnight design is a first draft.** [It](docs/harness-investigation/build/fair-benchmark.md#the-overnight-run) spends most of its tokens on answer scores. On 23 December the owner chose not to spend large runs on that. The lead is moving the weight to handover, interrupted work and records before asking for approval. The run will report seven things side by side, with no combined score: handover, traceability, clear English, clear code, correct work, time and tokens.
 
 `later-work` holds everything else: the full historical comparison (`freeze-check` and the `gate-*` items), the language, coding and dialogue studies, `workflow-build`, `specialist-test`, `routing-test`, `long-run`, `replay-audit`, `release-decision` and `post-review-flow`. The owner picks which to restart, with a new budget, after step 7. `trial-codex` uses an OpenAI model, so it no longer fits the owner's rule for tests.
 

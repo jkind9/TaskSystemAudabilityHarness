@@ -42,7 +42,7 @@ node tools/redesign/gate/gate.cjs c423e6b 239d162 --final
 2. **Finish `ci-suite`.** Every system must pass on the pushed commit.
 3. **Do `core-freeze`.** Fix the 61% problem above first.
 4. **Do `bench-repair`.** It repairs the faults the trial found.
-5. **Do `clarity-measures`.** It finds fair ways to measure clear words, clear code and records that can be traced.
+5. **Do `clarity-measures`.** It finds fair ways to measure clear words, clear code and records that can be traced. Do its step 5 before the freeze. In the trial, the audit script could not match most checks named in our records to a command that ran. If the records are wrong, the build needs a repair.
 6. **Do `handover-test`.** It builds the test of interrupted work.
 7. **Ask the owner about the overnight run.** Bring its size, decision rule and token cap.
 
@@ -76,7 +76,7 @@ The trial's exact commands are in [fair-benchmark](docs/harness-investigation/bu
 
 It has three sides: no harness (called `stock`), dev `90e0bd3` and the frozen candidate. It uses Claude Haiku 5.5 and Sonnet 5.6 only.
 
-The [design](docs/harness-investigation/build/fair-benchmark.md#the-overnight-run) is a first draft. About three quarters of its 226 million expected tokens go on answer scores. The lead is moving that weight to handover, interrupted work and records before asking for approval. It will also measure clear English, clear code, time and how well work can be traced. Each gets its own result, with no combined score. Its decision rule and its proposed cap of 240 million are not approved either.
+The [design](docs/harness-investigation/build/fair-benchmark.md#the-overnight-run) is a first draft. About three quarters of its 226 million expected tokens go on answer scores. The lead is moving that weight to handover, interrupted work and records before asking for approval. The run will report seven things side by side: handover, traceability, clear English, clear code, correct work, time and tokens. There is no combined score. Its decision rule and its proposed cap of 240 million are not approved either.
 
 `practice-again` and `second-look-2` are the older comparison with dev. They will be replaced once the owner agrees the new rule. Until then `core-decision` keeps the rule written on the board.
 
@@ -91,7 +91,7 @@ The quotes from 30 December are in [STEERS](task_list/queue/STEERS). The [standi
 | 30 December, 15:32 | "yes it is, absolutely encouraged too for research" | Test sessions may use the internet. |
 | 30 December, 18:31 | "lovely, update all docs, look forward to seeing the test results" | The lead read this as a yes to the trial, at up to 35 million tokens, and to the token risk. It does not cover the overnight run. |
 | 30 December, 19:21 | "if you get stuck pushing dont wory about it jus tpush locally and continue" | If a push fails, commit locally and carry on. |
-| 30 December, 19:27 | "okay we also need to consider english clarity, code clarity, time spent, auditability and traceability etc" | The overnight run measures each of these on its own. |
+| 30 December, 19:27 | "okay we also need to consider english clarity, code clarity, time spent, auditability and traceability etc" | The overnight run reports seven things side by side, with no combined score. |
 | 23 December | "Warn at 800 lines. Do not block." This is the wording in the [plan of that day](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/43efb85/docs/harness-investigation/redesign/plan.md#what-the-owner-decided). | File size only warns in the smaller build. |
 | 23 December | No quote is saved in this repository. The lead's notes record it. | Do not spend large runs on whether answers are correct. Plain language, simple code, long-running work and records that can be audited matter most. |
 
