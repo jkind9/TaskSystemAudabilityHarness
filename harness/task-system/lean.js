@@ -266,8 +266,11 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   if (result) {
     const board = saveWork.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);
     const work = [root, c.git ? c.files.map(f => f.path) : [], filesOf(text), [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]];
-    if (a.commit) say(saveWork.commit(root, a.commit, ...work.slice(1)));
-    else if (board.mine.length) say(saveWork.byHand(...work, queue.finished(taskRoot) && queue.TASK + " next") + (a.result ? "\nWork that needs this result starts once it is committed." : ""));
+    if (a.commit) {
+      say(saveWork.commit(root, a.commit, ...work.slice(1)));
+      queue.forgetCommits();
+      queue.writePage(taskRoot);
+    } else if (board.mine.length) say(saveWork.byHand(...work, queue.finished(taskRoot) && queue.TASK + " next") + (a.result ? "\nWork that needs this result starts once it is committed." : ""));
     const hidden = saveWork.ignored(root, [...board.mine, ...(a.result ? [path.resolve(a.result)] : [])]);
     if (hidden.length) say("Git ignores " + hidden.map(rel).join(", ") + ". To save a file that others must check, commit it with git add -f.");
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
@@ -291,10 +294,11 @@ function noteworthy(c) {
 
 /** finish --next: claims the next ready item when its files are given, and shows it either way. */
 function goOn(a, board) {
-  queue.forgetCommits();  // --commit has just added one
   const item = a.files && queue.nextReady(board.taskRoot, a.model);
-  if (item) begin({ _: [], from: item.id, files: a.files, model: a.model }, board);
-  else queue.run("next", { _: [], model: a.model }, board);
+  if (item) {
+    begin({ _: [], from: item.id, files: a.files, model: a.model }, board);
+    updateRecords(board.taskRoot, true);
+  } else queue.run("next", { _: [], model: a.model }, board);
 }
 
 /** queue return <id> "<why>": this session gives back an item it claimed. Its record closes as returned. */
@@ -429,15 +433,22 @@ function run(cmd, argv, board) {
   }
 }
 function command(cmd, a, board) {
-  if (cmd === "queue" && a._[0] === "return") return returnItem(a, board);
+  if (cmd === "queue" && a._[0] === "return") {
+    returnItem(a, board);
+    return updateRecords(board.taskRoot, true);
+  }
+  if (cmd === "next" || cmd === "queue" && a._[0] === "status") updateRecords(board.taskRoot, true);
   if (cmd === "next" || cmd === "queue") return queue.run(cmd, a, board);
   if (cmd === "files") return filesAdd(a, board);
   const queued = { adopt, begin, finish }[cmd](a, board);
+  updateRecords(board.taskRoot, queued);
   // The last item's report comes with its finish. Uncommitted work first needs the command finish printed.
   if (cmd === "finish" && (a.next || queued && a.commit && queue.finished(board.taskRoot))) goOn(a, board);
-  if (queued) return;
+}
+
+function updateRecords(taskRoot, managedOnly) {
   // The record is already saved, so a page that cannot be written must not read as a failed command.
-  try { require("./board-page.js").update(board.taskRoot); }
+  try { require("./board-page.js").update(taskRoot, managedOnly); }
   catch (e) { say("Board page not rewritten: " + e.message); }
 }
 module.exports = { run };

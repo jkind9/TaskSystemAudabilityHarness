@@ -115,12 +115,15 @@ function never(dep, need) {
 
 const GITREAD = path.join(__dirname, "..", "checks", "gitread.cjs");
 const sha256 = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
-const heads = new Map();  // the last commit's files, read once per command
+const heads = new Map();  // Another worker can commit while this command waits for the page lock.
+function proof(dep) {
+  return dep.pageView ? (dep.pageView.proof ??= readProof(dep)) : readProof(dep);
+}
 /** Whether a finished item's results file is saved: why "" when the last commit holds it exactly as
  *  finish recorded it (a file git ignores: unchanged on disk). Otherwise why not, with pending true
  *  when committing the file as it stands would do. The audit removed and replaced results files
  *  after finish, and the dependent still started. */
-function proof(dep) {
+function readProof(dep) {
   const taskRoot = path.resolve(path.dirname(dep.path), dep.archived ? "../.." : ".."), root = repoTop(taskRoot);
   const row = rows(taskRoot).findLast(x => x.item === dep.id), r = row?.result;
   if (!r) return { why: dep.id + " recorded no results file" };
@@ -307,6 +310,7 @@ function counts(all) {
 
 function next(a, { taskRoot }) {
   if (a.compact && !a.brief) die("Use next <item> --brief --compact for a research handoff.");
+  writePage(taskRoot);
   const pause = readHold(taskRoot);
   const held = openIn(taskRoot, sessionId());
   const cancelled = held.map(t => cancelNote(taskRoot, t.text)).filter(Boolean);
@@ -475,7 +479,10 @@ function savePlan(taskRoot, values) {
 }
 
 function refreshPage(taskRoot, inputs) {
+  heads.clear();
   const all = items(taskRoot);
+  // Counts, waiting reasons and the next list share one check per item for this render only.
+  for (const item of all) item.pageView = {};
   const active = all.filter(i => i.current);
   const archived = new Set(all.filter(i => !i.current).map(i => i.id.toLowerCase()));
   const stages = pageStore.notes(taskRoot);
@@ -790,4 +797,4 @@ function reassign(taskRoot, itemId, session) {
   if (item) setFields(item, { session });
 }
 
-module.exports = { TASK, finished, run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, giveBack, reassign, checkVerdict, recordResult, claimed, nextReady, forgetCommits: () => heads.clear(), stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };
+module.exports = { TASK, finished, run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, giveBack, reassign, checkVerdict, recordResult, claimed, nextReady, forgetCommits: () => heads.clear(), writePage, stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };

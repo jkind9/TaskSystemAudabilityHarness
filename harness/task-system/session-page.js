@@ -55,10 +55,15 @@ function sourceStamp(root) {
   }
   return hash.digest("hex");
 }
-function latest(root, rebuild) {
+function latest(root, rebuild, report = false) {
   const inputs = sourceStamp(root), cached = json(indexFile(root));
-  if (cached?.format === pageFormat && cached.inputs === inputs && cached.stamp === signature(path.join(root, "SESSION.md"))) return cached;
-  return rebuild(inputs) ? json(indexFile(root)) : null;
+  const before = signature(path.join(root, "SESSION.md"));
+  // A commit, a staged change or an edit to a result can change readiness without touching the board.
+  if (cached?.format === pageFormat && cached.inputs === inputs && cached.stamp === before && !fs.existsSync(path.join(root, "results.jsonl"))) return cached;
+  if (!rebuild(inputs)) return null;
+  const updated = json(indexFile(root));
+  if (report && updated.stamp !== before) console.error("Rebuilt stale SESSION.md from the queue and current evidence.");
+  return updated;
 }
 function refresh(root, rebuild) {
   return latest(root, rebuild) ? path.join(root, "SESSION.md") : null;
@@ -88,7 +93,7 @@ function publish(root, text, view, inputs = sourceStamp(root)) {
 }
 function status(root, session, full, refresh) {
   return withBoardLock(root, "queue-page", () => {
-    const index = latest(root, refresh);
+    const index = latest(root, refresh, true);
     if (!index) return "The queue is empty.";
     const cursor = session && path.join(stateDir(root), "session-status-" + digest(session) + ".json");
     const last = cursor && json(cursor), current = {}, lines = [];

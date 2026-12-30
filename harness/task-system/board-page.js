@@ -86,14 +86,16 @@ function underHeading(old, block, eol) {
 }
 
 /** Rewrites the section in task_list/README.md, creating the page, or the section, if missing. */
-function update(taskRoot) {
+function update(taskRoot, managedOnly = false) {
+  const file = path.join(taskRoot, "README.md");
+  if (managedOnly && !fs.existsSync(file)) return;
   return withBoardLock(taskRoot, "task-board", () => {
-    const file = path.join(taskRoot, "README.md");
     const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "# Task board\n";
+    if (managedOnly && !SECTION.test(old)) return;
     const eol = old.includes("\r\n") ? "\r\n" : "\n";
     const block = [START, ...sectionLines(taskRoot), END].join(eol);
     const text = SECTION.test(old) ? old.replace(SECTION, () => block) : underHeading(old, block, eol);
-    if (text !== old) fs.writeFileSync(file, text);
+    if (text !== old) require("./session-page.js").writeAtomic(file, text);
     return file;
   });
 }
