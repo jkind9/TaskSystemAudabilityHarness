@@ -12,7 +12,7 @@ const { findPython } = require('./python.cjs');
 const { newDuplicateBlocks, describeBlock } = require('./duplicates.cjs');
 const { functionComplexity, PYTHON, SCRIPT } = require('./complexity.cjs');
 const { headFiles, hiding, workingFiles } = require('./gitread.cjs');
-const { textAtBegin, BOARD } = require('./baseline.cjs');
+const { textAtBegin, lfsUnchanged, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
 const { addedTests } = require('./tests.cjs');
 const { CODE, LIMIT: LONG_FILE, countLines: lineCount } = require('../task-system/file-size.js');
@@ -49,7 +49,9 @@ function changes(root, baseline = null, listed = []) {
   const atBegin = baseline ? baseline.changed : {};
   const names = [...new Set([...head.names, ...present, ...Object.keys(atBegin)])].filter(n => !BOARD.test(n)).sort();
   const files = [], now = new Set(present), code = { before: [], after: [] };
+  const sameLfs = lfsUnchanged(root, head.names, head.read);
   for (const name of names) {
+    if (tracked.has(name) && !(name in atBegin) && now.has(name) && sameLfs(name)) continue;
     const after = readText(path.join(root, name));
     const before = textAtBegin(baseline, name, after, tracked.has(name) ? head.read(name).replace(/\r\n/g, '\n') : '');
     const existed = name in atBegin ? atBegin[name] !== null : tracked.has(name);
