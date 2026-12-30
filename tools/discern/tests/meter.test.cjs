@@ -82,9 +82,14 @@ function fake(...results) {
   return Object.assign(launch, { maxTokens: 3, starts });
 }
 
-test('a renamed coding run rejects Windows path aliases before any launch', async t => {
-  const { run } = fixture(t, true), launch = fake();
+function unbounded(...results) {
+  const launch = fake(...results);
   delete launch.maxTokens;
+  return launch;
+}
+
+test('a renamed coding run rejects Windows path aliases before any launch', async t => {
+  const { run } = fixture(t, true), launch = unbounded();
   for (const problems of ['FILE_BACKUP,ETL_PIPELINE', './file_backup,./etl_pipeline', 'file_backup.', 'x\\..\\etl_pipeline', 'FILE_B~1']) {
     await assert.rejects(run({ name: 'renamed', cap: '25', problems }, launch), /problem ID/);
   }
@@ -93,15 +98,47 @@ test('a renamed coding run rejects Windows path aliases before any launch', asyn
 
 for (const mode of ['coding', 'quick']) {
   const setup = t => fixture(t, mode === 'coding');
-  test(mode + ' holds the real worker before setup under the original and alternate names', async t => {
+  test(mode + ' still requires an explicit practice cap, including after renaming', async t => {
     const { run, root } = setup(t);
-    const cap = mode === 'coding' ? '25' : '35';
-    for (const name of [undefined, 'another-name']) {
-      assert.equal((await run({ cap, ...(name && { name }) })).stop, 'no verified token bound');
+    for (const plan of [{}, { name: 'another-name' }]) {
+      for (const cap of [undefined, '36', 'Infinity', '-1']) await assert.rejects(run({ ...plan, cap }), /cap|Usage/);
     }
-    for (const value of [undefined, '36', 'Infinity', '-1']) await assert.rejects(run({ cap: value }), /cap|Usage/);
     if (mode === 'coding') await assert.rejects(run({ cap: '35', name: 'second-look-2' }), /cap/);
+    const bad = fake();
+    bad.maxTokens = 0;
+    assert.equal((await run({}, bad)).stop, 'no verified token bound');
     assert.equal(fs.existsSync(path.join(root, 'campaigns')), false);
+  });
+
+  test(mode + ' accepts the documented cap without a per-job maximum and reports final charges', async t => {
+    const { run } = setup(t), cap = mode === 'coding' ? '25' : '35', count = mode === 'coding' ? 4 : 18;
+    const warnings = [];
+    t.mock.method(console, 'warn', text => warnings.push(text));
+    const launch = unbounded(), result = await run({ cap, width: '4' }, launch);
+    assert.deepEqual([result.stop, result.spent, launch.starts.length], [null, 3 * count, count]);
+    assert.match(warnings[0], new RegExp(cap + '000000.*new starts'));
+    assert.match(warnings[1], new RegExp(3 * count + ' raw tokens'));
+  });
+
+  test(mode + ' stops new starts at the cutoff and counts work already running, even on resume', async t => {
+    const { run } = setup(t), launch = unbounded(), warnings = [];
+    t.mock.method(console, 'warn', text => warnings.push(text));
+    const plan = { name: 'another-name', cap: '0.000003', width: '2' };
+    for (let pass = 0; pass < 2; pass++) {
+      const r = await run(plan, launch);
+      assert.deepEqual([r.stop, r.spent, launch.starts.length], ['token cap reached', 6, 2]);
+      assert.match(warnings.at(-1), /6 raw tokens.*3 above the cutoff/);
+    }
+  });
+
+  test(mode + ' still stops unbounded work on quota and incomplete charges', async t => {
+    const { run } = setup(t);
+    for (const [i, change] of [{ invalid: 'quota' }, { tokensPartial: true }, { usd: null }].entries()) {
+      const launch = unbounded({ ...ok, ...change });
+      const r = await run({ name: 'fault-' + i }, launch);
+      assert.match(r.stop, /quota|unknown/);
+      assert.deepEqual([r.spent, launch.starts.length], [3, 1]);
+    }
   });
 
   test(mode + ' charges a refusal once across explicit retries and keeps each receipt', async t => {
@@ -208,8 +245,7 @@ test('new uncapped campaigns require both receipts, old uncapped plans can still
 test('ordinary quick, long and queue campaigns retain their completed-spend rule', async t => {
   const { run } = fixture(t, false);
   for (const mode of ['quick', 'long', 'queue']) {
-    const launch = fake();
-    delete launch.maxTokens;
+    const launch = unbounded();
     const r = await run({ mode, name: mode, arms: 'stock,other', cap: '0.000005' }, launch);
     assert.deepEqual([r.stop, r.spent, launch.starts.length], ['token cap reached', 6, 2]);
   }

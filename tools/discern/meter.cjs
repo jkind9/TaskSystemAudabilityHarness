@@ -62,14 +62,21 @@ async function dispatch(job) {
   if ((options.cap !== undefined && (!Number.isSafeInteger(cap) || cap <= 0)) || (limit && cap > limit)) {
     throw Error('Set a positive token cap within the campaign allowance');
   }
-  // A timer and a USD budget do not bound raw tokens. Only the worker can supply an enforced maximum.
+  // The original practice commands stop new starts at completed spend. Reserve only an enforced maximum.
   const bound = limit ? launch.maxTokens : undefined;
-  if (limit && !(Number.isSafeInteger(bound) && bound > 0)) return { stop: 'no verified token bound', spent: null };
+  if (bound !== undefined && !(Number.isSafeInteger(bound) && bound > 0)) return { stop: 'no verified token bound', spent: null };
+  const cutoff = limit && bound === undefined;
   const lock = path.join(folder, 'controller.lock');
   fs.mkdirSync(folder, { recursive: true });
   write(lock, { pid: process.pid });
   try {
-    return await runLocked(job, width, cap, bound);
+    if (cutoff) console.warn(`The ${cap} raw token cutoff controls new starts only. Running jobs may add charges beyond it.`);
+    const result = await runLocked(job, width, cap, bound);
+    if (cutoff && result.spent !== null) {
+      const excess = Math.max(0, result.spent - cap);
+      console.warn(`Recorded charges including jobs already running total ${result.spent} raw tokens (${excess} above the cutoff).`);
+    }
+    return result;
   } finally {
     fs.unlinkSync(lock);
   }
