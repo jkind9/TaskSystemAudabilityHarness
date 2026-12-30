@@ -112,3 +112,20 @@ test('finish identifies unchecked C++ even alongside scored files', t => {
     assert.match(out, /C\+\+.*complexity and dead code not checked/);
   }
 });
+
+test('parallel copies stay with their owners before and after a commit', t => {
+  for (const commit of [false, true]) {
+    const root = repo(t);
+    for (const owner of ['A', 'B']) ok(as(root, owner, 'begin', owner, '--files', owner + '.js'));
+    for (const owner of ['A', 'B']) fs.writeFileSync(path.join(root, owner + '.js'), block);
+    ok(as(root, 'A', 'finish', '--checked', 'inspect -> ok'));
+    if (commit) {
+      ok(git(root, 'add', 'A.js'));
+      ok(git(root, 'commit', '-qm', 'First copy'));
+    }
+    ok(as(root, 'B', 'finish', '--checked', 'inspect -> ok'));
+    const record = fs.readFileSync(path.join(root, 'task_list/done/01_b.md'), 'utf8');
+    assert.match(record, /- B\.js \(\+7/);
+    assert.doesNotMatch(record, /- A\.js/);
+  }
+});

@@ -71,7 +71,9 @@ process.stdin.on('end', () => {
   try {
     const rel = path.relative(root, absTarget).replace(/\\/g, '/');
 
-    const codeFiles = changedCodeFiles(root);
+    const session = inp.session_id || '';
+    const seen = seenFile(root, session);
+    const codeFiles = session ? new Set(readLines(seen)) : changedCodeFiles(root);
     // A Codex patch can propose several files before any has landed on disk.
     // Pending paths are relative to the session folder; keep those inside the target's repository.
     for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
@@ -81,7 +83,6 @@ process.stdin.on('end', () => {
     codeFiles.add(rel);
 
     const all = activeTasks(root);
-    const session = inp.session_id || '';
     const active = all.filter(a => owns(session, a.owner));
     const others = all.filter(a => !owns(session, a.owner));
     const elsewhere = claimedElsewhere(others.flatMap(a => a.files), active.flatMap(a => a.files));
@@ -98,11 +99,7 @@ process.stdin.on('end', () => {
       withBoardLock(taskRoot, 'files', () => addFiles(taskRoot, { id: only.id, path: record }, [rel]));
       only.files.push(rel);
     }
-    // The free first file is one per session, not one per commit. A long session commits after each
-    // task, and the clean tree made its next code file free again (FYLD, 24 November 2026).
-    const seen = seenFile(root, session);
-    for (const f of readLines(seen)) codeFiles.add(f);
-    for (const f of codeFiles) if (elsewhere(f)) codeFiles.delete(f);  // another session's changes
+    if (!session) for (const f of codeFiles) if (elsewhere(f)) codeFiles.delete(f);
     if (codeFiles.size <= 1) { remember(seen, rel); console.log(d); process.exit(0); }  // trivial single-file escape
 
     if (active.length === 0 && process.env.ECC_TASK_FLOW === 'lean') {

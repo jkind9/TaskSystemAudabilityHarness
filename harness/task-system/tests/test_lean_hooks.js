@@ -101,6 +101,7 @@ test('queue mode: a session that took an item is not asked to wait on the owner;
 
 test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the default message is unchanged', t => {
   const root = repo(t);
+  assert.equal(hook('task-gate.js', root, {}, { tool_input: { file_path: path.join(root, 'a.py') } }).status, 0);
   fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
   const write = { tool_name: 'Write', tool_input: { file_path: path.join(root, 'b.py'), content: 'y = 1\n' } };
   const lean = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, write);
@@ -114,6 +115,7 @@ test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the d
 test('task gate: under ECC_TASK_FLOW=lean a write outside the open task names task.js files add', t => {
   const root = repo(t);
   cli(root, 'begin', 'Change x', '--files', 'a.py');
+  assert.equal(hook('task-gate.js', root, {}, { tool_input: { file_path: path.join(root, 'a.py') } }).status, 0);
   for (const file of ['a.py', 'b.py']) fs.writeFileSync(path.join(root, file), 'x = 2\n');
   const write = { tool_name: 'Write', tool_input: { file_path: path.join(root, 'b.py'), content: 'y = 1\n' } };
   const lean = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, write);
@@ -199,4 +201,38 @@ test('task gate counts the destination of a staged rename once', t => {
   const result = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
     { tool_name: 'Write', tool_input: { file_path: path.join(root, name), content: 'x = 2\n' } });
   assert.equal(result.status, 0, result.stderr);
+});
+
+test('dirty files belong to their writers and anonymous calls use Git status', t => {
+  const root = repo(t);
+  const gate = (session_id, name) => hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
+    { session_id, tool_input: { file_path: path.join(root, name) } });
+  fs.writeFileSync(path.join(root, 'other.cc'), 'int a;\n');
+  assert.equal(gate('me', 'mine.ps1').status, 0);
+  assert.equal(gate('me', 'next.js').status, 2);
+  assert.equal(gate('peer', 'other.cc').status, 0);
+  assert.equal(gate('peer', 'mine.ps1').status, 2);
+  assert.equal(gate('', 'next.js').status, 2);
+});
+
+test('a patch counts both pending files before writing', t => {
+  const root = repo(t);
+  const input = { session_id: 'writer', tool_input: { file_path: path.join(root, 'a.py') } };
+  const extra = { ECC_TASK_FLOW: 'lean', ECC_PENDING_FILES: '["a.py","b.py"]' };
+  assert.equal(hook('task-gate.js', root, extra, input).status, 2);
+});
+
+test('explicit shell writes count only for the session that issued them', t => {
+  const root = repo(t);
+  const shell = (tool_name, command) => spawnSync(process.execPath, [path.join(ROOT, 'tools/dispatch.cjs'), 'codex', 'PreToolUse'], {
+    cwd: root, env, encoding: 'utf8', windowsHide: true,
+    input: JSON.stringify({ cwd: root, session_id: 'writer', tool_name, tool_input: { command } }),
+  });
+  assert.equal(shell('Bash', 'echo "echo x > example.js"').stdout, '{}');
+  assert.match(shell('Bash', 'echo x > a.py; echo y > b.py').stdout, /TASK GATE/);
+  assert.equal(shell('exec_command', 'echo x > a.py').stdout, '{}');
+  const gate = session_id => hook('task-gate.js', root, {}, { session_id, tool_input: { file_path: path.join(root, 'b.py') } });
+  assert.equal(gate('peer').status, 0);
+  assert.equal(gate('writer').status, 2);
+  assert.match(shell('PowerShell', 'Set-Content -Path c.ps1 -Value 1').stdout, /TASK GATE/);
 });
