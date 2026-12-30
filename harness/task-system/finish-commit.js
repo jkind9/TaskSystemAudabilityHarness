@@ -15,8 +15,7 @@ const GITREAD = path.join(__dirname, "..", "checks", "gitread.cjs");
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const blobId = bytes => crypto.createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
 
-// Every path here names one file. Without this Git reads app/[id].js as a pattern that also fits app/i.js.
-const git = (root, ...args) => spawnSync("git", ["--literal-pathspecs", ...args], { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true });
+const git = (root, ...args) => spawnSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true });
 
 /** Files of `files` that git ignores. Absolute paths in and out. */
 function ignored(root, files) {
@@ -37,15 +36,18 @@ function toSave(root, changed, scope, board) {
 function byHand(root, changed, scope, board, then) {
   const { files, note } = toSave(root, changed, scope, board);
   const names = files.map(f => shellName(path.relative(process.cwd(), f).replace(/\\/g, "/")));
-  return "Commit the work and its records:  git " + (names.some(name => /[[*?\]]/.test(name)) ? "--literal-pathspecs " : "") + "add -- " + names.join(" ") + '; git commit -qm "<message>"' + (then ? "; " + then : "")
+  return "Commit the work and its records:  git " + (names.some(name => /[[*?\]]/.test(name)) ? LITERAL + " " : "") + "add -- " + names.join(" ") + '; git commit -qm "<message>"' + (then ? "; " + then : "")
     + (note && "\n" + note.trim());
 }
+
+// Without this Git reads app/[id].js as a pattern that also fits app/i.js. check-ignore refuses it and reads plain names anyway.
+const LITERAL = "--literal-pathspecs";
 
 /** Commits the same files. Anything already staged for other work stays staged.
  *  Returns what to tell the worker. A commit that fails leaves the item closed and says why. */
 function commit(root, message, changed, scope, board) {
   const { files: wanted, note } = toSave(root, changed, scope, board), files = wanted.map(f => path.relative(root, f));
-  const added = git(root, "add", "-A", "--", ...files), saved = added.status === 0 ? git(root, "commit", "-q", "-m", message, "--", ...files) : added;
+  const added = git(root, LITERAL, "add", "-A", "--", ...files), saved = added.status === 0 ? git(root, LITERAL, "commit", "-q", "-m", message, "--", ...files) : added;
   if (saved.status !== 0) return "NOT COMMITTED: " + (saved.stderr || saved.stdout).trim().split("\n")[0] + " The item is closed. Commit its files yourself.";
   // Counted from the commit: a file to save can be the same as in the last one.
   const count = git(root, "show", "--format=", "--name-only", "--no-renames", "-z", "HEAD").stdout.split("\0").filter(Boolean).length;
