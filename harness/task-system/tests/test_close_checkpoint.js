@@ -76,6 +76,16 @@ test('commit closes only scoped paths including new/deleted files; unrelated dir
   assert.match(git(f.root, 'status', '--porcelain=v1'), /unrelated.js/);
   assert.match(git(f.root, 'show', '--format=', '--name-only', 'HEAD'), /src\/new file.js/);
 });
+test('commit reads brackets in a file name as the name, not as a pattern', t => {
+  const f = fixture(t, "['src/[id].js']");
+  for (const text of ['old', 'new']) {
+    for (const name of ['[id]', 'i']) fs.writeFileSync(path.join(f.root, 'src', name + '.js'), text + '\n');
+    if (text === 'old') { git(f.root, 'add', '.'); git(f.root, 'commit', '-qm', 'test: two names'); }
+  }
+  const r = cli(f.root, 'close', '01', '--commit'); assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(git(f.root, 'show', '--format=', '--name-only', 'HEAD').split('\n').filter(name => name.endsWith('.js')), ['src/[id].js']);
+  assert.match(git(f.root, 'status', '--porcelain=v1'), /M src\/i\.js/);
+});
 test('unrelated staged files are preserved and cause commit refusal', t => {
   const f = fixture(t); fs.writeFileSync(path.join(f.root, 'unrelated.js'), 'staged peer\n'); git(f.root, 'add', 'unrelated.js');
   fs.writeFileSync(path.join(f.root, 'src/a.js'), 'ours\n');

@@ -13,17 +13,19 @@
 //           or it names no session. Files listed only by another session's task do not count
 //           toward this session's free first file.
 //   block - this file is listed by another session's open task and not by this session's
-//           -> ask the user, then `files add` it to this session's task
+//           -> ask the user, then `files add` it to this session's task with `--share <their task>`
 //
 // See ~/.claude/rules/task-management.md §0.
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { locate } = require('../../task-system/locate.js');
+const { repositoryFile, pathInside } = require('../../task-system/repository-file.js');
 const { ensureCache } = require('../../checks/baseline.cjs');
 const { isCode } = require('../../task-system/file-size.js');
 const { bashReader } = require('../../task-system/running-script.js');
-const { frontOf, ownerOf, owns, globMatch, claimedElsewhere, addFiles } = require('../../task-system/lean-board.js');
+const { frontOf, ownerOf, owns, addFiles } = require('../../task-system/lean-board.js');
+const { covers, shellName } = require('../../task-system/shared-files.js');
 const { withBoardLock } = require('../../task-system/queue-claim.js');
 
 let d = '';
@@ -60,8 +62,9 @@ process.stdin.on('end', () => {
     process.exit(2);
   }
   if (!isCode(target)) { console.log(d); process.exit(0); }
-  const root = repoRootOf(path.dirname(absTarget));
-  if (!root) { console.log(d); process.exit(0); }
+  const place = repositoryFile(absTarget);
+  if (!place) { console.log(d); process.exit(0); }
+  const { root, rel } = place;
 
   const block = (lines) => {
     console.error('[Hook] TASK GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it will block identically.');
@@ -71,34 +74,37 @@ process.stdin.on('end', () => {
   };
 
   const session = inp.session_id || '';
-  const rel = path.relative(root, absTarget).replace(/\\/g, '/');
   let matching;
   try {
     const all = activeTasks(root);
     const active = all.filter(a => owns(session, a.owner));
     const others = all.filter(a => !owns(session, a.owner));
-    const elsewhere = claimedElsewhere(others.flatMap(a => a.files), active.flatMap(a => a.files));
+    const holding = file => others.filter(a => covers(root, a.files)(file)).map(a => a.id);
+    const quoted = shellName(rel);
+    const elsewhere = file => !active.some(a => covers(root, a.files)(file)) && holding(file).length > 0;
     // A task is held by one session at a time, so even a free first-file edit may not touch its files.
     if (elsewhere(rel)) {
       const select = active.length > 1 ? ' --task <id>' : '';
-      block(['This write (' + rel + ') is listed by open task ' + others.find(a => a.files.some(g => globMatch(g, rel))).id + ', which belongs to another session. Ask the user first.',
-        'If the user agrees, list it in your own task (task.js files add ' + rel + select + ', or begin one with --files ' + rel + '), then re-issue the write.']);
+      const holders = holding(rel);
+      const share = ' --share ' + holders.join(',').replace(/"/g, '');
+      block(['This write (' + rel + ') is listed by open task ' + holders[0] + ', which belongs to another session. Ask the user first.',
+        'If the user agrees that both may edit it, list it in your own task (task.js files add ' + quoted + select + share + ', or begin one with --files ' + quoted + share + '), then re-issue the write.']);
     }
     // Workers spent up to five turns a session listing scripts they were about to create.
     const only = active.length === 1 ? active[0] : null, isNew = !fs.existsSync(absTarget);
-    if (process.env.ECC_TASK_FLOW === 'lean' && isNew && only?.files.length && !only.files.some(g => globMatch(g, rel))) {
+    if (process.env.ECC_TASK_FLOW === 'lean' && isNew && only?.files.length && !covers(root, only.files)(rel)) {
       const record = path.join(root, only.path), taskRoot = path.dirname(path.dirname(record));
       withBoardLock(taskRoot, 'files', () => addFiles(taskRoot, { id: only.id, path: record }, [rel]));
       only.files.push(rel);
     }
-    matching = active.find(a => a.files.some(g => globMatch(g, rel)));
+    matching = active.find(a => covers(root, a.files)(rel));
     const seen = seenFile(root, session);
     const codeFiles = session ? new Set([...readLines(seen), ...readLines(boardLog(root, session))]) : changedCodeFiles(root);
     // A Codex patch can propose several files before any has landed on disk.
     // Pending paths are relative to the session folder; keep those inside the target's repository.
     for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
-      const pendingRel = path.relative(root, path.resolve(pending)).replace(/\\/g, '/');
-      if (isCode(pendingRel) && !pendingRel.startsWith('..')) codeFiles.add(pendingRel);
+      const other = isCode(pending) && pathInside(root, pending);
+      if (other) codeFiles.add(other);
     }
     codeFiles.add(rel);
 
@@ -107,7 +113,7 @@ process.stdin.on('end', () => {
 
     if (active.length === 0 && process.env.ECC_TASK_FLOW === 'lean') {
       block(['2nd+ code file this session and no task is open. Start one, then re-issue the write:',
-        '  node "$HOME/.claude/task-system/task.js" begin "<title>" --files ' + rel + ',<other files this work changes> --goal "<one line>" --plan "<steps>"']);
+        '  node "$HOME/.claude/task-system/task.js" begin "<title>" --files ' + quoted + ',<other files this work changes> --goal "<one line>" --plan "<steps>"']);
     }
     if (active.length === 0) {
       block([
@@ -120,7 +126,7 @@ process.stdin.on('end', () => {
     }
     if (active.length > 1 && !matching) {
       const change = process.env.ECC_TASK_FLOW === 'lean'
-        ? 'Run: node "$HOME/.claude/task-system/task.js" files add ' + rel + ' --task <id>'
+        ? 'Run: node "$HOME/.claude/task-system/task.js" files add ' + quoted + ' --task <id>'
         : 'Add the path to the correct task\'s "files:" list.';
       block([
         'This write (' + rel + ') is outside the open tasks in this session (' + active.map(a => a.id).join(', ') + ').',
@@ -130,7 +136,7 @@ process.stdin.on('end', () => {
     const task = matching || active[0];
     if (process.env.ECC_TASK_FLOW === 'lean' && !matching) {
       block(['This write (' + rel + ') is not in open task ' + task.id + "'s files. If it belongs to this work, add it, then re-issue the write:",
-        '  node "$HOME/.claude/task-system/task.js" files add ' + rel,
+        '  node "$HOME/.claude/task-system/task.js" files add ' + quoted,
         'If it is a separate request (a chore, a fix to earlier work), it gets its own record: finish task ' + task.id + ' first, then begin one.']);
     }
     if (!task.hasFilesKey || task.files.length === 0) {
@@ -203,14 +209,6 @@ function remember(file, rel) {
   if (!file || readLines(file).includes(rel)) return;
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.appendFileSync(file, rel + '\n');
-}
-
-// Top-level folder of the git repository containing dir (walking up past folders that do not
-// exist yet), or null when dir is not inside any repository.
-function repoRootOf(dir) {
-  while (!fs.existsSync(dir) && path.dirname(dir) !== dir) dir = path.dirname(dir);
-  try { return execSync('git rev-parse --show-toplevel', { cwd: dir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim(); }
-  catch { return null; }
 }
 
 // Parse a YAML `files:` block from frontmatter head. Returns {present, list}.

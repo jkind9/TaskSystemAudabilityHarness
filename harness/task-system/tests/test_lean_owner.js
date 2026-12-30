@@ -31,7 +31,7 @@ const doneText = root => fs.readFileSync(path.join(root, 'task_list/done', fs.re
 
 test('globMatch: ** spans folders, * stays in one, regex characters are literal, case is ignored', () => {
   const yes = [['a.py', 'a.py'], ['src/*.py', 'src/a.py'], ['src/**/*.py', 'src/a.py'], ['src/**/*.py', 'src/x/y/a.py'], ['**/*.md', 'docs/A.MD'], ['SRC\\a.py', 'src/a.py'], ['x[1]', 'x[1]']];
-  const no = [['src/*.py', 'src/x/a.py'], ['a.b', 'axb'], ['?x', 'x']];
+  const no = [['lib/**/validator.py', 'lib/notvalidator.py'], ['src/*.py', 'src/x/a.py'], ['a.b', 'axb'], ['?x', 'x']];
   for (const [g, p] of yes) assert.equal(globMatch(g, p), true, g + ' ~ ' + p);
   for (const [g, p] of no) assert.equal(globMatch(g, p), false, g + ' !~ ' + p);
 });
@@ -54,12 +54,22 @@ test('two sessions each begin and finish their own task on one board', t => {
   assert.equal(files, '- b.py (+1 -1, 1 lines)', 'A\'s a.py is A\'s work, not listed in B\'s record');
 });
 
-test('begin and files add warn when another session lists the same file', t => {
+test('begin and files add refuse a file another session lists until that task finishes', t => {
   const root = repo(t);
   as('A', root, 'begin', 'E9', '--files', 'a.py,BIBLE.md');
   const b = as('B', root, 'begin', 'E10', '--files', 'b.py,BIBLE.md');
-  assert.match(b.stdout, /Note: open task 00 in another session also lists BIBLE\.md\./);
-  assert.match(as('B', root, 'files', 'add', 'a.py').stdout, /Note: open task 00 in another session also lists a\.py\./);
+  assert.equal(b.status, 1);
+  assert.match(b.stderr, /^Open task 00 in another session already lists BIBLE\.md\. Session A \(.*\)\.\nNo file was claimed\./);
+  assert.deepEqual(openFiles(root).map(f => f.slice(0, 3)), ['00_'], 'no record opened');
+  assert.equal(as('B', root, 'begin', 'E10', '--files', 'b.py').status, 0);
+  const add = as('B', root, 'files', 'add', 'c.py,a.py');
+  assert.equal(add.status, 1);
+  assert.match(add.stderr, /^Open task 00 in another session already lists a\.py\./);
+  const mine = () => fs.readFileSync(path.join(root, 'task_list/open', openFiles(root).at(-1)), 'utf8');
+  assert.doesNotMatch(mine(), /- [ac]\.py/, 'a refused call adds none of its paths');
+  as('A', root, 'finish', '--checked', 'no test exists: example');
+  assert.equal(as('B', root, 'files', 'add', 'c.py,a.py').status, 0);
+  assert.match(mine(), /- c\.py\n  - a\.py/);
 });
 
 test('finish and files add name tasks open in other sessions instead of touching them', t => {
@@ -150,7 +160,7 @@ test('task gate: another session\'s open task neither blocks a write nor uses up
   const off = hook('task-gate.js', root, 'B', write(root, 'd.py'));
   assert.equal(off.status, 2);
   assert.match(off.stderr, /not in open task "?01"?'s files/);
-  as('B', root, 'files', 'add', 'a.py');
+  as('B', root, 'files', 'add', 'a.py', '--share', '00');
   assert.equal(hook('task-gate.js', root, 'B', write(root, 'a.py')).status, 0, 'listed in both tasks once the user agreed');
 });
 

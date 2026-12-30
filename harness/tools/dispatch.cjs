@@ -5,6 +5,7 @@ const { spawnSync } = require('node:child_process');
 const { root, render, hash, taskCommand } = require('./render.cjs');
 const { editsFromPatch } = require('./patch.cjs');
 const { isCode } = require('../task-system/file-size.js');
+const { repositoryFile, fromShell } = require('../task-system/repository-file.js');
 function matches(matcher, name) {
   return !matcher || matcher === '*' || new RegExp('^(?:' + matcher + ')$').test(name);
 }
@@ -39,14 +40,10 @@ function docAllowed(file) {
   const p = file.replace(/\\/g, '/');
   if (/(?:^|\/)(?:README|CLAUDE|AGENTS|CONTRIBUTING)\.md$/i.test(p)) return true;
   if (/learnings\.md$|\/\.claude\/|\/\.agents\/harness\/|\/archive\/|\/scripts\/|\/docs\/tasks\/|\/task_list\//i.test(p)) return true;
-  let dir = path.dirname(file);
-  while (!fs.existsSync(dir) && path.dirname(dir) !== dir) dir = path.dirname(dir);
-  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8', windowsHide: true });
-  if (top.status !== 0) return true;
-  return declaredInTaskDocs(top.stdout.trim(), file);
+  const place = repositoryFile(file);
+  return !place || declaredInTaskDocs(place.root, place.rel.toLowerCase());
 }
-function declaredInTaskDocs(root, file) {
-  const rel = path.relative(root, file).replace(/\\/g, '/').toLowerCase();
+function declaredInTaskDocs(root, rel) {
   const folders = ['task_list', 'docs/tasks'].flatMap(board =>
     ['open', 'pending_review', 'closed'].map(state => path.join(root, board, state)));
   for (const folder of folders) {
@@ -133,7 +130,7 @@ function shellWriteTargets(command, cwd) {
       }
     }
     if (!['cp', 'mv', 'copy-item', 'move-item'].includes(name) || args.length < 2) continue;
-    const destination = args.at(-1);
+    const destination = fromShell(args.at(-1));
     let directory = false;
     try { directory = fs.statSync(path.resolve(cwd, destination)).isDirectory(); } catch (error) {
       if (!['ENOENT', 'ENOTDIR'].includes(error.code)) throw error;
@@ -141,7 +138,7 @@ function shellWriteTargets(command, cwd) {
     if (directory) targets.push(...args.slice(0, -1).map(source => path.join(destination, path.basename(source))));
     else targets.push(destination);
   }
-  return targets;
+  return targets.map(target => fromShell(target));
 }
 function builtin(name, input) {
   const p = String(input.tool_input?.file_path || '').replace(/\\/g, '/');

@@ -430,7 +430,7 @@ function brief(taskRoot, item, compact) {
     "3. " + finishItem(item.id, "T"),
     "   " + codingCheck(item.id, "T"),
     "   failed and inconclusive are allowed results; never write numbers you did not measure.",
-    "4. Commit your files and the task board files finish names, with git add of named files.",
+    "4. Commit your files and the task board files with the command finish prints.",
     "5. In five lines or fewer, give the item, verdict, numbers, files, problems and owner decisions.",
   ].join("\n");
 }
@@ -706,7 +706,7 @@ const USAGE = [
   "",
   "Follow the finish command from begin. Never write numbers you did not measure. Explain failures and uncertainty in --summary.",
   "For coding checks put --run last in place of --checked and --result. Failure keeps the claim open.",
-  "Add named files only. Commit rules or proposals separately. Work that needs a tracked result starts only once the file is committed. The queue checks ignored files on disk.",
+  "Add named files only, then git commit -m <message> -- <files>. Commit rules or proposals separately. Work that needs a tracked result starts only once the file is committed. The queue checks ignored files on disk.",
   "",
   "On changes use --steer \"<owner's words>\" with add, rank or skip. For questions, answer in a few lines, then carry on.",
   "Unattended, decide open questions yourself and record the safer choice in --left. Leave owner decisions inconclusive.",

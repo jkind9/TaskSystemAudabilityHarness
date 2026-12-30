@@ -65,22 +65,24 @@ const openHere = (cwd, session = "") => { const b = boardOf(cwd); return b ? ope
 const openElsewhere = (cwd, session = "") => { const b = boardOf(cwd); return b ? othersIn(b, session) : []; };
 const lastDone = cwd => { const b = boardOf(cwd); return b ? lastDoneIn(b) : undefined; };
 
-/** A task's files: entry against a repository path: ** spans folders, * stays in one, case-insensitive. */
+// A task's files: entry against a repository path: ** spans folders, **/ is any number of whole ones, * stays in one, case-insensitive.
 function globMatch(glob, file) {
   const [g, f] = [glob, file].map(s => String(s).replace(/\\/g, "/").trim());
-  const re = g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/?|\*/g, m => (m === "*" ? "[^/]*" : ".*"));
+  const re = g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/?|\*/g, m => ({ "*": "[^/]*", "**": ".*", "**/": "(?:.*/)?" })[m]);
   try { return g === f || new RegExp("^" + re + "$", "i").test(f); } catch { return false; }
 }
-/** Adds paths to the files: list of an open record. Returns the ones it did not list yet. */
-function addFiles(taskRoot, { id, path: record }, paths) {
-  const text = readText(record), block = text.match(FILES_BLOCK), listed = filesOf(text);
+/** Adds paths to the files: list of an open record. Returns the ones it did not list yet. Throws when
+ *  another session's open task lists one. Callers hold the board's "files" lock. */
+function addFiles(taskRoot, { id, path: record }, paths, share) {
+  const { conflict, recordShare } = require("./shared-files.js");  // it reads the board through this file
+  const text = readText(record), block = text.match(FILES_BLOCK), listed = filesOf(text), owner = ownerOf(text);
   const added = [...new Set(paths)].filter(p => !listed.includes(p));
+  const refusal = conflict(taskRoot, owner, added, share);
+  if (refusal) throw Object.assign(new Error(refusal), { expected: true });
   fs.writeFileSync(record, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
+  if (share) recordShare(taskRoot, owner, added, record);
   journal(taskRoot, "files add " + id + " " + (added.join(",") || "(none new)"));
   return added;
 }
-/** A test for paths listed only by other records. */
-const claimedElsewhere = (theirs, mine) => file => theirs.some(g => globMatch(g, file)) && !mine.some(g => globMatch(g, file));
-
 module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, addFiles, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
-  boardOf, openHere, openElsewhere, lastDone, globMatch, claimedElsewhere, repoTop };
+  boardOf, openHere, openElsewhere, lastDone, globMatch, repoTop };

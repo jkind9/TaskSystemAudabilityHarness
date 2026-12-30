@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const SIZE = require(path.join(__dirname, '..', '..', 'task-system', 'file-size.js'));
+const { repositoryFile } = require(path.join(__dirname, '..', '..', 'task-system', 'repository-file.js'));
 const { frontOf, ownerOf, owns } = require(path.join(__dirname, '..', '..', 'task-system', 'lean-board.js'));
 
 let d = '';
@@ -22,9 +23,7 @@ process.stdin.on('end', () => {
     if (after === null || after <= SIZE.LIMIT || after <= before) { console.log(d); process.exit(0); }
 
     // Compare with the file's own repository so edits in a second checkout use its baseline.
-    const absTarget = path.resolve(target);
-    const root = repoRootOf(path.dirname(absTarget));
-    const rel = root ? path.relative(root, absTarget).replace(/\\/g, '/') : target;
+    const { root, rel } = repositoryFile(target) || { root: null, rel: target };
     if (root && after <= committedLines(root, rel)) { console.log(d); process.exit(0); }
     const active = root ? activeTasks(root, inp.session_id || '') : [];
     const splitter = active.length === 1 && SIZE.shrinks(active[0].text, rel);
@@ -46,13 +45,6 @@ function resultingLines(tool, ti, target) {
   if (!oldS || !cur.includes(oldS)) return null;
   const next = ti.replace_all ? cur.split(oldS).join(newS) : cur.replace(oldS, () => newS);
   return SIZE.countLines(next);
-}
-
-// Top-level folder of the git repository containing dir, or null outside any repository.
-function repoRootOf(dir) {
-  while (!fs.existsSync(dir) && path.dirname(dir) !== dir) dir = path.dirname(dir);
-  try { return execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim(); }
-  catch { return null; }
 }
 
 // Line count of rel at HEAD; 0 when the file is new or the repository has no commit.

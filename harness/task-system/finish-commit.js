@@ -4,11 +4,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
-const { globMatch, readText, field, sessionId } = require("./lean-board.js");
+const { readText, field, sessionId } = require("./lean-board.js");
 const { stateFile, holdChangedBy } = require("./queue-hold.js");
 const { laneFile } = require("./queue-claim.js");
 const { sessionFile: pageFile } = require("./queue-check.js");
 const { notesDir } = require("./session-page.js");
+const { covers, shellName } = require("./shared-files.js");
 
 const GITREAD = path.join(__dirname, "..", "checks", "gitread.cjs");
 const queueDir = taskRoot => path.join(taskRoot, "queue");
@@ -24,28 +25,35 @@ function ignored(root, files) {
 
 /** The changed files the record lists and `board`, as absolute paths, and a note on the changed files it does not list. */
 function toSave(root, changed, scope, board) {
-  const listed = changed.filter(f => scope.some(g => globMatch(g, f)));
+  const listed = changed.filter(covers(root, scope));
   const wanted = [...new Set([...listed.map(f => path.resolve(root, f)), ...board])], hidden = new Set(ignored(root, wanted));
   const others = changed.filter(f => !wanted.includes(path.resolve(root, f)));
   const more = others.length > 5 ? " and " + (others.length - 5) + " more" : "";
   return { files: wanted.filter(f => !hidden.has(f)), note: others.length ? " Left out, because the record does not list them: " + others.slice(0, 5).join(", ") + more + "." : "" };
 }
 
-/** One command that saves the same files, for a worker that did not use --commit. It works in Bash and PowerShell. */
+/** One command that saves the same files, for a worker that did not use --commit. It works in Bash and PowerShell.
+ *  The commit names the files too, or it would take whatever another session has staged. */
 function byHand(root, changed, scope, board, then) {
   const { files, note } = toSave(root, changed, scope, board);
-  const names = files.map(f => path.relative(process.cwd(), f).replace(/\\/g, "/")).map(f => /^[\w./-]+$/.test(f) ? f : '"' + f + '"');
-  return "Commit the work and its records:  git add -- " + names.join(" ") + '; git commit -qm "<message>"' + (then ? "; " + then : "")
+  const names = files.map(f => shellName(path.relative(process.cwd(), f).replace(/\\/g, "/"))).join(" ");
+  const git = "git " + (/[[*?\]]/.test(names) ? LITERAL + " " : "");
+  return "Commit the work and its records:  " + git + "add -- " + names + "; " + git + 'commit -qm "<message>" -- ' + names + (then ? "; " + then : "")
     + (note && "\n" + note.trim());
 }
+
+// Without this Git reads app/[id].js as a pattern that also fits app/i.js. check-ignore refuses it and reads plain names anyway.
+const LITERAL = "--literal-pathspecs";
 
 /** Commits the same files. Anything already staged for other work stays staged.
  *  Returns what to tell the worker. A commit that fails leaves the item closed and says why. */
 function commit(root, message, changed, scope, board) {
   const { files: wanted, note } = toSave(root, changed, scope, board), files = wanted.map(f => path.relative(root, f));
-  const added = git(root, "add", "-A", "--", ...files), saved = added.status === 0 ? git(root, "commit", "-q", "-m", message, "--", ...files) : added;
+  const added = git(root, LITERAL, "add", "-A", "--", ...files), saved = added.status === 0 ? git(root, LITERAL, "commit", "-q", "-m", message, "--", ...files) : added;
   if (saved.status !== 0) return "NOT COMMITTED: " + (saved.stderr || saved.stdout).trim().split("\n")[0] + " The item is closed. Commit its files yourself.";
-  return "Committed " + git(root, "rev-parse", "--short", "HEAD").stdout.trim() + " with " + files.length + " files." + note;
+  // Counted from the commit: a file to save can be the same as in the last one.
+  const count = git(root, "show", "--format=", "--name-only", "--no-renames", "-z", "HEAD").stdout.split("\0").filter(Boolean).length;
+  return "Committed " + git(root, "rev-parse", "--short", "HEAD").stdout.trim() + " with " + count + " files." + note;
 }
 
 /** Every task board file that differs from the last commit, the journal aside (a local log), after

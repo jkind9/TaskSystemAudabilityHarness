@@ -37,7 +37,7 @@ function installedCopy() {
   catch (error) { if (error.code !== 'ENOENT') throw error; return path.join(os.homedir(), '.agents', 'harness'); }
 }
 function sameFolder(a, b) {
-  const [x, y] = [a, b].map(p => fs.realpathSync(p));
+  const [x, y] = [a, b].map(p => fs.realpathSync.native(p));  // also expands Windows short names
   return process.platform === 'win32' ? x.toLowerCase() === y.toLowerCase() : x === y;
 }
 
