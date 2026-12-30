@@ -116,7 +116,7 @@ test('a claim stopped midway is reported in plain words', t => {
   const later = Date.now() / 1000 + 3600;
   fs.utimesSync(lock, later, later);
   fs.writeFileSync(quick, "Atomics.wait = () => 'timed-out';\n");
-  for (const args of [['begin', 'Second', '--files', 'b.py'], ['files', 'add', 'c.py']]) {
+  for (const args of [['begin', 'Second', '--files', 'b.py'], ['files', 'add', 'c.py'], ['adopt', '00']]) {
     const run = spawnSync(process.execPath, ['--require', quick, CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: args[0] === 'files' ? 'A' : 'B' }, encoding: 'utf8', windowsHide: true });
     refused(run, /^The board stayed locked \(files\)\. Another claim may have stopped midway\. Wait 30 seconds, then run the command again\.\n$/);
   }
