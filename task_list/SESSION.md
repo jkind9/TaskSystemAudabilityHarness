@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 36 waiting, 22 done. So far: 22 items, 1,140 min, 62,631,285 priced tokens from 15 of 22 items.
+Queue: 0 ready, 3 taken, 36 waiting, 22 done. So far: 22 items, 1,140 min, 62,631,285 priced tokens from 15 of 22 items.
 
 ## Latest changes
 
@@ -42,6 +42,7 @@ Queue: 1 ready, 2 taken, 36 waiting, 22 done. So far: 22 items, 1,140 min, 62,63
 - The overnight run measures each of these on its own as well as correct work, handover and tokens. No combined score. Added to the plan of overnight-benchmark and bench-repair.
 - The real use comes first: one lead running several helpers over a long queue with interruptions and changes of direction. The main comparison gains a side with plain written instructions and no harness. team-test leaves the parked list for design and offline building. No model run is approved by this.
 - The path to a decision is cut to five steps. A new item first-run comes before the freeze, because it names no winner. clarity-measures no longer holds it up. Ideas from Torashin's fork wait until after the freeze.
+- Every model that judges a benchmark result runs as plain Claude Code with no harness and no page of advice. Hidden tests judge first. Pieces that need a reader go to that same plain reader, never to the lead.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 - Rank trial-run at 6.9 and remove wait owner: approve the token cap and accept the sign-in token risk
@@ -49,6 +50,7 @@ Queue: 1 ready, 2 taken, 36 waiting, 22 done. So far: 22 items, 1,140 min, 62,63
 ## Now
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
+- clarity-measures Measure clarity of words and code and how well work can be traced (task 274)
 - team-test Test one lead with several helpers on all three sides (task 272)
 
 ## Done, newest first
@@ -78,7 +80,7 @@ Queue: 1 ready, 2 taken, 36 waiting, 22 done. So far: 22 items, 1,140 min, 62,63
 
 ## Next
 
-1. clarity-measures Measure clarity of words and code and how well work can be traced
+- nothing ready
 
 ## Waiting on you
 

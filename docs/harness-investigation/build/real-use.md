@@ -111,6 +111,8 @@ There is no combined score. "Script" means a program marks it without knowing th
 
 **Why the quiz does not decide.** It rewards keeping notes, and notes are what the harness makes. What matters is whether the job then gets finished.
 
+**Who judges.** Hidden tests and scripts judge first. Where a reader is needed, it is plain Claude Code with none of our rules, hooks or skills, and without side B's page. Rule files in a saved folder are moved so that they can be read but do not load. The lead, who works with our harness, never settles a mark.
+
 **Hiding the side.** Our record files, `PLAN.md` and rule files are removed before the code reader starts. Lines that name them are cut from closing messages. Each reader also guesses the side, and the report says if the guesses beat chance. The tracing reader cannot be blind, because the notes show the side. It only answers questions and never gives a score.
 
 ## 4. The rule, written before any result
