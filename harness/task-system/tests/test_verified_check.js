@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { as, ok, repo, writeGoal, git } = require('./queue-fixture.js');
+const { as, ok, repo, writeGoal, git, measured } = require('./queue-fixture.js');
 const { runCheck } = require('../verified-check.js');
 const { openIn } = require('../lean-board.js');
 const check = ['finish', '--item', 'repair', '--verdict', 'adopted', '--run', 'node', 'verify.cjs'];
@@ -209,4 +209,68 @@ test('missing inputs or an unlisted proof script cannot certify ordinary work', 
   assert.match(finish().stderr, /script/);
   ok(as(root, 'W', 'files', 'add', 'proof.cjs'));
   assert.match(finish().stderr, /assertion/);
+});
+
+const reading = (root, ...run) => ['finish', '--item', 'repair', ...measured(root, 'answer.json', { error: 2 }), '--summary', 'The error is 2.', '--run', ...run];
+
+test('a measured item closes on a check finish ran, and keeps its own result file', t => {
+  const root = fixture(t, "require('fs').appendFileSync('runs.log', 'x'); if (JSON.parse(require('fs').readFileSync('answer.json')).error !== 2) process.exit(1); console.log('error is 2')");
+  const file = name => path.join(root, name), board = file('task_list'), task = openIn(board, 'W')[0];
+  const item = file('task_list/queue/repair.md'), before = fs.readFileSync(item);
+  ok(as(root, 'OWNER', 'queue', 'add', 'Use the number', '--id', 'user', '--waits-on', 'repair:result'));
+  ok(as(root, 'W', ...reading(root, 'node', 'verify.cjs')));
+  const ledger = fs.readFileSync(file('task_list/results.jsonl'), 'utf8'), row = JSON.parse(ledger);
+  assert.deepEqual([row.verdict, row.result.path], ['measured', 'answer.json']);
+  assert.deepEqual([row.result.verified.argv, row.result.verified.exit, row.result.verified.stdout.trim()], [['node', 'verify.cjs'], 0, 'error is 2']);
+  assert.equal(fs.readFileSync(file('answer.json'), 'utf8'), '{"error":2}\n');
+  const record = fs.readFileSync(file('task_list/done/' + path.basename(task.path)), 'utf8');
+  assert.match(record, /node verify\.cjs -> exit 0.*\(run by finish\)/);
+
+  // finish stopped after writing the row: the retry closes without a second run.
+  fs.writeFileSync(task.path, task.text);
+  fs.writeFileSync(item, before);
+  ok(as(root, 'W', ...reading(root, 'node', 'verify.cjs')));
+  assert.equal(fs.readFileSync(file('runs.log'), 'utf8'), 'x');
+  assert.equal(fs.readFileSync(file('task_list/results.jsonl'), 'utf8'), ledger);
+
+  assert.match(as(root, 'R', 'next', 'user').stderr, /not committed yet/);
+  ok(git(root, 'add', '.'));
+  ok(git(root, 'commit', '-qm', 'measured'));
+  fs.writeFileSync(file('a.py'), 'x = 9\n');
+  assert.match(ok(as(root, 'R', 'next', 'user')), /^Next: user/m);
+});
+
+test('a measured item stays open when its check fails, and the message says what to do', t => {
+  const root = fixture(t, "console.log(null.column)");
+  const closed = as(root, 'W', ...reading(root, 'node', 'verify.cjs'));
+  assert.notEqual(closed.status, 0);
+  assert.match(closed.stderr, /Check failed \(exit 1\)\. Task stays open\.[\s\S]*TypeError[\s\S]*run finish again[\s\S]*inconclusive/);
+  assert.match(as(root, 'W', ...reading(root, 'no-such-program')).stderr, /did not finish[\s\S]*Task stays open[\s\S]*run finish again/);
+  assert.equal(openIn(path.join(root, 'task_list'), 'W').length, 1);
+  assert.equal(fs.existsSync(path.join(root, 'task_list/results.jsonl')), false);
+});
+
+test('a check that changes the result file cannot close a measured item, listed or not', t => {
+  const root = fixture(t, "require('fs').writeFileSync('answer.json', '{\"error\":1}')");
+  assert.match(as(root, 'W', ...reading(root, 'node', 'verify.cjs')).stderr, /changed during closure/);
+  assert.equal(openIn(path.join(root, 'task_list'), 'W').length, 1);
+});
+
+test('a shell line whose first command can fail unseen is refused before it runs', t => {
+  const root = fixture(t, "process.exit(1)");
+  for (const run of [['bash', '-c', 'node verify.cjs; echo done'], ['powershell', '-Command', 'node verify.cjs; exit 0'], ['sh', '-c', 'node verify.cjs | cat'], ['cmd', '/c', 'node verify.cjs & echo done']]) {
+    assert.match(as(root, 'W', ...reading(root, ...run)).stderr, /only the last command/, run.join(' '));
+  }
+  assert.equal(openIn(path.join(root, 'task_list'), 'W').length, 1);
+});
+
+test('--run needs a result only for measured, and no other verdict takes one', t => {
+  const root = fixture(t, "console.log('pass')");
+  const refused = (...args) => assert.match(as(root, 'W', 'finish', '--item', 'repair', ...args, '--run', 'node', 'verify.cjs').stderr, /Use finish --item <claimed coding item> --verdict adopted --run/, args.join(' '));
+  const file = measured(root, 'answer.json').slice(2);
+  refused('--verdict', 'measured');
+  refused('--verdict', 'measured', ...file, '--checked', 'node a -> ok');
+  for (const verdict of ['adopted', 'not-adopted', 'inconclusive', 'failed']) refused('--verdict', verdict, ...file, '--summary', 'x');
+  assert.match(as(root, 'W', 'finish', '--item', 'repair', '--verdict', 'measured', '--result', 'none.json', '--run', 'node', 'verify.cjs').stderr, /none\.json does not exist/);
+  assert.equal(openIn(path.join(root, 'task_list'), 'W').length, 1);
 });

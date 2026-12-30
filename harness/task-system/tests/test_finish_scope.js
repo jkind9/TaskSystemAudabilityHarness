@@ -81,27 +81,68 @@ for (const held of [true, false]) test('brackets in a file name are not a patter
   if (!held) assert.match(out, /Left out, because the record does not list them: app\/i\.js\./);
 });
 
+/** Session A changes its files in every way Git reports differently, with session B's work staged beside them. */
+function sideBySide(t, record) {
+  const kept = ['app/my [id].js', 'app/twice.js'], gone = ['app/gone.js', 'app/removed [1].js', 'app/old name.js'], theirs = ['app/my i.js', 'other.js'];
+  const root = project(t, [...kept, ...gone, ...theirs, 'their old.js']);
+  const plain = (...args) => assert.equal(git(root, '--literal-pathspecs', ...args).status, 0, args.join(' '));
+  take(root, [...kept, ...gone, 'app/new [2].js', 'app/new name.js'].join(','));
+  begin(root, 'B', [...theirs, 'their old.js', 'their new.js'].join(','));
+  if (record === 'staged') plain('add', '--', 'task_list/open/00_item.md');
+  change(root, [...kept, 'app/new [2].js', ...theirs]);
+  plain('add', '--', 'app/twice.js');
+  put(root, 'app/twice.js', 'last;\n');
+  fs.unlinkSync(path.join(root, 'app/gone.js'));
+  plain('rm', '-q', '--', 'app/removed [1].js');
+  plain('mv', 'app/old name.js', 'app/new name.js');
+  plain('mv', 'their old.js', 'their new.js');
+  plain('add', '--', ...theirs);
+  return { root, mine: [...kept, ...gone, 'app/new [2].js', 'app/new name.js'].sort(), staged: () => names(git(root, 'diff', '--cached', '--name-status', '--no-renames').stdout) };
+}
+
+for (const record of ['untracked', 'staged']) test('finish --commit saves removed, renamed and re-edited files, and leaves another session\'s staged, with its record ' + record, t => {
+  const { root, mine, staged } = sideBySide(t, record), out = finish(root, '--commit', 'Save');
+  assert.match(out, /^Committed /m);
+  assert.deepEqual(code(names(git(root, 'show', '--format=', '--name-only', '--no-renames', '-z', 'HEAD').stdout)), mine);
+  assert.equal(git(root, 'show', 'HEAD:app/twice.js').stdout, 'last;\n');
+  assert.deepEqual(staged(), ['M\tapp/my i.js', 'M\tother.js', 'A\ttheir new.js', 'D\ttheir old.js']);
+});
+
+test('a commit that Git refuses says why and what to do, and changes nothing of another session', t => {
+  const { root, staged } = sideBySide(t, 'untracked'), head = git(root, 'rev-parse', 'HEAD').stdout;
+  put(root, '.git/index.lock', '');
+  const out = finish(root, '--commit', 'Save');
+  assert.match(out, /^NOT COMMITTED: fatal: .*index\.lock.* The task is closed\. Commit its files yourself once that is fixed\.\nCommit the work and its records: {2}git /m);
+  fs.unlinkSync(path.join(root, '.git/index.lock'));
+  assert.equal(git(root, 'rev-parse', 'HEAD').stdout, head);
+  for (const line of ['M\tapp/my i.js', 'M\tother.js', 'A\ttheir new.js', 'D\ttheir old.js']) assert.ok(staged().includes(line), line);
+});
+
 const windows = process.platform === 'win32', gitBash = 'C:/Program Files/Git/bin/bash.exe';
 const SHELLS = {
   Bash: [windows && fs.existsSync(gitBash) ? gitBash : 'bash', '-c'],
   PowerShell: [windows ? 'powershell.exe' : 'pwsh', '-NoProfile', '-NonInteractive', '-Command'],
 };
-for (const [shell, [program, ...flags]] of Object.entries(SHELLS)) test('the commit command that finish prints takes only this task\'s files, run in ' + shell, t => {
-  const kept = ['app/$id.js', 'app/[id].js', "app/it's.js", 'app/my file.js'], mine = [...kept, 'app/gone.js', 'app/new.js'].sort(), theirs = ['app/i.js', 'other.js'];
-  const root = project(t, [...kept, 'app/gone.js', ...theirs]);
+for (const [shell, [program, ...flags]] of Object.entries(SHELLS)) for (const claim of ['committed', 'staged']) test('the commit command that finish prints takes only this task\'s files, run in ' + shell + ' with the open record ' + claim, t => {
+  const kept = ['app/$id.js', 'app/[id].js', "app/it's.js", 'app/my file.js'], gone = ['app/gone.js', 'app/removed.js', 'app/old name.js'];
+  const mine = [...kept, ...gone, 'app/new.js', 'app/new name.js'].sort(), theirs = ['app/i.js', 'other.js'], theirNew = 'their new.js';
+  const root = project(t, [...kept, ...gone, ...theirs]);
   if (spawnSync(program, [...flags, 'exit 0'], { env }).status !== 0) return t.skip(shell + ' cannot start here');
   take(root, mine.join(','));
-  // A tracked open record, so its move to done/ is a deletion the command must save.
-  git(root, 'add', 'task_list');
-  git(root, 'commit', '-qm', 'claim');
-  change(root, [...kept, 'app/new.js', ...theirs]);
+  // Once the open record is tracked, its move to done/ is a deletion the command must save.
+  git(root, 'add', claim === 'committed' ? 'task_list' : 'task_list/open');
+  if (claim === 'committed') git(root, 'commit', '-qm', 'claim');
+  change(root, [...kept, 'app/new.js', ...theirs, theirNew]);
   fs.unlinkSync(path.join(root, 'app/gone.js'));
-  git(root, 'add', '--', ...theirs);
+  git(root, 'rm', '-q', 'app/removed.js');
+  git(root, 'mv', 'app/old name.js', 'app/new name.js');
+  git(root, 'add', '--', ...theirs, theirNew);
   const command = finish(root).match(/^Commit the work and its records: {2}(.*)$/m)[1];
   const run = spawnSync(program, [...flags, command], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: 'A' }, encoding: 'utf8', windowsHide: true });
   assert.equal(run.status, 0, command + '\n' + run.stderr);
   const saved = names(git(root, 'show', '--format=', '--name-only', '--no-renames', '-z', 'HEAD').stdout);
   assert.deepEqual(code(saved), mine, command);
-  for (const name of ['task_list/open/00_item.md', 'task_list/done/00_item.md', 'task_list/results.jsonl', 'out.json']) assert.ok(saved.includes(name), name);
-  assert.deepEqual(names(git(root, 'diff', '--cached', '--name-only', '-z').stdout), theirs, 'the other session\'s files stay staged');
+  for (const name of ['task_list/done/00_item.md', 'task_list/results.jsonl', 'out.json']) assert.ok(saved.includes(name), name);
+  assert.equal(saved.includes('task_list/open/00_item.md'), claim === 'committed');
+  assert.deepEqual(names(git(root, 'diff', '--cached', '--name-only', '-z').stdout), [...theirs, theirNew], 'the other session\'s files stay staged');
 });

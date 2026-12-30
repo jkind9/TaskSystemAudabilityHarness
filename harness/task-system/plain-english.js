@@ -14,7 +14,8 @@ function opening(args, title, item) {
 
 function brief(text) {
   const goal = section(text, "Goal"), english = section(text, heading);
-  return (english ? "## " + heading + "\n\n" + english + "\n\n" : "") + "Goal: " + goal;
+  // begin and queue add store the goal as the explanation when none is given.
+  return (english && english !== goal ? "## " + heading + "\n\n" + english + "\n\n" : "") + "Goal: " + goal;
 }
 
 function close(text, args) {

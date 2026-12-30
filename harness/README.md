@@ -187,7 +187,7 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
 - `finish --verdict` on a queue board refuses a task with no item and names the likely one;
   `--item <id>` ties it. A Haiku worker began with a title instead of `--from`, and its item never closed.
 - `finish` names every changed board file to commit (git status of `task_list/`, the journal
-  aside), so a rule or item changed between items is committed with the next one.
+  and `.ids/` aside), so a rule or item changed between items is committed with the next one.
 - The session-start note (`lean-session-note.js`) adds the queue's state and the rules and page paths.
   After a compaction (`source: compact`), it says to re-read RULES.md and SESSION.md. With compaction
   forced every two or three items, Haiku sessions passed every check in 2 of 3 runs with the note and
