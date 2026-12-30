@@ -29,7 +29,7 @@ function installVersion({ root, tag, home, installationFile, spawnSync }) {
     return fail('Unknown version ' + tag + '. Versions: ' + git('tag', '--list').stdout.trim().split('\n').join(', '));
   }
   const changed = git('status', '--porcelain', '--untracked-files=no').stdout.split('\n').filter(Boolean)
-    .map(line => line.slice(3).replace(/^"|"$/g, '')).filter(file => !/^skills\/(synced|source-command-[^/]+)\//.test(file));  // synced skills, and render's own outputs
+    .map(line => line.slice(3).replace(/^"|"$/g, '')).filter(file => !file.startsWith('skills/synced/'));
   if (changed.length) return fail('Not switching to ' + tag + ': commit or stash these tracked changes first: ' + changed.join(', '));
   const previousKeys = envKeysOf(installationFile, root, spawnSync);
   const checkout = git('checkout', '-q', '--detach', tag);

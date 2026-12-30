@@ -9,10 +9,13 @@ const fs = require("fs");
 const path = require("path");
 const { locate } = require("./locate.js");
 
-const readText = p => fs.readFileSync(p, "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
+const { readText, frontOf, field, tasks, readRecord } = require("./board.js");
+const { sessionId, ownerOf, owns } = require("./claim.js");
 const section = (text, name) => (text.match(new RegExp("^## " + name + "[ \\t]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))", "m")) || [])[1]?.trim() || "";
 /** The text with section `name` holding `body`, appended at the end when it has no such section. */
 function replaceSection(text, name, body) {
+  // A pasted heading must not become the target of the next section update.
+  body = body.replace(/^## /gm, "\\## ");
   const pattern = new RegExp("(^## " + name + ")[ \\t]*\\n[\\s\\S]*?(?=^## |(?![\\s\\S]))", "m");
   if (pattern.test(text)) return text.replace(pattern, (_, heading) => heading + "\n\n" + body + "\n\n");
   return text.replace(/\n*$/, "") + "\n\n## " + name + "\n\n" + body + "\n";
@@ -20,16 +23,6 @@ function replaceSection(text, name, body) {
 const title = text => (text.match(/^title:\s*(.*)$/m) || [])[1]?.trim().replace(/^["']|["']$/g, "") || "";
 const FILES_BLOCK = /^files:[ \t]*\n((?:[ \t]+-[^\n]*\n)*)/m;
 const filesOf = text => ((text.match(FILES_BLOCK) || [])[1] || "").split("\n").map(l => l.replace(/^[ \t]+-[ \t]*/, "").trim()).filter(Boolean);
-
-/** The id this process's hooks receive as session_id, or "" outside an agent session. */
-const { sessionId } = require("./session-identity.js");
-/** A record's frontmatter without its --- lines. With no closing line it runs to the end, so a damaged
- * record keeps its owner instead of reading as one from before owners, which every session would own. */
-const frontOf = text => (String(text).replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)(?:\n---|$)/) || [])[1] || "";
-const field = (text, name) => (frontOf(text).match(new RegExp("^" + name + ":[ \\t]*(.*)$", "m")) || [])[1]?.trim() || "";
-/** The session a record names in its frontmatter, or "" for a record from before owners. */
-const ownerOf = text => (frontOf(text).match(/^session:[ \t]*["']?([^"'\s]*)/m) || [])[1] || "";
-const owns = (session, owner) => !session || !owner || owner === session;
 
 const journalFile = taskRoot => path.join(taskRoot, ".journal.log");
 const journal = (taskRoot, line) => fs.appendFileSync(journalFile(taskRoot), new Date().toLocaleString("sv-SE") + " " + line + "\n");
@@ -61,17 +54,6 @@ function repoTop(dir) {
   }
 }
 
-/** Every task file on the board, from any folder, with its id. */
-function tasks(taskRoot) {
-  if (!fs.existsSync(taskRoot)) return [];
-  return fs.readdirSync(taskRoot, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith("."))
-    .flatMap(d => fs.readdirSync(path.join(taskRoot, d.name)).filter(f => /^[0-9A-Za-z].*\.md$/.test(f) && f !== "README.md")
-      .map(f => ({ folder: d.name, file: f, path: path.join(taskRoot, d.name, f), id: f.split("_", 1)[0].replace(/\.md$/, "") })));
-}
-function readRecord(task) {
-  try { return { ...task, text: readText(task.path) }; }
-  catch (e) { if (e.code === "ENOENT") return null; throw e; }
-}
 const openTasks = taskRoot => tasks(taskRoot).filter(t => t.folder === "open").map(readRecord).filter(t => t && /^status:\s*in_progress/m.test(t.text));
 const openIn = (taskRoot, session = "") => openTasks(taskRoot).filter(t => owns(session, ownerOf(t.text)));
 const othersIn = (taskRoot, session = "") => openTasks(taskRoot).filter(t => !owns(session, ownerOf(t.text)));
@@ -89,8 +71,16 @@ function globMatch(glob, file) {
   const re = g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/?|\*/g, m => (m === "*" ? "[^/]*" : ".*"));
   try { return g === f || new RegExp("^" + re + "$", "i").test(f); } catch { return false; }
 }
+/** Adds paths to the files: list of an open record. Returns the ones it did not list yet. */
+function addFiles(taskRoot, { id, path: record }, paths) {
+  const text = readText(record), block = text.match(FILES_BLOCK), listed = filesOf(text);
+  const added = [...new Set(paths)].filter(p => !listed.includes(p));
+  fs.writeFileSync(record, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
+  journal(taskRoot, "files add " + id + " " + (added.join(",") || "(none new)"));
+  return added;
+}
 /** A test for paths listed only by other records. */
 const claimedElsewhere = (theirs, mine) => file => theirs.some(g => globMatch(g, file)) && !mine.some(g => globMatch(g, file));
 
-module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
+module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, addFiles, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
   boardOf, openHere, openElsewhere, lastDone, globMatch, claimedElsewhere, repoTop };

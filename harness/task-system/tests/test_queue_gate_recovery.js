@@ -13,6 +13,8 @@ test('owner-prefixed item IDs remain prerequisites beside an owner hold', t => {
   const root = repo(t);
   writeGoal(root);
   ok(add(root, 'owner-controls'));
+  assert.notEqual(add(root, 'repeat', '--waits-on', 'owner-controls:adopted', '--waits-on', 'OWNER-controls').status, 0);
+  assert.equal(fs.existsSync(item(root)), false);
   ok(add(root, 'repeat', '--waits-on', 'owner-controls:adopted,owner: inspect output'));
   ok(rank(root, '--remove-wait', 'owner: inspect output'));
   assert.match(ok(rank(root)), /repeat waits on owner-controls/);

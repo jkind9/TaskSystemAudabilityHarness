@@ -69,7 +69,7 @@ test('correcting a note retains its place and an explicit archive keeps a receip
 test('the canonical plan ignores edits to a legacy GOAL file and records who issued goal commands', t => {
   const root = queue(t), legacy = 'task_list/queue/GOAL.md';
   task(root, 'owner', 'queue', 'lane');
-  task(root, 'peer', 'queue', 'lane');
+  task(root, 'peer', 'queue', 'lane', '--owner-confirmed');
   write(root, legacy, read(root, legacy).replace('- none yet', '- A copied steer from an earlier session.'));
   assert.equal(ok(hook(root, 'owner', 'board-changes')), '');
   task(root, 'owner', 'queue', 'goal', '--target', 'Use the current plan.');
@@ -79,6 +79,7 @@ test('the canonical plan ignores edits to a legacy GOAL file and records who iss
 
 test('an interactive lane can ask while an unattended lane keeps its question gate', t => {
   const root = queue(t);
+  ok(as(root, 'worker', 'queue', 'lane', '--owner-confirmed'));
   task(root, 'worker', 'begin', '--from', 'ONE', '--files', 'a.py');
   const ask = () => hook(root, 'worker', 'queue-ask-gate').status;
   assert.equal(ask(), 2);

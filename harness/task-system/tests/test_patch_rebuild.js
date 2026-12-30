@@ -49,8 +49,8 @@ test('plain text still has to match: a missing line is not invented', t => {
 
 test('a declared file the checker cannot rebuild is allowed and logged', t => {
   const dir = repo(t);
-  fs.writeFileSync(path.join(dir, 'b.js'), 'const b = 2;\n');  // b.js dirty, so a.js is the second code file
   const session = 'patch-rebuild-' + path.basename(dir);
+  assert.ok(!denied(codex(dir, patch('b.js', '@@\n-const b = 1;\n+const b = 2;'), session)));
   const r = codex(dir, patch('a.js', '@@\n-const a = â€“1;\n+const a = 2;'), session);
   assert.equal(r.status, 0, r.stderr);
   assert.ok(!denied(r), r.stdout);
@@ -62,9 +62,10 @@ test('a declared file the checker cannot rebuild is allowed and logged', t => {
 
 test('an undeclared file the checker cannot rebuild is still refused by the task gate', t => {
   const dir = repo(t);
-  fs.writeFileSync(path.join(dir, 'b.js'), 'const b = 2;\n');
+  const session = 'patch-undeclared-' + path.basename(dir);
+  assert.ok(!denied(codex(dir, patch('b.js', '@@\n-const b = 1;\n+const b = 2;'), session)));
   fs.writeFileSync(path.join(dir, 'c.js'), 'const c = 1;\n');
-  const r = codex(dir, patch('c.js', '@@\n-const nope = 1;\n+const c = 2;'), 'patch-undeclared-' + path.basename(dir));
+  const r = codex(dir, patch('c.js', '@@\n-const nope = 1;\n+const c = 2;'), session);
   assert.ok(denied(r), 'scope still enforced: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /TASK GATE/, 'refused for scope, not for the failed rebuild');
 });

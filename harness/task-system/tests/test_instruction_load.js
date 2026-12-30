@@ -30,7 +30,8 @@ test('this machine\'s notes come from the home\'s .agents/harness-local.md, and 
 test('both texts carry core/AGENTS.md, and nothing from the v1 instructions or rules', () => {
   const texts = render.instructionTexts();
   for (const [name, text] of Object.entries(texts)) {
-    assert.ok(text.includes(read('core/AGENTS.md')), name + ': core/AGENTS.md');
+    const core = read('core/AGENTS.md');
+    assert.ok(text.includes(name === 'codex' ? render.taskCommand(core) : core), name + ': core/AGENTS.md');
     assert.ok(!text.includes('# Shared rules'), name);
     assert.ok(!text.includes('Task workflow (all projects)'), name);
     assert.ok(!text.includes('Everything Claude Code'), name);
@@ -45,10 +46,10 @@ test('install no longer targets ~/.claude/AGENTS.md', () => {
   assert.ok(!install.instructions.some(f => /[\\/]\.claude[\\/]AGENTS\.md$/i.test(f)));
 });
 
-test('every web rule is limited to web files by a paths filter', () => {
-  for (const name of fs.readdirSync(path.join(ROOT, 'rules', 'web')).filter(n => n.endsWith('.md'))) {
-    assert.match(read('rules/web/' + name), /^---\npaths:\n/, name);
-  }
+test('the harness ships no general or web rules alongside personal approvals', () => {
+  const rules = path.join(ROOT, 'rules');
+  const files = fs.existsSync(rules) ? fs.readdirSync(rules, { recursive: true }) : [];
+  assert.deepEqual(files.filter(file => file.endsWith('.md')), []);
 });
 
 test('the installed Claude file holds the Claude text and no duplicate AGENTS.md exists', () => {
@@ -57,4 +58,19 @@ test('the installed Claude file holds the Claude text and no duplicate AGENTS.md
   if (!fs.existsSync(path.join(ROOT, 'installation.json')) || !fs.existsSync(claudeFile)) return;
   assert.strictEqual(fs.readFileSync(claudeFile, 'utf8'), render.instructionTexts().claude);
   assert.ok(!fs.existsSync(path.join(home, '.claude', 'AGENTS.md')));
+});
+
+test('Codex names this task command even with a space in the home path', () => {
+  const home = path.resolve('home with spaces');
+  const { codex } = render.instructionTexts(home);
+  const command = 'node "' + path.join(ROOT, 'task-system/task.js').replace(/\\/g, '/') + '"';
+  assert.ok(codex.includes(command));
+});
+
+test('both guides distinguish waiting, handover and an editing pause', () => {
+  for (const text of Object.values(render.instructionTexts())) {
+    assert.match(text, /waiting.*--left/);
+    assert.match(text, /open only for handover/);
+    assert.match(text, /stop editing.*ask once/i);
+  }
 });

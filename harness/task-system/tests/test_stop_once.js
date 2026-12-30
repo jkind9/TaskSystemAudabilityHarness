@@ -9,7 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
-const GATE = path.join(ROOT, 'scripts/hooks/task-complete-gate.js');
+const GATE = path.join(ROOT, 'scripts/hooks/lean-stop-gate.js');
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
 
 function repo(t, receipts) {
@@ -37,8 +37,7 @@ test('the refusal is one line that names the exact command', t => {
   assert.equal(r.status, 2);
   const lines = r.stderr.split('\n').filter(l => l.trim());
   assert.equal(lines.length, 1, r.stderr);
-  assert.match(lines[0], /unfilled receipts/);
-  assert.match(lines[0], /node ~\/\.claude\/task-system\/task\.js move 01 pending_review/);
+  assert.match(lines[0], /Task 01 is still open.*task\.js" finish --checked/);
 });
 
 test('each runtime refuses once per open task, then allows every later stop and logs what was missing', t => {
@@ -75,4 +74,26 @@ test('a finished task is allowed at the first stop', t => {
   fs.mkdirSync(path.join(dir, 'task_list/done'));
   fs.renameSync(path.join(dir, 'task_list/open/01_t.md'), path.join(dir, 'task_list/done/01_t.md'));  // v2: finished = in done/
   for (const provider of ['claude', 'codex']) assert.equal(refused(provider, stop(provider, dir, 'stop-quiet-' + provider + path.basename(dir))), false, provider);
+});
+
+test('unwritable hook state leaves tool decisions intact and lets the session stop', t => {
+  const dir = repo(t, '(fill in)');
+  const call = (event, tool_name, tool_input) => spawnSync(process.execPath, [path.join(ROOT, 'tools/dispatch.cjs'), 'codex', event], {
+    input: JSON.stringify({ cwd: dir, session_id: 'no-state', tool_name, tool_input }), encoding: 'utf8', cwd: dir,
+    env: { ...env, HARNESS_STATE: path.join(dir, 'a.js') }, windowsHide: true,
+  });
+  const read = call('PreToolUse', 'Read', {});
+  assert.equal(read.stdout, '{}');
+  assert.match(read.stderr, /state/i);
+  const write = call('PreToolUse', 'Write', { file_path: path.join(dir, 'a.js'), content: 'x\n'.repeat(801) });
+  assert.equal(write.stdout, '{}');
+  assert.match(write.stderr, /801 lines/);
+  fs.writeFileSync(path.join(dir, 'b.js'), 'b');
+  const denied = call('PreToolUse', 'Write', { file_path: path.join(dir, 'b.js'), content: 'x\n' });
+  assert.match(denied.stdout, /"permissionDecision":"deny"/);
+  assert.match(denied.stdout, /TASK GATE/);
+  assert.doesNotMatch(write.stdout, /EEXIST|ENOTDIR/);
+  const stopResult = call('Stop');
+  assert.equal(stopResult.status, 0, stopResult.stderr);
+  assert.equal(refused('codex', stopResult), false);
 });

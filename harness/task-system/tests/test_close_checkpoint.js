@@ -46,7 +46,7 @@ test('code close refuses missing, invalid and unrelated checkpoint before moving
   receipt(f, 'f'.repeat(40)); refused(f, 'close', '01');
   fs.writeFileSync(path.join(f.root, 'unrelated.js'), 'new unrelated\n');
   git(f.root, 'add', 'unrelated.js'); git(f.root, 'commit', '-qm', 'test: unrelated');
-  receipt(f, git(f.root, 'rev-parse', 'HEAD')); refused(f, 'move', '01', 'closed');
+  receipt(f, git(f.root, 'rev-parse', 'HEAD')); refused(f, 'close', '01');
 });
 test('reachable checkpoint closes; dirty code or docs refuses even with force', t => {
   const f = fixture(t); receipt(f, f.sha);
@@ -93,7 +93,7 @@ test('empty files task retains existing close semantics', t => {
 });
 test('escaping scope and non-close commit flag refuse without mutation', t => {
   refused(fixture(t, '[../outside.js]'), 'close', '01', '--commit');
-  refused(fixture(t), 'move', '01', 'pending_review', '--commit');
+  refused(fixture(t), 'show', '01', '--commit');
 });
 test('Git commit failure keeps task in original folder and does not record a false SHA', t => {
   const f = fixture(t); git(f.root, 'config', 'core.hooksPath', '.git/failing-hooks');

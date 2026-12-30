@@ -14,6 +14,33 @@ function observation(root, id, value) {
   return [...result, '--checked', 'node -e "' + program + '" ' + file + ' ' + value + ' -> exit 0'];
 }
 
+test('queue help gives a list command that resumes matching IDs and rejects changed waits', t => {
+  const root = repo(t);
+  writeGoal(root);
+  const help = ok(as(root, 'OWNER', 'queue', '--help'));
+  assert.match(help, /add-flow\.js" <list\.json>/);
+  const file = path.join(root, 'list.json');
+  const first = { id: 'A', title: 'Count', model: 'luna' };
+  const next = { id: 'B', title: 'Check', model: 'haiku', after: 'A:result' };
+  function load(steps) {
+    fs.writeFileSync(file, JSON.stringify(steps));
+    return spawnSync(process.execPath, [path.join(__dirname, '..', 'add-flow.js'), file],
+      { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: 'OWNER' }, encoding: 'utf8' });
+  }
+  ok(load([first]));
+  const dir = path.join(root, 'task_list/queue');
+  const read = id => fs.readFileSync(path.join(dir, id + '.md'), 'utf8');
+  const original = read('A');
+  ok(load([{ ...first, id: 'a' }, next]));
+  assert.equal(read('A'), original);
+  const second = read('B');
+  assert.match(second, /^waits_on: A:result$/m);
+  assert.match(second, /^model: haiku$/m);
+  assert.equal(load([first, { ...next, after: 'A' }]).status, 1);
+  assert.equal(read('B'), second);
+  assert.deepEqual(fs.readdirSync(dir).filter(name => /^[ab]\.md$/i.test(name)).sort(), ['A.md', 'B.md']);
+});
+
 test('two independent confirmations go to their assigned workers and release one merge', t => {
   const root = repo(t);
   writeGoal(root);
@@ -32,7 +59,7 @@ test('two independent confirmations go to their assigned workers and release one
   assert.match(fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8'), /filtering \[model haiku, lane W2\]/);
   for (const [id, worker] of [['baseline', 'clean-worker'], ['filtering', 'W2']]) {
     ok(as(root, worker, 'finish', '--item', id, ...observation(root, id, id === 'baseline' ? 5 : 3)));
-    ok(git(root, 'add', id + '.json', 'task_list/results.jsonl'));
+    ok(git(root, 'add', id + '.json'));
     ok(git(root, 'commit', '-qm', id));
     if (id === 'baseline') assert.match(claim(root, 'MERGER', 'merge', '--model', 'sol').stderr, /filtering/);
   }
@@ -40,6 +67,7 @@ test('two independent confirmations go to their assigned workers and release one
   assert.deepEqual(rows.map(r => [r.item, r.requestedModel, r.assignedLane]), [['baseline', 'haiku', 'W1'], ['filtering', 'haiku', 'W2']]);
   const handoff = ok(as(root, 'OWNER', 'next', 'merge', '--brief', '--compact'));
   for (const id of ['baseline', 'filtering']) assert.ok(handoff.includes(id + '.json'));
+  ok(as(root, 'MERGER', 'queue', 'lane', '--owner-confirmed'));
   ok(claim(root, 'MERGER', 'merge', '--model', 'sol'));
 });
 
@@ -56,6 +84,7 @@ test('the small research brief carries owner constraints and can run from an emp
   const entry = short.match(/^T = node "([^"]+)"$/m)[1];
   const cli = args => spawnSync(process.execPath, [entry, ...args], { cwd: root, encoding: 'utf8', env: { ...env, CLAUDE_CODE_SESSION_ID: 'RESEARCH' } });
   assert.equal(fs.existsSync(path.join(env.HOME, '.claude/task-system/task.js')), false);
+  ok(cli(['queue', 'lane', '--owner-confirmed']));
   ok(cli(['begin', '--from', 'survey', '--model', 'sol', '--files', 'survey.json']));
   ok(cli(['queue', 'status']));
   ok(cli(['finish', '--item', 'survey', ...observation(root, 'survey', 2)]));

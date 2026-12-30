@@ -1,6 +1,0 @@
-{
-  "why": "Both assistants list the harness skills named in listed. Codex disables other harness skill paths. Claude keeps specialist commands available on request. A harness file that shares a stock name sets disable-model-invocation in its own frontmatter so the built-in stays visible.",
-  "listed": ["experiment-queue"],
-  "stockSkillsCli": "2.1.332",
-  "stockSkills": ["batch", "claude-api", "code-review", "dataviz", "debug", "deep-research", "doctor", "fewer-permission-prompts", "loop", "plugin-authoring", "run", "run-skill-generator", "schedule", "simplify", "update-config", "verify", "workflow-authoring"]
-}

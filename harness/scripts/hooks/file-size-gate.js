@@ -1,18 +1,4 @@
-// PreToolUse gate for Write|Edit on code files: a code file may not grow past the limit
-// (800 lines; rules/coding-style.md). The rule the task system lacked until 2026-09-10 —
-// server.py went 686 -> 5,475 lines in eight days while every gate passed, because every
-// gate checked *which* file was written, never *how big* it became.
-//
-//   pass  - non-code file, or the hook is named in ECC_DISABLED_HOOKS
-//   pass  - the file would be at or under the limit after this write
-//   pass  - over the limit but no larger than it is on disk now (a shrink, or a same-size edit)
-//   pass  - over the limit and growing, but this session's in_progress task lists the file under
-//           `shrinks:` — a named splitter may grow a file between two edits (add the import,
-//           then delete the block); task.js verify demands the net shrink at close
-//   block - a NEW file over the limit
-//   block - an existing oversized file grows and no in_progress task shrinks it
-//
-// The escape is `shrinks:` (a measured promise), never a flag. See rules/task-management.md §0.
+// Warn before growth so a worker can split the file without losing the edit.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -35,8 +21,7 @@ process.stdin.on('end', () => {
     const after = resultingLines(tool, ti, target);
     if (after === null || after <= SIZE.LIMIT || after <= before) { console.log(d); process.exit(0); }
 
-    // Judge by the repository that owns the file, not the session's folder. A file shrunk
-    // earlier in the same work may regrow up to its committed size, never past it.
+    // Compare with the file's own repository so edits in a second checkout use its baseline.
     const absTarget = path.resolve(target);
     const root = repoRootOf(path.dirname(absTarget));
     const rel = root ? path.relative(root, absTarget).replace(/\\/g, '/') : target;
@@ -45,20 +30,9 @@ process.stdin.on('end', () => {
     const splitter = active.length === 1 && SIZE.shrinks(active[0].text, rel);
     if (before > 0 && splitter) { console.log(d); process.exit(0); }
 
-    console.error('[Hook] FILE SIZE GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it blocks identically.');
-    if (before === 0) {
-      console.error('[Hook] ' + rel + ' would be a NEW file of ' + after + ' lines; the limit is ' + SIZE.LIMIT + '.');
-      console.error('[Hook] Split it into modules under ' + SIZE.LIMIT + ' lines before writing. A file this size is the thing this gate exists to prevent.');
-    } else {
-      console.error('[Hook] ' + rel + ' is ' + before + ' lines and this write makes it ' + after + '; a file over ' + SIZE.LIMIT + ' lines may not grow.');
-      console.error('[Hook] Put the new code in a new module under ' + SIZE.LIMIT + ' lines and import it here (net change to ' + rel + ' <= 0), OR');
-      if (active.length === 1)
-        console.error('[Hook] if task ' + active[0].id + ' is splitting ' + rel + ', list it under `shrinks:` in ' + active[0].path + ' — task.js verify then requires ' + rel + ' smaller at close than at the launch HEAD.');
-      else
-        console.error('[Hook] if the active task is splitting ' + rel + ', list it under `shrinks:` in that task file — task.js verify then requires ' + rel + ' smaller at close than at the launch HEAD.');
-    }
-    if (process.env.ECC_TASK_FLOW !== 'lean') console.error('[Hook] See ~/.claude/rules/task-management.md §0 (file size).');
-    process.exit(2);
+    const task = active.length === 1 ? ' in task ' + active[0].id : '';
+    console.error('Warning: ' + rel + ' would have ' + after + ' lines. Consider splitting it' + task + '.');
+    console.log(d);
   } catch (e) { console.log(d); process.exit(0); }  // never hard-fail on an internal error
 });
 

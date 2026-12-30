@@ -1,43 +1,31 @@
-"""McCabe-style cyclomatic complexity per function, stdlib only.
-
-Reads {"files": {name: source}} as JSON on stdin and prints {name: [{name, line, cc}]}.
-A function starts at 1 and gains 1 per if/elif, loop, conditional expression, except clause,
-comprehension loop or condition, match case, and each extra operand of and/or. Nested
-functions and classes are scored on their own. A file that does not parse maps to null.
-"""
+"""Measure control flow inside each function without charging it for inner scopes."""
 import ast
 import json
 import sys
 
-BRANCHES = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.IfExp, ast.ExceptHandler)
-SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+CONTROL = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.Try, ast.TryStar, ast.With, ast.AsyncWith, ast.Match)
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+SCOPES = FUNCTIONS + (ast.ClassDef, ast.Lambda)
 
 
-def score(function):
-    total = 1
-    stack = list(ast.iter_child_nodes(function))
-    while stack:
-        node = stack.pop()
-        if isinstance(node, SCOPES):
+def depth(node):
+    level = 0
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, SCOPES):
             continue
-        if isinstance(node, BRANCHES):
-            total += 1
-        elif isinstance(node, ast.BoolOp):
-            total += len(node.values) - 1
-        elif isinstance(node, ast.comprehension):
-            total += 1 + len(node.ifs)
-        elif type(node).__name__ == "match_case":
-            total += 1
-        stack.extend(ast.iter_child_nodes(node))
-    return total
+        # Python represents elif as an if in the else branch at the same indentation.
+        same_level = isinstance(node, ast.If) and isinstance(child, ast.If) and node.col_offset == child.col_offset
+        level = max(level, depth(child) - same_level)
+    return level + isinstance(node, CONTROL)
 
 
 def functions(source):
-    tree = ast.parse(source)
+    # Windows PowerShell saves a byte-order mark. Python skips it when it runs a file, but ast.parse does not.
+    tree = ast.parse(source.removeprefix("\ufeff"))
     return [
-        {"name": node.name, "line": node.lineno, "cc": score(node)}
+        {"name": node.name, "line": node.lineno, "depth": depth(node)}
         for node in ast.walk(tree)
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        if isinstance(node, FUNCTIONS)
     ]
 
 

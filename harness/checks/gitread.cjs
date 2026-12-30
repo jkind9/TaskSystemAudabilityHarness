@@ -28,6 +28,7 @@ function resolveRef(dir, ref) {
       if (line) return line.split(' ')[0];
     }
   }
+  if (ref.startsWith('refs/heads/')) return '';
   throw new Error('cannot resolve ' + ref);
 }
 
@@ -40,12 +41,15 @@ function applyDelta(base, delta) {
   let at = 0;
   while (i < delta.length) {
     const op = delta[i++];
-    if (op & 0x80) {
-      let offset = 0, size = 0;
-      for (let b = 0; b < 4; b++) if (op & (1 << b)) offset |= delta[i++] << (8 * b);
-      for (let b = 0; b < 3; b++) if (op & (0x10 << b)) size |= delta[i++] << (8 * b);
-      at += base.copy(out, at, offset >>> 0, (offset >>> 0) + (size || 0x10000));
-    } else at += delta.copy(out, at, i, (i += op));
+    if (!(op & 0x80)) {
+      at += delta.copy(out, at, i, i + op);
+      i += op;
+      continue;
+    }
+    let offset = 0, size = 0;
+    for (let b = 0; b < 4; b++) if (op & (1 << b)) offset |= delta[i++] << (8 * b);
+    for (let b = 0; b < 3; b++) if (op & (0x10 << b)) size |= delta[i++] << (8 * b);
+    at += base.copy(out, at, offset >>> 0, (offset >>> 0) + (size || 0x10000));
   }
   return out;
 }
@@ -128,6 +132,7 @@ function headFiles(root, at) {
   const dir = gitDir(root);
   const head = fs.readFileSync(path.join(dir, 'HEAD'), 'utf8').trim();
   const sha = at || (head.startsWith('ref:') ? resolveRef(dir, head.slice(4).trim()) : head);
+  if (at === '' || !sha) return { sha: '', files: new Map() };
   const store = new ObjectStore(dir);
   const tree = store.read(sha).data.toString('utf8').match(/^tree ([0-9a-f]{40})/)[1];
   const files = new Map();
@@ -138,6 +143,10 @@ function headFiles(root, at) {
 // .gitignore support: last matching rule wins; a pattern with a slash (not only trailing) is anchored
 // to its .gitignore's folder; files inside an ignored folder stay ignored.
 const ALWAYS_SKIP = new Set(['.git']);
+// Installed packages and tool caches, not the project's code. Skipped only while untracked, even if no .gitignore names them.
+const INSTALLED = ['.venv', 'venv', 'node_modules', '__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache'];
+// PowerShell writes this into the working folder when its own cache folder is closed to it.
+const CACHE_FILE = 'ModuleAnalysisCache';
 function globRegex(glob) {
   let re = '';
   for (let i = 0; i < glob.length; i++) {
@@ -178,12 +187,23 @@ function ignored(rules, rel, isDir) {
  * sandbox, pytest leaves temporary folders that nothing may open.
  */
 function workingFiles(root, tracked = new Set()) {
-  const r = spawnSync('git', ['-c', 'core.quotepath=off', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+  const r = spawnSync('git', ['-c', 'core.quotepath=off', 'ls-files', '-z', '--cached', '--others', '--exclude-standard', ...INSTALLED.map(name => '--exclude=' + name + '/'), '--exclude=' + CACHE_FILE],
     { cwd: root, env: { ...process.env, LC_ALL: 'C' }, encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
   if (r.error || r.status !== 0) return scannedFiles(root, tracked);
   const out = [...new Set([...r.stdout.split('\0').filter(Boolean), ...tracked])].filter(name => fs.lstatSync(path.join(root, name), { throwIfNoEntry: false })?.isFile());
-  out.skipped = [...r.stderr.matchAll(/could not open directory '(.+?)\/?'/g)].map(m => m[1]);
+  out.skipped = [...r.stderr.matchAll(/could not open directory '(.+?)\/?'/g)].map(m => m[1])
+    .filter(name => !/(?:^|\/)\.ids\/lock[.-]/.test(name));  // the board's own locks come and go while another command runs
   return out;
+}
+
+/** The unreadable folders that hide a tracked file or a path the task lists. Any other, such as one a test
+ *  left behind, cannot change what the task is judged on. */
+function hiding(skipped, tracked, listed = []) {
+  const inside = (folder, name) => {
+    const fixed = name.split('*')[0];
+    return name === folder || fixed.startsWith(folder + '/') || (name.includes('**') && (folder + '/').startsWith(fixed));
+  };
+  return skipped.filter(folder => [...tracked, ...listed].some(name => inside(folder, name)));
 }
 
 /** workingFiles without git: reads .gitignore files and .git/info/exclude, not global excludes. */
@@ -204,13 +224,13 @@ function scannedFiles(root, tracked = new Set()) {
       const child = rel ? rel + '/' + entry.name : entry.name;
       if (ALWAYS_SKIP.has(entry.name)) continue;
       if (entry.isDirectory()) {
-        const skip = insideIgnored || ignored(rules, child, true);
+        const skip = insideIgnored || INSTALLED.includes(entry.name) || ignored(rules, child, true);
         if (!skip || [...tracked].some(t => t.startsWith(child + '/'))) walk(path.join(dir, entry.name), child, rules, skip);
-      } else if (entry.isFile() && (tracked.has(child) || (!insideIgnored && !ignored(rules, child, false)))) out.push(child);
+      } else if (entry.isFile() && (tracked.has(child) || (!insideIgnored && entry.name !== CACHE_FILE && !ignored(rules, child, false)))) out.push(child);
     }
   };
   walk(root, '', fs.existsSync(exclude) ? rulesFrom(fs.readFileSync(exclude, 'utf8'), '') : [], false);
   return out;
 }
 
-module.exports = { gitDir, headFiles, workingFiles, scannedFiles, applyDelta, packOffset };
+module.exports = { gitDir, headFiles, workingFiles, hiding, scannedFiles, applyDelta, packOffset };

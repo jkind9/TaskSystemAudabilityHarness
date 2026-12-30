@@ -48,7 +48,7 @@ test('a repository nested under a folder with a board never sees that board', ()
   assert.strictEqual(list.status, 0, list.stderr);
   assert.doesNotMatch(list.stdout, /Outer study plan/);
   assert.doesNotMatch(list.stdout, /active task: 01/);
-  const created = taskJs(path.join(repo, 'src'), ['new', 'Inner change', '--files', 'src/a.py']);
+  const created = taskJs(path.join(repo, 'src'), ['begin', 'Inner change', '--files', 'src/a.py']);
   assert.strictEqual(created.status, 0, created.stderr);
   assert.ok(fs.existsSync(path.join(repo, 'task_list', 'open')), 'board created at the repository top');
   assert.strictEqual(fs.readdirSync(path.join(repo, 'task_list', 'open')).filter(f => f.endsWith('.md')).length, 1);
@@ -57,10 +57,21 @@ test('a repository nested under a folder with a board never sees that board', ()
 
 test('a board at the repository top is still found from a subfolder', () => {
   const { repo } = nested();
-  assert.strictEqual(taskJs(repo, ['new', 'Top task', '--files', 'src/a.py']).status, 0);
+  assert.strictEqual(taskJs(repo, ['begin', 'Top task', '--files', 'src/a.py']).status, 0);
   const list = taskJs(path.join(repo, 'src'), ['list']);
   assert.strictEqual(list.status, 0, list.stderr);
   assert.match(list.stdout, /Top task \*/);
+});
+
+test('a mistyped finish flag leaves the open record and board unchanged', () => {
+  const { repo } = nested();
+  assert.strictEqual(taskJs(repo, ['begin', 'Edit', '--files', 'src/a.py']).status, 0);
+  const board = path.join(repo, 'task_list');
+  const before = snapshot(board);
+  const refused = taskJs(repo, ['finish', '--checked', 'node test.js -> passed', '--dryrun']);
+  assert.strictEqual(refused.status, 1);
+  assert.match(refused.stderr, /unknown flag --dryrun/);
+  assert.deepStrictEqual(snapshot(board), before);
 });
 
 test('a git worktree checkout (.git is a file) also bounds the search', () => {

@@ -1,136 +1,102 @@
 "use strict";
-// finish --commit "<one line>": commit exactly the files this finish names (the claimed files it changed,
-// its evidence and its board files). Git gets the message as one argument with no shell between, so
-// Windows quoting cannot split it, and nothing else staged or changed in the checkout is swept in.
+// finish --commit: saves an item's own files and its board records in one commit, so the worker need not list them.
 const fs = require("node:fs");
 const path = require("node:path");
-const { createHash } = require("node:crypto");
-const { ownerOf, owns } = require("./lean-board.js");
-const { writeAtomic } = require("./session-page.js");
-const { safeRelative, safePath } = require("./result-shapes.js");
-const { withBoardLock } = require("./queue-claim.js");
-const ledger = require("./commit-ledger.js");
+const crypto = require("node:crypto");
+const { spawnSync } = require("node:child_process");
+const { globMatch, readText, field, sessionId } = require("./lean-board.js");
+const { stateFile, holdChangedBy } = require("./queue-hold.js");
+const { laneFile } = require("./queue-claim.js");
+const { sessionFile: pageFile } = require("./queue-check.js");
+const { notesDir } = require("./session-page.js");
 
-const { git, failure } = ledger;
-const relativeNames = (root, paths) => [...new Set(paths.map(p => path.relative(root, p).replace(/\\/g, "/")))].filter(n => n && !n.startsWith("../") && n !== ".." && !path.isAbsolute(n));
+const GITREAD = path.join(__dirname, "..", "checks", "gitread.cjs");
+const queueDir = taskRoot => path.join(taskRoot, "queue");
+const blobId = bytes => crypto.createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
 
-function message(text) {
-  const line = String(text || "").trim();
-  if (!line || /[\r\n]/.test(line)) throw new Error('--commit needs a one-line message, for example --commit "Fix the interval merge".');
-  return line;
+const git = (root, ...args) => spawnSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true });
+
+/** Files of `files` that git ignores. Absolute paths in and out. */
+function ignored(root, files) {
+  const r = git(root, "-c", "core.quotePath=false", "check-ignore", "--", ...new Set(files.map(f => path.relative(root, f))));
+  return r.status === 0 ? r.stdout.split(/\r?\n/).filter(Boolean).map(f => path.resolve(root, f)) : [];
 }
 
-const nulNames = r => r.stdout.split("\0").filter(Boolean);
-const head = (root, args) => git(root, ["--literal-pathspecs", ...args]);
-const containsRow = (root, revision, saved) => git(root, ["show", revision + ":" + saved.ledger], { maxBuffer: Infinity }).stdout?.split(/\r?\n/).includes(saved.row);
-
-function receiptCommit(root, saved, candidate) {
-  const sha = candidate || head(root, ["log", "-1", "--format=%H", "-S" + saved.receipt, "--", saved.ledger]).stdout?.trim();
-  if (!sha || git(root, ["show", "-s", "--format=%B", sha]).stdout?.trimEnd() !== saved.message) return "";
-  const changed = nulNames(git(root, ["diff-tree", "--root", "--no-commit-id", "--no-renames", "--name-only", "-r", "-z", sha]));
-  const tree = new Map(nulNames(head(root, ["ls-tree", "-r", "-z", sha, "--", ...saved.files])).map(entry => {
-    const tab = entry.indexOf("\t");
-    return [entry.slice(tab + 1), entry.slice(0, tab).split(" ")[2]];
-  }));
-  const boardPrefix = path.posix.dirname(saved.ledger) + "/";
-  const named = name => saved.files.includes(name) || (saved.recovering && name.startsWith(boardPrefix));
-  if (!containsRow(root, sha, saved)) throw new Error("The receipt commit is missing the recorded results row.");
-  const missing = saved.required.find(n => !changed.includes(n)), extra = changed.find(n => !named(n));
-  if (missing || extra) throw new Error("The receipt commit " + (missing ? "is missing " + missing : "includes an undeclared change to " + extra) + ".");
-  const changedInput = saved.inputs.find(([name, , blob]) => (tree.get(name) || null) !== blob);
-  if (changedInput) throw new Error("The receipt commit contains different bytes for " + changedInput[0] + ".");
-  return sha;
+/** The changed files the record lists and `board`, as absolute paths, and a note on the changed files it does not list. */
+function toSave(root, changed, scope, board) {
+  const listed = changed.filter(f => scope.some(g => globMatch(g, f)));
+  const wanted = [...new Set([...listed.map(f => path.resolve(root, f)), ...board])], hidden = new Set(ignored(root, wanted));
+  const others = changed.filter(f => !wanted.includes(path.resolve(root, f)));
+  const more = others.length > 5 ? " and " + (others.length - 5) + " more" : "";
+  return { files: wanted.filter(f => !hidden.has(f)), note: others.length ? " Left out, because the record does not list them: " + others.slice(0, 5).join(", ") + more + "." : "" };
 }
 
-function commitNamed(root, saved, commit = true) {
-  const cited = containsRow(root, "HEAD", saved);
-  const old = cited && receiptCommit(root, saved);
-  if (!commit && !old) return "Closed without a Git commit. Commit the named files to publish this result: " + saved.files.join(", ");
-  const sha = ledger.commit(root, saved, old, sha => receiptCommit(root, saved, sha));
-  return (old ? "Already committed " : "Committed ") + sha + ": " + saved.files.join(", ");
+/** One command that saves the same files, for a worker that did not use --commit. It works in Bash and PowerShell. */
+function byHand(root, changed, scope, board, then) {
+  const { files, note } = toSave(root, changed, scope, board);
+  const names = files.map(f => path.relative(process.cwd(), f).replace(/\\/g, "/")).map(f => /^[\w./-]+$/.test(f) ? f : '"' + f + '"');
+  return "Commit the work and its records:  git add -- " + names.join(" ") + '; git commit -qm "<message>"' + (then ? "; " + then : "")
+    + (note && "\n" + note.trim());
 }
 
-const pendingDir = board => path.join(board, ".ids", "pending-commits");
-const pendingFile = (board, id) => path.join(pendingDir(board), id + ".json");
-function hash(root, name) {
-  const file = safePath(root, name, "file");
-  if (file) return createHash("sha256").update(fs.readFileSync(file)).digest("hex");
-  if (!fs.lstatSync(path.join(root, name), { throwIfNoEntry: false })) return null;
-  throw new Error("Expected a regular project file at " + name + ".");
-}
-function readPending(board, id) {
-  const saved = JSON.parse(fs.readFileSync(pendingFile(board, id), "utf8"));
-  if (!new RegExp("^" + id + "_[a-z0-9_]+\\.md$").test(saved.file) || !Array.isArray(saved.files) || !saved.files.every(n => typeof n === "string" && safeRelative(n) === n)
-    || !saved.files.includes(saved.ledger) || typeof saved.row !== "string" || typeof saved.receipt !== "string" || !saved.receipt
-    || !Array.isArray(saved.required) || !saved.required.every(name => saved.files.includes(name))
-    || !Array.isArray(saved.inputs) || !saved.inputs.every(([name]) => saved.files.includes(name))) throw new Error("Invalid pending commit for task " + id);
-  return saved;
+/** Commits the same files. Anything already staged for other work stays staged.
+ *  Returns what to tell the worker. A commit that fails leaves the item closed and says why. */
+function commit(root, message, changed, scope, board) {
+  const { files: wanted, note } = toSave(root, changed, scope, board), files = wanted.map(f => path.relative(root, f));
+  const added = git(root, "add", "-A", "--", ...files), saved = added.status === 0 ? git(root, "commit", "-q", "-m", message, "--", ...files) : added;
+  if (saved.status !== 0) return "NOT COMMITTED: " + (saved.stderr || saved.stdout).trim().split("\n")[0] + " The item is closed. Commit its files yourself.";
+  return "Committed " + git(root, "rev-parse", "--short", "HEAD").stdout.trim() + " with " + files.length + " files." + note;
 }
 
-function pendingTasks(board, session) {
-  let names;
-  try { names = fs.readdirSync(pendingDir(board)); }
-  catch (error) { if (error.code === "ENOENT") return []; throw error; }
-  return names.filter(name => /^\d+\.json$/.test(name)).flatMap(name => {
-    let saved;
-    try { saved = readPending(board, path.basename(name, ".json")); }
-    catch (error) { if (error.code === "ENOENT") return []; throw error; }
-    if (!owns(session, ownerOf(saved.text))) return [];
-    return [{ ...saved, id: path.basename(name, ".json"), path: path.join(board, "open", saved.file) }];
+/** Every task board file that differs from the last commit, the journal aside (a local log), after
+ *  the known ones: a rule added to RULES.md or an item added or skipped between items is then
+ *  committed with the next item (Study 3b: a dispatcher's RULES.md edit stayed uncommitted). Without
+ *  a git program (Codex's sandbox), only the known files. */
+function boardChanges(root, taskRoot, known) {
+  const rulesFile = path.join(queueDir(taskRoot), "RULES.md"), steerFile = path.join(queueDir(taskRoot), "STEERS");
+  const rel = p => path.relative(root, p).replace(/\\/g, "/");
+  const mine = known.map(p => path.resolve(p)), state = path.resolve(stateFile(taskRoot)), session = sessionId();
+  const rules = fs.existsSync(rulesFile) ? readText(rulesFile) : "";
+  const held = new Set([...rules.matchAll(/\bnever commit[ \t]+(?:`([^`\r\n]+)`|([\w./-]+))/gi)]
+    .map(m => (m[1] || m[2].replace(/\.$/, "")).toLowerCase()));
+  const reserved = p => held.has(rel(p).toLowerCase());
+  const split = (own, others) => ({ mine: own.filter(p => !reserved(p)), others: others.filter(p => !reserved(p)),
+    reserved: [...own, ...others].filter(reserved) });
+  const ownsHold = () => session && holdChangedBy(taskRoot) === session;
+  const r = spawnSync("git", ["status", "--porcelain", "-z", "--no-renames", "-uall", "--", rel(taskRoot) || "."], {
+    cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true,
   });
-}
-
-function verifyRecorded(root, result, inputs) {
-  if (!result) return;
-  const byName = new Map(inputs.map(entry => [entry[0], entry]));
-  if (byName.get(result.path)?.[1] !== result.sha256) throw new Error("The recorded result changed before commit: " + result.path);
-  if (!result.verified) return;
-  const proof = JSON.parse(fs.readFileSync(safePath(root, result.path, "file"), "utf8"));
-  const working = proof.workingInputs || proof.inputs;
-  const changed = working.find(([name, digest]) => byName.get(name)?.[1] !== digest);
-  if (changed) throw new Error("The verified input changed before commit: " + changed[0]);
-  const blobs = working.map(([name]) => [name, byName.get(name)[2]]);
-  if (createHash("sha256").update(JSON.stringify(blobs)).digest("hex") !== result.verified.digest) throw new Error("The verified Git inputs changed before commit.");
-}
-
-/** Keep the exact paths across a refused commit or a crash while the open record is removed. */
-function prepare(root, board, task, text, work, boardFiles, row) {
-  const files = relativeNames(root, [...work, ...boardFiles]);
-  const inputs = relativeNames(root, work).map(name => {
-    const digest = hash(root, name), blob = digest && git(root, ["hash-object", "--path", name, "--", name]);
-    if (blob && blob.status !== 0) throw new Error(failure(blob));
-    return [name, digest, blob ? blob.stdout.trim() : null];
-  });
-  verifyRecorded(root, row.result, inputs);
-  const ledgerPath = relativeNames(root, [path.join(board, "results.jsonl")])[0], tracked = inputs.map(([name]) => name);
-  const status = tracked.length && head(root, ["status", "--porcelain=v1", "--no-renames", "-z", "-uall", "--", ...tracked]);
-  if (status && status.status !== 0) throw new Error(failure(status));
-  const required = status ? nulNames(status).map(entry => entry.slice(3)) : [];
-  const saved = { file: task.file, text: task.text, message: text, files, inputs,
-    ledger: ledgerPath, required, row: JSON.stringify(row), receipt: row.commitReceipt || '"task":' + JSON.stringify(row.task) };
-  saved.recovering = containsRow(root, "HEAD", saved);
-  saved.index = ledger.indexEntries(root, files);
-  saved.keepStagedLedgerDeletion = git(root, ["cat-file", "-e", "HEAD:" + ledgerPath]).status === 0 && !head(root, ["ls-files", "--", ledgerPath]).stdout.trim();
-  writeAtomic(pendingFile(board, task.id), JSON.stringify(saved));
-}
-function publish(root, board, task, commit) {
-  const saved = readPending(board, task.id);
-  const open = path.join(board, "open", saved.file);
-  try {
-    const changed = saved.inputs.find(([name, digest]) => hash(root, name) !== digest);
-    if (changed) throw new Error(changed[0] + " changed after verification. Restore its checked bytes before retrying.");
-    if (!fs.readFileSync(path.join(root, saved.ledger), "utf8").split(/\r?\n/).includes(saved.row)) throw new Error("The saved results row is missing or changed. Restore it before retrying.");
-    if (!fs.existsSync(path.join(board, "done", saved.file))) throw new Error("The completed task record is missing.");
-    if (fs.existsSync(open)) {
-      if (fs.readFileSync(open, "utf8") !== saved.text) throw new Error("The open task changed during the commit.");
-      fs.unlinkSync(open);
-    }
-    return withBoardLock(board, "git-handoff", () => commitNamed(root, saved, commit));
-  } catch (error) {
-    if (!fs.existsSync(open)) writeAtomic(open, saved.text);
-    throw new Error("Git did not complete the handoff for task " + task.id + ": " + error.message +
-      "\nFix the cause and repeat finish --task " + task.id + " --commit " + JSON.stringify(saved.message) + ", or omit --commit to keep the verified local result. Saved paths: " + saved.files.join(", "));
+  if (r.error || r.status !== 0) {
+    const present = mine.filter(p => fs.existsSync(p));
+    if (ownsHold() && stateDiffers(root, state, rel(state))) present.push(state);
+    return split(present, []);
   }
+  const changed = r.stdout.split("\0").filter(Boolean).map(l => path.resolve(root, l.slice(3))).filter(p => !/[\\/]\.journal\.log$/.test(p));
+  // This session's: this attempt's files (a removed open record included once git tracks it), the
+  // session page finish rewrites, RULES.md (the queue session keeps the owner's rules), and every queue
+  // unclaimed item this session last changed (changed_by: add, skip, rank). The rest, such as a
+  // research session's waiting proposal or another session's record, is named apart (the review saw
+  // finish sweep those in; Study 4 then saw lanes leave their own skips and rules uncommitted when
+  // every queue file was named apart). A project's rules can still reserve the board page.
+  const queueFile = p => path.dirname(p) === path.resolve(queueDir(taskRoot)) && p.endsWith(".md");
+  const ours = p => {
+    if (p === state) return ownsHold();
+    if ([path.resolve(rulesFile), path.resolve(pageFile(taskRoot)), path.resolve(steerFile), path.resolve(laneFile(taskRoot))].includes(p)) return true;
+    if (path.dirname(p) === notesDir(taskRoot) && fs.existsSync(p)) return JSON.parse(readText(p)).session === (session || "unknown");
+    if (!queueFile(p) || !fs.existsSync(p)) return false;
+    const text = readText(p);
+    return !field(text, "task") && field(text, "changed_by") === (session || "unknown");
+  };
+  const own = [...mine.filter(p => fs.existsSync(p) || changed.includes(p)), ...changed.filter(p => !mine.includes(p) && ours(p))];
+  return split(own, changed.filter(p => !own.includes(p)));
 }
 
-module.exports = { message, commitNamed, pendingFile, pendingTasks, prepare, publish, ready: ledger.ready };
+function stateDiffers(root, state, rel) {
+  const present = fs.existsSync(state);
+  try {
+    const head = require(GITREAD).headFiles(root);
+    return (present ? blobId(fs.readFileSync(state)) : undefined) !== head.files.get(rel);
+  } catch { return present; }
+}
+
+module.exports = { blobId, boardChanges, byHand, commit, ignored };

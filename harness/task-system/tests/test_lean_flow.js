@@ -88,7 +88,11 @@ const filesOfRecord = text => text.match(/## Files\n\n([\s\S]*?)\n\n## /)[1];
 test('finish compares with the checkout at begin: a commit during the task counts, an earlier change does not', t => {
   const root = repo(t);
   fs.writeFileSync(path.join(root, 'pkg/old.py'), 'x = 1\n');
+  fs.writeFileSync(path.join(root, '.git/harness-task-baselines'), 'blocked');
   assert.equal(cli(root, 'begin', 'Edit core', '--files', 'pkg/core.py').status, 0);
+  const saved = 'task_list/.baselines/00.json';
+  assert.ok(fs.existsSync(path.join(root, saved)));
+  git(root, 'check-ignore', saved);
   fs.writeFileSync(path.join(root, 'pkg/core.py'), 'def add(a, b):\n    return b + a\n');
   git(root, 'add', 'pkg/core.py'); git(root, 'commit', '-qm', 'mid-task');
   const r = cli(root, 'finish', '--checked', 'x -> y');
@@ -96,8 +100,8 @@ test('finish compares with the checkout at begin: a commit during the task count
   const record = doneRecord(root);
   assert.match(filesOfRecord(record), /pkg\/core\.py \(\+1 -1/);
   assert.doesNotMatch(filesOfRecord(record), /old\.py/);
-  assert.match(record, /repo structure, begin → now/);
-  assert.ok(!fs.existsSync(path.join(root, '.git/harness-task-baselines/00.json')), 'finish removes the baseline');
+  assert.doesNotMatch(record, /repo structure/);
+  assert.ok(!fs.existsSync(path.join(root, saved)), 'finish removes the baseline');
 });
 
 test('finish: moving a block into a new module passes; copying it from an untouched file is refused', t => {
@@ -201,11 +205,10 @@ test('finish records the check, the numbers and what is left, then moves the tas
   assert.match(text, /`python -m pytest -q -> 3 passed`/);
   assert.match(text, /^- tests the diff adds: tests\/test_core\.py::test_sub$/m);
   assert.match(text, /new duplicate blocks: 0/);
-  assert.match(text, /complexity share \(functions over 10\): 0 \(was 0\)/);
-  assert.match(text, /dead code on added lines: /);
-  assert.match(text, /prose patterns: /);
-  const [, before, after] = text.match(/^- repo structure, begin → now: code files 1 → 2; lines (\d+) → (\d+); /m);
-  assert.equal(after - before, 7, 'the whole repository grew by the 3 lines added to core.py and the 4-line test');
+  assert.doesNotMatch(text, /complexity share|Warning: .*nested/);
+  assert.doesNotMatch(text, /dead code on added lines: /);
+  assert.doesNotMatch(text, /prose patterns: /);
+  assert.doesNotMatch(text, /repo structure/);
   assert.match(text, /## Left over\n\nDivision \(next session\)\./);
 });
 
@@ -229,17 +232,33 @@ test('finish refuses a new duplicate block and leaves the task open', t => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /1 new duplicate block/);
   assert.equal(open(root).length, 1);
-  assert.match(fs.readFileSync(path.join(root, 'task_list', '.journal.log'), 'utf8'), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d finish-refused 00 1 new duplicate block\(s\), e\.g\. pkg\/core\.py/m, 'journaled for task.js report');
+  assert.match(fs.readFileSync(path.join(root, 'task_list', '.journal.log'), 'utf8'), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d finish-refused 00 1 new duplicate block\(s\), e\.g\. pkg\/core\.py/m, 'journaled for the optional report');
 });
 
-test('finish refuses a touched code file over 800 lines', t => {
+test('finish gives one warning per deeply nested function and none for four early returns', t => {
+  const root = repo(t);
+  cli(root, 'begin', 'Check nesting', '--files', 'pkg/branch.js,pkg/deep.py');
+  fs.writeFileSync(path.join(root, 'pkg/branch.js'), [
+    'function flat(x) { if (x.a) return 1; if (x.b) return 2; if (x.c) return 3; if (x.d) return 4; }',
+    'function deep(x) { if (x) for (const y of x) if (y) while (y.next()) break; }',
+  ].join('\n'));
+  fs.writeFileSync(path.join(root, 'pkg/deep.py'), 'def nested(x):\n    if x:\n        for y in x:\n            if y:\n                while y.next(): break\n');
+  const r = cli(root, 'finish', '--checked', 'fixture -> two nested functions');
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.stdout.match(/Warning: .*nested.*$/gm), [
+    'Warning: pkg/branch.js:2 is nested 4 levels deep.',
+    'Warning: pkg/deep.py:1 is nested 4 levels deep.',
+  ]);
+});
+
+test('finish warns once and closes a touched code file over 800 lines', t => {
   const root = repo(t);
   cli(root, 'begin', 'Grow', '--files', 'pkg/core.py');
   fs.appendFileSync(path.join(root, 'pkg/core.py'), Array.from({ length: 801 }, (_, i) => 'v' + i + ' = ' + i).join('\n') + '\n');
   const r = cli(root, 'finish', '--checked', 'x -> y');
-  assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /pkg\/core\.py is 80\d lines/);
-  assert.equal(open(root).length, 1);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.match(/Warning: pkg\/core\.py is 803 lines/g)?.length, 1);
+  assert.equal(open(root).length, 0);
 });
 
 test('finish applies the size gate limit to Svelte files', t => {
@@ -247,8 +266,8 @@ test('finish applies the size gate limit to Svelte files', t => {
   cli(root, 'begin', 'Grow view', '--files', 'pkg/view.svelte');
   fs.writeFileSync(path.join(root, 'pkg/view.svelte'), '\n'.repeat(801));
   const r = cli(root, 'finish', '--checked', 'x -> y');
-  assert.equal(r.status, 1);
-  assert.match(r.stderr, /pkg\/view\.svelte is 801 lines/);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Warning: pkg\/view\.svelte is 801 lines/);
 });
 
 test('a file already over 800 lines may be touched without growing; finish reports it and passes', t => {
@@ -259,7 +278,7 @@ test('a file already over 800 lines may be touched without growing; finish repor
   fs.writeFileSync(path.join(root, 'pkg/big.py'), Array.from({ length: 840 }, (_, i) => 'w' + i + ' = ' + i).join('\n') + '\n');
   const r = cli(root, 'finish', '--checked', 'x -> y');
   assert.equal(r.status, 0, r.stderr);
-  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /over 800 lines, not grown: pkg\/big\.py \(840, was 850\)/);
+  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /Warning: pkg\/big\.py is 840 lines \(was 850\)/);
 });
 
 test('help shows the lean syntax itself, so nobody has to read lean.js', t => {
@@ -291,10 +310,10 @@ test('files add needs an open task and a path', t => {
 
 test('core/AGENTS.md names one way to widen a task, and only commands task.js has', () => {
   const text = fs.readFileSync(path.resolve(__dirname, '..', '..', 'core', 'AGENTS.md'), 'utf8');
-  assert.match(text, /task\.js" files add /);
+  assert.match(text, /`T files add /);
   assert.doesNotMatch(text, /add the file to `files:`/);
-  const named = [...text.matchAll(/task\.js"? (\w+)/g)].map(m => m[1]);
-  assert.deepEqual([...new Set(named)].sort(), ['adopt', 'begin', 'files', 'finish', 'queue']);
+  const named = [...text.matchAll(/\bT ([a-z]+)\b/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(named)].sort(), ['adopt', 'begin', 'files', 'finish', 'next', 'queue']);
 });
 
 test('help names files add', t => {
@@ -302,7 +321,7 @@ test('help names files add', t => {
 });
 
 test('finish refuses a check that did not run, once, naming the command to use', t => {
-  for (const checked of ['tests not run', 'pytest -> not run', 'none -> nothing to run', 'not run -> awaiting YAML tests']) {
+  for (const checked of ['tests not run', 'pytest -> not run', 'none -> nothing to run', 'not run -> awaiting YAML tests', '3 passed']) {
     const root = repo(t);
     cli(root, 'begin', 'T', '--files', 'pkg/core.py');
     const first = cli(root, 'finish', '--checked', checked);
@@ -317,13 +336,26 @@ test('finish refuses a check that did not run, once, naming the command to use',
   }
 });
 
+test('finish keeps reported test failures open even after a retry', t => {
+  const root = repo(t);
+  ok(cli(root, 'begin', 'T', '--files', 'pkg/core.py'));
+  for (const checked of ['python -m unittest -> 40 failed', 'lint -> clean; pytest → 3 failed', 'pytest 1 failed',
+    'node --test -> # fail 1', 'node --test -> ℹ fail 1', 'python -m unittest -> FAILED (errors=1)', 'pytest -> 2 errors']) {
+    const r = cli(root, 'finish', '--checked', checked);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /reported failures/);
+  }
+});
+
 test('finish accepts a check that ran, or a plain statement that no test exists', t => {
-  for (const checked of ['git diff --check -> passed; tests not run', 'python -m pytest -q → 3 failed', 'no test exists: config only']) {
+  for (const checked of ['git diff --check -> passed; tests not run', 'python -m pytest -q → 0 failed', 'no test exists: config only',
+    'python -m unittest discover passed 326 tests', 'pytest -> 2 skipped', 'pytest 40 passed, 2 skipped',
+    'node --check app.js exited 0', 'pytest -> 40 passed, skipped: 2', 'unittest -> OK (errors=0)']) {
     const root = repo(t);
     cli(root, 'begin', 'T', '--files', 'pkg/core.py');
     const r = cli(root, 'finish', '--checked', checked);
     assert.equal(r.status, 0, checked + ': ' + r.stderr);
-    assert.ok(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]).includes('- `' + checked + '`\n'));
+    assert.ok(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]).includes('- `' + checked + '` (reported by the worker)\n'));
   }
 });
 
@@ -379,7 +411,6 @@ test('next names the first ready item with the commands that run it, and says wh
   const out = ok(cli(root, 'next'));
   assert.match(out, /^Next: E1 Try a wider window\nAdopt if: error drops by 0\.05/);
   assert.match(out, /begin --from E1 --files/);
-  assert.match(out, /--verdict <adopted\|not-adopted\|measured\|inconclusive\|failed>/);
   assert.match(out, /Queue: 1 ready, 0 taken, 2 waiting, 0 done\./);
   assert.notEqual(cli(root, 'begin', '--from', 'E2', '--files', 'pkg/core.py').status, 0, 'E2 waits on E1');
   assert.notEqual(cli(root, 'begin', '--from', 'E3', '--files', 'pkg/core.py').status, 0, 'E3 waits on the owner');
@@ -388,7 +419,7 @@ test('next names the first ready item with the commands that run it, and says wh
 
 test('begin --from takes the item; finish needs a verdict, then writes the row from the results file', t => {
   const root = queued(t);
-  ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
+  assert.match(ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py')), /--verdict <adopted\|not-adopted\|measured\|inconclusive\|failed>/);
   const record = read(root, 'open', open(root)[0]);
   assert.match(record, /^title: Try a wider window$/m);
   assert.match(record, /^item: E1$/m);
@@ -402,8 +433,8 @@ test('begin --from takes the item; finish needs a verdict, then writes the row f
   assert.match(noVerdict.stderr, /--verdict adopted, not-adopted, measured, inconclusive, failed/);
   assert.notEqual(cli(root, 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'adopted', '--result', 'missing.json').status, 0);
   const out = ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'not-adopted', '--result', 'result.json'));
-  assert.match(out, /verdict: not-adopted \(adopt if: error drops by 0\.05\); result result\.json sha256 [0-9a-f]{12}/);
-  assert.match(out, /Commit these task board files with the work: task_list\/done\/\S+\.md, task_list\/results\.jsonl, task_list\/queue\/E1\.md/);
+  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /verdict: not-adopted \(adopt if: error drops by 0\.05\); result result\.json sha256 [0-9a-f]{12}/);
+  assert.match(out, /Commit the work and its records: {2}git add -- pkg\/core\.py task_list\/done\/\S+\.md task_list\/results\.jsonl task_list\/queue\/E1\.md.* result\.json; git commit -qm "<message>"\n(?![\s\S]*Left out)/);
   const [row] = rows(root);
   assert.equal(row.item, 'E1');
   assert.equal(row.verdict, 'not-adopted');
@@ -414,7 +445,7 @@ test('begin --from takes the item; finish needs a verdict, then writes the row f
   assert.match(ok(cli(root, 'next')), /^Next: E2 /, 'E2 is ready once E1 is done');
 });
 
-test('a queue item keeps the measures finish takes: cost, refusals, changes, checks and structure', t => {
+test('a queue item keeps the measures finish takes: cost, refusals, changes and checks', t => {
   const root = queued(t);
   ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
   fs.appendFileSync(path.join(root, 'pkg/core.py'), '\ndef sub(a, b):\n    return a - b\n');
@@ -425,9 +456,9 @@ test('a queue item keeps the measures finish takes: cost, refusals, changes, che
   assert.equal(typeof metrics.minutes, 'number');
   assert.equal(metrics.priced, null, 'no Claude transcript in the scratch home');
   assert.deepEqual({ files: metrics.files, added: metrics.added, duplicates: metrics.duplicates }, { files: 2, added: 4, duplicates: 0 }, 'pkg/core.py and the results file');
-  assert.deepEqual({ codeFiles: metrics.structure.codeFiles, lines: metrics.structure.lines }, { codeFiles: 0, lines: 3 });
+  assert.equal(metrics.structure, null);
   const page = fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
-  assert.match(page, /So far: 1 item, \d+ min, token usage unmeasured\./);
+  assert.doesNotMatch(page, /So far:/);
   assert.match(page, /\*\*E1 Try a wider window\*\*: measured \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min, finish refused 1 time\)/);
 });
 
@@ -465,7 +496,7 @@ test('next --brief carries the rules and the results it builds on; the session p
   assert.doesNotMatch(out, /\.journal\.log/, 'the journal is a local log');
   assert.equal(rows(root)[0].summary, 'Window 9 left the error at 0.31.');
   assert.match(page(), /## Now\n\n- nothing running/);
-  assert.match(page(), /- \*\*E1 Try a wider window\*\*: not-adopted \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min\)\. Window 9 left the error at 0\.31\. Results: result\.json\./);
+  assert.match(page(), /- \*\*E1 Try a wider window\*\*: not-adopted \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min\)\. Window 9 left the error at 0\.31\. \[Results\]\(\.\.\/result\.json\), self-checked\.\n/);
   assert.match(page(), /## Next\n\n1\. E2 Confirm on the second walk/);
   assert.match(ok(cli(root, 'next', '--brief')), /Results this item builds on:\n- E1 not-adopted: Window 9 left the error at 0\.31\. \(results: result\.json\)/);
   ok(cli(root, 'queue', 'skip', 'E2', 'not needed after E1'));
@@ -524,4 +555,95 @@ test('a verdict on a task begun without --from is refused on a queue board; --it
   assert.match(item(root, 'E1'), /^status: done$/m);
   assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^item: E1$/m);
   assert.equal(rows(root)[0].item, 'E1');
+});
+
+test('repeated options preserve checks in order and reject conflicting goals before begin', t => {
+  const root = repo(t);
+  const args = ['begin', 'Patch', '--files', 'pkg/core.py', '--goal', 'first'];
+  assert.notEqual(cli(root, ...args, '--goal', 'other').status, 0);
+  assert.ok(!fs.existsSync(path.join(root, 'task_list/open')));
+  for (const [a, b] of [['A',' '], [' ','A']]) {
+    assert.notEqual(cli(root, 'queue', 'add', 'test', '--id', 'X', '--waits-on', a, '--waits-on', b).status, 0);
+    assert.ok(!fs.existsSync(path.join(root, 'task_list/queue/X.md')));
+  }
+  assert.equal(cli(root, ...args, '--files', 'spec.py').status, 0);
+  const [file] = open(root);
+  assert.match(read(root, 'open', file), /pkg\/core.py\n  - spec.py/);
+  const a = 'node -e "print(\'x,y\')" -> failure', b = 'node --test -> passed';
+  const done = cli(root, 'finish', '--checked', a, '--checked', b);
+  assert.equal(done.status, 0, done.stderr);
+  assert.ok(read(root, 'done', file).includes(a + '; ' + b));
+});
+
+for (const [first, second] of [['A', 'B'], ['B', 'A']]) test('repeated options wait for both results after ' + first, t => {
+  const q = require('./queue-fixture.js'), root = q.repo(t);
+  q.writeGoal(root);
+  const run = (...args) => q.ok(q.as(root, 'W', ...args));
+  for (const id of ['A', 'B']) run('queue', 'add', id, '--id', id);
+  run('queue', 'add', 'Both', '--id', 'C', '--waits-on', 'A:result', '--waits-on', 'B:result');
+  assert.match(read(root, 'queue', 'C.md'), /waits_on: A:result, B:result/);
+  run('begin', '--from', first, '--files', 'a.py');
+  const flags = ['--test', '--checked', '"x, \'y\'"', '--run'];
+  run('finish', '--item', first, '--verdict', 'adopted', '--run', 'node', '-e',
+    'console.log(JSON.stringify(process.argv.slice(1)))', '--', ...flags);
+  const receipt = JSON.parse(read(root, 'checks', '00.json'));
+  assert.deepEqual(JSON.parse(receipt.stdout), flags);
+  git(root, 'add', 'task_list');
+  git(root, 'commit', '-qm', first);
+  assert.notEqual(q.as(root, 'W', 'begin', '--from', 'C', '--files', 'a.py').status, 0);
+  run('begin', '--from', second, '--files', 'a.py');
+  run('finish', '--item', second, '--checked', 'node --test -> pass', ...q.measured(root));
+  assert.notEqual(q.as(root, 'W', 'begin', '--from', 'C', '--files', 'a.py').status, 0);
+  git(root, 'add', 'task_list', 'out.json');
+  git(root, 'commit', '-qm', second);
+  run('begin', '--from', 'C', '--files', 'a.py');
+});
+
+test('a summary placed after --run stops the finish and changes nothing', t => {
+  const q = require('./queue-fixture.js'), root = q.repo(t);
+  q.writeGoal(root);
+  const run = (...args) => q.ok(q.as(root, 'W', ...args));
+  run('queue', 'add', 'A', '--id', 'A');
+  // Like most test programs, this one ignores arguments it does not know.
+  fs.writeFileSync(path.join(root, 'check.js'), "console.log('ok');\n");
+  run('begin', '--from', 'A', '--files', 'a.py,check.js');
+  const check = ['--run', 'node', 'check.js'], words = ['--summary', 'Counted one.', '--left', 'none'];
+  const late = q.as(root, 'W', 'finish', '--item', 'A', '--verdict', 'adopted', ...check, ...words);
+  assert.notEqual(late.status, 0);
+  assert.match(late.stderr, /--summary came after --run.*before --run/);
+  assert.equal(open(root).length, 1);
+  assert.ok(!fs.existsSync(path.join(root, 'task_list/checks')));
+  run('finish', '--item', 'A', '--verdict', 'adopted', ...words, ...check);
+  assert.match(fs.readFileSync(path.join(root, 'task_list/results.jsonl'), 'utf8'), /"summary":"[^"]*Counted one\./);
+});
+
+test('combined C++ size warns on an .inl edit without blocking finish', t => {
+  const root = repo(t);
+  const write = (file, text) => fs.writeFileSync(path.join(root, file), text);
+  write('pkg/WoodlandStrike.cpp', '#include "a.inl"\n#include "a.inl"\n#include "missing.inl"\n\n');
+  write('pkg/a.inl', '# include "b.inl"\n' + '\n'.repeat(399));
+  write('pkg/b.inl', '#include "a.inl"\n' + '\n'.repeat(395));
+  write('other.cpp', '#include "pkg/a.inl"\n\n\n');
+  git(root, 'add', '.'); git(root, 'commit', '-qm', '800 lines');
+  ok(cli(root, 'begin', 'Edit inline code', '--files', 'pkg/b.inl'));
+  fs.appendFileSync(path.join(root, 'pkg/b.inl'), 'int n;\n');
+  const out = ok(cli(root, 'finish', '--checked', 'x -> y'));
+  const warning = /warning.*pkg\/WoodlandStrike\.cpp.*801 lines.*\.inl/i;
+  assert.equal(out.split('\n').filter(line => warning.test(line)).length, 1);
+  assert.match(doneRecord(root), warning);
+  assert.doesNotMatch(out, /other\.cpp/);
+  assert.deepEqual(require('../file-size.js').oversizedFiles(root).map(f => f.path), ['pkg/WoodlandStrike.cpp']);
+});
+
+test('begin flags missing literal paths and still permits new files and globs', t => {
+  const root = repo(t);
+  const out = ok(cli(root, 'begin', 'Paths', '--files', 'pkg/croe.py,pkg/core.py,tests/**,new.py'));
+  assert.match(out, /Missing paths.*pkg\/croe\.py, new\.py$/m);
+});
+
+test('a runner flag is not a reported failure count', t => {
+  const root = repo(t);
+  ok(cli(root, 'begin', 'Run proof', '--files', 'proof.js'));
+  fs.writeFileSync(path.join(root, 'proof.js'), 'console.log(JSON.stringify([{claim:"value",actual:1,expected:1}]))\n');
+  ok(cli(root, 'finish', '--run', 'node', 'proof.js', '--max-errors=1'));
 });

@@ -1,5 +1,3 @@
-// Size gate scope tests: the gate reads the file's own repository and lets an oversized file
-// regrow only up to its committed (HEAD) size.
 // Run: node --test task-system/tests/test_size_gate_scope.js
 const test = require('node:test');
 const assert = require('node:assert');
@@ -34,34 +32,36 @@ function edit(cwd, file, oldS, newS, session) {
 test('a shrunk oversized file may regrow up to its committed size', () => {
   const dir = repo('07'), file = path.join(dir, 'big.js');
   fs.writeFileSync(file, lines(897));
-  assert.strictEqual(edit(dir, file, 'const v0 = 0;\n', 'const v0 = 0;\nconst a = 1;\nconst b = 2;\n').status, 0);
+  assert.strictEqual(edit(dir, file, 'const v0 = 0;\n', 'const v0 = 0;\nconst a = 1;\nconst b = 2;\n').stderr, '');
 });
 
-test('an oversized file may not grow past its committed size', () => {
+test('growth past the committed size warns once without blocking the edit', () => {
   const dir = repo('07'), file = path.join(dir, 'big.js');
   fs.writeFileSync(file, lines(897));
-  assert.strictEqual(edit(dir, file, 'const v0 = 0;\n', 'const v0 = 0;\n' + lines(4)).status, 2);
+  const r = edit(dir, file, 'const v0 = 0;\n', 'const v0 = 0;\n' + lines(4));
+  assert.strictEqual(r.status, 0);
+  assert.match(r.stderr.trim(), /^Warning: big\.js would have 901 lines\.[^\r\n]*$/);
 });
 
-test('an uncommitted oversized file may not grow at all', () => {
+test('growth of an uncommitted oversized file warns', () => {
   const dir = repo('07'), file = path.join(dir, 'fresh.js');
   fs.writeFileSync(file, lines(850));
-  assert.strictEqual(edit(dir, file, 'const v0 = 0;\n', 'const v0 = 0;\nconst a = 1;\n').status, 2);
+  assert.match(edit(dir, file, 'const v0 = 0;\n', 'const v0 = 0;\nconst a = 1;\n').stderr, /Warning: fresh.js would have 851 lines/);
 });
 
 test('the shrinks escape reads this session\'s task while other sessions have tasks open', () => {
   const dir = repo('07'), file = path.join(dir, 'big.js'), open = path.join(dir, 'task_list', 'open');
   fs.writeFileSync(path.join(open, '07_t.md'), '---\nid: "07"\nstatus: in_progress\nsession: A\nfiles:\n  - big.js\nshrinks:\n  - big.js\n---\n');
   fs.writeFileSync(path.join(open, '08_t.md'), '---\nid: "08"\nstatus: in_progress\nsession: B\nfiles:\n  - other.js\n---\n');
-  const grow = session => edit(dir, file, 'const v0 = 0;\n', 'const v0 = 0;\nconst a = 1;\n', session).status;
-  assert.strictEqual(grow('A'), 0, 'A is splitting big.js');
-  assert.strictEqual(grow('B'), 2, 'B is not');
+  const grow = session => edit(dir, file, 'const v0 = 0;\n', 'const v0 = 0;\nconst a = 1;\n', session).stderr;
+  assert.strictEqual(grow('A'), '', 'A is splitting big.js');
+  assert.match(grow('B'), /Warning: big.js/);
 });
 
 test('the splitter hint names the file\'s own repository task, not the session\'s', () => {
   const session = repo('65'), other = repo('03'), file = path.join(other, 'big.js');
   const r = edit(session, file, 'const v0 = 0;\n', 'const v0 = 0;\nconst a = 1;\n');
-  assert.strictEqual(r.status, 2);
+  assert.strictEqual(r.status, 0);
   assert.match(r.stderr, /task 03/);
   assert.doesNotMatch(r.stderr, /task 65/);
 });

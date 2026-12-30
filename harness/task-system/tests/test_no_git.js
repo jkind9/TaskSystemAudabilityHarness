@@ -40,10 +40,8 @@ test('close works in a folder that is not a git repository and journals why', t 
   assert.match(journal(root), /close 01 without a git checkpoint: not a git repository/);
 });
 
-test('close and move work when git cannot start', t => {
+test('close works when git cannot start', t => {
   const root = board(t, true);
-  const moved = cli(root, noGitEnv, 'move', '01', 'pending_review');
-  assert.equal(moved.status, 0, moved.stderr);
   const closed = cli(root, noGitEnv, 'close', '01');
   assert.equal(closed.status, 0, closed.stderr);
   assert.match(closed.stderr + closed.stdout, /without a git checkpoint/);

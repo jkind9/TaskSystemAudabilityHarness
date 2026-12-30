@@ -6,6 +6,7 @@
 //           session's working folder, so a session in repo A cannot be blocked by repo B's task.
 //   pass  - first code file in the session (single-file trivial escape)
 //   block - 2nd+ code file and NO task is in_progress         -> open a task
+//   pass  - a file that does not exist yet, in a session with one open task -> the gate lists it there (lean)
 //   block - no open task in this session lists the file        -> add it to the right task
 //   pass  - this file matches any open task's `files:` in this session
 //   NOTE  - a record belongs to this session when its session: is the hook's session_id,
@@ -18,13 +19,36 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { locate } = require('../../task-system/locate.js');
+const { ensureCache } = require('../../checks/baseline.cjs');
 const { isCode } = require('../../task-system/file-size.js');
-const { CLI } = require('../../task-system/job-brief.js');
 const { bashReader } = require('../../task-system/running-script.js');
-const { frontOf, ownerOf, owns, globMatch, claimedElsewhere } = require('../../task-system/lean-board.js');
+const { frontOf, ownerOf, owns, globMatch, claimedElsewhere, addFiles } = require('../../task-system/lean-board.js');
+const { withBoardLock } = require('../../task-system/queue-claim.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
+function activeTasks(root) {
+  const dirs = ['docs/tasks/open', 'task_list/open'];
+  const all = [];  // {id, path, files:[globs], hasFilesKey:bool, owner}
+  for (const dir of dirs) {
+    let files = [];
+    try { files = fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith('.md')); } catch { continue; }
+    for (const f of files) {
+      let fm = '';
+      try { fm = fs.readFileSync(path.join(root, dir, f), 'utf8'); } catch { continue; }
+      // The whole frontmatter: a record that lists many files can run past any fixed cut.
+      const front = frontOf(fm);
+      if (!/^\s*status:\s*in_progress/m.test(front)) continue;
+      const idM = front.match(/^\s*id:\s*(.+)$/m);
+      const id = idM ? idM[1].trim() : f.replace(/\.md$/, '');
+      const globs = parseFilesList(front);
+      all.push({ id, path: dir + '/' + f, files: globs.list, hasFilesKey: globs.present, owner: ownerOf(fm) });
+    }
+  }
+  return all;
+}
+
 process.stdin.on('end', () => {
   let inp = {};
   try { inp = JSON.parse(d); } catch { console.log(d); process.exit(0); }
@@ -46,37 +70,11 @@ process.stdin.on('end', () => {
     process.exit(2);
   };
 
+  const session = inp.session_id || '';
+  const rel = path.relative(root, absTarget).replace(/\\/g, '/');
+  let matching;
   try {
-    const rel = path.relative(root, absTarget).replace(/\\/g, '/');
-
-    const codeFiles = changedCodeFiles(root);
-    // A Codex patch can propose several files before any has landed on disk.
-    // Pending paths are relative to the session folder; keep those inside the target's repository.
-    for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
-      const pendingRel = path.relative(root, path.resolve(pending)).replace(/\\/g, '/');
-      if (isCode(pendingRel) && !pendingRel.startsWith('..')) codeFiles.add(pendingRel);
-    }
-    codeFiles.add(rel);
-
-    // Collect in_progress tasks across both conventions.
-    const dirs = ['docs/tasks/open', 'task_list/open'];
-    const all = [];  // {id, path, files:[globs], hasFilesKey:bool, owner}
-    for (const dir of dirs) {
-      let files = [];
-      try { files = fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith('.md')); } catch { continue; }
-      for (const f of files) {
-        let fm = '';
-        try { fm = fs.readFileSync(path.join(root, dir, f), 'utf8'); } catch { continue; }
-        // The whole frontmatter: a record that lists many files can run past any fixed cut.
-        const front = frontOf(fm);
-        if (!/^\s*status:\s*in_progress/m.test(front)) continue;
-        const idM = front.match(/^\s*id:\s*(.+)$/m);
-        const id = idM ? idM[1].trim() : f.replace(/\.md$/, '');
-        const globs = parseFilesList(front);
-        all.push({ id, path: dir + '/' + f, files: globs.list, hasFilesKey: globs.present, owner: ownerOf(fm) });
-      }
-    }
-    const session = inp.session_id || '';
+    const all = activeTasks(root);
     const active = all.filter(a => owns(session, a.owner));
     const others = all.filter(a => !owns(session, a.owner));
     const elsewhere = claimedElsewhere(others.flatMap(a => a.files), active.flatMap(a => a.files));
@@ -86,16 +84,30 @@ process.stdin.on('end', () => {
       block(['This write (' + rel + ') is listed by open task ' + others.find(a => a.files.some(g => globMatch(g, rel))).id + ', which belongs to another session. Ask the user first.',
         'If the user agrees, list it in your own task (task.js files add ' + rel + select + ', or begin one with --files ' + rel + '), then re-issue the write.']);
     }
-    // The free first file is one per session, not one per commit. A long session commits after each
-    // task, and the clean tree made its next code file free again (FYLD, 24 November 2026).
+    // Workers spent up to five turns a session listing scripts they were about to create.
+    const only = active.length === 1 ? active[0] : null, isNew = !fs.existsSync(absTarget);
+    if (process.env.ECC_TASK_FLOW === 'lean' && isNew && only?.files.length && !only.files.some(g => globMatch(g, rel))) {
+      const record = path.join(root, only.path), taskRoot = path.dirname(path.dirname(record));
+      withBoardLock(taskRoot, 'files', () => addFiles(taskRoot, { id: only.id, path: record }, [rel]));
+      only.files.push(rel);
+    }
+    matching = active.find(a => a.files.some(g => globMatch(g, rel)));
     const seen = seenFile(root, session);
-    for (const f of readLines(seen)) codeFiles.add(f);
-    for (const f of codeFiles) if (elsewhere(f)) codeFiles.delete(f);  // another session's changes
+    const codeFiles = session ? new Set([...readLines(seen), ...readLines(boardLog(root, session))]) : changedCodeFiles(root);
+    // A Codex patch can propose several files before any has landed on disk.
+    // Pending paths are relative to the session folder; keep those inside the target's repository.
+    for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
+      const pendingRel = path.relative(root, path.resolve(pending)).replace(/\\/g, '/');
+      if (isCode(pendingRel) && !pendingRel.startsWith('..')) codeFiles.add(pendingRel);
+    }
+    codeFiles.add(rel);
+
+    if (!session) for (const f of [...codeFiles].filter(elsewhere)) codeFiles.delete(f);
     if (codeFiles.size <= 1) { remember(seen, rel); console.log(d); process.exit(0); }  // trivial single-file escape
 
     if (active.length === 0 && process.env.ECC_TASK_FLOW === 'lean') {
       block(['2nd+ code file this session and no task is open. Start one, then re-issue the write:',
-        '  ' + CLI + ' begin "<title>" --files ' + rel + ',<other files this work changes> --goal "<one line>" --plan "<steps>"']);
+        '  node "$HOME/.claude/task-system/task.js" begin "<title>" --files ' + rel + ',<other files this work changes> --goal "<one line>" --plan "<steps>"']);
     }
     if (active.length === 0) {
       block([
@@ -106,10 +118,9 @@ process.stdin.on('end', () => {
         'Your NEXT action must be opening a task — not retrying this write.',
       ]);
     }
-    const matching = active.find(a => a.files.some(g => globMatch(g, rel)));
     if (active.length > 1 && !matching) {
       const change = process.env.ECC_TASK_FLOW === 'lean'
-        ? 'Run: ' + CLI + ' files add ' + rel + ' --task <id>'
+        ? 'Run: node "$HOME/.claude/task-system/task.js" files add ' + rel + ' --task <id>'
         : 'Add the path to the correct task\'s "files:" list.';
       block([
         'This write (' + rel + ') is outside the open tasks in this session (' + active.map(a => a.id).join(', ') + ').',
@@ -119,7 +130,7 @@ process.stdin.on('end', () => {
     const task = matching || active[0];
     if (process.env.ECC_TASK_FLOW === 'lean' && !matching) {
       block(['This write (' + rel + ') is not in open task ' + task.id + "'s files. If it belongs to this work, add it, then re-issue the write:",
-        '  ' + CLI + ' files add ' + rel,
+        '  node "$HOME/.claude/task-system/task.js" files add ' + rel,
         'If it is a separate request (a chore, a fix to earlier work), it gets its own record: finish task ' + task.id + ' first, then begin one.']);
     }
     if (!task.hasFilesKey || task.files.length === 0) {
@@ -143,7 +154,19 @@ process.stdin.on('end', () => {
     remember(seen, rel);
     console.log(d);
     process.exit(0);
-  } catch (e) { console.log(d); process.exit(0); }  // never hard-fail on an internal error
+  } catch (e) {
+    const reason = 'Cannot check or save task scope: ' + e.message;
+    if (!matching || !session) block([reason, 'Restore access or claim the file with task.js begin --files or task.js files add.']);
+    try {
+      const file = boardLog(root, session);
+      ensureCache(file);
+      remember(file, rel);
+    } catch (error) {
+      block([reason, 'Cannot save session history: ' + error.message + '. Restore access before writing.']);
+    }
+    console.error('[Hook] ' + reason + '. The open task lists this file.');
+    console.log(d);
+  }
 });
 
 function changedCodeFiles(root) {
@@ -156,6 +179,12 @@ function changedCodeFiles(root) {
     if (/[RC]/.test(entries[i].slice(0, 2))) i++;
   }
   return files;
+}
+
+// A claimed edit can outlive a temporary denial of writes to Git metadata.
+function boardLog(root, session) {
+  const id = require('node:crypto').createHash('sha256').update(session).digest('hex');
+  return path.join(locate(root).taskRoot, '.baselines', 'session-' + id + '.txt');
 }
 
 // The code files a session has written in a repository, one path per line, kept in that repository's

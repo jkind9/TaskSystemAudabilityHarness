@@ -44,6 +44,7 @@ function cloneWithWorkingTree(dir) {
   }
   git(clone, 'add', '-A');
   git(clone, '-c', 'user.name=T', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'working tree', '--allow-empty');
+  fs.mkdirSync(path.join(clone, 'rules'), { recursive: true });
   fs.writeFileSync(path.join(clone, 'rules/default.rules'), '# Codex approvals (untracked)\n');
   return clone;
 }
@@ -62,12 +63,15 @@ test('v2 installs core, --version v1 installs v1 in place, and going back retire
   // v2 from the clone as checked out.
   let r = install(clone, home, record);
   assert.equal(r.status, 0, r.stderr);
-  for (const provider of ['claude', 'codex']) for (const name of ['skills', 'commands', 'scripts', 'task-system']) assert.ok(same(path.join(home, '.' + provider, name), path.join(clone, name)), provider + '/' + name);
-  assert.ok(!fs.existsSync(path.join(home, '.claude/agents')), 'custom agents are linked per project');
-  assert.ok(!fs.existsSync(path.join(home, '.claude/rules')), 'v2 does not link ~/.claude/rules');
-  assert.ok(same(path.join(home, '.codex/rules'), path.join(clone, 'rules')), '~/.codex/rules keeps Codex approvals');
+  for (const provider of ['claude', 'codex']) {
+    for (const name of ['scripts', 'task-system']) assert.ok(same(path.join(home, '.' + provider, name), path.join(clone, name)), provider + '/' + name);
+    assert.ok(!fs.existsSync(path.join(home, '.' + provider, 'skills')));
+    assert.ok(!fs.existsSync(path.join(home, '.' + provider, 'commands')));
+  }
+  for (const client of ['.claude', '.codex']) assert.ok(!fs.existsSync(path.join(home, client, 'agents')));
+  assert.ok(same(path.join(home, '.claude/rules'), oldRules), 'personal rules stay in place');
+  assert.ok(!fs.existsSync(path.join(home, '.codex/rules')), 'a fresh home does not inherit approvals from the checkout');
   const installed = JSON.parse(fs.readFileSync(record, 'utf8'));
-  assert.ok(fs.existsSync(path.join(installed.backup, '.claude/rules')), 'the old rules link is kept in the backup');
   assert.match(fs.readFileSync(path.join(home, '.claude/CLAUDE.md'), 'utf8'), /Write the record twice, one command each/);
   assert.match(fs.readFileSync(path.join(home, '.codex/AGENTS.md'), 'utf8'), /Write the record twice, one command each/);
   let s = settings(home);

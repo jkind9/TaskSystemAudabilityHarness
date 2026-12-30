@@ -33,43 +33,39 @@ function claimOf(taskRoot, id) {
 
 const held = new Set();
 // die() ends the process inside a locked change; release its locks on the way out.
-function unlock(lock) {
-  if (path.basename(lock) === "lock.git-handoff") fs.rmSync(path.join(lock, String(process.pid)), { force: true });
-  fs.rmdirSync(lock);
-}
-process.on("exit", () => { for (const lock of held) try { unlock(lock); } catch { /* already gone */ } });
+process.on("exit", () => { for (const lock of held) try { fs.rmdirSync(lock); } catch { /* already gone */ } });
 const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
-/** fn() while this process holds the lock. A lock older than LOCK_STALE_MS was left by a
- *  command that crashed, and is removed. */
+function removeStaleLock(lock) {
+  try {
+    if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) fs.rmdirSync(lock);
+  } catch { /* The holder may have released it between the two calls. */ }
+}
+
 function underLock(taskRoot, name, label, fn) {
   const lock = path.join(idsDir(taskRoot), name);
   fs.mkdirSync(idsDir(taskRoot), { recursive: true });
   for (let tries = 0; ; tries++) {
     try { fs.mkdirSync(lock); break; } catch (e) {
-      if (e.code !== "EEXIST") throw e;
-      try {
-        if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) {
-          if (name === "lock.git-handoff") {
-            // A real pre-commit hook can run longer than the stale interval.
-            const owner = fs.readdirSync(lock).find(entry => /^\d+$/.test(entry));
-            if (owner) try { process.kill(Number(owner), 0); } catch (error) { if (error.code === "ESRCH") fs.unlinkSync(path.join(lock, owner)); }
-          }
-          fs.rmdirSync(lock); // A live Git owner's PID file keeps the directory in place.
-        }
-      } catch { /* released meanwhile */ }
+      // Windows answers EPERM while the last holder's folder is still being deleted. That passes in moments; a real refusal does not.
+      if (e.code !== "EEXIST" && !(e.code === "EPERM" && tries < 50)) throw e;
+      removeStaleLock(lock);
       if (tries > 500) throw new Error(label + " stayed locked by another task.js command for 10 seconds. Run the command again.");
       pause(20);
     }
   }
   held.add(lock);
-  try {
-    if (name === "lock.git-handoff") fs.writeFileSync(path.join(lock, String(process.pid)), "");
-    return fn();
-  } finally { held.delete(lock); try { unlock(lock); } catch { /* removed as stale */ } }
+  try { return fn(); } finally { held.delete(lock); try { fs.rmdirSync(lock); } catch { /* removed as stale */ } }
 }
 const withLock = (taskRoot, id, fn) => underLock(taskRoot, "lock-" + id.toLowerCase(), "item " + id, fn);
 const withBoardLock = (taskRoot, name, fn) => underLock(taskRoot, "lock." + name, name, fn);
+
+function requireRunner(taskRoot, item) {
+  const runners = lanes(taskRoot);
+  if (!item.lane && (runners.length || laneId()) && !runners.includes(laneId())) {
+    die("Ask the owner before claiming " + item.id + ", then add --owner-confirmed to begin.");
+  }
+}
 
 /** Claims an item for `task`. Its own claim passes (a retried finish, or a begin that stopped before
  *  marking the item taken); an abandoned one is taken over. */
@@ -77,6 +73,7 @@ function claim(taskRoot, item, task, writeRecord) {
   withLock(taskRoot, item.id, () => {
     const dir = claimDir(taskRoot, item.id), now = claimOf(taskRoot, item.id);
     if (now && now.task === task) return;
+    requireRunner(taskRoot, item);
     if (now?.abandoned) fs.rmSync(dir, { recursive: true, force: true });
     try { fs.mkdirSync(dir); }
     catch (e) {
@@ -97,11 +94,7 @@ function release(taskRoot, item, task) {
 const laneFile = taskRoot => path.join(taskRoot, "queue", "LANE");
 /** This process's lane name: HARNESS_LANE, else the session id ("" outside an agent session). */
 const laneId = (session = sessionId()) => process.env.HARNESS_LANE || session;
-const laneEntries = taskRoot => { try { return fs.readFileSync(laneFile(taskRoot), "utf8").split(/\r?\n/).map(s => s.trim()).filter(Boolean); } catch { return []; } };
-const plannerSuffix = "\tplanner";
-const memberName = entry => entry.endsWith(plannerSuffix) ? entry.slice(0, -plannerSuffix.length) : entry;
-const members = taskRoot => laneEntries(taskRoot).map(memberName);
-const lanes = taskRoot => laneEntries(taskRoot).filter(entry => !entry.endsWith(plannerSuffix));
+const lanes = taskRoot => { try { return fs.readFileSync(laneFile(taskRoot), "utf8").split(/\r?\n/).map(s => s.trim()).filter(Boolean); } catch (e) { if (e.code === "ENOENT") return []; throw e; } };
 function laneMode(taskRoot, session) {
   const prefix = " lane-mode " + session + " ";
   const entry = journalText(taskRoot).split(/\r?\n/).findLast(line => line.includes(prefix));
@@ -119,16 +112,13 @@ function describeLanes(taskRoot) {
 function joinLane(taskRoot, lane = laneId(), replacing = "", mode = "") {
   if (!lane && !replacing) return;
   withBoardLock(taskRoot, "lane", () => {
-    const now = laneEntries(taskRoot).filter(entry => memberName(entry) !== replacing);
-    const index = now.findIndex(entry => memberName(entry) === lane);
-    if (mode === "planner" && index >= 0) return;
-    if (index >= 0) now[index] = lane;
-    else if (lane) now.push(mode === "planner" ? lane + plannerSuffix : lane);
+    const now = lanes(taskRoot).filter(l => l !== replacing);
+    if (lane && !now.includes(lane)) now.push(lane);
     fs.mkdirSync(path.dirname(laneFile(taskRoot)), { recursive: true });
     fs.writeFileSync(laneFile(taskRoot), now.join("\n") + "\n");
-    if (lane) journal(taskRoot, (mode === "planner" ? "planner " : "lane ") + lane);
-    if (mode && mode !== "planner" && sessionId()) journal(taskRoot, "lane-mode " + sessionId() + " " + mode);
+    if (lane) journal(taskRoot, "lane " + lane);
+    if (mode && sessionId()) journal(taskRoot, "lane-mode " + sessionId() + " " + mode);
   });
 }
 
-module.exports = { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, members, laneMode, describeLanes, joinLane };
+module.exports = { requireRunner, STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, laneMode, describeLanes, joinLane };

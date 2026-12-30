@@ -21,18 +21,19 @@ const suffix = item => {
 };
 const claimModel = item => item.model ? ' --model ' + item.model : '';
 
+const TASK = 'node "' + path.join(__dirname, 'task.js').replace(/\\/g, '/') + '"';
+
 function compact(item, ownerGoal, rules, steer, direction, builds) {
-  const cli = path.join(__dirname, 'task.js').replace(/\\/g, '/');
   return [
     item.id + ' ' + item.title + suffix(item),
     ownerGoal && 'Project: ' + section(ownerGoal, 'Project goal'),
     ownerGoal && 'Target: ' + section(ownerGoal, 'Session target'),
     ownerGoal && 'Done: ' + section(ownerGoal, 'Done looks like'),
-    'Goal: ' + section(item.text, 'Goal'), 'Plan: ' + section(item.text, 'Plan'),
+    require('./plain-english.js').brief(item.text), 'Plan: ' + section(item.text, 'Plan'),
     item.adoptIf && 'Adopt if: ' + item.adoptIf, steer && 'Owner: ' + steer, direction, rules,
-    ...builds, 'T = node "' + cli + '"',
+    ...builds, 'T = ' + TASK,
     'T begin --from ' + item.id + claimModel(item) + ' --files <paths>. Work after claim succeeds.',
     'Check T queue status for owner changes. T finish --item ' + item.id + ' --verdict measured --result <file> --checked "<command> -> <outcome>" --summary "<finding>". Commit the named evidence.',
   ].filter(Boolean).join('\n');
 }
-module.exports = { fields, mismatch, suffix, claimModel, compact };
+module.exports = { TASK, fields, mismatch, suffix, claimModel, compact };

@@ -2,15 +2,24 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { root, hookRevision, hash } = require('./render.cjs');
+const { root, render, hash, taskCommand } = require('./render.cjs');
 const { editsFromPatch } = require('./patch.cjs');
+const { isCode } = require('../task-system/file-size.js');
 function matches(matcher, name) {
   return !matcher || matcher === '*' || new RegExp('^(?:' + matcher + ')$').test(name);
 }
 function inputsFor(input) {
   // Codex shell tools and Claude's Windows PowerShell tool get the same shell policy as Bash.
-  if (['exec_command', 'functions.exec_command', 'shell', 'shell_command', 'PowerShell'].includes(input.tool_name)) {
-    return [{ ...input, tool_name: 'Bash', tool_input: { ...input.tool_input, command: input.tool_input?.command || input.tool_input?.cmd || '' } }];
+  if (['Bash', 'exec_command', 'functions.exec_command', 'shell', 'shell_command', 'PowerShell'].includes(input.tool_name)) {
+    const command = input.tool_input?.command || input.tool_input?.cmd || '';
+    const bash = { ...input, tool_name: 'Bash', tool_input: { ...input.tool_input, command } };
+    if (input.hook_event_name !== 'PreToolUse' || !input.session_id || typeof command !== 'string') return [bash];
+    const cwd = path.resolve(input.cwd, input.tool_input?.workdir || '.');
+    const files = shellWriteTargets(command, cwd).filter(f => isCode(f) && !/[$*?]/.test(f));
+    const writes = [...new Set(files)].map(file => ({
+      ...input, tool_name: 'Write', tool_input: { file_path: path.resolve(cwd, file) }, shellTarget: true,
+    }));
+    return [bash, ...writes];
   }
   if (input.tool_name === 'apply_patch') {
     if (input.hook_event_name === 'PostToolUse') {
@@ -38,16 +47,16 @@ function docAllowed(file) {
 }
 function declaredInTaskDocs(root, file) {
   const rel = path.relative(root, file).replace(/\\/g, '/').toLowerCase();
-  for (const board of ['task_list', 'docs/tasks']) {
-    for (const state of ['open', 'pending_review', 'closed']) {
-      let names = [];
-      try { names = fs.readdirSync(path.join(root, board, state)).filter(n => n.endsWith('.md')); } catch { continue; }
-      for (const name of names) {
-        const head = fs.readFileSync(path.join(root, board, state, name), 'utf8').replace(/\r\n/g, '\n').slice(0, 3000);
-        const block = head.match(/^docs:[ \t]*\n((?:[ \t]+-[^\n]*\n?)+)/m)?.[1] || head.match(/^docs:[ \t]*\[([^\]]*)\]/m)?.[1] || '';
-        const listed = block.split(/\n|,/).map(s => s.replace(/^\s*-?\s*/, '').replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, ''));
-        if (listed.some(s => s.replace(/\\/g, '/').toLowerCase() === rel)) return true;
-      }
+  const folders = ['task_list', 'docs/tasks'].flatMap(board =>
+    ['open', 'pending_review', 'closed'].map(state => path.join(root, board, state)));
+  for (const folder of folders) {
+    let names = [];
+    try { names = fs.readdirSync(folder).filter(n => n.endsWith('.md')); } catch { continue; }
+    for (const name of names) {
+      const head = fs.readFileSync(path.join(folder, name), 'utf8').replace(/\r\n/g, '\n').slice(0, 3000);
+      const block = head.match(/^docs:[ \t]*\n((?:[ \t]+-[^\n]*\n?)+)/m)?.[1] || head.match(/^docs:[ \t]*\[([^\]]*)\]/m)?.[1] || '';
+      const listed = block.split(/\n|,/).map(s => s.replace(/^\s*-?\s*/, '').replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, ''));
+      if (listed.some(s => s.replace(/\\/g, '/').toLowerCase() === rel)) return true;
     }
   }
   return false;
@@ -55,6 +64,10 @@ function declaredInTaskDocs(root, file) {
 // Paths a shell command writes: redirect targets (not 2>&1), tee arguments, cp/mv destinations.
 // Paths that are only read (cat, grep, sha256sum) are not targets.
 // Keep quoted words intact so a displayed command is never mistaken for a write.
+function acceptsPathList(tokens) {
+  const start = tokens.findLastIndex(t => t.operator && [';', '|', '||', '&&', '&'].includes(t.value)) + 1;
+  return /^(set|add)-content$/i.test(tokens[start]?.value);
+}
 function shellTokens(command) {
   const tokens = [], backslash = String.fromCharCode(92), backtick = String.fromCharCode(96);
   let word = '', quote = null, wordStarted = false;
@@ -73,6 +86,11 @@ function shellTokens(command) {
     if (char === '"' || char === "'") { quote = char; wordStarted = true; continue; }
     if (char === '\n' || char === '\r') { flush(); tokens.push({ value: ';', operator: true }); continue; }
     if (/\s/.test(char)) { flush(); continue; }
+    if (char === ',' && acceptsPathList(tokens)) {
+      flush();
+      tokens.push({ value: ',', operator: false });
+      continue;
+    }
     if (/[;&|<>]/.test(char)) {
       flush();
       let operator = char;
@@ -93,10 +111,9 @@ function shellWriteTargets(command, cwd) {
     if (!token.operator) { segment.push(token.value); continue; }
     if (['>', '>>', '&>', '&>>', '>&'].includes(token.value)) {
       const target = tokens[i + 1];
-      if (target && !target.operator) {
-        if (token.value !== '>&' || !/^\d+$/.test(target.value)) targets.push(target.value);
-        i++;
-      }
+      if (!target || target.operator) continue;
+      if (token.value !== '>&' || !/^\d+$/.test(target.value)) targets.push(target.value);
+      i++;
       continue;
     }
     if ([';', '|', '||', '&&', '&'].includes(token.value)) { segments.push(segment); segment = []; }
@@ -106,15 +123,23 @@ function shellWriteTargets(command, cwd) {
     const name = path.basename(words[0] || '').toLowerCase();
     const args = words.slice(1).filter(word => !word.startsWith('-'));
     if (name === 'tee') targets.push(...args);
-    if (['cp', 'mv', 'copy-item', 'move-item'].includes(name) && args.length >= 2) {
-      const destination = args.at(-1);
-      let directory = false;
-      try { directory = fs.statSync(path.resolve(cwd, destination)).isDirectory(); } catch (error) {
-        if (!['ENOENT', 'ENOTDIR'].includes(error.code)) throw error;
+    if (['set-content', 'add-content', 'out-file'].includes(name)) {
+      const flag = words.findIndex(word => /^-(literalpath|path|filepath)$/i.test(word));
+      let index = flag < 0 ? 1 : flag + 1;
+      if (words[index] && !words[index].startsWith('-')) targets.push(words[index]);
+      while (words[index + 1] === ',' && words[index + 2]) {
+        index += 2;
+        targets.push(words[index]);
       }
-      if (directory) targets.push(...args.slice(0, -1).map(source => path.join(destination, path.basename(source))));
-      else targets.push(destination);
     }
+    if (!['cp', 'mv', 'copy-item', 'move-item'].includes(name) || args.length < 2) continue;
+    const destination = args.at(-1);
+    let directory = false;
+    try { directory = fs.statSync(path.resolve(cwd, destination)).isDirectory(); } catch (error) {
+      if (!['ENOENT', 'ENOTDIR'].includes(error.code)) throw error;
+    }
+    if (directory) targets.push(...args.slice(0, -1).map(source => path.join(destination, path.basename(source))));
+    else targets.push(destination);
   }
   return targets;
 }
@@ -162,8 +187,20 @@ function runHook(hook, input, env) {
   }
   return spawnSync(process.execPath, [script, ...args.slice(2)], { input: JSON.stringify(input), encoding: 'utf8', cwd: input.cwd, env, timeout: hook.timeout * 1000, maxBuffer: 8 * 1024 * 1024, windowsHide: true });
 }
+// Scenario tests point HARNESS_STATE at a throwaway folder, so their fixed session ids start with
+// no stop counters and their hook log is their own.
+const stateDir = () => process.env.HARNESS_STATE || path.join(root, 'state');
+// Tracking a decision must not change it. Without a counter a Stop reminder would repeat forever.
+function saveState(write) {
+  try { write(); return true; }
+  catch (error) {
+    if (!error.code || !error.syscall) throw error;
+    process.stderr.write('[Shared harness] Cannot save hook state: ' + error.message + '\n');
+    return false;
+  }
+}
 function audit(record) {
-  const dir = path.join(root, 'state');
+  const dir = stateDir();
   fs.mkdirSync(dir, { recursive: true });
   fs.appendFileSync(path.join(dir, 'hook-runs.jsonl'), JSON.stringify({ time: new Date().toISOString(), ...record }) + '\n');
 }
@@ -187,7 +224,7 @@ function refusal(provider, event, reason) {
 // refused turns, 286 answered "stays open on purpose").
 const STOP_REFUSAL_LIMIT = 1;
 function stopRefusalFile(provider, input) {
-  return path.join(root, 'state', 'stop-refusals', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)) + '.json');
+  return path.join(stateDir(), 'stop-refusals', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)) + '.json');
 }
 function stopRefusal(file) {
   try { const r = JSON.parse(fs.readFileSync(file, 'utf8')); return { count: r.count || 0, reason: r.reason || '' }; } catch (error) {
@@ -207,73 +244,79 @@ function dispatch(provider, event, input) {
   require('./propagation-state.cjs').recover(root);
   const policy = JSON.parse(fs.readFileSync(path.join(root, 'core', 'policy.json'), 'utf8'));
   input = { ...input, cwd: input.cwd || process.cwd(), hook_event_name: event };
-  // The folder lets `task.js report` count each repository's hook runs; one log serves every repository.
-  const log = record => audit({ cwd: input.cwd, ...record });
+  // The folder lets the optional report count each repository's hook runs; one log serves every repository.
+  const log = record => saveState(() => audit({ cwd: input.cwd, ...record }));
   const env = { ...process.env, ...policy.env, CLAUDE_PLUGIN_ROOT: root, CODEX_PLUGIN_ROOT: root, ECC_HARNESS_ROOT: root, CLAUDE_PROJECT_DIR: input.cwd };
-  if (event === 'SessionStart' || event === 'PreToolUse') require('../task-system/session-identity.js').bindSession(provider, input.session_id);
   const records = [], messages = [];
   let revision;
-  if (event === 'SessionStart' || event === 'UserPromptSubmit') {
-    revision = hookRevision(provider);
-  }
+  if (event === 'SessionStart' || event === 'UserPromptSubmit') revision = render();
   const inputs = inputsFor(input);
   const unrebuilt = inputs.filter(i => i.unrebuilt).map(i => i.tool_input.file_path);
   if (unrebuilt.length) log({ provider, event, session: input.session_id, unrebuilt, note: 'patch context not found; allowed, gates judged the path only' });
-  // Task scope must see all files in a single patch, even in an otherwise clean repo.
-  if (event === 'PreToolUse' && input.tool_name === 'apply_patch') {
-    env.ECC_PENDING_FILES = JSON.stringify(inputs.map(i => path.relative(input.cwd, i.tool_input.file_path).replace(/\\/g, '/')));
+  // Task scope must see all proposed paths before any write lands.
+  if (event === 'PreToolUse' && (input.tool_name === 'apply_patch' || inputs.some(i => i.shellTarget))) {
+    env.ECC_PENDING_FILES = JSON.stringify(inputs.filter(i => i.tool_input.file_path).map(i => path.relative(input.cwd, i.tool_input.file_path).replace(/\\/g, '/')));
   }
+  function failedHook(result, failure) {
+    if (event === 'Stop') {
+      const counter = stopRefusalFile(provider, input);
+      const reason = String(result.stderr || failure).trim();
+      const prior = stopRefusal(counter);
+      const refusals = prior.reason === reason ? prior.count : 0;
+      if (refusals >= STOP_REFUSAL_LIMIT) {
+        log({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, gaveUp: true, refusalsBefore: refusals, missing: reason });
+        process.stderr.write('[Shared harness] Stop gate gave up after ' + refusals + ' consecutive refusals; the session may end with this unresolved: ' + reason.split('\n')[0] + '\n');
+        return { status: 0, output: '' };
+      }
+      if (!saveState(() => setStopRefusal(counter, refusals + 1, reason))) return { status: 0, output: '' };
+    }
+    log({ provider, event, session: input.session_id, revision, hooks: records, blocked: true });
+    return refusal(provider, event, (result.stderr || '') + failure);
+  }
+
+  function hookMessage(result) {
+    if (!result.stdout?.trim()) return;
+    try {
+      const out = JSON.parse(result.stdout);
+      // Upstream scripts often echo their input. Never treat that as hook output.
+      if (!out.hook_event_name && !out.tool_input && !out.session_id) {
+        if (out.decision === 'block' || out.hookSpecificOutput?.permissionDecision === 'deny') {
+          log({ provider, event, session: input.session_id, hooks: records, blocked: true });
+          return { status: 0, output: JSON.stringify(out) };
+        }
+        if (out.hookSpecificOutput?.additionalContext) messages.push(out.hookSpecificOutput.additionalContext);
+        if (out.systemMessage) messages.push(out.systemMessage);
+      }
+    } catch { if (event === 'SessionStart' || event === 'UserPromptSubmit') messages.push(result.stdout.trim()); }
+  }
+
   for (const item of inputs) {
     for (const hook of policy.hooks.filter(h => !h.disabled && h.event === event && matches(h.matcher, item.tool_name || '*'))) {
+      if (item.shellTarget && hook.id !== 'task-gate') continue;
       const result = runHook(hook, item, env);
+      if (provider === 'codex' && result.stderr) result.stderr = taskCommand(result.stderr);
       const failed = result.error || result.signal || result.status === null;
       const status = failed ? 2 : result.status;
       records.push({ id: hook.id, status, skipped: result.skipped, scriptSha256: hook.args ? hash(fs.readFileSync(path.join(root, hook.args[1]))) : hash(hook.builtin) });
       const failure = failed ? '[Shared harness] Hook execution failed: ' + hook.id + ': ' + (result.error?.message || result.signal || 'no exit status') + '\n' : '';
       if (result.stderr) process.stderr.write(result.stderr);
       if (failure) process.stderr.write(failure);
-      if (status !== 0) {
-        if (event === 'Stop') {
-          const counter = stopRefusalFile(provider, input);
-          const reason = String(result.stderr || failure).trim();
-          const prior = stopRefusal(counter);
-          const refusals = prior.reason === reason ? prior.count : 0;
-          if (refusals >= STOP_REFUSAL_LIMIT) {
-            log({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, gaveUp: true, refusalsBefore: refusals, missing: reason });
-            process.stderr.write('[Shared harness] Stop gate gave up after ' + refusals + ' consecutive refusals; the session may end with this unresolved: ' + reason.split('\n')[0] + '\n');
-            return { status: 0, output: '' };
-          }
-          setStopRefusal(counter, refusals + 1, reason);
-        }
-        log({ provider, event, session: input.session_id, revision, hooks: records, blocked: true });
-        return refusal(provider, event, (result.stderr || '') + failure);
-      }
-      if (result.stdout?.trim()) {
-        try {
-          const out = JSON.parse(result.stdout);
-          // Upstream scripts often echo their input. Never treat that as hook output.
-          if (!out.hook_event_name && !out.tool_input && !out.session_id) {
-            if (out.decision === 'block' || out.hookSpecificOutput?.permissionDecision === 'deny') {
-              log({ provider, event, session: input.session_id, hooks: records, blocked: true });
-              return { status: 0, output: JSON.stringify(out) };
-            }
-            if (out.hookSpecificOutput?.additionalContext) messages.push(out.hookSpecificOutput.additionalContext);
-            if (out.systemMessage) messages.push(out.systemMessage);
-          }
-        } catch { if (event === 'SessionStart' || event === 'UserPromptSubmit') messages.push(result.stdout.trim()); }
-      }
+      if (status !== 0) return failedHook(result, failure);
+      const decision = hookMessage(result);
+      if (decision) return decision;
     }
   }
   // A Stop that passes ends the run of consecutive refusals.
-  if (event === 'Stop') setStopRefusal(stopRefusalFile(provider, input), 0);
+  if (event === 'Stop') saveState(() => setStopRefusal(stopRefusalFile(provider, input), 0));
   // Once per session start, and again on a prompt only when the instructions changed: the line was
   // about 150 bytes on every prompt, which every later step re-reads.
   const loaded = revision && (provider === 'claude' ? revision.claudeInstructionsSha256 : revision.instructionsSha256);
-  const seen = path.join(root, 'state', 'harness-seen', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)));
-  if (loaded && (event === 'SessionStart' || !input.session_id || !fs.existsSync(seen) || fs.readFileSync(seen, 'utf8') !== loaded)) {
+  const seen = path.join(stateDir(), 'harness-seen', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)));
+  if (loaded) saveState(() => {
+    if (event !== 'SessionStart' && input.session_id && fs.existsSync(seen) && fs.readFileSync(seen, 'utf8') === loaded) return;
     messages.push('Shared harness loaded; instructions SHA256 ' + loaded + '. Source: ' + root.replace(/\\/g, '/') + '.');
     if (input.session_id) { fs.mkdirSync(path.dirname(seen), { recursive: true }); fs.writeFileSync(seen, loaded); }
-  }
+  });
   // contextChars: the hook text this call added to the conversation, which the model pays for on every later step.
   log({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, contextChars: messages.join('\n').length });
   const output = messages.length ? JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: messages.join('\n') } }) : '{}';

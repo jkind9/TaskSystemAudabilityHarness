@@ -10,7 +10,6 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const CLI = path.join(ROOT, 'task-system/task.js');
-const printedCli = 'node "' + CLI.replaceAll('\\', '/') + '"';
 // finish reads Claude transcripts under the home folder; give every call a scratch home.
 const SCRATCH_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'lean-home-'));
 test.after(() => fs.rmSync(SCRATCH_HOME, { recursive: true, force: true }));
@@ -35,7 +34,7 @@ test('stop gate: an open task gets one line naming task.js finish', t => {
   assert.equal(r.status, 2);
   const lines = r.stderr.split('\n').filter(l => l.trim());
   assert.equal(lines.length, 1);
-  assert.ok(lines[0].includes('Task 00 is still open. Run: ' + printedCli + ' finish --checked'), lines[0]);
+  assert.match(lines[0], /Task 00 is still open\. Run: node "\$HOME\/\.claude\/task-system\/task\.js" finish --checked/);
 });
 
 test('stop gate: quiet with no open task, after finish, and outside a repository', t => {
@@ -63,7 +62,7 @@ test('session note: one line for a session outside the queue, the state in at mo
   cli(root, 'queue', 'add', 'Wider window', '--id', 'E1');
   fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'Commit after each item.\n');
   const note = input => JSON.parse(hook('lean-session-note.js', root, {}, input).stdout).hookSpecificOutput.additionalContext;
-  assert.match(note({ source: 'compact' }), /^Queue board\..*task\.js queue status --full.*task\.js queue --help.*Live page: task_list\/SESSION\.md\.$/);
+  assert.match(note({ source: 'compact' }), /^Queue board\..*task\.js begin --from \S+ --files <[^>]+> --owner-confirmed.*task\.js queue status --full.*Live page: task_list\/SESSION\.md\.$/);
   fs.appendFileSync(path.join(root, 'task_list/queue/LANE'), 'lean-hooks\n');
   const state = note({ source: 'compact' });
   assert.ok(Buffer.byteLength(state) <= 1024);
@@ -84,6 +83,7 @@ test('queue mode: a session that took an item is not asked to wait on the owner;
   cli(root, 'queue', 'add', 'Longer run', '--id', 'E2');
   assert.equal(ask('lean-hooks').status, 0, 'a queue this session took nothing from');
   assert.equal(stop('lean-hooks').status, 0);
+  assert.equal(as('lean-hooks', 'queue', 'lane', '--owner-confirmed').status, 0);
   assert.equal(as('lean-hooks', 'begin', '--from', 'E1', '--files', 'a.py').status, 0);
   const refused = ask('lean-hooks');
   assert.equal(refused.status, 2);
@@ -94,21 +94,19 @@ test('queue mode: a session that took an item is not asked to wait on the owner;
   as('lean-hooks', 'finish', '--checked', 'no test exists: example', ...require('./queue-fixture.js').measured(root));
   const between = stop('lean-hooks');
   assert.equal(between.status, 2, 'no task open and E2 ready');
-  assert.match(between.stderr, /Item E2 is ready\. If .*stop.*unclaimed.*Otherwise.*task\.js" next/);
-  assert.equal(as('lean-hooks', 'queue', 'leave').status, 0);
-  assert.equal(stop('lean-hooks').status, 0);
-  assert.match(as('other', 'next').stdout, /^Next: E2/m);
+  assert.match(between.stderr, /Item E2 is ready\. Queue mode.*task\.js" next\. If the owner told you to stop, stop again\./);
   cli(root, 'queue', 'skip', 'E2', 'owner said no');
   assert.equal(stop('lean-hooks').status, 0, 'nothing ready: the session may stop');
 });
 
 test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the default message is unchanged', t => {
   const root = repo(t);
+  assert.equal(hook('task-gate.js', root, {}, { tool_input: { file_path: path.join(root, 'a.py') } }).status, 0);
   fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
   const write = { tool_name: 'Write', tool_input: { file_path: path.join(root, 'b.py'), content: 'y = 1\n' } };
   const lean = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, write);
   assert.equal(lean.status, 2);
-  assert.ok(lean.stderr.includes(printedCli + ' begin "<title>" --files'), lean.stderr);
+  assert.match(lean.stderr, /node "\$HOME\/\.claude\/task-system\/task\.js" begin "<title>" --files/);
   const plain = hook('task-gate.js', root, {}, write);
   assert.equal(plain.status, 2);
   assert.match(plain.stderr, /plan-to-tasks/);
@@ -117,15 +115,32 @@ test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the d
 test('task gate: under ECC_TASK_FLOW=lean a write outside the open task names task.js files add', t => {
   const root = repo(t);
   cli(root, 'begin', 'Change x', '--files', 'a.py');
-  fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
+  assert.equal(hook('task-gate.js', root, {}, { tool_input: { file_path: path.join(root, 'a.py') } }).status, 0);
+  for (const file of ['a.py', 'b.py']) fs.writeFileSync(path.join(root, file), 'x = 2\n');
   const write = { tool_name: 'Write', tool_input: { file_path: path.join(root, 'b.py'), content: 'y = 1\n' } };
   const lean = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, write);
   assert.equal(lean.status, 2);
-  assert.ok(lean.stderr.includes(printedCli + ' files add b.py'), lean.stderr);
+  assert.match(lean.stderr, /node "\$HOME\/\.claude\/task-system\/task\.js" files add b\.py/);
   assert.match(lean.stderr, /separate request .* own record: finish task "?00"? first/);
   const plain = hook('task-gate.js', root, {}, write);
   assert.equal(plain.status, 2);
   assert.match(plain.stderr, /add b\.py to that task's "files:"/);
+});
+
+test('task gate: a new file joins the only open task; an existing file, a second task or a peer\'s file does not', t => {
+  const root = repo(t);
+  const as = (session, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: session }, encoding: 'utf8', windowsHide: true });
+  const write = file => hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, { session_id: 'mine', tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'y = 1\n' } });
+  const listed = () => fs.readFileSync(path.join(root, 'task_list/open', fs.readdirSync(path.join(root, 'task_list/open')).find(name => /mine/.test(name))), 'utf8').match(/^files:\n((?: {2}- .*\n)*)/m)[1].match(/[\w.]+(?=\n)/g);
+  as('mine', 'begin', 'Mine', '--files', 'out.json');
+  as('peer', 'begin', 'Theirs', '--files', 'peer.py');
+  fs.writeFileSync(path.join(root, 'old.py'), 'x = 1\n');
+  for (const file of ['one.py', 'two.py', 'two.py']) assert.equal(write(file).status, 0, file);
+  assert.deepEqual(listed(), ['out.json', 'one.py', 'two.py']);
+  for (const file of ['one.py', 'two.py']) fs.writeFileSync(path.join(root, file), 'y = 1\n');
+  assert.match(write('old.py').stderr, /files add old\.py/);
+  assert.match(write('peer.py').stderr, /belongs to another session/);
+  assert.deepEqual(listed(), ['out.json', 'one.py', 'two.py']);
 });
 
 test('task gate: a commit does not give the session a new free code file; another session still has one', t => {
@@ -148,7 +163,7 @@ test('task gate counts code recognized by the size gate', t => {
   const write = file => hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
     { tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'export {};\n' } });
   assert.equal(write('first.cjs').status, 0);
-  for (const file of ['next.mjs', 'component.svelte', 'UPPER.JS']) {
+  for (const file of ['next.mjs', 'component.svelte', 'UPPER.JS', 'x.ps1', 'x.psm1', 'x.inl', 'x.cc', 'x.hh', 'x.cxx', 'x.hxx']) {
     const result = write(file);
     assert.equal(result.status, 2, file);
     assert.match(result.stderr, /2nd\+ code file this session/);
@@ -186,4 +201,118 @@ test('task gate counts the destination of a staged rename once', t => {
   const result = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
     { tool_name: 'Write', tool_input: { file_path: path.join(root, name), content: 'x = 2\n' } });
   assert.equal(result.status, 0, result.stderr);
+});
+
+test('dirty files belong to their writers and anonymous calls use Git status', t => {
+  const root = repo(t);
+  const gate = (session_id, name) => hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
+    { session_id, tool_input: { file_path: path.join(root, name) } });
+  fs.writeFileSync(path.join(root, 'other.cc'), 'int a;\n');
+  assert.equal(gate('me', 'mine.ps1').status, 0);
+  assert.equal(gate('me', 'next.js').status, 2);
+  assert.equal(gate('peer', 'other.cc').status, 0);
+  assert.equal(gate('peer', 'mine.ps1').status, 2);
+  assert.equal(gate('', 'next.js').status, 2);
+});
+
+test('a patch counts both pending files before writing', t => {
+  const root = repo(t);
+  const input = { session_id: 'writer', tool_input: { file_path: path.join(root, 'a.py') } };
+  const extra = { ECC_TASK_FLOW: 'lean', ECC_PENDING_FILES: '["a.py","b.py"]' };
+  assert.equal(hook('task-gate.js', root, extra, input).status, 2);
+});
+
+test('explicit shell writes count only for the session that issued them', t => {
+  const root = repo(t);
+  const shell = (tool_name, command) => spawnSync(process.execPath, [path.join(ROOT, 'tools/dispatch.cjs'), 'codex', 'PreToolUse'], {
+    cwd: root, env, encoding: 'utf8', windowsHide: true,
+    input: JSON.stringify({ cwd: root, session_id: 'writer', tool_name, tool_input: { command } }),
+  });
+  assert.equal(shell('Bash', 'echo "echo x > example.js"').stdout, '{}');
+  assert.match(shell('Bash', 'echo x > a.py; echo y > b.py').stdout, /TASK GATE/);
+  assert.match(shell('PowerShell', 'Set-Content -Path a.js,b.js -Value 1').stdout, /TASK GATE/);
+  assert.match(shell('PowerShell', 'Add-Content -LiteralPath "a.js", "b.js" -Value 1').stdout, /TASK GATE/);
+  assert.equal(shell('exec_command', 'echo x > a.py').stdout, '{}');
+  const gate = session_id => hook('task-gate.js', root, {}, { session_id, tool_input: { file_path: path.join(root, 'b.py') } });
+  assert.equal(gate('peer').status, 0);
+  assert.equal(gate('writer').status, 2);
+  assert.match(shell('PowerShell', 'Set-Content -Path c.ps1 -Value 1').stdout, /TASK GATE/);
+});
+
+function clientWrite(root, provider, file) {
+  return spawnSync(process.execPath, [path.join(ROOT, 'tools/dispatch.cjs'), provider, 'PreToolUse'], {
+    cwd: root, env, encoding: 'utf8', windowsHide: true,
+    input: JSON.stringify({ cwd: root, session_id: provider, tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'x\n' } }),
+  });
+}
+
+test('both clients allow one file and Codex prints the quoted local command on refusal', t => {
+  const root = repo(t);
+  for (const provider of ['claude', 'codex']) {
+    const write = file => clientWrite(root, provider, file);
+    assert.equal(write('a.py').stdout, '{}');
+    const second = write('b.py');
+    if (provider === 'claude') assert.equal(second.status, 2);
+    else {
+      const decision = JSON.parse(second.stdout).hookSpecificOutput;
+      assert.equal(decision.permissionDecision, 'deny');
+      const file = path.join(ROOT, 'task-system/task.js').replace(/\\/g, '/');
+      assert.ok(decision.permissionDecisionReason.includes('node "' + file + '" begin'));
+    }
+  }
+});
+
+test('failed session tracking blocks the write until the path is repaired', t => {
+  for (const provider of ['codex', 'claude']) {
+    const root = repo(t);
+    const store = path.join(root, '.git/harness-session-files');
+    fs.writeFileSync(store, 'occupied');
+    const first = clientWrite(root, provider, 'a.js');
+    assert.match(first.stderr, /Cannot check or save task scope/);
+    if (provider === 'codex') assert.match(first.stdout, /"permissionDecision":"deny"/);
+    else assert.equal(first.status, 2);
+    assert.match(first.stderr, /claim the file/);
+    fs.renameSync(store, store + '.saved');
+    assert.equal(clientWrite(root, provider, 'a.js').stdout, '{}');
+    fs.writeFileSync(path.join(root, 'a.js'), 'x\n');
+    const next = clientWrite(root, provider, 'b.js');
+    assert.match(next.stderr, /2nd\+ code file/);
+    if (provider === 'codex') assert.match(next.stdout, /"permissionDecision":"deny"/);
+    else assert.equal(next.status, 2);
+  }
+});
+
+test('session tracking survives a repaired Git store after a claimed write', t => {
+  const root = repo(t);
+  for (const name of ['a.js', 'b.js']) fs.writeFileSync(path.join(root, name), 'old\n');
+  assert.equal(cli(root, 'begin', 'Edit a', '--files', 'a.js').status, 0);
+  const store = path.join(root, '.git/harness-session-files');
+  fs.writeFileSync(store, 'occupied');
+  for (const provider of ['claude', 'codex']) {
+    const allowed = clientWrite(root, provider, 'a.js');
+    assert.equal(allowed.stdout, '{}', allowed.stderr);
+    assert.match(allowed.stderr, /open task lists this file/);
+  }
+  fs.writeFileSync(path.join(root, 'a.js'), 'new\n');
+  fs.renameSync(store, store + '.saved');
+  assert.match(clientWrite(root, 'codex', 'b.js').stdout, /"permissionDecision":"deny"/);
+  assert.equal(clientWrite(root, 'claude', 'b.js').status, 2);
+});
+
+test('a claimed write is refused when neither session store is available', t => {
+  const root = repo(t);
+  assert.equal(cli(root, 'begin', 'Edit a', '--files', 'a.py').status, 0);
+  fs.writeFileSync(path.join(root, '.git/harness-session-files'), 'occupied');
+  fs.writeFileSync(path.join(root, 'task_list/.baselines/.gitignore'), '!*\n');
+  const denied = clientWrite(root, 'codex', 'a.py');
+  assert.match(denied.stdout, /"permissionDecision":"deny"/);
+  assert.match(denied.stderr, /Cannot save session history/);
+});
+
+test('a quoted comma is part of one PowerShell path', t => {
+  const { inputsFor } = require('../../tools/dispatch.cjs');
+  const cwd = repo(t);
+  const inputs = inputsFor({ cwd, tool_name: 'PowerShell', hook_event_name: 'PreToolUse', session_id: 'one',
+    tool_input: { command: 'Set-Content -Path "first.js,second.js" -Value 1' } });
+  assert.deepEqual(inputs.filter(i => i.shellTarget).map(i => i.tool_input.file_path), [path.join(cwd, 'first.js,second.js')]);
 });

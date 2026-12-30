@@ -56,6 +56,7 @@ test('smoke queue: hold, release, claim and finish one measured stage', t => {
   const fresh = sessionNote(root, 'worker', 'startup');
   const brief = task(root, 'worker', 'next', 'MEASURE', '--brief');
   assert.match(brief, /Item MEASURE: Measure once/);
+  task(root, 'worker', 'queue', 'lane', '--owner-confirmed');
   task(root, 'worker', 'begin', '--from', 'MEASURE', '--files', 'reading.json');
   const compact = sessionNote(root, 'worker', 'compact');
   assert.match(compact, /Next allowed action: finish task 00 \(item MEASURE\)/);
