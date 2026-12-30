@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 2 ready, 3 taken, 29 waiting, 10 done. So far: 10 items, 106 min, 3,569,721 priced tokens from 3 of 10 items.
+Queue: 0 ready, 4 taken, 30 waiting, 11 done. So far: 11 items, 123 min, 7,741,901 priced tokens from 4 of 11 items.
 
 ## Latest changes
 
@@ -35,6 +35,7 @@ Queue: 2 ready, 3 taken, 29 waiting, 10 done. So far: 10 items, 106 min, 3,569,7
 - Keep the original comparison. Start with use cases and current dev fixes. Check language, coding, dialogue, routing, long projects and audit separately. Prompt-to-game specialises the shared workflow. Decide what ships after replay.
 - Released only the safety pause on this PC. Sol and Astra are running five offline checks. No extra spending, installation, migration or deployment. Audit, factual reporting, whole-team cost, orchestration and sustained work take priority over size.
 - Folded builds/redesign and the game guide into candidate. Reordered the queue around the smaller core. Parked the large accuracy run and later studies behind later-work. The core decision now uses core-decision instead of the full historical gate. Caps: 25 million for practice-again and 35 million for second-look-2.
+- Answers to three questions about the comparison with dev. 1. The Windows launcher may add its permission entry on C:/tmp and create its container profile. 2. The listed Python packages, what they depend on and managed Python 3.13 may be downloaded into ~/scbench. 3. Test sessions may use the internet, and research is encouraged. No model run is approved by this. The frozen commit, isolation results and caps still go to the owner first.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 
@@ -42,10 +43,12 @@ Queue: 2 ready, 3 taken, 29 waiting, 10 done. So far: 10 items, 106 min, 3,569,7
 
 - exclusive-claims Refuse a second claim on a file already claimed (task 255)
 - workers-ready Prove the test workers are isolated on this PC (task 259)
+- ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
 - validate-settings Make validation fail when a client is not connected to the harness (task 260)
 
 ## Done, newest first
 
+- **billing-restart Keep the reader and Conductor stopped after a quota refusal**: inconclusive (2026-12-30 15:42, task 262, 17 min, 4,172,180 priced tokens). The Conductor and the report reader are repaired in simulation: a bare restart starts no jobs after a quota refusal or partial usage, and each saved charge is counted once. The frozen blind reader in tools/redesign/gate/readers.cjs still forgets a stop, so the reader part of the rule is not met. No model was called. Results: docs/harness-investigation/build/billing-restart.md.
 - **report-evidence Distinguish unfamiliar reports from unsupported claims**: adopted (2026-12-30 15:23, task 257, 16 min, 3,147,426 priced tokens). The offline grader now reports unknown wording as unresolved and no longer as an error. A new review path supports a sentence only when two named reviewers agree and the log matches their reading. This is offline tooling only and earns no live credit. Results: docs/harness-investigation/build/report-evidence.md.
 - **fix-validate Make the installation check pass on the smaller build**: adopted (2026-12-30 15:20, task 256, 15 min, 3,039,482 priced tokens). Use the updated installation check on the smaller build. It was out of date in three places and the build was not at fault. An independent check agreed: 13 of its 17 planted faults made validation fail, and nine earlier files came back unchanged. Merged into candidate as 4b5e9a3. Results: docs/harness-investigation/build/fix-validate.md.
 - **grader-file-probe Check file access correctly in the offline grader probe**: adopted (2026-12-30 15:15, task 258, 8 min, 1,502,199 priced tokens). The reachability check now separates readable, denied and missing paths, and exits nonzero on any surprise. An independent check found two false passes, for a shared network and for links. Both were fixed and passed a second independent check. Adopted for the probe only: no real worker is cleared. Results: docs/harness-investigation/build/grader-file-probe.md.
@@ -59,8 +62,7 @@ Queue: 2 ready, 3 taken, 29 waiting, 10 done. So far: 10 items, 106 min, 3,569,7
 
 ## Next
 
-1. billing-restart Keep the reader and Conductor stopped after a quota refusal
-2. ci-suite Make the smaller build pass its tests on the Windows and macOS runners
+- nothing ready
 
 ## Waiting on you
 
@@ -77,11 +79,12 @@ Queue: 2 ready, 3 taken, 29 waiting, 10 done. So far: 10 items, 106 min, 3,569,7
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted), workers-ready (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again, workers-ready (needs adopted)
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2
-- release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted)
+- codex-own-hooks Keep hooks the user adds to Codex's hook file: waits on validate-settings (needs adopted)
+- release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted)
 - release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
-- language-test Test whether model readers recover the facts and next action: waits on later-work (needs adopted), report-evidence (needs adopted: docs/harness-investigation/build/report-evidence.md is not committed yet), billing-restart (needs adopted)
-- coding-test Test small edits and the next change to the same code: waits on later-work (needs adopted), report-evidence (needs adopted: docs/harness-investigation/build/report-evidence.md is not committed yet), billing-restart (needs adopted)
-- dialogue-test Replay changing requests across sessions: waits on later-work (needs adopted), report-evidence (needs adopted: docs/harness-investigation/build/report-evidence.md is not committed yet), billing-restart (needs adopted)
+- language-test Test whether model readers recover the facts and next action: waits on later-work (needs adopted), billing-restart (needs adopted)
+- coding-test Test small edits and the next change to the same code: waits on later-work (needs adopted), billing-restart (needs adopted)
+- dialogue-test Replay changing requests across sessions: waits on later-work (needs adopted), billing-restart (needs adopted)
 - freeze-check Check every correction and settle the build to freeze: waits on later-work (needs adopted), practice-again (needs adopted), second-look-2
 - gate-text Compare with dev without a model, then freeze: waits on later-work (needs adopted), freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on later-work (needs adopted), gate-text (needs adopted)
@@ -124,6 +127,10 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 156 archived items. 125 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### reader-stop-decision
+
+The blind reader in tools/redesign/gate/readers.cjs still forgets a quota stop after a restart. That folder is part of the frozen comparison, so the lead refused the change during this run. The owner decides whether to allow it. Do not start gate-readers until it is repaired. The practice comparison does not use this reader.
 
 ### ci-finding
 

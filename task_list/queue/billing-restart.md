@@ -1,7 +1,10 @@
 ---
+verdict: inconclusive
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 262
 id: billing-restart
 title: Keep the reader and Conductor stopped after a quota refusal
-status: queued
+status: done
 rank: 6
 waits_on: 
 adopt_if: A bare restart starts no jobs after a quota refusal or partial usage. Every attempt is counted once. No model calls.

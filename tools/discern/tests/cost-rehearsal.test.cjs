@@ -3,8 +3,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { dispatch } = require('../meter.cjs');
+const { reading, readReports } = require('../reader.cjs');
 const { collect } = require('../../redesign/gate/readers.cjs');
 const { rates, request, receipt } = require('../../redesign/practice/rehearse.cjs');
 const { reserve, reconcile } = require('../../redesign/practice/meter.cjs');
@@ -43,29 +45,6 @@ async function readers(folder, fault) {
   }
 }
 
-// The trial exports no dispatch entry. Keep its run() and pool, replace the plan and paid session in memory.
-async function trial(folder, fault) {
-  fs.mkdirSync(folder, { recursive: true });
-  const script = require.resolve('../../redesign/8-conductor/trial.cjs');
-  const load = require('node:module').createRequire(script);
-  const context = { __dirname: path.join(folder, 'tools/redesign/8-conductor'), module: {}, process: {}, console,
-    require: id => id.endsWith('/worker.cjs') ? { SCRATCH: folder, prepare: () => ({}) } : load(id) };
-  require('node:vm').runInNewContext(fs.readFileSync(script, 'utf8'), context);
-  const rows = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id, version: 'fixture' }));
-  context.fixed = () => ({ rows, versions: [{ name: 'fixture' }] });
-  let starts = 0;
-  context.session = async (_, { id }) => {
-    const dir = path.join(folder, 'private/conductor-trial/runs', id);
-    fs.mkdirSync(dir, { recursive: true });
-    const result = { ...ok, grade: { accepted: false, reasons: ['fixture'] }, helpers: [], ...(starts === 0 && fault) };
-    starts++;
-    save(path.join(dir, 'run.json'), result);
-    return result;
-  };
-  await context.run(15);
-  return [starts, context.process.exitCode ?? 0];
-}
-
 async function stage(folder, first) {
   const results = {};
   for (const [label, fault] of Object.entries({ quota: { invalid: 'quota' }, partial: { tokensPartial: true } })) {
@@ -75,7 +54,6 @@ async function stage(folder, first) {
       group[name] = await campaign(path.join(folder, label, name), name, first && fault);
     }
     group.readers = await run(readers, 'readers');
-    group.trial = await run(trial, 'trial');
   }
   save(path.join(folder, first ? 'first.json' : 'restart.json'), results);
 }
@@ -95,14 +73,146 @@ function restart() {
     assert.deepEqual(first.partial[name], [1, 3, 'unknown token spend']);
     assert.deepEqual(again.partial[name], [0, 3, 'unknown token spend']);
   }
+  // The gate reader still forgets a stop and a charge. These counts record that fault, not a repair.
   assert.deepEqual(first.quota.readers, [4, 'Stopped: quota']);
   assert.deepEqual(again.quota.readers, [13, 48]);
   assert.deepEqual(first.partial.readers, [4, 'Stopped: unknown token spend']);
   assert.deepEqual(again.partial.readers, [12, 48]);
-  assert.deepEqual(first.quota.trial, [4, 1]);
-  assert.deepEqual(again.quota.trial, [2, 0]);
-  assert.deepEqual(first.partial.trial, [4, 1]);
-  assert.deepEqual(again.partial.trial, [1, 0]);
+}
+
+// The simulated first job ends with one of these. Real clients cannot supply a clearance.
+const faults = { quota: { invalid: 'quota' }, partial: { tokensPartial: true } };
+const five = ['a', 'b', 'c', 'd', 'e'];
+
+/** Counts each start outside the controller. A crash waits for the other jobs, then ends this process. */
+function simulate(folder, fault) {
+  const job = { starts: 0, crashing: false, exit: () => process.exit(9) };
+  job.turn = async () => {
+    const first = job.starts++ === 0;
+    fs.appendFileSync(folder + '.starts', 'start\n');
+    if (first && fault?.startsWith('crash')) {
+      await new Promise(resolve => setTimeout(resolve, 200));
+      if (fault === 'crash before the charge') job.exit();
+      job.crashing = true;
+    }
+    return { ...ok, ...(first && faults[fault]) };
+  };
+  return job;
+}
+
+/** The trial exports no dispatch entry. Its own run() and session() work here on a replaced plan, worker, project and grader. */
+async function conductor(folder, job, { version = 'one', verifyAllowance }) {
+  const script = require.resolve('../../redesign/8-conductor/trial.cjs');
+  const load = require('node:module').createRequire(script);
+  const claudeTurn = async (_, { dir }) => { save(path.join(dir, 'worker.events.jsonl'), {}); return job.turn(); };
+  const stubs = {
+    '../../discern/worker.cjs': { SCRATCH: folder, prepare: () => ({}), outside: () => [], claudeTurn },
+    './grade.cjs': { grade: () => job.crashing ? job.exit() : { accepted: false, reasons: ['fixture'] } },
+  };
+  const context = { __dirname: path.join(folder, 'tools/redesign/8-conductor'), module: {}, process: {}, console, require: id => stubs[id] || load(id) };
+  require('node:vm').runInNewContext(fs.readFileSync(script, 'utf8'), context);
+  context.fixed = () => ({ workers: 4, versions: [{ name: 'fixture', commit: version }], rows: five.map(id => ({ id, version: 'fixture' })) });
+  context.prepare = () => { const dir = fs.mkdtempSync(path.join(folder, 'job-')); return { dir, folder: fs.mkdtempSync(path.join(dir, 'repo-')) }; };
+  context.session.verifyAllowance = verifyAllowance;
+  // A rehearsal deletes the runs folder, so it must refuse once that folder holds charges.
+  if (fs.existsSync(path.join(folder, 'private/conductor-trial/runs'))) assert.throws(() => context.rehearse(), /Runs exist/);
+  const result = await context.run('0.000024');
+  return { ...result, exit: context.process.exitCode ?? 0 };
+}
+
+async function reportReader(folder, job, { version = 'one', verifyAllowance }) {
+  const reports = five.map(id => ({ id, text: version, truths: [] }));
+  const launch = reading(reports, async () => {
+    const { tokensPartial, exit, ...turn } = await job.turn();
+    // Saving the reply comes after the charge, so a reply that ends the process stands for a crash between the two.
+    return { ...turn, code: exit, complete: !tokensPartial, reply: job.crashing ? { toJSON: job.exit } : {} };
+  });
+  launch.verifyAllowance = verifyAllowance;
+  try { return { stop: null, spent: await readReports(reports, 1, folder, launch) }; }
+  catch (error) { if (!error.stop) throw error; return error; }
+}
+const controllers = { conductor, reportReader };
+
+/** One command in its own process: a controller, a folder and what is simulated. Prints the starts and the result. */
+async function command(name, folder, { fault, hold, version }) {
+  os.freemem = () => 4 * 2 ** 30;
+  console.log = console.error = () => {};
+  const job = simulate(folder, fault), verifyAllowance = hold && (() => ({ hold, evidence: 'simulated allowance check' }));
+  const result = await controllers[name](folder, job, { version, verifyAllowance }).catch(error => ({ error: error.message }));
+  process.stdout.write(JSON.stringify({ starts: job.starts, stop: result.stop, spent: result.spent, hold: result.hold, exit: result.exit, error: result.error }));
+}
+
+/** Runs commands against one folder, and checks the reported total against the starts counted outside the controller. */
+function campaignOf(name, folder) {
+  fs.mkdirSync(folder, { recursive: true });
+  const run = (options = {}, status = 0) => {
+    const p = spawnSync(process.execPath, [__filename, '--command', name, folder, JSON.stringify(options)], { encoding: 'utf8', windowsHide: true, timeout: 30000 });
+    assert.equal(p.status, status, p.stderr);
+    if (status) return null;
+    const result = JSON.parse(p.stdout);
+    // The Conductor command must exit 1 whenever it stopped, on the first run and on every restart.
+    if (name === 'conductor' && !result.error) assert.equal(result.exit, result.stop ? 1 : 0);
+    return result;
+  };
+  const counted = () => fs.readFileSync(folder + '.starts', 'utf8').trim().split('\n').length;
+  /** Three bare restarts, each of which must start nothing and report the same total. */
+  const held = (stop, spent) => {
+    let last;
+    for (let n = 0; n < 3; n++) {
+      last = run();
+      assert.equal(last.starts, 0);
+      assert.match(String(last.stop), stop);
+      assert.equal(last.spent, spent);
+    }
+    return last;
+  };
+  return { run, held, counted };
+}
+
+function refusal(name, folder) {
+  const { run, held, counted } = campaignOf(name, path.join(folder, 'main')), other = campaignOf(name, path.join(folder, 'other'));
+  const first = run({ fault: 'quota' });
+  assert.deepEqual([first.starts, first.stop, first.spent], [4, 'quota', 12]);
+  const { hold } = held(/^quota$/, 12);
+
+  other.run({ fault: 'quota', version: 'two' });
+  const foreign = other.run({ version: 'two' }).hold;
+  assert.ok(hold && foreign && hold !== foreign);
+  assert.equal(run({ hold: foreign }).starts, 0, 'a clearance for another campaign');
+  assert.equal(other.run({ version: 'two', hold }).starts, 0, 'an old clearance on a changed plan in a new folder');
+  const changed = run({ version: 'two', hold });
+  assert.equal(changed.starts, 0);
+  assert.match(changed.error, /different plan/);
+
+  // The refused job and the waiting fifth job both start. The refusal comes back once more.
+  const retry = run({ hold, fault: 'quota' });
+  assert.deepEqual([retry.starts, retry.stop, retry.spent], [2, 'quota', 18]);
+  const second = held(/^quota$/, 18);
+  assert.equal(run({ hold }).starts, 0, 'a clearance already used');
+  const done = run({ hold: second.hold });
+  assert.deepEqual([done.starts, done.stop, done.spent], [1, null, 21]);
+  held(/^null$/, 21);
+  assert.equal(counted() * ok.tokens, 21);
+}
+
+function partial(name, folder) {
+  const { run, held, counted } = campaignOf(name, folder), first = run({ fault: 'partial' });
+  assert.deepEqual([first.starts, first.stop, first.spent], [4, 'unknown token spend', 12]);
+  assert.equal(held(/^unknown token spend$/, 12).hold, undefined, 'an incomplete charge offers nothing to clear');
+  assert.equal(counted() * ok.tokens, 12);
+}
+
+function crash(name, folder, fault, spent) {
+  const { run, held, counted } = campaignOf(name, folder);
+  run({ fault }, 9);
+  assert.equal(counted(), 5);
+  const locked = run();
+  assert.equal(locked.starts, 0);
+  assert.match(locked.error, /controller\.lock/);
+  const [lock] = fs.readdirSync(folder, { recursive: true }).filter(file => path.basename(file) === 'controller.lock');
+  fs.unlinkSync(path.join(folder, lock));
+  held(/missing or inconsistent receipt/, spent);
+  assert.equal(counted(), 5);
 }
 
 function team() {
@@ -157,8 +267,21 @@ function team() {
 if (process.argv[2] === '--stage') {
   assert.equal(path.dirname(process.argv[3]), scratch);
   stage(process.argv[3], process.argv[4] === 'first').catch(error => { console.error(error); process.exitCode = 1; });
+} else if (process.argv[2] === '--command') {
+  const [name, folder, options] = process.argv.slice(3);
+  command(name, folder, JSON.parse(options));
 } else {
   const test = require('node:test');
   test('team bill and independent grade using invented charges', team);
-  test('reproduce current restart gaps without launching any client', restart);
+  test('DISCERN stays stopped on a restart and the gate reader still does not', restart);
+  for (const name of Object.keys(controllers)) {
+    const folder = label => {
+      fs.mkdirSync(scratch, { recursive: true });
+      return path.join(fs.mkdtempSync(path.join(scratch, 'restart-')), label);
+    };
+    test(name + ' stays stopped after a quota refusal until its own clearance', () => refusal(name, folder('quota')));
+    test(name + ' stays stopped after incomplete usage', () => partial(name, folder('partial')));
+    test(name + ' stays stopped when a crash loses a charge', () => crash(name, folder('crash'), 'crash before the charge', 12));
+    test(name + ' counts a charge saved just before a crash', () => crash(name, folder('crash'), 'crash after the charge', 15));
+  }
 }

@@ -9,14 +9,14 @@ const path = require('node:path');
 const { createHash, randomBytes } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const worker = require('../../discern/worker.cjs');
-const { pool } = require('../../discern/plan.cjs');
+const { dispatch } = require('../../discern/meter.cjs');
 const { compare } = require('../1-change-or-luck/compare.cjs');
 const { hashPart } = require('../gate/freeze.cjs');
 const { CASES, layOut } = require('./cases/lay-out.cjs');
 const { grade } = require('./grade.cjs');
 
 const TOP = path.resolve(__dirname, '../../..'), OUT = path.join(TOP, 'private/conductor-trial'), RUNS = path.join(OUT, 'runs'), PLAN = path.join(OUT, 'trial.json');
-const PARTS = ['tools/redesign/8-conductor', 'tools/discern/worker.cjs', 'tools/discern/plan.cjs', 'tools/redesign/1-change-or-luck/compare.cjs'];
+const PARTS = ['tools/redesign/8-conductor', 'tools/discern/worker.cjs', 'tools/discern/meter.cjs', 'tools/discern/plan.cjs', 'tools/redesign/1-change-or-luck/compare.cjs'];
 // An addition has to finish this many more cases, or use this share of the tokens per finished case.
 const KEEP = { moreCases: 3, tokenRatio: 0.8 };
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -61,28 +61,29 @@ function helpers(events) {
     .flatMap(e => e.message?.content || []).filter(part => part.type === 'tool_use' && ['Task', 'Agent'].includes(part.name)).map(part => part.input?.subagent_type || 'unnamed');
 }
 
-async function session(kit, row, commit) {
-  const { dir, folder, profile, prompt, test, start } = prepare(kit, row, commit), out = path.join(RUNS, row.id), started = Date.now();
+async function session(kit, { row, out, revision: commit, record }) {
+  const { dir, folder, profile, prompt, test, start } = prepare(kit, row, commit), started = Date.now();
   // Each launch first proves that the grader cannot be opened from inside.
   const turn = await worker.claudeTurn(kit, { profile, folder, dir, prompt, answers: path.join(__dirname, 'grade.cjs'), items: 1 });
+  // Save the charge before anything that can fail, such as the copy or the grade.
+  record(turn);
   const events = fs.readFileSync(path.join(dir, 'worker.events.jsonl'), 'utf8');
   fs.writeFileSync(path.join(out, 'events.jsonl'), events);
   fs.cpSync(folder, path.join(out, 'final'), { recursive: true, filter: at => path.basename(at) !== '.git' });
   const receipt = { ...row, commit, folder: dir, seconds: Math.round((Date.now() - started) / 1000), ...turn, helpers: helpers(events), outside: worker.outside(events, dir), grade: grade(path.join(out, 'final'), start, test) };
   fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify(receipt, null, 1) + '\n');
-  return receipt;
+  if (!receipt.invalid) console.log(row.id, (receipt.grade.accepted ? 'accepted' : 'not accepted: ' + receipt.grade.reasons.join('; ')).slice(0, 160), receipt.helpers.length ? receipt.helpers.length + ' helpers' : '');
 }
 
-async function run(cap) {
-  const { rows, versions } = fixed(), kit = worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, 'trial-'))), receipt = row => path.join(RUNS, row.id, 'run.json');
-  const done = row => fs.existsSync(receipt(row)) && !json(receipt(row)).invalid;
-  const { stop } = await pool(rows.filter(row => !done(row)), 4, async row => {
-    while (require('node:os').freemem() < 3.5 * 2 ** 30) await new Promise(resolve => setTimeout(resolve, 5000));
-    const r = await session(kit, row, versions.find(v => v.name === row.version).commit);
-    console.log(row.id, r.invalid || (r.grade.accepted ? 'accepted' : 'not accepted: ' + r.grade.reasons.join('; ')).slice(0, 160), r.seconds + ' s', (r.tokens / 1e6).toFixed(2) + ' M tokens', r.helpers.length ? r.helpers.length + ' helpers' : '');
-    return r;
-  }, cap, rows.filter(done).reduce((n, row) => n + json(receipt(row)).tokens, 0));
-  if (stop) { console.error('Stopped early: ' + stop + '. Repeat the command to go on.'); process.exitCode = 1; }
+/** The DISCERN controller keeps every attempt, its charge and any stop, so a repeated command cannot forget them. */
+async function run(millions) {
+  const made = fixed(), rows = made.rows.map(row => ({ ...row, arm: row.version })), arms = Object.fromEntries(made.versions.map(v => [v.name, v.commit]));
+  const prepareKit = () => worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, 'trial-')));
+  const result = await dispatch({ folder: RUNS, campaign: { ...made, name: 'conductor', rows }, arms,
+    options: { width: made.workers, cap: millions, client: 'claude' }, launch: session, prepare: prepareKit });
+  console.log(`${result.spent} raw tokens recorded over every attempt`);
+  if (result.stop) { console.error('Stopped early: ' + result.stop); process.exitCode = 1; }
+  return result;
 }
 
 function summary(rows) {
@@ -120,6 +121,8 @@ function report() {
 
 /** Everything but the model: each case is laid out on the last version and its untouched start is graded. */
 function rehearse() {
+  // The last line deletes this folder. After a paid run it holds the charges and any stop.
+  if (fs.existsSync(RUNS)) throw Error('Runs exist. Rehearse before the first run, or move ' + RUNS + ' away.');
   const { versions, rows } = fixed(), kit = worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, 'trial-rehearsal-')));
   for (const row of rows.filter(r => r.version === versions.at(-1).name)) {
     const { folder, test, start } = prepare(kit, row, versions.at(-1).commit), result = grade(folder, start, test);
@@ -131,7 +134,7 @@ function rehearse() {
 
 if (require.main === module) {
   const [mode, cap] = process.argv.slice(2);
-  const work = { report, rehearse, run: () => run(Number(cap) * 1e6), plan: () => { const { rows, versions } = plan(); for (const row of rows) console.log(row.id); console.log(`${rows.length} sessions: ${CASES.length} cases on ${versions.length} versions`); } }[mode];
+  const work = { report, rehearse, run: () => run(cap), plan: () => { const { rows, versions } = plan(); for (const row of rows) console.log(row.id); console.log(`${rows.length} sessions: ${CASES.length} cases on ${versions.length} versions`); } }[mode];
   if (!work || (mode === 'run' && !(Number(cap) > 0))) { console.error('Usage: trial.cjs plan | rehearse | run <million tokens> | report'); process.exitCode = 1; }
   else Promise.resolve().then(work).catch(error => { console.error(error.message); process.exitCode = 1; });
 }

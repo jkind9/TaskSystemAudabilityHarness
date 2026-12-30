@@ -3,7 +3,7 @@ id: release-package
 title: Prepare and verify a minimal release in disposable homes
 status: queued
 rank: 11
-waits_on: core-decision:adopted
+waits_on: core-decision:adopted,codex-own-hooks:adopted
 adopt_if: Both clients load the right rules once and restore previous settings. The package contains no private inputs, unapproved tools or unsupported claims.
 changed_by: 01a2c691-4ef9-7743-9f94-37168a6b7476
 ---

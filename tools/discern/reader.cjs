@@ -4,9 +4,10 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const codex = require('./codex.cjs');
-const { pool } = require('./plan.cjs');
+const { dispatch } = require('./meter.cjs');
 
 const repo = path.resolve(__dirname, '../..');
 const json = text => { try { return JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return null; } };
@@ -69,18 +70,26 @@ async function ask(prompt, python) {
 const share = list => list.length ? list.filter(m => m.right).length / list.length : 0;
 const mean = (list, key) => list.reduce((n, r) => n + r[key], 0) / list.length;
 
-/** Reads every report `readings` times. The control marks each reading against another queue's results. */
-async function readReports(reports, readings, python) {
-  const jobs = reports.flatMap((r, i) => Array.from({ length: readings }, (_, k) => ({ id: r.id + '#' + k, i })));
-  let tokens = 0;
-  const { stop } = await pool([...jobs], 4, async job => {
-    const r = await ask(question(reports[job.i].text, reports[job.i].truths), python);
-    tokens += r.tokens;
-    if (!r.invalid) (reports[job.i].replies ||= []).push(r.reply);
-    return r;
-  });
-  if (stop) throw Error('Reading stopped: ' + stop);
-  return tokens;
+/** One reading as a job for the controller. The charge is saved before the reply is. */
+function reading(reports, askReader) {
+  return async (_, { row, out, record }) => {
+    const { text, truths } = reports.find(r => r.id === row.report), started = Date.now();
+    const { reply, code, complete, tokens, invalid } = await askReader(question(text, truths));
+    const charge = { tokens, tokensPartial: !complete, usd: null, exit: code, invalid };
+    record(charge);
+    fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify({ ...row, ...charge, seconds: Math.round((Date.now() - started) / 1000), reply }, null, 1) + '\n');
+  };
+}
+
+/** Reads every report `readings` times and keeps each reading in `folder`, so a restart cannot repeat one or forget its cost. */
+async function readReports(reports, readings, folder, launch) {
+  const digest = r => createHash('sha256').update(question(r.text, r.truths)).digest('hex');
+  const rows = reports.flatMap(r => Array.from({ length: readings }, (_, k) => ({ id: r.id + '#' + k, report: r.id, question: digest(r) })));
+  const campaign = { name: 'reading-' + path.basename(folder), model: codex.MODEL, rows };
+  const { stop, spent, hold } = await dispatch({ folder: path.join(folder, 'reading'), campaign, arms: {}, options: { width: 4, client: 'codex' }, launch, prepare: () => ({}) });
+  if (stop) throw Object.assign(Error(`Reading stopped: ${stop}. ${spent} raw tokens recorded.`), { stop, spent, hold });
+  for (const r of reports) r.replies = rows.filter(row => row.report === r.id).map(row => json(read(path.join(folder, 'reading', row.id, 'run.json'))).reply);
+  return spent;
 }
 
 function summarise(reports) {
@@ -113,11 +122,12 @@ function table(arms) {
     row('Words per report', a => a.words.toFixed(0)), row('Words per sentence', a => a.wordsPerSentence.toFixed(1)), row('Numbers per 100 words', a => a.numbersPer100.toFixed(1)), row('IDs, paths and codes per report', a => a.ids.toFixed(1))].join('\n');
 }
 
-module.exports = { ask, collect, lastMessage, mark, measure, question, readReports, results, summarise, table, truth };
+module.exports = { ask, collect, lastMessage, mark, measure, question, reading, readReports, results, summarise, table, truth };
 
 if (require.main === module) {
   const folder = path.resolve(process.argv[2]), reports = collect(folder);
-  readReports(reports, Number(process.argv[3] || 2), require('./worker.cjs').PYTHON).then(tokens => {
+  const luna = prompt => ask(prompt, require('./worker.cjs').PYTHON);
+  readReports(reports, Number(process.argv[3] || 2), folder, reading(reports, luna)).then(tokens => {
     const arms = summarise(reports);
     fs.writeFileSync(path.join(folder, 'reader.json'), JSON.stringify({ tokens, arms, reports }, null, 1) + '\n');
     console.log(table(arms) + `\n\n${(tokens / 1e6).toFixed(2)} million tokens.`);
