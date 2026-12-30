@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 4 ready, 0 taken, 20 waiting, 19 done. So far: 19 items, 179 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 24 waiting, 20 done. So far: 20 items, 183 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -40,6 +40,7 @@ Queue: 4 ready, 0 taken, 20 waiting, 19 done. So far: 19 items, 179 min, token u
 
 ## Done, newest first
 
+- **practice-isolation Check whether a disposable grader can isolate practice jobs**: adopted (2026-12-30 12:54, task 243, 4 min). The verified Ubuntu bubblewrap binary isolated the mock job on WSL. The job changed its private cache while the original stayed unchanged. The independent review supports the mock checks only. Results: docs/harness-investigation/build/practice-isolation.md.
 - **practice-input-scope Prepare only the two approved coding practice cases**: adopted (2026-12-30 12:48, task 242, 4 min). The fake loader and renderer saw only file_backup and etl_pipeline in practice. Full rendering still selected the entire list. Invalid commands stopped before the pin check. Results: task_list/checks/242.json.
 - **practice-setup Verify the isolated coding practice setup on this PC**: inconclusive (2026-12-30 12:47, task 241, 6 min). Both pinned tool archives verified. This PC lacks the Windows worker kit and practice prompts. Ubuntu's available bubblewrap package lacks the two flags the grader needs, so practice stays on hold. Results: docs/harness-investigation/build/practice-setup.md.
 - **core-parity Check and repair regressions against current development**: adopted (2026-12-30 12:42, task 235, 29 min). Retain isolated build 019c080. The reviewer confirmed the scope and evidence repairs. The retained build passed the practical replays and the historical comparison. Results: docs/harness-investigation/build/core-parity.md.
@@ -62,36 +63,18 @@ Queue: 4 ready, 0 taken, 20 waiting, 19 done. So far: 19 items, 179 min, token u
 
 ## Next
 
-1. practice-again Repeat the practice coding run after the unreadable-folder fix
-2. language-test Measure what people understand from a report
-3. coding-test Test small edits and the next change to the same code
-4. dialogue-test Replay changing requests across sessions
+- nothing ready
 
 ## Waiting on you
 
+- Queue paused: Lead safety hold. All four dependency-ready items require live campaigns. The WSL mock passed with verified bubblewrap 0.11.1. Actual Windows and WSL workers, practice prompts, isolation and allowance are unverified. Keep dev. Resume with the isolated setup and access checks before spending. Preserve all four studies and their original waits..
 - trial-codex Run the four versions on GPT-6 Luna: sign in to a separate Codex profile for clean Luna runs. This is optional
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - post-review-flow Consider multi-model reviews after adoption: approve a separate review automation project after adoption
 
 ## Waiting on other items
 
-- second-look-2 Look again at token use after the fixes, second try: waits on practice-again
-- freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2
-- gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
-- gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)
-- gate-answers Compare answers and tokens with dev: waits on gate-setup (needs adopted)
-- gate-audit Trace both builds from reports to saved evidence: waits on gate-answers (needs a result)
-- gate-coding Compare coding with dev: waits on gate-setup (needs adopted)
-- gate-readers Have models read the eight hidden pairs: waits on gate-audit (needs a result)
-- gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
-- workflow-build Assemble the smallest supported workflow in isolation: waits on gate-decision
-- specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on workflow-build (needs adopted)
-- routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted)
-- long-run Test sustained work through failures and a lead change: waits on workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
-- replay-audit Reconstruct decisions without the conversation: waits on language-test, coding-test, dialogue-test, gate-decision, specialist-test, routing-test, long-run
-- release-decision Decide separately on the core, orchestration and each skill: waits on replay-audit, gate-decision
-- release-package Prepare and verify a minimal release in disposable homes: waits on release-decision (needs adopted)
-- release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
+- nothing
 
 ## Standing rules
 
