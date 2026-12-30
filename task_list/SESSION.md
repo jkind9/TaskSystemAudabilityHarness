@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 2 ready, 3 taken, 31 waiting, 14 done. So far: 14 items, 570 min, 33,369,357 priced tokens from 7 of 14 items.
+Queue: 2 ready, 2 taken, 31 waiting, 15 done. So far: 15 items, 663 min, 33,415,985 priced tokens from 8 of 15 items.
 
 ## Latest changes
 
@@ -45,11 +45,11 @@ Queue: 2 ready, 3 taken, 31 waiting, 14 done. So far: 14 items, 570 min, 33,369,
 ## Now
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
-- rules-meaning Check that the shorter instructions kept their meaning (task 264)
 - fair-benchmark Make the comparison fair and ready for three sides (task 263)
 
 ## Done, newest first
 
+- **rules-meaning Check that the shorter instructions kept their meaning**: adopted (2026-12-30 18:42, task 264, 93 min, 13,170,664 priced tokens). All 75 rules in dev's standing instructions are marked, with both texts. Seven had lost something. Six are restored in 82ca5f0 and one is left out with a reason. 682c532 ends the claim refusal's advice that could move a live session's task. This compares texts and does not test how a model behaves. Results: docs/harness-investigation/build/rules-meaning.md.
 - **exclusive-claims Refuse a second claim on a file already claimed**: adopted (2026-12-30 18:41, task 255, 216 min, 33,369,357 priced tokens). Two sessions can no longer both claim the same file in the smaller build. The probe on 239d162 refused 6 of 6 second claims, and installed dev still allowed 6 of 6. An independent check of 239d162 found no fault and advised the freeze. Helpers that share one session id are still not separated. Results: docs/harness-investigation/build/exclusive-claims.md.
 - **validate-settings Make validation fail when a client is not connected to the harness**: adopted (2026-12-30 18:41, task 260, 200 min, 29,936,009 priced tokens). Validation now exits 1 and names what is missing when either client is not connected. All 12 planted faults and the 4 an independent check found now fail it. A home with the user's own hooks and settings still passes. Tested on one Windows PC only. Results: docs/harness-investigation/build/validate-settings.md.
 - **workers-ready Prove the test workers are isolated on this PC**: adopted (2026-12-30 15:50, task 259, 31 min, 7,762,464 priced tokens). Both test workers finished a harmless job with every tested private path blocked. The grader passed the good programs and failed the broken ones, three times each. No real Claude session ran, its scripts can reach the internet, and a script may be able to read the sign-in token from memory. Results: docs/harness-investigation/build/workers-ready.md.
@@ -83,7 +83,7 @@ Queue: 2 ready, 3 taken, 31 waiting, 14 done. So far: 14 items, 570 min, 33,369,
 ## Waiting on other items
 
 - trial-run Trial run of stock, dev and candidate: waits on fair-benchmark (needs adopted)
-- core-freeze Name the exact build to compare and ship: waits on exclusive-claims (needs adopted: docs/harness-investigation/build/exclusive-claims.md is not committed yet), ci-suite (needs adopted)
+- core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2
@@ -102,7 +102,7 @@ Queue: 2 ready, 3 taken, 31 waiting, 14 done. So far: 14 items, 570 min, 33,369,
 - gate-decision Decide: adopt, reject or keep dev: waits on later-work (needs adopted), gate-answers, gate-audit, gate-coding, gate-readers
 - workflow-build Assemble the smallest supported workflow in isolation: waits on later-work (needs adopted), gate-decision
 - specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on later-work (needs adopted), workflow-build (needs adopted)
-- routing-test Compare fixed assignments with capability-based routing: waits on later-work (needs adopted), workflow-build (needs adopted), exclusive-claims (needs adopted: docs/harness-investigation/build/exclusive-claims.md is not committed yet), billing-restart (needs adopted)
+- routing-test Compare fixed assignments with capability-based routing: waits on later-work (needs adopted), workflow-build (needs adopted), billing-restart (needs adopted)
 - long-run Test sustained work through failures and a lead change: waits on later-work (needs adopted), workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
 - replay-audit Reconstruct decisions without the conversation: waits on later-work (needs adopted), language-test, coding-test, dialogue-test, gate-decision, specialist-test, routing-test, long-run
 - release-decision Decide separately on the core, orchestration and each skill: waits on later-work (needs adopted), replay-audit, gate-decision
