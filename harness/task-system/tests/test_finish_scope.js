@@ -5,7 +5,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { as, ok, git, repo, writeGoal } = require('./queue-fixture.js');
+const { spawnSync } = require('node:child_process');
+const { env, as, ok, git, repo, writeGoal } = require('./queue-fixture.js');
 
 const put = (root, name, text) => { fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true }); fs.writeFileSync(path.join(root, name), text); };
 const change = (root, names) => { for (const name of names) put(root, name, '"' + name.replace(/\W/g, '_') + '";\n'); };
@@ -80,13 +81,27 @@ for (const held of [true, false]) test('brackets in a file name are not a patter
   if (!held) assert.match(out, /Left out, because the record does not list them: app\/i\.js\./);
 });
 
-test('the commit command that finish prints saves the same files', t => {
-  const files = ['app/$id.js', 'app/[id].js', "app/it's.js"], root = project(t, [...files, 'app/i.js']);
-  take(root, files.join(','));
-  change(root, [...files, 'app/i.js']);
-  const command = finish(root).match(/git (.*?); git commit/)[1];
-  assert.match(command, /'app\/\$id\.js'/, 'single quotes stop the shell from filling in $id');
-  const words = command.match(/'[^']*'|"[^"]*"|\S+/g).map(word => word.replace(/^(['"])(.*)\1$/, '$2'));
-  assert.equal(git(root, ...words).status, 0);
-  assert.deepEqual(code(names(git(root, 'diff', '--cached', '--name-only', '-z').stdout)), files);
+const windows = process.platform === 'win32', gitBash = 'C:/Program Files/Git/bin/bash.exe';
+const SHELLS = {
+  Bash: [windows && fs.existsSync(gitBash) ? gitBash : 'bash', '-c'],
+  PowerShell: [windows ? 'powershell.exe' : 'pwsh', '-NoProfile', '-NonInteractive', '-Command'],
+};
+for (const [shell, [program, ...flags]] of Object.entries(SHELLS)) test('the commit command that finish prints takes only this task\'s files, run in ' + shell, t => {
+  const kept = ['app/$id.js', 'app/[id].js', "app/it's.js", 'app/my file.js'], mine = [...kept, 'app/gone.js', 'app/new.js'].sort(), theirs = ['app/i.js', 'other.js'];
+  const root = project(t, [...kept, 'app/gone.js', ...theirs]);
+  if (spawnSync(program, [...flags, 'exit 0'], { env }).status !== 0) return t.skip(shell + ' cannot start here');
+  take(root, mine.join(','));
+  // A tracked open record, so its move to done/ is a deletion the command must save.
+  git(root, 'add', 'task_list');
+  git(root, 'commit', '-qm', 'claim');
+  change(root, [...kept, 'app/new.js', ...theirs]);
+  fs.unlinkSync(path.join(root, 'app/gone.js'));
+  git(root, 'add', '--', ...theirs);
+  const command = finish(root).match(/^Commit the work and its records: {2}(.*)$/m)[1];
+  const run = spawnSync(program, [...flags, command], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: 'A' }, encoding: 'utf8', windowsHide: true });
+  assert.equal(run.status, 0, command + '\n' + run.stderr);
+  const saved = names(git(root, 'show', '--format=', '--name-only', '--no-renames', '-z', 'HEAD').stdout);
+  assert.deepEqual(code(saved), mine, command);
+  for (const name of ['task_list/open/00_item.md', 'task_list/done/00_item.md', 'task_list/results.jsonl', 'out.json']) assert.ok(saved.includes(name), name);
+  assert.deepEqual(names(git(root, 'diff', '--cached', '--name-only', '-z').stdout), theirs, 'the other session\'s files stay staged');
 });

@@ -32,11 +32,13 @@ function toSave(root, changed, scope, board) {
   return { files: wanted.filter(f => !hidden.has(f)), note: others.length ? " Left out, because the record does not list them: " + others.slice(0, 5).join(", ") + more + "." : "" };
 }
 
-/** One command that saves the same files, for a worker that did not use --commit. It works in Bash and PowerShell. */
+/** One command that saves the same files, for a worker that did not use --commit. It works in Bash and PowerShell.
+ *  The commit names the files too, or it would take whatever another session has staged. */
 function byHand(root, changed, scope, board, then) {
   const { files, note } = toSave(root, changed, scope, board);
-  const names = files.map(f => shellName(path.relative(process.cwd(), f).replace(/\\/g, "/")));
-  return "Commit the work and its records:  git " + (names.some(name => /[[*?\]]/.test(name)) ? LITERAL + " " : "") + "add -- " + names.join(" ") + '; git commit -qm "<message>"' + (then ? "; " + then : "")
+  const names = files.map(f => shellName(path.relative(process.cwd(), f).replace(/\\/g, "/"))).join(" ");
+  const git = "git " + (/[[*?\]]/.test(names) ? LITERAL + " " : "");
+  return "Commit the work and its records:  " + git + "add -- " + names + "; " + git + 'commit -qm "<message>" -- ' + names + (then ? "; " + then : "")
     + (note && "\n" + note.trim());
 }
 
