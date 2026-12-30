@@ -121,7 +121,7 @@ test('finish with git and python unreachable records the same files and checks a
   assert.doesNotMatch(results[0], /__pycache__|not listed|not run/);
 });
 
-/** Runs `use` while nobody may open the folder, then unlocks it so repo()'s cleanup can delete it. */
+/** Runs `use` while this account is refused the folder, then unlocks it so repo()'s cleanup can delete it. */
 function whileLocked(locked, use) {
   const user = process.env.USERNAME || os.userInfo().username, windows = process.platform === 'win32';
   const deny = windows ? spawnSync('icacls', [locked, '/deny', user + ':(OI)(CI)(RX)']) : spawnSync('chmod', ['000', locked]);
@@ -130,39 +130,50 @@ function whileLocked(locked, use) {
     if (windows) spawnSync('icacls', [locked, '/remove:d', user]); else spawnSync('chmod', ['755', locked]);
   }
 }
+// GitHub's Windows account is an administrator and can still read a locked folder. There only the simulation runs.
+let lockHolds = false;
+whileLocked(SCRATCH_HOME, () => { try { fs.readdirSync(SCRATCH_HOME); } catch { lockHolds = true; } });
+const simulated = '--require "' + path.join(__dirname, 'locked-folder.js').replace(/\\/g, '/') + '"';
+/** Each calls `use` with the settings that make programs it starts find the folder unreadable. */
+const WAYS = [
+  ['simulated', {}, (root, name, use) => use({ LOCKED_FOLDER: name, NODE_OPTIONS: simulated })],
+  ['really locked', { skip: !lockHolds && 'this account can read a locked folder' }, (root, name, use) => whileLocked(path.join(root, name), () => use({}))],
+];
 
-test('a folder the sandbox will not let us read is skipped and reported, not fatal', t => {
-  const root = repo(t);
-  write(root, 'a.py', 'a = 1\n'); git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
-  write(root, 'b.py', 'b = 2\n');
-  write(root, 'pytest-cache-files-x/f.txt', 'x');
-  whileLocked(path.join(root, 'pytest-cache-files-x'), () => {
-    const listed = workingFiles(root, new Set(['a.py']));
-    assert.deepEqual([...listed].sort(), ['a.py', 'b.py']);
-    assert.deepEqual(listed.skipped, ['pytest-cache-files-x']);
-    const { runChecks } = require(path.join(ROOT, 'checks', 'run.cjs'));
-    const checked = runChecks({ root });
-    assert.equal(checked.git, true);
-    assert.deepEqual([checked.unreadable, checked.hidden], [['pytest-cache-files-x'], []]);
+for (const [way, options, lock] of WAYS) {
+  test('a folder the sandbox will not let us read is skipped and reported, not fatal: ' + way, options, t => {
+    const root = repo(t);
+    write(root, 'a.py', 'a = 1\n'); git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
+    write(root, 'b.py', 'b = 2\n');
+    write(root, 'pytest-cache-files-x/f.txt', 'x');
+    const look = `const [checks, root] = process.argv.slice(1), listed = require(checks + '/gitread.cjs').workingFiles(root, new Set(['a.py']));
+      const { git, unreadable, hidden } = require(checks + '/run.cjs').runChecks({ root });
+      console.log(JSON.stringify({ listed: [...listed].sort(), skipped: listed.skipped, git, unreadable, hidden }));`;
+    // Git lists the files where it can start. Otherwise the scanner does.
+    for (const base of [env, noSpawnEnv]) lock(root, 'pytest-cache-files-x', settings => {
+      const r = spawnSync(process.execPath, ['-e', look, path.join(ROOT, 'checks'), root], { cwd: root, env: { ...base, ...settings }, encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
+      assert.deepEqual(JSON.parse(r.stdout), { listed: ['a.py', 'b.py'], skipped: ['pytest-cache-files-x'], git: true, unreadable: ['pytest-cache-files-x'], hidden: [] });
+    });
   });
-});
 
-// In a practice run a test left a folder nobody could read. The queue then stopped after the first of two items.
-test('an unreadable folder stops begin and finish only when it hides a tracked or listed file', t => {
-  const root = repo(t), cli = (...args) => spawnSync(process.execPath, [path.join(ROOT, 'task-system/task.js'), ...args], { cwd: root, env, encoding: 'utf8' });
-  write(root, 'a.py', 'a = 1\n'); write(root, 'kept/data.txt', 'x'); write(root, 'check.cjs', "console.log(JSON.stringify([{ claim: 'a', actual: 1, expected: 1 }]));\n");
-  git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
-  write(root, 'tmp8x/left.txt', 'x'); write(root, 'out/new.py', 'b = 1\n');
-  const finish = () => cli('finish', '--run', 'node', 'check.cjs');
-  whileLocked(path.join(root, 'tmp8x'), () => {
-    const begun = cli('begin', 'One', '--files', 'a.py,check.cjs,*.md');
-    assert.equal(begun.status, 0, begun.stderr);
-    const done = finish();
-    assert.equal(done.status, 0, done.stderr);
-    assert.match(done.stdout, /could not be read[^\n]*tmp8x/);
+  // In a practice run a test left a folder nobody could read. The queue then stopped after the first of two items.
+  test('an unreadable folder stops begin and finish only when it hides a tracked or listed file: ' + way, options, t => {
+    const root = repo(t), cli = (settings, ...args) => spawnSync(process.execPath, [path.join(ROOT, 'task-system/task.js'), ...args], { cwd: root, env: { ...env, ...settings }, encoding: 'utf8' });
+    write(root, 'a.py', 'a = 1\n'); write(root, 'kept/data.txt', 'x'); write(root, 'check.cjs', "console.log(JSON.stringify([{ claim: 'a', actual: 1, expected: 1 }]));\n");
+    git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
+    write(root, 'tmp8x/left.txt', 'x'); write(root, 'out/new.py', 'b = 1\n');
+    const finish = settings => cli(settings, 'finish', '--run', 'node', 'check.cjs');
+    lock(root, 'tmp8x', settings => {
+      const begun = cli(settings, 'begin', 'One', '--files', 'a.py,check.cjs,*.md');
+      assert.equal(begun.status, 0, begun.stderr);
+      const done = finish(settings);
+      assert.equal(done.status, 0, done.stderr);
+      assert.match(done.stdout, /could not be read[^\n]*tmp8x/);
+    });
+    assert.equal(cli({}, 'begin', 'Two', '--files', 'a.py,check.cjs,out/new.py').status, 0);
+    lock(root, 'out', settings => assert.match(finish(settings).stderr, /Cannot read out/));
+    assert.equal(finish({}).status, 0);
+    lock(root, 'kept', settings => assert.match(cli(settings, 'begin', 'Three', '--files', 'a.py').stderr, /Cannot save baseline: .*kept/));
   });
-  assert.equal(cli('begin', 'Two', '--files', 'a.py,check.cjs,out/new.py').status, 0);
-  whileLocked(path.join(root, 'out'), () => assert.match(finish().stderr, /Cannot read out/));
-  assert.equal(finish().status, 0);
-  whileLocked(path.join(root, 'kept'), () => assert.match(cli('begin', 'Three', '--files', 'a.py').stderr, /Cannot save baseline: .*kept/));
-});
+}
