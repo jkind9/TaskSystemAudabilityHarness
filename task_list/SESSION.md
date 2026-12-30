@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 1 ready, 1 taken, 24 waiting, 14 done. So far: 14 items, 135 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 24 waiting, 15 done. So far: 15 items, 137 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -37,9 +37,11 @@ Queue: 1 ready, 1 taken, 24 waiting, 14 done. So far: 14 items, 135 min, token u
 ## Now
 
 - core-parity Check and repair regressions against current development (task 235)
+- practice-compat Preserve the original practice stopping rule (task 240)
 
 ## Done, newest first
 
+- **trial-decision Decide which trial additions to keep**: adopted (2026-12-30 12:38, task 239, 2 min). Drop the lead, helper and recovery additions for both clients. Haiku was inconclusive and Luna remains untested. Keep the simpler instructions for isolated work. Results: docs/harness-investigation/build/trial-decision.md.
 - **trial-claude Run the four versions on Claude Haiku 5.5**: inconclusive (2026-12-30 12:34, task 238, 4 min). The launch hold kept all 60 Haiku sessions unstarted. The frozen inputs matched, but the current runner differs and the pinned tools are missing. No comparison can be scored. Results: docs/harness-investigation/build/trial-claude.md.
 - **cross-routing Let Claude Code and Codex each lead and use the other as a helper**: inconclusive (2026-12-30 12:32, task 237, 5 min). Both directions preserved drafts on separate paths. The queue accepted a second claim on the same draft with a warning. Hold both routes until live jobs and charges can be verified. Results: docs/harness-investigation/build/cross-routing.md.
 - **practice-meter Stop practice launches on incomplete costs or insufficient allowance**: adopted (2026-12-30 12:25, task 234, 15 min). See docs/harness-investigation/build/practice-meter.md. Both practice commands stopped on incomplete costs and insufficient allowance in offline tests. Failed attempts survived restart and counted once. Keep live trials held until a provider enforces a token maximum. Results: task_list/checks/234.json.
@@ -57,7 +59,7 @@ Queue: 1 ready, 1 taken, 24 waiting, 14 done. So far: 14 items, 135 min, token u
 
 ## Next
 
-1. trial-decision Decide which trial additions to keep
+- nothing ready
 
 ## Waiting on you
 
@@ -80,12 +82,12 @@ Queue: 1 ready, 1 taken, 24 waiting, 14 done. So far: 14 items, 135 min, token u
 - gate-coding Compare coding with dev: waits on gate-setup (needs adopted)
 - gate-readers Have models read the eight hidden pairs: waits on gate-audit (needs a result)
 - gate-decision Decide: adopt, reject or keep dev: waits on gate-answers, gate-audit, gate-coding, gate-readers
-- workflow-build Assemble the smallest supported workflow in isolation: waits on trial-decision, core-parity (needs adopted), gate-decision
+- workflow-build Assemble the smallest supported workflow in isolation: waits on core-parity (needs adopted), gate-decision
 - specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on workflow-build (needs adopted)
 - routing-test Compare fixed assignments with capability-based routing: waits on workflow-build (needs adopted)
 - long-run Test sustained work through failures and a lead change: waits on workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
-- replay-audit Reconstruct decisions without the conversation: waits on language-test, coding-test, dialogue-test, trial-decision, gate-decision, specialist-test, routing-test, long-run
-- release-decision Decide separately on the core, orchestration and each skill: waits on replay-audit, gate-decision, core-parity, trial-decision
+- replay-audit Reconstruct decisions without the conversation: waits on language-test, coding-test, dialogue-test, gate-decision, specialist-test, routing-test, long-run
+- release-decision Decide separately on the core, orchestration and each skill: waits on replay-audit, gate-decision, core-parity
 - release-package Prepare and verify a minimal release in disposable homes: waits on release-decision (needs adopted)
 - release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
 
