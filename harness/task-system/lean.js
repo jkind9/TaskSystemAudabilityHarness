@@ -185,7 +185,7 @@ function finish(a, { root, taskRoot }) {
   if (!named && !journaled(taskRoot, unchecked)) {
     journal(taskRoot, unchecked);
     die("Task " + t.id + " not finished: --checked names no check that ran. Run one and say what it showed, for example\n" +
-      '  node "$HOME/.claude/task-system/task.js" finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
+      '  ' + queue.TASK + ' finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
       'or, if this change has nothing to test:  --checked "no test exists: <why>"');
   }
   const shown = "`" + a.checked + "`" + (named ? (a.run ? " (run by finish)" : " (reported by the worker)") : " (no check named; accepted after one refusal)");

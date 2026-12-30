@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { as, ok, repo, writeGoal, measured } = require('./queue-fixture.js');
+const { as, ok, repo, writeGoal, measured, CLI } = require('./queue-fixture.js');
 
 /** A board an owner built and left, so a worker must be told it runs the queue. */
 function board(t, ids) {
@@ -36,7 +36,8 @@ test('the last finish ends the queue without next, or prints the one command tha
   assert.match(ok(last(saved, '--commit', 'one')), /Committed [\s\S]*queue is finished[\s\S]*Took 5 ms/);
   const root = board(t, ['ONE']);
   ok(begin(root, 'S', 'ONE', '--owner-confirmed'));
-  const command = /^Commit the work and its records: {2}(.*); node \S+ next$/m.exec(ok(last(root)))[1];
+  const [, command, entry] = /^Commit the work and its records: {2}(.*); node "([^"]+)" next$/m.exec(ok(last(root)));
+  assert.equal(path.resolve(entry), CLI);
   assert.equal(spawnSync(command.replaceAll('; ', ' && '), { cwd: root, shell: true, windowsHide: true }).status, 0);
   assert.match(ok(as(root, 'S', 'next')), /Took 5 ms\.(?![\s\S]*not committed)/);
   const more = board(t, ['ONE', 'TWO']);

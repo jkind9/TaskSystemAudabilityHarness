@@ -41,10 +41,10 @@ const { requireRunner, STALE_MS, claimOf, withLock, withBoardLock, claim, releas
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
 const route = require("./queue-routing.js");
 const BRIEF_DECISIONS = 10;
-const TASK = 'node "$HOME/.claude/task-system/task.js"';
-const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
-const finishItem = id => FINISH + " --item " + id;
-const codingCheck = id => "First full coding check: task.js finish --item " + id + " --verdict adopted --run <program> [args].";
+const { TASK } = route;
+const FINISH = ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <file> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
+const finishItem = (id, cli = TASK) => cli + FINISH + " --item " + id;
+const codingCheck = (id, cli = TASK) => "First full coding check: " + cli + " finish --item " + id + " --verdict adopted --run <program> [args].";
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
 const steerFile = taskRoot => path.join(queueDir(taskRoot), "STEERS");
@@ -419,12 +419,12 @@ function brief(taskRoot, item, compact) {
     ...(decisions.length ? ["", "Decisions and open questions from earlier items, newest first:", ...decisions.slice(0, BRIEF_DECISIONS)] : []),
     ...(decisions.length > BRIEF_DECISIONS ? ["See " + boardName(taskRoot) + "/results.jsonl for all " + decisions.length + " decisions."] : []),
     ...(builds.length ? ["", "Results this item builds on:", ...builds] : []),
-    "", "Steps:",
-    "1. " + TASK + " begin --from " + item.id + route.claimModel(item) + " --files <the files you will change>",
+    "", "Steps:", "T = " + TASK,
+    "1. T begin --from " + item.id + route.claimModel(item) + " --files <paths>",
     "   If begin is refused, fix command errors and retry. Otherwise stop and report " + item.id + " and the reason to the dispatcher.",
     "2. Run commands in the foreground. For long Bash commands allow 600000 ms and wait in steps of up to 10 minutes. Never start a background job.",
-    "3. " + finishItem(item.id),
-    "   " + codingCheck(item.id),
+    "3. " + finishItem(item.id, "T"),
+    "   " + codingCheck(item.id, "T"),
     "   failed and inconclusive are allowed results; never write numbers you did not measure.",
     "4. Commit your files and the task board files finish names, with git add of named files.",
     "5. In five lines or fewer, give the item, verdict, numbers, files, problems and owner decisions.",
