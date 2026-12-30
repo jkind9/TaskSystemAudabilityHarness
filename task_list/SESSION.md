@@ -17,7 +17,7 @@ Each claim has a result, cost, limits and reproducible evidence. Recommend only 
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 25 waiting, 13 done. So far: 13 items, 131 min, token usage unmeasured.
+Queue: 1 ready, 1 taken, 24 waiting, 14 done. So far: 14 items, 135 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -37,10 +37,10 @@ Queue: 0 ready, 2 taken, 25 waiting, 13 done. So far: 13 items, 131 min, token u
 ## Now
 
 - core-parity Check and repair regressions against current development (task 235)
-- trial-claude Run the four versions on Claude Haiku 5.5 (task 238)
 
 ## Done, newest first
 
+- **trial-claude Run the four versions on Claude Haiku 5.5**: inconclusive (2026-12-30 12:34, task 238, 4 min). The launch hold kept all 60 Haiku sessions unstarted. The frozen inputs matched, but the current runner differs and the pinned tools are missing. No comparison can be scored. Results: docs/harness-investigation/build/trial-claude.md.
 - **cross-routing Let Claude Code and Codex each lead and use the other as a helper**: inconclusive (2026-12-30 12:32, task 237, 5 min). Both directions preserved drafts on separate paths. The queue accepted a second claim on the same draft with a warning. Hold both routes until live jobs and charges can be verified. Results: docs/harness-investigation/build/cross-routing.md.
 - **practice-meter Stop practice launches on incomplete costs or insufficient allowance**: adopted (2026-12-30 12:25, task 234, 15 min). See docs/harness-investigation/build/practice-meter.md. Both practice commands stopped on incomplete costs and insufficient allowance in offline tests. Failed attempts survived restart and counted once. Keep live trials held until a provider enforces a token maximum. Results: task_list/checks/234.json.
 - **trial-plan Fix the trial plan and estimate its cost**: adopted (2026-12-30 12:25, task 236, 10 min). Adopt the offline design only. The grader rejected all 120 untouched projects and a second reader confirmed both schedules and the estimates. Both launches remain on hold. Results: task_list/checks/236.json.
@@ -57,7 +57,7 @@ Queue: 0 ready, 2 taken, 25 waiting, 13 done. So far: 13 items, 131 min, token u
 
 ## Next
 
-- nothing ready
+1. trial-decision Decide which trial additions to keep
 
 ## Waiting on you
 
@@ -72,7 +72,6 @@ Queue: 0 ready, 2 taken, 25 waiting, 13 done. So far: 13 items, 131 min, token u
 - language-test Measure what people understand from a report: waits on core-parity (needs adopted)
 - coding-test Test small edits and the next change to the same code: waits on core-parity (needs adopted)
 - dialogue-test Replay changing requests across sessions: waits on core-parity (needs adopted)
-- trial-decision Decide which trial additions to keep: waits on trial-claude
 - freeze-check Check every correction and settle the build to freeze: waits on practice-again (needs adopted), second-look-2, core-parity (needs adopted)
 - gate-text Compare with dev without a model, then freeze: waits on freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on gate-text (needs adopted)

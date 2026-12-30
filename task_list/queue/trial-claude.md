@@ -1,7 +1,10 @@
 ---
+verdict: inconclusive
+session: 01a2c6b4-bb20-7d43-b72f-a598427977eb
+task: 238
 id: trial-claude
 title: Run the four versions on Claude Haiku 5.5
-status: queued
+status: done
 rank: 31
 waits_on: trial-plan:adopted
 adopt_if: Record as measured only when every scheduled session is accounted for within the cap. Missing sessions or an incomplete meter make it inconclusive.
