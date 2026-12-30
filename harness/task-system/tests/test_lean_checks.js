@@ -108,6 +108,8 @@ test('closure timing reports begin only after a delayed baseline', t => {
     const b = require(process.argv[1]);
     const capture = b.capture;
     b.capture = (...args) => {
+      const ids = require('node:fs').readdirSync('task_list/.ids');
+      if (ids.some(name => name.startsWith('lock.'))) throw Error('scanning under a board lock');
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
       capture(...args);
       console.log('captured');
@@ -170,6 +172,56 @@ test('denied snapshot writes leave the item available for a clean retry', t => {
   assert.match(q.ok(begin()), /queue item fix taken/);
   assert.match(q.ok(q.as(root, 'W', 'finish', '--item', 'fix', '--verdict', 'adopted',
     '--run', 'node', '-e', 'console.log("verified")')), /done/);
+});
+
+test('a custom cache ignore file is preserved and must protect the snapshots', t => {
+  const q = require('./queue-fixture.js'), fs = require('node:fs'), root = q.repo(t);
+  const cache = path.join(root, 'task_list/.baselines'), ignore = path.join(cache, '.gitignore');
+  fs.mkdirSync(cache, { recursive: true });
+  fs.writeFileSync(ignore, '# owner\n');
+  const begin = () => q.as(root, 'W', 'begin', 'Review', '--files', 'a.py');
+  assert.match(begin().stderr, /End .*\.gitignore with \*/);
+  assert.equal(fs.readFileSync(ignore, 'utf8'), '# owner\n');
+  assert.deepEqual(fs.readdirSync(cache), ['.gitignore']);
+  fs.appendFileSync(ignore, '*\n');
+  const stamp = fs.statSync(ignore).mtimeMs;
+  q.ok(begin());
+  assert.equal(fs.statSync(ignore).mtimeMs, stamp);
+  assert.match(begin().stderr, /still open/);
+  assert.deepEqual(fs.readdirSync(cache), ['.gitignore', '01.json']);
+});
+
+test('a saved file at the next snapshot path survives a refused begin', t => {
+  const q = require('./queue-fixture.js'), fs = require('node:fs'), root = q.repo(t);
+  const saved = path.join(root, 'task_list/.baselines/00.json');
+  fs.mkdirSync(path.dirname(saved), { recursive: true });
+  fs.writeFileSync(saved, 'keep this');
+  q.ok(q.git(root, 'add', 'task_list/.baselines/00.json'));
+  assert.match(q.as(root, 'W', 'begin', 'Review', '--files', 'a.py').stderr, /Cannot save baseline.*EEXIST/);
+  assert.equal(fs.readFileSync(saved, 'utf8'), 'keep this');
+  assert.equal(fs.existsSync(path.join(root, 'task_list/open')), false);
+});
+
+test('a peer closing during the scan keeps its edits out of this record', t => {
+  const q = require('./queue-fixture.js'), fs = require('node:fs'), root = q.repo(t);
+  q.ok(q.as(root, 'peer', 'begin', 'Peer', '--files', 'a.py'));
+  const program = [
+    'const b = require(process.argv[1]), q = require(process.argv[2]), scan = b.capture;',
+    'b.capture = (...args) => {',
+    '  scan(...args);',
+    '  require("fs").appendFileSync("a.py", "y = 2\\n");',
+    '  q.ok(q.as(process.cwd(), "peer", "finish", "--checked", "inspect -> ok"));',
+    '};',
+    'process.argv.splice(1, 2); require(process.argv[1]);',
+  ].join('\n');
+  q.ok(require('node:child_process').spawnSync(process.execPath, ['-e', program, path.join(CHECKS, 'baseline.cjs'),
+    require.resolve('./queue-fixture.js'), q.CLI, 'begin', 'Mine', '--files', 'b.py'],
+    { cwd: root, env: { ...q.env, CLAUDE_CODE_SESSION_ID: 'mine' }, encoding: 'utf8', windowsHide: true }));
+  fs.writeFileSync(path.join(root, 'b.py'), 'z = 3\n');
+  q.ok(q.as(root, 'mine', 'finish', '--checked', 'inspect -> ok'));
+  const mine = fs.readFileSync(path.join(root, 'task_list/done/01_mine.md'), 'utf8');
+  assert.match(mine, /- b\.py \(\+1/);
+  assert.doesNotMatch(mine, /- a\.py/);
 });
 
 test('a Windows worker can verify a command with file-backed output and no new pipes', t => {

@@ -35,10 +35,19 @@ function capture(root, id) {
   const now = new Set(present);
   for (const name of head.files.keys()) if (!now.has(name) && !BOARD.test(name)) changed[name] = null;
   const file = fileOf(root, id);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(path.join(path.dirname(file), '.gitignore'), '*\n');
-  fs.writeFileSync(file, JSON.stringify({ commit: head.sha, changed }));
+  protectCache(path.dirname(file));
+  fs.writeFileSync(file, JSON.stringify({ commit: head.sha, changed }), { flag: 'wx' });
   return head.sha;
+}
+
+function protectCache(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+  const ignore = path.join(dir, '.gitignore');
+  try { fs.writeFileSync(ignore, '*\n', { flag: 'wx' }); }
+  catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    if (!/(?:^|\n)\*\r?\n?$/.test(fs.readFileSync(ignore, 'utf8'))) throw new Error('End ' + ignore + ' with * to keep snapshots private');
+  }
 }
 
 // An open task can predate the move out of Git metadata.
@@ -55,9 +64,9 @@ function load(root, id) {
   catch (e) { if (e.code === 'ENOENT') return null; throw e; }
 }
 
-function drop(root, id) {
-  try { fs.rmSync(savedFile(root, id), { force: true }); }
-  catch (e) { console.error('Task closed. Could not remove the baseline: ' + e.message); }
+function drop(root, id, currentOnly = false) {
+  try { fs.rmSync(currentOnly ? fileOf(root, id) : savedFile(root, id), { force: true }); }
+  catch (e) { console.error('Could not remove the baseline: ' + e.message); }
 }
 
 /** The text a file had at begin, given its text now and in the baseline commit ('' when absent). */

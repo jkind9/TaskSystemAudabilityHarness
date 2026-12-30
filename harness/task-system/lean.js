@@ -69,6 +69,7 @@ function parse(cmd, argv) {
 
 function reserveTask(root, taskRoot) {
   const id = claimId(taskRoot);
+  journal(taskRoot, "baseline " + id);
   try { baseline.capture(root, id); }
   catch (e) {
     journal(taskRoot, "baseline-failed " + id + " " + e.message.replace(/\s+/g, " "));
@@ -87,10 +88,13 @@ function begin(a, { root, taskRoot }) {
   const { goal, english } = plain.opening(a, title, item);
   if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const session = sessionId();
+  // Scanning a large checkout can outlast the queue lock. A losing claimant needs no snapshot.
+  const id = reserveTask(root, taskRoot);
+  const discard = () => baseline.drop(root, id, true);
+  process.once("exit", discard);
   const start = () => {
     const held = !item && openIn(taskRoot, session).find(t => !field(t.text, "item"));
     if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --task " + held.id + " --checked \"<command> -> <result>\" --left \"<what is left>\"");
-    const id = reserveTask(root, taskRoot);
     const fields = {
       ID: id, TITLE: title, CREATED: new Date().toISOString().slice(0, 10), SESSION: session,
       FILES: files.map(f => "  - " + f).join("\n"), ENGLISH: english,
@@ -99,15 +103,16 @@ function begin(a, { root, taskRoot }) {
     const { dest, writeRecord } = prepareRecord(taskRoot, fields, item);
     if (item) queue.claim(taskRoot, item, id, writeRecord);
     else writeRecord();
-    return { id, dest };
+    process.off("exit", discard);
+    return { dest };
   };
-  const { id, dest, gone } = item ? whileRunning(taskRoot, () => {
+  const { dest, gone } = item ? whileRunning(taskRoot, () => {
     const record = start();
-    return { ...record, gone: queue.take(item, record.id, taskRoot) };
+    return { ...record, gone: queue.take(item, id, taskRoot) };
   }) : withBoardLock(taskRoot, "begin", start);
   if (gone) {
     fs.unlinkSync(dest);
-    baseline.drop(root, id);
+    discard();
     queue.release(taskRoot, item, id);
     die("item " + item.id + " was " + gone + " while this begin ran, so it was not taken. Nothing was changed. Run task.js next for another item.");
   }
@@ -159,7 +164,7 @@ function selectedTask(a, active, canSelectItem = false) {
 function otherTaskFiles(taskRoot, id) {
   const open = openTasks(taskRoot);
   const log = journalText(taskRoot).split("\n");
-  const began = log.findIndex(line => line.includes(" begin " + id + " open/"));
+  const began = log.findIndex(line => line.endsWith(" baseline " + id) || line.includes(" begin " + id + " open/"));
   const ended = new Set(began < 0 ? [] : log.slice(began + 1).map(line => line.match(/^\S+ \S+ finish (\S+) /)?.[1]).filter(Boolean));
   const done = ended.size ? tasks(taskRoot).filter(t => t.folder === "done" && ended.has(t.id)).map(readRecord).filter(Boolean) : [];
   return [...open, ...done].filter(t => t.id !== id).flatMap(t => filesOf(t.text));
