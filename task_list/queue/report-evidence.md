@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 257
 id: report-evidence
 title: Distinguish unfamiliar reports from unsupported claims
-status: queued
+status: done
 rank: 3
 waits_on: practical-runner
 adopt_if: Unverified text earns no automatic pass or false factual label. Each credited claim maps to current evidence and the correct action. Missing proof or disagreement stays unresolved. No live credit.

@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 2 ready, 3 taken, 30 waiting, 9 done. So far: 9 items, 90 min, 3,039,482 priced tokens from 2 of 9 items.
+Queue: 2 ready, 3 taken, 29 waiting, 10 done. So far: 10 items, 106 min, 3,569,721 priced tokens from 3 of 10 items.
 
 ## Latest changes
 
@@ -41,11 +41,12 @@ Queue: 2 ready, 3 taken, 30 waiting, 9 done. So far: 9 items, 90 min, 3,039,482 
 ## Now
 
 - exclusive-claims Refuse a second claim on a file already claimed (task 255)
-- report-evidence Distinguish unfamiliar reports from unsupported claims (task 257)
 - workers-ready Prove the test workers are isolated on this PC (task 259)
+- validate-settings Make validation fail when a client is not connected to the harness (task 260)
 
 ## Done, newest first
 
+- **report-evidence Distinguish unfamiliar reports from unsupported claims**: adopted (2026-12-30 15:23, task 257, 16 min, 3,147,426 priced tokens). The offline grader now reports unknown wording as unresolved and no longer as an error. A new review path supports a sentence only when two named reviewers agree and the log matches their reading. This is offline tooling only and earns no live credit. Results: docs/harness-investigation/build/report-evidence.md.
 - **fix-validate Make the installation check pass on the smaller build**: adopted (2026-12-30 15:20, task 256, 15 min, 3,039,482 priced tokens). Use the updated installation check on the smaller build. It was out of date in three places and the build was not at fault. An independent check agreed: 13 of its 17 planted faults made validation fail, and nine earlier files came back unchanged. Merged into candidate as 4b5e9a3. Results: docs/harness-investigation/build/fix-validate.md.
 - **grader-file-probe Check file access correctly in the offline grader probe**: adopted (2026-12-30 15:15, task 258, 8 min, 1,502,199 priced tokens). The reachability check now separates readable, denied and missing paths, and exits nonzero on any surprise. An independent check found two false passes, for a shared network and for links. Both were fixed and passed a second independent check. Adopted for the probe only: no real worker is cleared. Results: docs/harness-investigation/build/grader-file-probe.md.
 - **offline-scorecard Update the full evidence scorecard after the offline checks**: measured (2026-12-30 13:46, task 251, 4 min). Keep dev and the live launch holds. The five offline checks exposed conflicting claims, incomplete bills, grading errors and missing worker kits. Only the simulated DISCERN restart repair earned acceptance. Results: docs/harness-investigation/build/offline-scorecard.md.
@@ -72,16 +73,15 @@ Queue: 2 ready, 3 taken, 30 waiting, 9 done. So far: 9 items, 90 min, 3,039,482 
 
 ## Waiting on other items
 
-- validate-settings Make validation fail when a client is not connected to the harness: waits on fix-validate (needs adopted: docs/harness-investigation/build/fix-validate.md is not committed yet)
-- core-freeze Name the exact build to compare and ship: waits on fix-validate (needs adopted: docs/harness-investigation/build/fix-validate.md is not committed yet), exclusive-claims (needs adopted), ci-suite (needs adopted), validate-settings (needs adopted)
+- core-freeze Name the exact build to compare and ship: waits on exclusive-claims (needs adopted), ci-suite (needs adopted), validate-settings (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted), workers-ready (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again, workers-ready (needs adopted)
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2
 - release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted)
 - release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
-- language-test Test whether model readers recover the facts and next action: waits on later-work (needs adopted), report-evidence (needs adopted), billing-restart (needs adopted)
-- coding-test Test small edits and the next change to the same code: waits on later-work (needs adopted), report-evidence (needs adopted), billing-restart (needs adopted)
-- dialogue-test Replay changing requests across sessions: waits on later-work (needs adopted), report-evidence (needs adopted), billing-restart (needs adopted)
+- language-test Test whether model readers recover the facts and next action: waits on later-work (needs adopted), report-evidence (needs adopted: docs/harness-investigation/build/report-evidence.md is not committed yet), billing-restart (needs adopted)
+- coding-test Test small edits and the next change to the same code: waits on later-work (needs adopted), report-evidence (needs adopted: docs/harness-investigation/build/report-evidence.md is not committed yet), billing-restart (needs adopted)
+- dialogue-test Replay changing requests across sessions: waits on later-work (needs adopted), report-evidence (needs adopted: docs/harness-investigation/build/report-evidence.md is not committed yet), billing-restart (needs adopted)
 - freeze-check Check every correction and settle the build to freeze: waits on later-work (needs adopted), practice-again (needs adopted), second-look-2
 - gate-text Compare with dev without a model, then freeze: waits on later-work (needs adopted), freeze-check (needs adopted)
 - gate-setup Check the benchmark set-up: waits on later-work (needs adopted), gate-text (needs adopted)

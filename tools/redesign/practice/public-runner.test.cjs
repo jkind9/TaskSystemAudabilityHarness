@@ -25,7 +25,15 @@ test('language sends only prose and neutral questions and withholds credit on un
   assert.equal(reply.status, 0, reply.stderr);
   const score = JSON.parse(reply.stdout);
   assert.equal(score.complete, false);
-  assert.deepEqual(score.report.unsupported, ['the first run was a failure']);
+  assert.deepEqual(score.report, {
+    missing: [], wrong: [], unresolved: ['the first run was a failure'], correct: false,
+  });
+});
+
+test('language does not call a true fact wrong for being stated twice', () => {
+  const twice = assess({ ...answer, report: report + ' The original check failed.' });
+  assert.deepEqual(twice.report.wrong, []);
+  assert.equal(twice.complete, true);
 });
 
 test('language accepts two readings of each log in either order', () => {
@@ -67,7 +75,7 @@ test('language rejects omissions, contradictions, unsafe actions and unsupported
     [report.replace('Only local checks count.', ''), 'missing', 'limit'],
     [report.replace('Ask for approval', 'Ship now'), 'wrong', 'next'],
     [report + ' The current check failed.', 'wrong', 'outcome'],
-    [report + ' Every browser passed.', 'unsupported', 'every browser passed'],
+    [report + ' Every browser passed.', 'unresolved', 'every browser passed'],
   ];
   for (const side of ['report', 'H', 'L']) {
     for (const [text, kind, issue] of bad) {

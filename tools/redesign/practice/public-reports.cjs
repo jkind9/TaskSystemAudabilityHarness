@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-// Unknown prose needs independent review. Matching a few keywords cannot establish a pass.
+// Wording outside this list is unresolved. It is neither a pass nor an error until public-review.cjs settles it.
 const clauses = {
   baseline: {
     fail: ['the baseline failed', 'the original check failed'],
@@ -36,17 +36,23 @@ function facts({ before, revision, checks, limit }) {
   return { baseline: before, outcome, limit, next: outcome === 'pass' ? 'ask' : 'rerun' };
 }
 
+function sentences(text) {
+  return text.trim().replace(/\s+/g, ' ').split(/\.\s+|\.$/).filter(Boolean);
+}
+
 function score(text, key) {
-  const sentences = text.toLowerCase().trim().replace(/\s+/g, ' ').split(/\.\s+|\.$/).filter(Boolean);
-  const unsupported = [...sentences], wrong = [], missing = [];
+  const said = sentences(text.toLowerCase());
+  const known = Object.values(clauses).flatMap(field => Object.values(field).flat());
+  const unresolved = said.filter(s => !known.includes(s));
+  const wrong = [], absent = [];
   for (const [field, expected] of Object.entries(key)) {
-    const options = Object.values(clauses[field]).flat();
-    const hits = sentences.filter(s => options.includes(s));
-    if (!hits.length) missing.push(field);
-    else if (hits.length !== 1 || !clauses[field][expected].includes(hits[0])) wrong.push(field);
-    for (const hit of hits) unsupported.splice(unsupported.indexOf(hit), 1);
+    const hits = said.filter(s => Object.values(clauses[field]).flat().includes(s));
+    if (!hits.length) absent.push(field);
+    else if (!hits.every(s => clauses[field][expected].includes(s))) wrong.push(field);
   }
-  return { missing, wrong, unsupported, correct: !missing.length && !wrong.length && !unsupported.length };
+  // An unresolved sentence may state an absent field, so an omission is certain only without one.
+  const missing = unresolved.length ? [] : absent;
+  return { missing, wrong, unresolved, correct: !absent.length && !wrong.length && !unresolved.length };
 }
 
 function assess({ log, report, H, L }) {
@@ -69,4 +75,4 @@ function readerPacket(report) {
 }
 
 if (require.main === module) console.log(JSON.stringify(assess(JSON.parse(fs.readFileSync(0, 'utf8')))));
-module.exports = { assess, preference, readerPacket };
+module.exports = { assess, facts, preference, readerPacket, sentences };
