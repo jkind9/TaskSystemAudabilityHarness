@@ -5,17 +5,24 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { readText, filesOf, ownerOf, owns, openTasks, sessionActivity, repoTop } = require("./lean-board.js");
+const { readText, filesOf, ownerOf, openTasks, sessionActivity, repoTop } = require("./lean-board.js");
 const { load } = require("../checks/baseline.cjs");
 
 const rootOf = taskRoot => repoTop(taskRoot) || path.dirname(taskRoot);
+const fromRoot = (root, name, base = root) => path.relative(root, path.resolve(base, name)).replace(/\\/g, "/") || ".";
+
+/** Listed paths start at the repository's top folder. One that leaves it from there, but not from the
+ *  caller's folder, was written from the caller's folder. */
+function climbing(root, listed) {
+  const name = listed.replace(/\\/g, "/");
+  if (!path.posix.normalize(name).startsWith("../")) return listed;
+  return [root, process.cwd()].map(base => fromRoot(root, name, base)).find(found => !/^\.\.(\/|$)/.test(found) && !path.isAbsolute(found)) || listed;
+}
 
 /** The patterns one listed path covers, relative to the repository. A folder covers what is inside it. */
 function patterns(root, listed) {
-  let name = listed.replace(/\\/g, "/").trim();
-  if (path.isAbsolute(name)) name = path.relative(root, name).replace(/\\/g, "/");
-  const folder = name.endsWith("/") || !/[*?]/.test(name);
-  name = path.posix.normalize(name).replace(/\/$/, "").toLowerCase();
+  const given = listed.replace(/\\/g, "/").trim(), folder = given.endsWith("/") || !/[*?]/.test(given);
+  const name = fromRoot(root, given).toLowerCase();
   if (name === ".") return ["**"];
   return folder ? [name, name + "/**"] : [name];
 }
@@ -75,23 +82,28 @@ function sharedWith(root, task, files) {
     .map(([was, now]) => now + " (renamed from " + was + ")");
 }
 
-/** Each open task of another session that lists one of `files`, with those files. */
+/** Whether --share names a task. */
+const agreed = (share, id) => (share?.match(/\d+/g) || []).map(Number).includes(Number(id));
+
+/** Each open task of another session that lists one of `files`, with those files. A missing session id
+ *  equals only another missing one: owns() accepts it for any session, which would let two share a file. */
 function holders(taskRoot, session, files) {
-  return openTasks(taskRoot).filter(task => !owns(session, ownerOf(task.text)))
+  return openTasks(taskRoot).filter(task => ownerOf(task.text) !== session)
     .map(task => ({ id: task.id, owner: ownerOf(task.text), files: sharedWith(rootOf(taskRoot), task, files) }))
     .filter(held => held.files.length);
 }
 
 /** Why `session` may not claim `files`, or "". `share` names the tasks the owner agreed may share them. */
-function conflict(taskRoot, session, files, share = "") {
-  const agreed = (share.match(/\d+/g) || []).map(Number);
-  const refused = holders(taskRoot, session, files).filter(held => !agreed.includes(Number(held.id)));
+function conflict(taskRoot, session, files, share) {
+  const refused = holders(taskRoot, session, files).filter(held => !agreed(share, held.id));
   if (!refused.length) return "";
   const activity = sessionActivity(taskRoot);
   const lines = refused.map(({ id, owner, files: names }) => "Open task " + id + " in another session already lists " + names.join(", ")
-    + ". Session " + owner + " (" + (activity.has(owner) ? "last recorded activity: " + activity.get(owner) : "no recorded activity") + ").");
-  return lines.join("\n") + "\nNo file was claimed. Ask the user which goes first. If the user agrees that both may edit, add --share "
-    + refused.map(held => held.id).join(",") + ".";
+    + (owner ? ". Session " + owner + " (" + (activity.has(owner) ? "last recorded activity: " + activity.get(owner) : "no recorded activity") + ")."
+      : ". Its record names no session."));
+  const ids = refused.map(held => held.id);
+  return lines.join("\n") + "\nNo file was claimed. Ask the user which goes first. If the user says that session has ended, run task.js adopt "
+    + ids.join(" or ") + ". If the user agrees that both may edit, add --share " + ids.join(",") + ".";
 }
 
 /** Keeps the owner's decision to share in the record that relied on it. */
@@ -102,10 +114,10 @@ function recordShare(taskRoot, session, files, record) {
 
 /** Tasks of one session may share a file, so the overlap is only named. */
 function sameSessionNote(taskRoot, id, session, files) {
-  return openTasks(taskRoot).filter(task => task.id !== id && owns(session, ownerOf(task.text))).flatMap(task => {
+  return openTasks(taskRoot).filter(task => task.id !== id && ownerOf(task.text) === session).flatMap(task => {
     const names = files.filter(file => covers(rootOf(taskRoot), filesOf(task.text), file));
     return names.length ? ["Note: open task " + task.id + " in this session also lists " + names.join(", ") + ". Agree which task edits the shared files first."] : [];
   }).join("\n");
 }
 
-module.exports = { conflict, recordShare, sameSessionNote };
+module.exports = { climbing, agreed, conflict, recordShare, sameSessionNote };

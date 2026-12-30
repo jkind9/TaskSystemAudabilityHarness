@@ -50,7 +50,8 @@ function underLock(taskRoot, name, label, fn) {
       // Windows answers EPERM while the last holder's folder is still being deleted. That passes in moments; a real refusal does not.
       if (e.code !== "EEXIST" && !(e.code === "EPERM" && tries < 50)) throw e;
       removeStaleLock(lock);
-      if (tries > 500) throw new Error(label + " stayed locked by another task.js command for 10 seconds. Run the command again.");
+      if (tries > 500) throw Object.assign(new Error("The board stayed locked (" + label + "). Another claim may have stopped midway. Wait "
+        + LOCK_STALE_MS / 1000 + " seconds, then run the command again."), { expected: true });
       pause(20);
     }
   }

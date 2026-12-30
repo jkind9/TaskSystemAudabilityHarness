@@ -26,11 +26,12 @@ function commit(root, file, text) {
 for (const [held, wanted] of [
   ['src/a.js', './src//a.js'], ['src/a.js', 'src\\a.js'], ['src/a.js', 'SRC/A.js'], ['src/a.js', 'lib/../src/a.js'],
   ['./src/a.js', 'src/a.js'], ['src/*.js', 'src/a.js'], ['src/a.js', '**/*.js'], ['src/a*.js', 'src/*b.js'],
+  ['src/a.js', '../<repo>/src/a.js'], ['../<repo>/src/a.js', 'src/a.js'],
   ['src', 'src/deep/a.js'], ['src/deep/a.js', 'src/'], ['src/deep/a.js', '.'], ['app/[id].js', 'app/[ID].js'],
 ]) test('a claim on ' + held + ' refuses ' + wanted, t => {
-  const root = repo(t);
-  ok(begin(root, 'A', held));
-  refused(begin(root, 'B', wanted), HELD);
+  const root = repo(t), named = file => file.replace('<repo>', path.basename(root));
+  ok(begin(root, 'A', named(held)));
+  refused(begin(root, 'B', named(wanted)), HELD);
   assert.equal(open(root).length, 1);
 });
 
@@ -39,6 +40,66 @@ test('an absolute path is the same claim, and paths that only look alike are fre
   ok(begin(root, 'A', 'src/a.js,docs/*.md'));
   refused(begin(root, 'B', path.join(root, 'src', 'a.js')), HELD);
   ok(begin(root, 'B', 'src/a.jsx,src/b.js,src2,docs/sub/x.md,docs/*.txt,a.js'));
+});
+
+test('a path written from a subfolder claims the file it reaches, and one outside the repository claims none', t => {
+  const root = repo(t), deep = path.join(root, 'src', 'deep');
+  fs.mkdirSync(deep, { recursive: true });
+  ok(begin(deep, 'A', '../../a.py'));
+  assert.equal(listing(root, 'a.py'), 1, 'recorded from the top folder, as the write hook reads it');
+  refused(begin(root, 'B', 'a.py'), HELD);
+  ok(begin(root, 'B', 'b.py,../outside/a.py'));
+  refused(as(deep, 'A', 'files', 'add', '../../b.py'), /^Open task \d+ in another session already lists b\.py/);
+});
+
+test('a missing session id is not the same session as a known one', t => {
+  const board = () => {
+    const root = repo(t);
+    writeGoal(root);
+    ok(as(root, 'owner', 'queue', 'add', 'Wider window', '--id', 'E1'));
+    return root;
+  };
+  const take = (root, session, ...more) => as(root, session, 'begin', '--from', 'E1', '--files', 'a.py', '--owner-confirmed', ...more);
+  const one = board();
+  ok(take(one, 'A'));
+  refused(begin(one, '', 'a.py'), HELD);
+  ok(begin(one, '', 'a.py', '--share', '00'));
+
+  const two = board();
+  ok(begin(two, '', 'a.py'));
+  refused(take(two, 'A'), /^Open task 00 in another session already lists a\.py\. Its record names no session\.\n.*run task\.js adopt 00\. .*add --share 00\.$/m);
+  ok(take(two, 'A', '--share', '00'));
+
+  const three = board(), record = path.join(three, 'task_list/open/00_work_of_a.md');
+  ok(begin(three, 'A', 'a.py'));
+  fs.writeFileSync(record, fs.readFileSync(record, 'utf8').replace(/^session:.*\n/m, ''));
+  refused(take(three, 'B'), HELD);
+  ok(begin(three, 'B', 'a.py', '--share', '00'));
+  ok(as(three, 'C', 'adopt', '00'));
+  refused(take(three, 'D'), HELD);
+});
+
+test('two callers without a session id count as one session', t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, '', 'queue', 'add', 'Wider window', '--id', 'E1'));
+  ok(begin(root, '', 'a.py'));
+  assert.match(ok(as(root, '', 'begin', '--from', 'E1', '--files', 'a.py')), /Note: open task 00 in this session also lists a\.py/);
+  refused(begin(root, 'A', 'a.py'), HELD);
+});
+
+test('a claim stopped midway is reported in plain words', t => {
+  const root = repo(t), lock = path.join(root, 'task_list/.ids/lock.files'), quick = path.join(root, 'quick.cjs');
+  ok(begin(root, 'A', 'a.py'));
+  fs.mkdirSync(lock);
+  // An hour ahead, so the lock cannot expire while this waits. The waits themselves are skipped.
+  const later = Date.now() / 1000 + 3600;
+  fs.utimesSync(lock, later, later);
+  fs.writeFileSync(quick, "Atomics.wait = () => 'timed-out';\n");
+  for (const args of [['begin', 'Second', '--files', 'b.py'], ['files', 'add', 'c.py']]) {
+    const run = spawnSync(process.execPath, ['--require', quick, CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: args[0] === 'files' ? 'A' : 'B' }, encoding: 'utf8', windowsHide: true });
+    refused(run, /^The board stayed locked \(files\)\. Another claim may have stopped midway\. Wait 30 seconds, then run the command again\.\n$/);
+  }
 });
 
 test('a renamed file stays with the session that claimed it', t => {

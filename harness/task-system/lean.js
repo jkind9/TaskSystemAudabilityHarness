@@ -32,7 +32,7 @@ const plain = require("./plain-english.js");
 const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
-const { conflict, recordShare, sameSessionNote } = require("./shared-files.js");
+const { climbing, agreed, conflict, recordShare, sameSessionNote } = require("./shared-files.js");
 const { whileRunning } = require("./queue-hold.js");
 const saveWork = require("./finish-commit.js");
 const FLAGS = { begin: ["--english", "--files", "--share", "--goal", "--plan", "--from", "--model", "--owner-confirmed"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task", "--share"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
@@ -83,7 +83,7 @@ function reserveTask(root, taskRoot) {
 
 function begin(a, { root, taskRoot }) {
   if (a.model && !a.from) die("--model belongs to a queue claim. Supply --from <item>.");
-  const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
+  const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean).map(f => climbing(root, f));
   if (a.from && !files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const item = a.from ? queue.itemToTake(taskRoot, a.from, a.model, a["owner-confirmed"]) : null;
   const title = a._[0] || item?.title;
@@ -98,7 +98,9 @@ function begin(a, { root, taskRoot }) {
   const discard = () => baseline.drop(root, id, true);
   process.once("exit", discard);
   const start = () => withBoardLock(taskRoot, "files", () => {
-    const held = !item && openIn(taskRoot, session).find(t => !field(t.text, "item"));
+    // A record or a caller without a session id matches every session here, so an agreed share must pass.
+    const shares = t => ownerOf(t.text) !== session && agreed(a.share, t.id);
+    const held = !item && openIn(taskRoot, session).find(t => !field(t.text, "item") && !shares(t));
     if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --task " + held.id + " --checked \"<command> -> <result>\" --left \"<what is left>\"");
     refuseShared();  // Another session may have claimed a file during the scan.
     const fields = {
@@ -374,18 +376,16 @@ const journaled = (taskRoot, line) => {
   catch (e) { if (e.code === "ENOENT") return false; throw e; }
 };
 
-function filesAdd(a, { taskRoot }) {
+function filesAdd(a, { root, taskRoot }) {
   const [action, ...words] = a._;
   if (action !== "add") die('usage:  task.js files add <path>[,<path>...]');
-  const paths = words.flatMap(w => w.split(",")).map(s => s.trim()).filter(Boolean);
+  const paths = words.flatMap(w => w.split(",")).map(s => s.trim()).filter(Boolean).map(f => climbing(root, f));
   if (!paths.length) die('files add needs a path:  task.js files add tests/test_a.py');
   const session = sessionId();
   const t = selectedTask(a, openIn(taskRoot, session));
   if (!t) die("no open task in this session. Start one with:  task.js begin \"<title>\" --files " + paths.join(",") + " --goal \"<one line>\" --plan \"<steps>\"" + elsewhereNote(taskRoot, session));
   if (!FILES_BLOCK.test(t.text)) die("task " + t.id + " has no files: list to add to (" + t.file + ").");
-  let added;
-  try { added = withBoardLock(taskRoot, "files", () => addFiles(taskRoot, t, paths, a.share)); }
-  catch (e) { die(e.message); }
+  const added = withBoardLock(taskRoot, "files", () => addFiles(taskRoot, t, paths, a.share));
   say("Task " + t.id + " files: " + filesOf(readText(t.path)).join(", "));
   say(sameSessionNote(taskRoot, t.id, session, added));
 }

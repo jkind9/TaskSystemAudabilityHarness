@@ -387,4 +387,5 @@ function main() {
     default: die("unknown command '" + cmd + "'.\n\n" + USAGE);
   }
 }
-try { main(); } catch (e) { die(e && e.stack ? e.stack : String(e)); }
+// A stack trace is for faults in this program, not for a refusal the caller can act on.
+try { main(); } catch (e) { die(e?.expected ? e.message : e?.stack || String(e)); }

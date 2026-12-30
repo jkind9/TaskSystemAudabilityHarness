@@ -78,7 +78,7 @@ function addFiles(taskRoot, { id, path: record }, paths, share) {
   const text = readText(record), block = text.match(FILES_BLOCK), listed = filesOf(text), owner = ownerOf(text);
   const added = [...new Set(paths)].filter(p => !listed.includes(p));
   const refusal = conflict(taskRoot, owner, added, share);
-  if (refusal) throw new Error(refusal);
+  if (refusal) throw Object.assign(new Error(refusal), { expected: true });
   fs.writeFileSync(record, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
   if (share) recordShare(taskRoot, owner, added, record);
   journal(taskRoot, "files add " + id + " " + (added.join(",") || "(none new)"));
