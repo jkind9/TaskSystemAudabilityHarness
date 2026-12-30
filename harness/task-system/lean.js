@@ -8,8 +8,10 @@
 //       the file to task_list/done/. New copies involving production code block closure.
 //   files add <path>[,<path>...] [--task <id>]
 //       adds each path not yet listed to the open task's files: list, so widening scope is one call.
-//   adopt <id>
-//       moves an open task to this session, for when the session that began it has ended.
+//       begin and files add refuse a path another session's open task lists. --share <task> records
+//       that the owner agreed both may edit it (shared-files.js).
+//   adopt <id> [<id>...]
+//       moves open tasks to this session, for when the session that began them has ended.
 //   next [--brief], queue [add|skip|rank|steer|page], begin --from <item>, finish --verdict <v> [--result <file>] [--summary <text>] [--item <id>]
 //       a queue of work items in task_list/queue/ (queue.js); finish then appends task_list/results.jsonl.
 // A session can hold one ordinary task and one record for each queue item it takes. When several
@@ -22,7 +24,7 @@ const { prepareRecord, saveRecord } = require("./board.js");
 const { claimId } = require("./claim.js");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
-const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, addFiles, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
+const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, addFiles, sessionId, field, ownerOf, journal, journalText, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { receiptFile, saveReceipt } = require("./usage-receipt.js");
 const { describeBlock } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
@@ -30,9 +32,10 @@ const plain = require("./plain-english.js");
 const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
+const { recorded, agreed, conflict, recordShare, sameSessionNote } = require("./shared-files.js");
 const { whileRunning } = require("./queue-hold.js");
 const saveWork = require("./finish-commit.js");
-const FLAGS = { begin: ["--english", "--files", "--goal", "--plan", "--from", "--model", "--owner-confirmed"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: ["--ended", "--owner-confirmed"], next: ["--brief", "--compact", "--model"],
+const FLAGS = { begin: ["--english", "--files", "--share", "--goal", "--plan", "--from", "--model", "--owner-confirmed"], finish: ["--commit", "--next", "--files", "--model", "--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task", "--share"], adopt: ["--ended", "--owner-confirmed", "--share"], next: ["--brief", "--compact", "--model"],
   queue: ["--owner-confirmed", "--english", "--id", "--waits-on", "--remove-wait", "--adopt-if", "--check", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane", "--append"] };
 const SWITCHES = ["--owner-confirmed", "--brief", "--compact", "--proposed", "--full", "--archive", "--append", "--next"];  // flags that take no value
 
@@ -80,7 +83,7 @@ function reserveTask(root, taskRoot) {
 
 function begin(a, { root, taskRoot }) {
   if (a.model && !a.from) die("--model belongs to a queue claim. Supply --from <item>.");
-  const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
+  const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean).map(f => recorded(root, f));
   if (a.from && !files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const item = a.from ? queue.itemToTake(taskRoot, a.from, a.model, a["owner-confirmed"]) : null;
   const title = a._[0] || item?.title;
@@ -88,13 +91,18 @@ function begin(a, { root, taskRoot }) {
   const { goal, english } = plain.opening(a, title, item);
   if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const session = sessionId();
+  const refuseShared = () => { const clash = conflict(taskRoot, session, files, a.share); if (clash) die(clash); };
+  refuseShared();
   // Scanning a large checkout can outlast the queue lock. A losing claimant needs no snapshot.
   const id = reserveTask(root, taskRoot);
   const discard = () => baseline.drop(root, id, true);
   process.once("exit", discard);
-  const start = () => {
-    const held = !item && openIn(taskRoot, session).find(t => !field(t.text, "item"));
+  const start = () => withBoardLock(taskRoot, "files", () => {
+    // A record or a caller without a session id matches every session here, so an agreed share must pass.
+    const shares = t => ownerOf(t.text) !== session && agreed(a.share, t.id);
+    const held = !item && openIn(taskRoot, session).find(t => !field(t.text, "item") && !shares(t));
     if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --task " + held.id + " --checked \"<command> -> <result>\" --left \"<what is left>\"");
+    refuseShared();  // Another session may have claimed a file during the scan.
     const fields = {
       ID: id, TITLE: title, CREATED: new Date().toISOString().slice(0, 10), SESSION: session,
       FILES: files.map(f => "  - " + f).join("\n"), ENGLISH: english,
@@ -103,9 +111,10 @@ function begin(a, { root, taskRoot }) {
     const { dest, writeRecord } = prepareRecord(taskRoot, fields, item);
     if (item) queue.claim(taskRoot, item, id, writeRecord);
     else writeRecord();
+    if (a.share) recordShare(taskRoot, session, files, dest);
     process.off("exit", discard);
     return { dest };
-  };
+  });
   const { dest, gone } = item ? whileRunning(taskRoot, () => {
     // A result or the brief can change during the scan or while waiting for the queue lock.
     queue.forgetCommits();
@@ -113,7 +122,7 @@ function begin(a, { root, taskRoot }) {
     if (current.text !== item.text) die("Item " + item.id + " changed during begin. Review the brief and retry.");
     const record = start();
     return { ...record, gone: queue.take(item, id, taskRoot) };
-  }) : withBoardLock(taskRoot, "begin", start);
+  }) : start();
   if (gone) {
     fs.unlinkSync(dest);
     discard();
@@ -125,27 +134,12 @@ function begin(a, { root, taskRoot }) {
   if (item) say(queue.claimed(taskRoot, item));
   const missing = files.filter(f => !/[*?]/.test(f) && !fs.existsSync(path.resolve(root, f)));
   if (missing.length) say("Missing paths (check spelling unless creating them): " + missing.join(", "));
-  warnShared(taskRoot, id, session, files);
+  say(sameSessionNote(taskRoot, id, session, files));
   const last = !item && lastDoneIn(taskRoot);
   const previous = last && readRecord(last)?.text;
   const left = previous && ownerOf(previous) === session && section(previous, "Left over");
   if (left && !/^none\.?$/i.test(left)) say("Left over from task " + last.id + ": " + left);
   return Boolean(item);
-}
-
-// Surface overlapping file scopes before either task writes to them.
-function warnShared(taskRoot, id, session, files) {
-  const activity = sessionActivity(taskRoot);
-  for (const other of openTasks(taskRoot).filter(t => t.id !== id)) {
-    const listed = filesOf(other.text);
-    const shared = files.filter(f => listed.some(g => globMatch(g, f) || globMatch(f, g)));
-    if (!shared.length) continue;
-    const owner = ownerOf(other.text), same = owns(session, owner);
-    const seen = activity.get(owner);
-    say("Note: open task " + other.id + (same ? " in this session" : " in another session") + " also lists " + shared.join(", ") + ". "
-      + (same ? "Agree which task edits the shared files first." : "Session " + owner + " (" + (seen ? "last recorded activity: " + seen : "no recorded activity")
-        + "). Confirm who owns the edits before writing, or use a worktree."));
-  }
 }
 
 function selectedTask(a, active, canSelectItem = false) {
@@ -382,45 +376,64 @@ const journaled = (taskRoot, line) => {
   catch (e) { if (e.code === "ENOENT") return false; throw e; }
 };
 
-function filesAdd(a, { taskRoot }) {
+function filesAdd(a, { root, taskRoot }) {
   const [action, ...words] = a._;
   if (action !== "add") die('usage:  task.js files add <path>[,<path>...]');
-  const paths = words.flatMap(w => w.split(",")).map(s => s.trim()).filter(Boolean);
+  const paths = words.flatMap(w => w.split(",")).map(s => s.trim()).filter(Boolean).map(f => recorded(root, f));
   if (!paths.length) die('files add needs a path:  task.js files add tests/test_a.py');
   const session = sessionId();
   const t = selectedTask(a, openIn(taskRoot, session));
   if (!t) die("no open task in this session. Start one with:  task.js begin \"<title>\" --files " + paths.join(",") + " --goal \"<one line>\" --plan \"<steps>\"" + elsewhereNote(taskRoot, session));
   if (!FILES_BLOCK.test(t.text)) die("task " + t.id + " has no files: list to add to (" + t.file + ").");
-  const added = withBoardLock(taskRoot, "files", () => addFiles(taskRoot, t, paths));
+  const added = withBoardLock(taskRoot, "files", () => addFiles(taskRoot, t, paths, a.share));
   say("Task " + t.id + " files: " + filesOf(readText(t.path)).join(", "));
-  warnShared(taskRoot, t.id, session, added);
+  say(sameSessionNote(taskRoot, t.id, session, added));
 }
 
 // One task, one session at a time: a task may pass to a later session (the first one ended, or its
 // context filled up), but adopting it takes it from the old session, which can no longer write under it.
+// Tasks of one session can list the same file, so those move together, or two sessions would hold it.
 function adopt(a, { taskRoot }) {
-  const id = a._[0];
-  if (!id) die("usage:  task.js adopt <id>   (moves an open task to this session once the session that held it has ended)");
-  if (!/^\d+$/.test(id)) die("adopt needs a numeric task id. Nothing was changed.");
+  const ids = a._;
+  if (!ids.length) die("usage:  task.js adopt <id> [<id>...]   (moves open tasks to this session once the session that held them has ended)");
+  if (!ids.every(id => /^\d+$/.test(id))) die("adopt needs a numeric task id. Nothing was changed.");
   const session = sessionId();
-  if (!session) die("this shell has no session id (CLAUDE_CODE_SESSION_ID, CODEX_SESSION_ID or CODEX_THREAD_ID), so task " + id + " has no session to move to. Nothing was changed.");
-  const t = openTasks(taskRoot).find(x => Number(x.id) === Number(id));
+  if (!session) die("this shell has no session id (CLAUDE_CODE_SESSION_ID, CODEX_SESSION_ID or CODEX_THREAD_ID), so task " + ids.join(" ") + " has no session to move to. Nothing was changed.");
+  return withBoardLock(taskRoot, "files", () => {
+    const moving = [];
+    for (const id of new Set(ids.map(Number))) {
+      const t = adoptable(a, taskRoot, session, id, moving);
+      if (ownerOf(t.text) === session) say("Task " + t.id + " already belongs to this session.");
+      else moving.push(t);
+    }
+    const clash = conflict(taskRoot, session, moving.flatMap(t => filesOf(t.text)), a.share, moving.map(t => t.id));
+    if (clash) die(clash);
+    for (const t of moving) moveTask(taskRoot, session, t);
+    if (a.share) for (const t of moving) recordShare(taskRoot, session, filesOf(t.text), t.path);
+    return openIn(taskRoot, session).some(t => ids.map(Number).includes(Number(t.id)) && field(t.text, "item"));
+  });
+}
+
+/** The open task `id`, refused when this session may not take it along with those already in `moving`. */
+function adoptable(a, taskRoot, session, id, moving) {
+  const t = openTasks(taskRoot).find(x => Number(x.id) === id);
   if (!t) die("no open task " + id + " on this board. Nothing was changed.");
-  const text = t.text, was = ownerOf(text), item = field(text, "item");
-  if (was === session) {
-    say("Task " + t.id + " already belongs to this session.");
-    return Boolean(item);
-  }
-  if (item && was && (a.ended !== was || !a["owner-confirmed"])) die("Only after the owner confirms this session ended, use adopt " + t.id + " --ended " + was + " --owner-confirmed. Nothing was changed.");
-  const held = openIn(taskRoot, session).find(o => o.id !== t.id && field(o.text, "item").toLowerCase() === item.toLowerCase());
+  const was = ownerOf(t.text), item = field(t.text, "item");
+  if (was === session) return t;
+  if (item && was && (a.ended !== was || !a["owner-confirmed"])) die("Only after the owner confirms this session ended, use adopt " + a._.join(" ") + " --ended " + was + " --owner-confirmed. Nothing was changed.");
+  const held = [...openIn(taskRoot, session), ...moving].find(o => o.id !== t.id && field(o.text, "item").toLowerCase() === item.toLowerCase());
   if (held) die("Task " + held.id + " is open in this session. Finish it first. Nothing was changed.");
+  return t;
+}
+
+function moveTask(taskRoot, session, t) {
+  const text = t.text, was = ownerOf(text), item = field(text, "item");
   const stamped = was || /^session:/m.test(text) ? text.replace(/^session:.*$/m, "session: " + session) : text.replace(/^status:.*$/m, "$&\nsession: " + session);
   fs.writeFileSync(t.path, stamped);
   if (item) queue.reassign(taskRoot, item, session);
   journal(taskRoot, "adopt " + t.id + " session " + session + " (was " + (was || "none") + ")");
   say("Task " + t.id + " now belongs to this session" + (was ? " (was " + was + ")" : "") + ". Its files: " + filesOf(stamped).join(", ")
     + (item ? ". Reread SESSION.md before resuming. The queue's lanes are unchanged. If the owner says this session runs the queue, run task.js queue lane." : ""));
-  return Boolean(item);
 }
 
 // The open tasks held by other sessions, named so the caller does not finish or change them.

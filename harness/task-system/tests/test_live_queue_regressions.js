@@ -54,8 +54,8 @@ test('begin dates a conflicting session record even when the session left it ope
   assert.match(log, begun);
   fs.writeFileSync(journal, log.replace(begun, '2026-11-26 17:00:00'));
   ok(as(root, 'current', 'queue', 'lane', '--owner-confirmed'));
-  const started = ok(as(root, 'current', 'begin', '--from', 'NEXT', '--files', 'a.py'));
-  assert.match(started, /open task 00 in another session.*a\.py.*last recorded activity: 2026-11-26 17:00/i);
+  const refused = as(root, 'current', 'begin', '--from', 'NEXT', '--files', 'a.py');
+  assert.match(refused.stderr, /open task 00 in another session.*a\.py.*last recorded activity: 2026-11-26 17:00/i);
 });
 
 test('begin on a released queue omits the previous task’s pause reminder', t => {

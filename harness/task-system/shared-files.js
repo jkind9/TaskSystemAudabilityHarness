@@ -1,0 +1,124 @@
+"use strict";
+// Which open tasks of other sessions already list a path. A file belongs to one session at a time.
+// Callers hold the board's "files" lock from conflict() until the record is written.
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const { readText, filesOf, ownerOf, openTasks, sessionActivity, repoTop } = require("./lean-board.js");
+const { load } = require("../checks/baseline.cjs");
+
+const rootOf = taskRoot => repoTop(taskRoot) || path.dirname(taskRoot);
+const fromRoot = (root, name, base = root) => path.relative(root, path.resolve(base, name)).replace(/\\/g, "/") || ".";
+
+/** A listed path as the record keeps it: from the repository's top folder, which is how the write hook names
+ *  files. A path that leaves the repository from there may have been typed in a subfolder. Any other stays as typed. */
+function recorded(root, listed) {
+  const name = listed.replace(/\\/g, "/");
+  const inside = [root, process.cwd()].map(base => fromRoot(root, name, base)).find(found => !/^\.\.(\/|$)/.test(found) && !path.isAbsolute(found));
+  return inside ? inside + (name.endsWith("/") ? "/" : "") : listed;
+}
+
+/** The patterns one listed path covers, relative to the repository. A folder covers what is inside it. */
+function patterns(root, listed) {
+  const given = listed.replace(/\\/g, "/").trim(), folder = given.endsWith("/") || !/[*?]/.test(given);
+  const name = fromRoot(root, given).toLowerCase();
+  if (name === ".") return ["**"];
+  return folder ? [name, name + "/**"] : [name];
+}
+
+const takes = (part, char) => part === "**" || part === char || (/^[*?]$/.test(part) && char !== "/");
+
+/** Whether some path fits both patterns. As in globMatch, ** spans folders and * stays in one. */
+function meet(one, two) {
+  const [a, b] = [one, two].map(pattern => pattern.match(/\*\*\/?|[^]/g).map(part => (part.startsWith("**") ? "**" : part)));
+  const tried = new Set();
+  const from = (i, j) => {
+    const at = i + " " + j;
+    if (tried.has(at)) return false;
+    tried.add(at);
+    if (i === a.length && j === b.length) return true;
+    const wildA = a[i]?.startsWith("*"), wildB = b[j]?.startsWith("*");
+    if ((wildA && from(i + 1, j)) || (wildB && from(i, j + 1))) return true;
+    if (i === a.length || j === b.length || (wildA && wildB)) return false;
+    if (!takes(a[i], b[j]) && !takes(b[j], a[i])) return false;
+    return from(wildA ? i : i + 1, wildB ? j : j + 1);
+  };
+  return from(0, 0);
+}
+
+function covers(root, listed, file) {
+  const wanted = patterns(root, file);
+  return listed.some(name => patterns(root, name).some(a => wanted.some(b => meet(a, b))));
+}
+
+/** [old, new] for each listed file Git sees as renamed since `commit`, staged or not. */
+function renames(root, commit, listed) {
+  const specs = [...new Set(listed.map(name => ":(glob,icase)" + patterns(root, name)[0].replace(/[[\]]/g, "\\$&")))];
+  const git = (args, env) => {
+    const run = spawnSync("git", args, { cwd: root, env: { ...process.env, ...env }, encoding: "utf8", windowsHide: true });
+    return run.status === 0 ? run.stdout.split("\0").filter(Boolean) : [];
+  };
+  if (!git(["diff", "--name-only", "--no-renames", "--diff-filter=D", "-z", commit, "--", ...specs]).length) return [];
+  // Git compares only files its index names. A scratch index leaves the user's staged work alone.
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "claims-")), env = { GIT_INDEX_FILE: path.join(scratch, "index") };
+  try {
+    git(["read-tree", commit], env);
+    for (const spec of specs) git(["add", "--intent-to-add", "--", spec], env);
+    const out = git(["diff", "--name-status", "--find-renames", "--diff-filter=R", "-z", commit, "--", ...specs], env);
+    return out.flatMap((part, i) => (i % 3 ? [] : [[out[i + 1], out[i + 2]]]));
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+/** The paths in `files` that `task` also lists, by any spelling or under a renamed path. */
+function sharedWith(root, task, files) {
+  const listed = filesOf(task.text);
+  const direct = files.filter(file => covers(root, listed, file));
+  if (direct.length) return direct;
+  return renames(root, load(root, task.id)?.commit || "HEAD", [...listed, ...files])
+    .filter(([was, now]) => (covers(root, listed, was) && covers(root, files, now)) || (covers(root, listed, now) && covers(root, files, was)))
+    .map(([was, now]) => now + " (renamed from " + was + ")");
+}
+
+/** Whether --share names a task. */
+const agreed = (share, id) => (share?.match(/\d+/g) || []).map(Number).includes(Number(id));
+
+/** Each open task of another session that lists one of `files`, with those files. A missing session id
+ *  equals only another missing one: owns() accepts it for any session, which would let two share a file.
+ *  `moving` names tasks this session is adopting. */
+function holders(taskRoot, session, files, moving = []) {
+  return openTasks(taskRoot).filter(task => ownerOf(task.text) !== session && !moving.includes(task.id))
+    .map(task => ({ id: task.id, owner: ownerOf(task.text), files: sharedWith(rootOf(taskRoot), task, files) }))
+    .filter(held => held.files.length);
+}
+
+/** Why `session` may not claim `files`, or "". `share` names the tasks the owner agreed may share them. */
+function conflict(taskRoot, session, files, share, moving = []) {
+  const refused = holders(taskRoot, session, files, moving).filter(held => !agreed(share, held.id));
+  if (!refused.length) return "";
+  const activity = sessionActivity(taskRoot);
+  const lines = refused.map(({ id, owner, files: names }) => "Open task " + id + " in another session already lists " + names.join(", ")
+    + (owner ? ". Session " + owner + " (" + (activity.has(owner) ? "last recorded activity: " + activity.get(owner) : "no recorded activity") + ")."
+      : ". Its record names no session."));
+  const ids = refused.map(held => held.id);
+  return lines.join("\n") + "\nNo file was claimed. Ask the user which goes first. If the user says that session has ended, run task.js adopt "
+    + [...moving, ...ids].join(" ") + ". If the user agrees that both may edit, add --share " + ids.join(",") + ".";
+}
+
+/** Keeps the owner's decision to share in the record that relied on it. */
+function recordShare(taskRoot, session, files, record) {
+  const lines = holders(taskRoot, session, files).map(held => "shared_with: task " + held.id + ", " + held.files.join(", ") + " (owner agreed)\n");
+  fs.writeFileSync(record, readText(record).replace(/^status:/m, () => lines.join("") + "status:"));
+}
+
+/** Tasks of one session may share a file, so the overlap is only named. */
+function sameSessionNote(taskRoot, id, session, files) {
+  return openTasks(taskRoot).filter(task => task.id !== id && ownerOf(task.text) === session).flatMap(task => {
+    const names = files.filter(file => covers(rootOf(taskRoot), filesOf(task.text), file));
+    return names.length ? ["Note: open task " + task.id + " in this session also lists " + names.join(", ") + ". Agree which task edits the shared files first."] : [];
+  }).join("\n");
+}
+
+module.exports = { recorded, covers, agreed, conflict, recordShare, sameSessionNote };
