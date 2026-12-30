@@ -15,7 +15,8 @@ function countLines(text) {
   const n = text.split("\n").length;
   return text.endsWith("\n") ? n - 1 : n;
 }
-function linesOnDisk(p) { try { return countLines(fs.readFileSync(p, "utf8")); } catch { return 0; } }
+function readSource(p) { try { return fs.readFileSync(p, "utf8"); } catch { return ""; } }
+function linesOnDisk(p) { return countLines(readSource(p)); }
 
 // A list-valued frontmatter key (files:/shrinks:), block or inline form, inline comments stripped.
 function listKey(text, key) {
@@ -48,6 +49,14 @@ function cppWarnings(files, changed) {
   const key = p => process.platform === "win32" ? p.toLowerCase() : p;
   const fragments = new Map(files.filter(f => /\.inl$/i.test(f.path)).map(f => [key(f.path), f]));
   if (!fragments.size) return warnings;
+  function addIncludes(file, parts) {
+    for (const match of file.text.matchAll(/^[ \t]*#[ \t]*include[ \t]*["<]([^">\r\n]+\.inl)[">]/gim)) {
+      const name = key(match[1].replace(/\\/g, "/"));
+      const local = path.posix.join(path.posix.dirname(key(file.path)), name);
+      const part = fragments.get(local) || fragments.get(path.posix.normalize(name));
+      if (part) parts.add(part);
+    }
+  }
   for (const source of files) {
     if (!/\.cpp$/i.test(source.path)) continue;
     const parts = new Set([source]);
@@ -55,15 +64,10 @@ function cppWarnings(files, changed) {
     for (const file of parts) {
       lines += countLines(file.text);
       if (changed?.has(file.path)) touched = true;
-      for (const match of file.text.matchAll(/^[ \t]*#[ \t]*include[ \t]*["<]([^">\r\n]+\.inl)[">]/gim)) {
-        const name = key(match[1].replace(/\\/g, "/"));
-        const local = path.posix.join(path.posix.dirname(key(file.path)), name);
-        const part = fragments.get(local) || fragments.get(path.posix.normalize(name));
-        if (part) parts.add(part);
-      }
+      addIncludes(file, parts);
     }
     if (touched && parts.size > 1 && lines > LIMIT) {
-      const warning = "" + source.path + " has " + lines + " lines including project .inl files (limit " + LIMIT + ")";
+      const warning = source.path + " has " + lines + " lines including project .inl files (limit " + LIMIT + ")";
       warnings.push({ path: source.path, lines, warning });
     }
   }
@@ -83,9 +87,11 @@ function oversizedFiles(root) {
       }
       if (!e.isFile() || !isCode(e.name)) continue;
       const full = path.join(dir, e.name);
-      if (/\.(cpp|inl)$/i.test(e.name)) cpp.push({ path: path.relative(root, full).replace(/\\/g, "/"), text: fs.readFileSync(full, "utf8") });
-      const n = linesOnDisk(full);
-      if (n > LIMIT) out.push({ path: path.relative(root, full).replace(/\\/g, "/"), lines: n });
+      const rel = path.relative(root, full).replace(/\\/g, "/");
+      const text = readSource(full);
+      if (/\.(cpp|inl)$/i.test(e.name)) cpp.push({ path: rel, text });
+      const n = countLines(text);
+      if (n > LIMIT) out.push({ path: rel, lines: n });
     }
   };
   walk(root);
