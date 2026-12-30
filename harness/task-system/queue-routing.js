@@ -33,7 +33,7 @@ function compact(item, ownerGoal, rules, steer, direction, builds) {
     item.adoptIf && 'Adopt if: ' + item.adoptIf, steer && 'Owner: ' + steer, direction, rules,
     ...builds, 'T = ' + TASK,
     'T begin --from ' + item.id + claimModel(item) + ' --files <paths>. Work after claim succeeds.',
-    'Check T queue status for owner changes. T finish --item ' + item.id + ' --verdict measured --result <file> --checked "<command> -> <outcome>" --summary "<finding>". Commit the named evidence.',
+    'Check T queue status for owner changes. T finish --item ' + item.id + ' --verdict measured --result <file> --checked "<command> -> <outcome>" --summary "<finding>". A last --run <check> replaces --checked. Commit the named evidence.',
   ].filter(Boolean).join('\n');
 }
 module.exports = { TASK, fields, mismatch, suffix, claimModel, compact };
