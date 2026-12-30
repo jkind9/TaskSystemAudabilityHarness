@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 255
 id: exclusive-claims
 title: Refuse a second claim on a file already claimed
-status: queued
+status: done
 rank: 2
 waits_on: 
 adopt_if: All six second claims on the repaired build are refused before a record opens. The six on installed dev still show the fault. The first writer keeps the file. Takeover and release still work. The suite and step comparison pass.

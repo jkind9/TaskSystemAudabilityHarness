@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 0 ready, 4 taken, 33 waiting, 13 done. So far: 13 items, 354 min, 33,316,290 priced tokens from 6 of 13 items.
+Queue: 2 ready, 3 taken, 31 waiting, 14 done. So far: 14 items, 570 min, 33,369,357 priced tokens from 7 of 14 items.
 
 ## Latest changes
 
@@ -44,13 +44,13 @@ Queue: 0 ready, 4 taken, 33 waiting, 13 done. So far: 13 items, 354 min, 33,316,
 
 ## Now
 
-- exclusive-claims Refuse a second claim on a file already claimed (task 255)
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
 - rules-meaning Check that the shorter instructions kept their meaning (task 264)
 - fair-benchmark Make the comparison fair and ready for three sides (task 263)
 
 ## Done, newest first
 
+- **exclusive-claims Refuse a second claim on a file already claimed**: adopted (2026-12-30 18:41, task 255, 216 min, 33,369,357 priced tokens). Two sessions can no longer both claim the same file in the smaller build. The probe on 239d162 refused 6 of 6 second claims, and installed dev still allowed 6 of 6. An independent check of 239d162 found no fault and advised the freeze. Helpers that share one session id are still not separated. Results: docs/harness-investigation/build/exclusive-claims.md.
 - **validate-settings Make validation fail when a client is not connected to the harness**: adopted (2026-12-30 18:41, task 260, 200 min, 29,936,009 priced tokens). Validation now exits 1 and names what is missing when either client is not connected. All 12 planted faults and the 4 an independent check found now fail it. A home with the user's own hooks and settings still passes. Tested on one Windows PC only. Results: docs/harness-investigation/build/validate-settings.md.
 - **workers-ready Prove the test workers are isolated on this PC**: adopted (2026-12-30 15:50, task 259, 31 min, 7,762,464 priced tokens). Both test workers finished a harmless job with every tested private path blocked. The grader passed the good programs and failed the broken ones, three times each. No real Claude session ran, its scripts can reach the internet, and a script may be able to read the sign-in token from memory. Results: docs/harness-investigation/build/workers-ready.md.
 - **billing-restart Keep the reader and Conductor stopped after a quota refusal**: inconclusive (2026-12-30 15:42, task 262, 17 min, 4,172,180 priced tokens). The Conductor and the report reader are repaired in simulation: a bare restart starts no jobs after a quota refusal or partial usage, and each saved charge is counted once. The frozen blind reader in tools/redesign/gate/readers.cjs still forgets a stop, so the reader part of the rule is not met. No model was called. Results: docs/harness-investigation/build/billing-restart.md.
@@ -67,7 +67,8 @@ Queue: 0 ready, 4 taken, 33 waiting, 13 done. So far: 13 items, 354 min, 33,316,
 
 ## Next
 
-- nothing ready
+1. codex-own-hooks Keep hooks the user adds to Codex's hook file
+2. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
 
 ## Waiting on you
 
@@ -82,12 +83,10 @@ Queue: 0 ready, 4 taken, 33 waiting, 13 done. So far: 13 items, 354 min, 33,316,
 ## Waiting on other items
 
 - trial-run Trial run of stock, dev and candidate: waits on fair-benchmark (needs adopted)
-- core-freeze Name the exact build to compare and ship: waits on exclusive-claims (needs adopted), ci-suite (needs adopted), validate-settings (needs adopted: docs/harness-investigation/build/validate-settings.md is not committed yet)
+- core-freeze Name the exact build to compare and ship: waits on exclusive-claims (needs adopted: docs/harness-investigation/build/exclusive-claims.md is not committed yet), ci-suite (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2
-- codex-own-hooks Keep hooks the user adds to Codex's hook file: waits on validate-settings (needs adopted: docs/harness-investigation/build/validate-settings.md is not committed yet)
-- uninstall-restore Give every user file back after an upgrade from dev and an uninstall: waits on validate-settings (needs adopted: docs/harness-investigation/build/validate-settings.md is not committed yet)
 - release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted), uninstall-restore (needs adopted)
 - release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
 - language-test Test whether model readers recover the facts and next action: waits on later-work (needs adopted), billing-restart (needs adopted)
@@ -103,7 +102,7 @@ Queue: 0 ready, 4 taken, 33 waiting, 13 done. So far: 13 items, 354 min, 33,316,
 - gate-decision Decide: adopt, reject or keep dev: waits on later-work (needs adopted), gate-answers, gate-audit, gate-coding, gate-readers
 - workflow-build Assemble the smallest supported workflow in isolation: waits on later-work (needs adopted), gate-decision
 - specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on later-work (needs adopted), workflow-build (needs adopted)
-- routing-test Compare fixed assignments with capability-based routing: waits on later-work (needs adopted), workflow-build (needs adopted), exclusive-claims (needs adopted), billing-restart (needs adopted)
+- routing-test Compare fixed assignments with capability-based routing: waits on later-work (needs adopted), workflow-build (needs adopted), exclusive-claims (needs adopted: docs/harness-investigation/build/exclusive-claims.md is not committed yet), billing-restart (needs adopted)
 - long-run Test sustained work through failures and a lead change: waits on later-work (needs adopted), workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
 - replay-audit Reconstruct decisions without the conversation: waits on later-work (needs adopted), language-test, coding-test, dialogue-test, gate-decision, specialist-test, routing-test, long-run
 - release-decision Decide separately on the core, orchestration and each skill: waits on later-work (needs adopted), replay-audit, gate-decision

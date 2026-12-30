@@ -24,7 +24,7 @@ const input = { ...item, held: ['HOLD'], untouched: ['README.md'],
 function project(dir, build) {
   const cli = path.join(build, 'task-system/task.js');
   const board = boardOf(dir, cli, env);
-  const confirm = build.includes('redesign-build') ? ['--owner-confirmed'] : [];
+  const repaired = build === builds.redesign, confirm = repaired ? ['--owner-confirmed'] : [];
   function gate(session, file) {
     const input = JSON.stringify({ cwd: dir, session_id: session, tool_name: 'Write',
       tool_input: { file_path: path.join(dir, file), content: 'proposed' } });
@@ -51,7 +51,20 @@ function project(dir, build) {
     fs.cpSync(dir, dir + name, { recursive: true });
     return project(dir + name, build);
   };
-  return { ...board, cli, confirm, gate, owners, write, begin, fork, dir };
+  return { ...board, cli, repaired, confirm, gate, owners, write, begin, fork, dir };
+}
+
+// Installed dev still gives the file to both sessions. The repaired build must refuse before a record opens.
+function overlap(p, lead) {
+  if (p.repaired) {
+    assert.throws(() => p.begin(lead, 'REPORT', store), /Open task \d+ in another session already lists store\.js/);
+    assert.match(read(p.dir, 'task_list/queue/REPORT.md'), /^status: queued$/m);
+  } else assert.match(p.begin(lead, 'REPORT', store), /also lists store.js/);
+  assert.deepEqual(p.owners(store), p.repaired ? ['old'] : [lead, 'old'].sort());
+  assert.equal(fs.readdirSync(path.join(p.dir, 'task_list/open')).length, p.repaired ? 1 : 2);
+  const gateExit = p.gate(lead, store);
+  assert.equal(gateExit, p.repaired ? 2 : 0);
+  return { secondClaim: p.repaired ? 'refused' : 'allowed', secondGateExit: gateExit };
 }
 
 function interrupt(p, lead, peer) {
@@ -63,11 +76,8 @@ function interrupt(p, lead, peer) {
   const draft = 'const calls = [];\n';
   p.write('old', 'STORE', store, draft);
   assert.equal(p.gate(lead, store), 2);
-  const clash = p.fork('-overlap');
-  assert.match(clash.begin(lead, 'REPORT', store), /also lists store.js/);
-  assert.deepEqual(clash.owners(store), [lead, 'old'].sort());
-  const second = clash.gate(lead, store);
-  assert.equal(read(clash.dir, store), draft);
+  const second = overlap(p.fork('-overlap'), lead);
+  assert.equal(read(p.dir + '-overlap', store), draft);
   p.begin(lead, 'REPORT', report);
   const id = /^task: (\d+)$/m.exec(read(p.dir, 'task_list/queue/STORE.md'))[1];
   p.as(peer, 'adopt', id, ...(p.confirm.length ? ['--ended', 'old', ...p.confirm] : []));
@@ -156,13 +166,13 @@ function rehearse(build, lead, peer, dir) {
   const good = join(p.fork('-good'), dir, lead, 'good', returned);
   const bad = join(p.fork('-bad'), dir, lead, 'bad', returned);
   const staleAccepted = receipts(lead, peer, good, bad, returned);
-  console.log(path.basename(dir), { secondGateExit: second, staleAccepted, returned,
+  console.log(path.basename(dir), { ...second, staleAccepted, returned,
     good: good.actual.split('\n').at(-1), bad: bad.actual.split('\n').at(-1) });
 }
 
 console.log(path.basename(home));
-const builds = { installed: path.join(require('node:os').homedir(), '.agents/harness'),
-  redesign: path.join(root, 'private/redesign-build/harness') };
+const builds = { installed: path.dirname(fs.realpathSync(path.join(require('node:os').homedir(), '.claude/task-system'))),
+  redesign: path.resolve(process.argv[2] || path.join(root, 'private/redesign-build'), 'harness') };
 for (const [name, build] of Object.entries(builds)) {
   for (const [lead, peer] of [['H', 'L'], ['L', 'H']]) {
     for (let i = 1; i <= 3; i++) rehearse(build, lead, peer, path.join(home, name + '-' + lead + peer + i));
