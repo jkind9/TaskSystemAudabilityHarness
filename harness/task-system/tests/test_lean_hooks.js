@@ -236,3 +236,22 @@ test('explicit shell writes count only for the session that issued them', t => {
   assert.equal(gate('writer').status, 2);
   assert.match(shell('PowerShell', 'Set-Content -Path c.ps1 -Value 1').stdout, /TASK GATE/);
 });
+
+test('both clients allow one file and Codex prints the quoted local command on refusal', t => {
+  const root = repo(t);
+  for (const provider of ['claude', 'codex']) {
+    const write = file => spawnSync(process.execPath, [path.join(ROOT, 'tools/dispatch.cjs'), provider, 'PreToolUse'], {
+      cwd: root, env, encoding: 'utf8', windowsHide: true,
+      input: JSON.stringify({ cwd: root, session_id: provider, tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'x\n' } }),
+    });
+    assert.equal(write('a.py').stdout, '{}');
+    const second = write('b.py');
+    if (provider === 'claude') assert.equal(second.status, 2);
+    else {
+      const decision = JSON.parse(second.stdout).hookSpecificOutput;
+      assert.equal(decision.permissionDecision, 'deny');
+      const file = path.join(ROOT, 'task-system/task.js').replace(/\\/g, '/');
+      assert.ok(decision.permissionDecisionReason.includes('node "' + file + '" begin'));
+    }
+  }
+});

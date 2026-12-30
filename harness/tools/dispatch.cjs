@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { root, render, hash } = require('./render.cjs');
+const { root, render, hash, taskCommand } = require('./render.cjs');
 const { editsFromPatch } = require('./patch.cjs');
 const { isCode } = require('../task-system/file-size.js');
 function matches(matcher, name) {
@@ -281,6 +281,7 @@ function dispatch(provider, event, input) {
     for (const hook of policy.hooks.filter(h => !h.disabled && h.event === event && matches(h.matcher, item.tool_name || '*'))) {
       if (item.shellTarget && hook.id !== 'task-gate') continue;
       const result = runHook(hook, item, env);
+      if (provider === 'codex' && result.stderr) result.stderr = taskCommand(result.stderr);
       const failed = result.error || result.signal || result.status === null;
       const status = failed ? 2 : result.status;
       records.push({ id: hook.id, status, skipped: result.skipped, scriptSha256: hook.args ? hash(fs.readFileSync(path.join(root, hook.args[1]))) : hash(hook.builtin) });

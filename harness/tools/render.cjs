@@ -30,12 +30,17 @@ function writeChanged(file, value) {
 // commands, the style card) and this machine's notes, if it has any. The general rules in
 // rules/ are no longer loaded (v1 loaded them; FINDINGS.md "The lean harness as built (v2)").
 const POLICY = 'core/policy.json';
+function taskCommand(text) {
+  return text.replaceAll('node "$HOME/.claude/task-system/task.js"', () => require('../task-system/queue-routing.js').TASK);
+}
 function instructionTexts(home = installedHome()) {
   const source = root.replace(/\\/g, '/');
-  const text = '# Shared harness (v2)\n\nInstalled from ' + source + '; both assistants use this copy. After it changes, run `node tools/render.cjs` there.\n\n'
-    + read('core/AGENTS.md') + localNotes(home)
+  const notes = localNotes(home);
+  const text = core => '# Shared harness (v2)\n\nInstalled from ' + source + '; both assistants use this copy. After it changes, run `node tools/render.cjs` there.\n\n'
+    + core + notes
     + '\n\nUse the native agent tool for delegation.\n';
-  return { claude: text, codex: text };
+  const core = read('core/AGENTS.md');
+  return { claude: text(core), codex: text(taskCommand(core)) };
 }
 function instructionText() { return instructionTexts().codex; }
 function isClaudeInstructionFile(file) { return /[\\/]\.claude[\\/]CLAUDE\.md$/i.test(file); }
@@ -63,5 +68,5 @@ function render(home) {
     claudeInstructionsSha256: hash(texts.claude), claudeBytes: Buffer.byteLength(texts.claude),
   };
 }
-module.exports = { root, render, hash, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, POLICY };
+module.exports = { root, render, hash, taskCommand, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, POLICY };
 if (require.main === module) console.log(JSON.stringify(render()));

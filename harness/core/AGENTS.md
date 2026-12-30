@@ -17,6 +17,9 @@ One record per piece of work, on the board in `task_list/`. A one-file change ne
 - New code files join your one open record by themselves. For an existing file run `T files add b.py` first. Do not begin a second record for the same work.
 - A separate request mid-task is new work. Finish your record first, then begin one for it.
 - Leave another session's records alone. If `begin` says another session lists your file, ask the user which goes first. Take over with `T adopt <id>` only when the user says that session ended.
+- When waiting on the owner, a run or another session after your part is done, finish with the rest in `--left`.
+- Begin a new task when work resumes. Leave a task open only for handover.
+- `T finish` writes the record. If asked to stop editing, ask once before closing it.
 - Do not edit a record by hand.
 - For evidence others can check again, see `T finish --help`.
 
