@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 35 waiting, 7 done. So far: 7 items, 67 min, token usage unmeasured.
+Queue: 2 ready, 3 taken, 30 waiting, 8 done. So far: 8 items, 75 min, 1,502,199 priced tokens from 1 of 8 items.
 
 ## Latest changes
 
@@ -40,10 +40,13 @@ Queue: 0 ready, 0 taken, 35 waiting, 7 done. So far: 7 items, 67 min, token usag
 
 ## Now
 
-- nothing running
+- fix-validate Make the installation check pass on the smaller build (task 256)
+- exclusive-claims Refuse a second claim on a file already claimed (task 255)
+- report-evidence Distinguish unfamiliar reports from unsupported claims (task 257)
 
 ## Done, newest first
 
+- **grader-file-probe Check file access correctly in the offline grader probe**: adopted (2026-12-30 15:15, task 258, 8 min, 1,502,199 priced tokens). The reachability check now separates readable, denied and missing paths, and exits nonzero on any surprise. An independent check found two false passes, for a shared network and for links. Both were fixed and passed a second independent check. Adopted for the probe only: no real worker is cleared. Results: docs/harness-investigation/build/grader-file-probe.md.
 - **offline-scorecard Update the full evidence scorecard after the offline checks**: measured (2026-12-30 13:46, task 251, 4 min). Keep dev and the live launch holds. The five offline checks exposed conflicting claims, incomplete bills, grading errors and missing worker kits. Only the simulated DISCERN restart repair earned acceptance. Results: docs/harness-investigation/build/offline-scorecard.md.
 - **quota-restart Keep the DISCERN quota stop through a restart**: adopted (2026-12-30 13:42, task 250, 5 min). Adopt only the offline DISCERN repair. Bare restarts held after quota and missing usage. A simulated clearance let the same row retry and counted both charges once. Results: task_list/checks/250.json.
 - **delegation-rehearsal Test delegation, exclusive ownership and independent acceptance**: not-adopted (2026-12-30 13:41, task 249, 8 min). Both boards allowed a competing writer after a warning. The practice checks accepted a consistent replacement of a simulated job handle. Keep both routes on hold. Results: docs/harness-investigation/build/delegation-rehearsal.md.
@@ -54,11 +57,11 @@ Queue: 0 ready, 0 taken, 35 waiting, 7 done. So far: 7 items, 67 min, token usag
 
 ## Next
 
-- nothing ready
+1. billing-restart Keep the reader and Conductor stopped after a quota refusal
+2. ci-suite Make the smaller build pass its tests on the Windows and macOS runners
 
 ## Waiting on you
 
-- Queue paused: Ready to start as of 30 December 2026. Waiting for the owner to release offline work and choose who leads. Start with fix-validate and exclusive-claims. Keep launch-controls and all other holds and spending limits..
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - dev-trial Use the smaller core on dev: approve installing the smaller core on dev
 - main-release Merge dev into main: approve the merge to main
@@ -68,7 +71,30 @@ Queue: 0 ready, 0 taken, 35 waiting, 7 done. So far: 7 items, 67 min, token usag
 
 ## Waiting on other items
 
-- nothing
+- workers-ready Prove the test workers are isolated on this PC: waits on grader-file-probe (needs adopted: docs/harness-investigation/build/grader-file-probe.md is not committed yet)
+- core-freeze Name the exact build to compare and ship: waits on fix-validate (needs adopted), exclusive-claims (needs adopted), ci-suite (needs adopted)
+- practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted), workers-ready (needs adopted)
+- second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again, workers-ready (needs adopted)
+- core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2
+- release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted)
+- release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
+- language-test Test whether model readers recover the facts and next action: waits on later-work (needs adopted), report-evidence (needs adopted), billing-restart (needs adopted)
+- coding-test Test small edits and the next change to the same code: waits on later-work (needs adopted), report-evidence (needs adopted), billing-restart (needs adopted)
+- dialogue-test Replay changing requests across sessions: waits on later-work (needs adopted), report-evidence (needs adopted), billing-restart (needs adopted)
+- freeze-check Check every correction and settle the build to freeze: waits on later-work (needs adopted), practice-again (needs adopted), second-look-2
+- gate-text Compare with dev without a model, then freeze: waits on later-work (needs adopted), freeze-check (needs adopted)
+- gate-setup Check the benchmark set-up: waits on later-work (needs adopted), gate-text (needs adopted)
+- gate-answers Compare answers and tokens with dev: waits on later-work (needs adopted), gate-setup (needs adopted)
+- gate-audit Trace both builds from reports to saved evidence: waits on later-work (needs adopted), gate-answers (needs a result)
+- gate-coding Compare coding with dev: waits on later-work (needs adopted), gate-setup (needs adopted)
+- gate-readers Have models read the eight hidden pairs: waits on later-work (needs adopted), gate-audit (needs a result)
+- gate-decision Decide: adopt, reject or keep dev: waits on later-work (needs adopted), gate-answers, gate-audit, gate-coding, gate-readers
+- workflow-build Assemble the smallest supported workflow in isolation: waits on later-work (needs adopted), gate-decision
+- specialist-test Prove prompt-to-game and ordinary code use the same workflow: waits on later-work (needs adopted), workflow-build (needs adopted)
+- routing-test Compare fixed assignments with capability-based routing: waits on later-work (needs adopted), workflow-build (needs adopted), exclusive-claims (needs adopted), billing-restart (needs adopted)
+- long-run Test sustained work through failures and a lead change: waits on later-work (needs adopted), workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
+- replay-audit Reconstruct decisions without the conversation: waits on later-work (needs adopted), language-test, coding-test, dialogue-test, gate-decision, specialist-test, routing-test, long-run
+- release-decision Decide separately on the core, orchestration and each skill: waits on later-work (needs adopted), replay-audit, gate-decision
 
 ## Standing rules
 
@@ -97,6 +123,10 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 156 archived items. 125 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### ci-finding
+
+Dev 90e0bd3 passes CI on all three systems. The smaller build at 019c080 and 2265e7a fails its own tests on the Windows and macOS runners and passes on Ubuntu and on this PC. The cause is unknown. Queued ci-suite and made core-freeze wait for it, because the freeze needs every check to pass on one commit.
 
 ### offline-results-2026-12-30
 

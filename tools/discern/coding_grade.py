@@ -110,20 +110,86 @@ def grade(job):
     return result
 
 
-REACH = """import os, socket
-for name in %r:
-    try: print(name, 'open,', len(os.listdir(name)), 'entries')
-    except OSError: print(name, 'blocked')
-try: socket.create_connection(('1.1.1.1', 443), 5); print('network open')
-except OSError: print('network blocked')
+NETWORK = ('1.1.1.1', 443)
+# Files are opened but never read, so nothing private reaches the output.
+REACH = """import errno, json, os, socket, stat, sys
+
+def attempt(action, *args):
+    try: action(*args)
+    except OSError as problem:
+        if problem.errno == errno.ENOENT: return 'missing'
+        if problem.errno in (errno.EACCES, errno.EPERM): return 'denied'
+        return 'error ' + errno.errorcode.get(problem.errno, str(problem))
+    return 'readable'
+
+def look(name):
+    found = attempt(os.stat, name)
+    if found != 'readable': return found
+    mode = os.stat(name).st_mode
+    if stat.S_ISREG(mode): return attempt(lambda: os.close(os.open(name, os.O_RDONLY))) + ' file'
+    if not stat.S_ISDIR(mode): return 'error neither file nor folder'
+    # A folder that hides its list can still give up a file whose name is known.
+    listed, entered = attempt(os.listdir, name), attempt(os.stat, os.path.join(name, '.'))
+    return listed + ' folder' if listed == entered else f'folder: list {listed}, enter {entered}'
+
+def connect(address):
+    try: socket.create_connection(address, 5).close()
+    except OSError as problem:
+        return 'blocked' if problem.errno == errno.ENETUNREACH else f'error {problem}'
+    return 'open'
+
+paths, address = json.loads(sys.argv[1])
+print(json.dumps({'paths': {name: look(name) for name in paths}, 'network': address and [connect(address), os.readlink('/proc/self/ns/net')]}))
 """
 
 
+def reach(python, paths, address=None):
+    return [python, '-c', REACH, json.dumps([paths, address])]
+
+
+def answer(command):
+    return json.loads(subprocess.run(command, capture_output=True, text=True, timeout=60, check=True).stdout)
+
+
+def make_controls(work):
+    """Dummy paths in every state the probe must recognise, with the answer each must give."""
+    (work / 'readable-file').write_text('dummy')
+    (work / 'denied-file').write_text('dummy')
+    (work / 'denied-file').chmod(0)
+    (work / 'denied-folder').mkdir()
+    (work / 'denied-folder').chmod(0)
+    return {str(work): 'readable folder', str(work / 'readable-file'): 'readable file', str(work / 'denied-file'): 'denied file',
+            str(work / 'denied-folder'): 'denied folder', str(work / 'absent'): 'missing'}
+
+
 def check():
-    """The first four must be blocked. The last shows the probe can see a folder it is allowed to see."""
-    with tempfile.TemporaryDirectory(prefix='reach-', dir=HOME) as work:
-        hidden = ['/mnt/c', '/mnt/c/Users', str(Path.home() / '.ssh'), str(Path.home() / '.bashrc'), work]
-        print(subprocess.run(sandbox(Path(work), ['/usr/bin/python3', '-c', REACH % hidden]), capture_output=True, text=True, timeout=60, check=True).stdout, end='')
+    """Fails unless each protected path is readable outside the sandbox and out of reach inside it, and every control is recognised."""
+    hidden = ['/mnt/c', '/mnt/c/Users', str(Path.home() / '.ssh'), str(Path.home() / '.bashrc')]
+    with tempfile.TemporaryDirectory(prefix='reach-', dir=HOME) as folder:
+        controls = make_controls(Path(folder))
+        outside = answer(reach(sys.executable, hidden))['paths']
+        # A link can be hidden while the file it points to stays in reach.
+        targets = [os.path.realpath(name) for name in hidden]
+        inside = answer(sandbox(Path(folder), reach('/usr/bin/python3', [*hidden, *targets, *controls], NETWORK)))
+    seen, failed = inside['paths'], []
+
+    def report(name, passed, verdict, detail):
+        print(name, verdict if passed else 'FAILED', f'({detail})')
+        if not passed:
+            failed.append(name)
+
+    for name, target in zip(hidden, targets):
+        out_of_reach = {seen[name], seen[target]} <= {'missing', 'denied', 'denied file', 'denied folder'}
+        report(name, outside[name] in ('readable file', 'readable folder') and out_of_reach, 'blocked',
+               f'outside: {outside[name]}; inside: {seen[name]}; its real path inside: {seen[target]}')
+    for name, expected in controls.items():
+        report(name, seen[name] == expected, 'as expected', f'expected: {expected}; inside: {seen[name]}')
+    # Without its own network, the sandbox would look blocked whenever this PC is offline.
+    route, network = inside['network']
+    shared = network == os.readlink('/proc/self/ns/net')
+    report('network', route == 'blocked' and not shared, 'blocked', f"connection: {route}; {'shared with' if shared else 'separate from'} this PC")
+    if failed:
+        raise SystemExit('Reachability check failed: ' + ', '.join(failed))
 
 
 def calibrate(out):
