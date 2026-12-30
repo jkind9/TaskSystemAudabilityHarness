@@ -37,7 +37,7 @@ function toSave(root, changed, scope, board) {
 function untracked(root, files) {
   const r = git(root, LITERAL, "ls-files", "-z", "--", ...files.map(f => path.relative(root, f)));
   const known = new Set((r.stdout || "").split("\0").map(f => path.resolve(root, f)));
-  return files.filter(f => !known.has(f) && fs.existsSync(f));
+  return files.filter(f => !known.has(f) && fs.lstatSync(f, { throwIfNoEntry: false }));
 }
 
 /** One command that saves the same files, for a worker that did not use --commit. It works in Bash and PowerShell.
@@ -56,8 +56,9 @@ const LITERAL = "--literal-pathspecs";
 /** Commits the same files. Anything already staged for other work stays staged.
  *  Returns what to tell the worker. A commit that fails leaves the item closed and says why. */
 function commit(root, message, changed, scope, board) {
-  const { files: wanted, note } = toSave(root, changed, scope, board), files = wanted.map(f => path.relative(root, f));
-  const added = git(root, LITERAL, "add", "-A", "--", ...files), saved = added.status === 0 ? git(root, LITERAL, "commit", "-q", "-m", message, "--", ...files) : added;
+  const { files, note } = toSave(root, changed, scope, board), fresh = untracked(root, files);
+  const run = (command, list) => git(root, LITERAL, ...command, "--", ...list.map(f => path.relative(root, f)));
+  const added = fresh.length ? run(["add"], fresh) : { status: 0 }, saved = added.status === 0 ? run(["commit", "-q", "-m", message], files) : added;
   if (saved.status !== 0) return "NOT COMMITTED: " + (saved.stderr || saved.stdout).trim().split("\n")[0] + " The item is closed. Commit its files yourself.";
   // Counted from the commit: a file to save can be the same as in the last one.
   const count = git(root, "show", "--format=", "--name-only", "--no-renames", "-z", "HEAD").stdout.split("\0").filter(Boolean).length;

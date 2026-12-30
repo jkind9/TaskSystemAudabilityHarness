@@ -81,6 +81,43 @@ for (const held of [true, false]) test('brackets in a file name are not a patter
   if (!held) assert.match(out, /Left out, because the record does not list them: app\/i\.js\./);
 });
 
+/** Session A changes its files in every way Git reports differently, with session B's work staged beside them. */
+function sideBySide(t, record) {
+  const kept = ['app/my [id].js', 'app/twice.js'], gone = ['app/gone.js', 'app/removed [1].js', 'app/old name.js'], theirs = ['app/my i.js', 'other.js'];
+  const root = project(t, [...kept, ...gone, ...theirs, 'their old.js']);
+  const plain = (...args) => assert.equal(git(root, '--literal-pathspecs', ...args).status, 0, args.join(' '));
+  take(root, [...kept, ...gone, 'app/new [2].js', 'app/new name.js'].join(','));
+  begin(root, 'B', [...theirs, 'their old.js', 'their new.js'].join(','));
+  if (record === 'staged') plain('add', '--', 'task_list/open/00_item.md');
+  change(root, [...kept, 'app/new [2].js', ...theirs]);
+  plain('add', '--', 'app/twice.js');
+  put(root, 'app/twice.js', 'last;\n');
+  fs.unlinkSync(path.join(root, 'app/gone.js'));
+  plain('rm', '-q', '--', 'app/removed [1].js');
+  plain('mv', 'app/old name.js', 'app/new name.js');
+  plain('mv', 'their old.js', 'their new.js');
+  plain('add', '--', ...theirs);
+  return { root, mine: [...kept, ...gone, 'app/new [2].js', 'app/new name.js'].sort(), staged: () => names(git(root, 'diff', '--cached', '--name-status', '--no-renames').stdout) };
+}
+
+for (const record of ['untracked', 'staged']) test('finish --commit saves removed, renamed and re-edited files, and leaves another session\'s staged, with its record ' + record, t => {
+  const { root, mine, staged } = sideBySide(t, record), out = finish(root, '--commit', 'Save');
+  assert.match(out, /^Committed /m);
+  assert.deepEqual(code(names(git(root, 'show', '--format=', '--name-only', '--no-renames', '-z', 'HEAD').stdout)), mine);
+  assert.equal(git(root, 'show', 'HEAD:app/twice.js').stdout, 'last;\n');
+  assert.deepEqual(staged(), ['M\tapp/my i.js', 'M\tother.js', 'A\ttheir new.js', 'D\ttheir old.js']);
+});
+
+test('a commit that Git refuses says why and what to do, and changes nothing of another session', t => {
+  const { root, staged } = sideBySide(t, 'untracked'), head = git(root, 'rev-parse', 'HEAD').stdout;
+  put(root, '.git/index.lock', '');
+  const out = finish(root, '--commit', 'Save');
+  assert.match(out, /^NOT COMMITTED: fatal: .*index\.lock.* The item is closed\. Commit its files yourself\.$/m);
+  fs.unlinkSync(path.join(root, '.git/index.lock'));
+  assert.equal(git(root, 'rev-parse', 'HEAD').stdout, head);
+  for (const line of ['M\tapp/my i.js', 'M\tother.js', 'A\ttheir new.js', 'D\ttheir old.js']) assert.ok(staged().includes(line), line);
+});
+
 const windows = process.platform === 'win32', gitBash = 'C:/Program Files/Git/bin/bash.exe';
 const SHELLS = {
   Bash: [windows && fs.existsSync(gitBash) ? gitBash : 'bash', '-c'],
