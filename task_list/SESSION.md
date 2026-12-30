@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 4 ready, 1 taken, 33 waiting, 17 done. So far: 17 items, 792 min, 35,396,694 priced tokens from 10 of 17 items.
+Queue: 1 ready, 4 taken, 34 waiting, 18 done. So far: 18 items, 808 min, 40,145,567 priced tokens from 11 of 18 items.
 
 ## Latest changes
 
@@ -40,6 +40,7 @@ Queue: 4 ready, 1 taken, 33 waiting, 17 done. So far: 17 items, 792 min, 35,396,
 - Said in reply to two questions and read as yes to both. 1. The trial may use up to 35 million raw tokens and the owner accepts that a script in a test session might read the short-lived sign-in token. 2. One line about this PC may be taken out of the unpushed workers-ready report and its two record hashes corrected by hand before candidate is pushed. Also update all docs once the build is joined. The overnight run still needs its own approval.
 - When a push to candidate fails, commit locally and carry on. Push later. Docs are being brought up to date before the overnight run.
 - The overnight run measures each of these on its own as well as correct work, handover and tokens. No combined score. Added to the plan of overnight-benchmark and bench-repair.
+- The real use comes first: one lead running several helpers over a long queue with interruptions and changes of direction. The main comparison gains a side with plain written instructions and no harness. team-test leaves the parked list for design and offline building. No model run is approved by this.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 - Rank trial-run at 6.9 and remove wait owner: approve the token cap and accept the sign-in token risk
@@ -47,9 +48,13 @@ Queue: 4 ready, 1 taken, 33 waiting, 17 done. So far: 17 items, 792 min, 35,396,
 ## Now
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
+- trim-messages Trim the messages so the build passes the reading limit (task 267)
+- record-check Find out why the checks named in records do not match commands that ran (task 269)
+- bench-repair Repair the faults the trial found in the benchmark (task 268)
 
 ## Done, newest first
 
+- **real-use Design a benchmark of how the owner really uses the harness**: adopted (2026-12-30 20:05, task 270, 16 min, 4,748,873 priced tokens). Four sides on three kinds of job built from counted real use. The main question is whether either build beats one page of plain advice. The rule can say stop. An independent critic rebuilt the figures and says it is fit to build. Results: docs/harness-investigation/build/real-use.md.
 - **trial-run Trial run of stock, dev and candidate**: adopted (2026-12-30 19:23, task 265, 33 min, 1,957,455 priced tokens). The benchmark runs, counts and grades correctly, but it is not ready for an overnight run. All 15 sessions are accounted for and no winner is declared. The test container stops sessions deleting their own files, which can cost only our builds, and it breaks Python's temporary folders on every side. Results: docs/harness-investigation/build/trial-run.md.
 - **fair-benchmark Make the comparison fair and ready for three sides**: adopted (2026-12-30 18:42, task 263, 96 min, 13,872,462 priced tokens). Stock, dev 90e0bd3 and the candidate 239d162 get the same tasks, model, effort, limits and rotating order. Haiku and Sonnet both work in a dry run. A second independent check found it fit to start and saw no side favoured. The trial runs with a cap of 32 million tokens. No model was called, so real sessions are untested. Results: docs/harness-investigation/build/fair-benchmark.md.
 - **rules-meaning Check that the shorter instructions kept their meaning**: adopted (2026-12-30 18:42, task 264, 93 min, 13,170,664 priced tokens). All 75 rules in dev's standing instructions are marked, with both texts. Seven had lost something. Six are restored in 82ca5f0 and one is left out with a reason. 682c532 ends the claim refusal's advice that could move a live session's task. This compares texts and does not test how a model behaves. Results: docs/harness-investigation/build/rules-meaning.md.
@@ -70,10 +75,7 @@ Queue: 4 ready, 1 taken, 33 waiting, 17 done. So far: 17 items, 792 min, 35,396,
 
 ## Next
 
-1. trim-messages Trim the messages so the build passes the reading limit
-2. record-check Find out why the checks named in records do not match commands that ran
-3. bench-repair Repair the faults the trial found in the benchmark
-4. clarity-measures Measure clarity of words and code and how well work can be traced
+1. clarity-measures Measure clarity of words and code and how well work can be traced
 
 ## Waiting on you
 
@@ -87,7 +89,8 @@ Queue: 4 ready, 1 taken, 33 waiting, 17 done. So far: 17 items, 792 min, 35,396,
 
 ## Waiting on other items
 
-- handover-test Build the test of interrupted work and handover: waits on bench-repair (needs adopted)
+- team-test Test one lead with several helpers on all three sides: waits on bench-repair (needs adopted)
+- handover-test Build the test of interrupted work and handover: waits on bench-repair (needs adopted), team-test (needs adopted)
 - core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted), trim-messages (needs adopted), record-check (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
