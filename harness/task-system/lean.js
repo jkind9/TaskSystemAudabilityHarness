@@ -67,6 +67,16 @@ function parse(cmd, argv) {
   return a;
 }
 
+function reserveTask(root, taskRoot) {
+  const id = claimId(taskRoot);
+  try { baseline.capture(root, id); }
+  catch (e) {
+    journal(taskRoot, "baseline-failed " + id + " " + e.message.replace(/\s+/g, " "));
+    die("Cannot save baseline: " + e.message + ". No task claimed. Fix access and retry begin before editing.");
+  }
+  return id;
+}
+
 function begin(a, { root, taskRoot }) {
   if (a.model && !a.from) die("--model belongs to a queue claim. Supply --from <item>.");
   const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -80,7 +90,7 @@ function begin(a, { root, taskRoot }) {
   const start = () => {
     const held = !item && openIn(taskRoot, session).find(t => !field(t.text, "item"));
     if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --task " + held.id + " --checked \"<command> -> <result>\" --left \"<what is left>\"");
-    const id = claimId(taskRoot);
+    const id = reserveTask(root, taskRoot);
     const fields = {
       ID: id, TITLE: title, CREATED: new Date().toISOString().slice(0, 10), SESSION: session,
       FILES: files.map(f => "  - " + f).join("\n"), ENGLISH: english,
@@ -97,15 +107,11 @@ function begin(a, { root, taskRoot }) {
   }) : withBoardLock(taskRoot, "begin", start);
   if (gone) {
     fs.unlinkSync(dest);
+    baseline.drop(root, id);
     queue.release(taskRoot, item, id);
     die("item " + item.id + " was " + gone + " while this begin ran, so it was not taken. Nothing was changed. Run task.js next for another item.");
   }
   journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : "") + (item ? " item " + item.id : ""));
-  try { baseline.capture(root, id); }
-  catch (e) {
-    journal(taskRoot, "baseline-failed " + id + " " + e.message.replace(/\s+/g, " "));
-    die("Task " + id + " claimed but not ready. Cannot save baseline: " + e.message + ". Stop before editing.");
-  }
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
   if (item) say(queue.claimed(taskRoot, item));
   warnShared(taskRoot, id, session, files);

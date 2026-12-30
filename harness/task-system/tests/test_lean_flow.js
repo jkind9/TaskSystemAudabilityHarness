@@ -88,7 +88,11 @@ const filesOfRecord = text => text.match(/## Files\n\n([\s\S]*?)\n\n## /)[1];
 test('finish compares with the checkout at begin: a commit during the task counts, an earlier change does not', t => {
   const root = repo(t);
   fs.writeFileSync(path.join(root, 'pkg/old.py'), 'x = 1\n');
+  fs.writeFileSync(path.join(root, '.git/harness-task-baselines'), 'blocked');
   assert.equal(cli(root, 'begin', 'Edit core', '--files', 'pkg/core.py').status, 0);
+  const saved = 'task_list/.baselines/00.json';
+  assert.ok(fs.existsSync(path.join(root, saved)));
+  git(root, 'check-ignore', saved);
   fs.writeFileSync(path.join(root, 'pkg/core.py'), 'def add(a, b):\n    return b + a\n');
   git(root, 'add', 'pkg/core.py'); git(root, 'commit', '-qm', 'mid-task');
   const r = cli(root, 'finish', '--checked', 'x -> y');
@@ -97,7 +101,7 @@ test('finish compares with the checkout at begin: a commit during the task count
   assert.match(filesOfRecord(record), /pkg\/core\.py \(\+1 -1/);
   assert.doesNotMatch(filesOfRecord(record), /old\.py/);
   assert.doesNotMatch(record, /repo structure/);
-  assert.ok(!fs.existsSync(path.join(root, '.git/harness-task-baselines/00.json')), 'finish removes the baseline');
+  assert.ok(!fs.existsSync(path.join(root, saved)), 'finish removes the baseline');
 });
 
 test('finish: moving a block into a new module passes; copying it from an untouched file is refused', t => {

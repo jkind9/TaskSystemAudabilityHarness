@@ -127,13 +127,16 @@ test('closure timing refuses adoption without a baseline and leaves the claim fo
   q.writeGoal(root);
   q.ok(q.as(root, 'W', 'queue', 'add', 'One', '--id', 'A'));
   q.ok(q.as(root, 'W', 'begin', '--from', 'A', '--files', 'a.py'));
-  const fs = require('node:fs'), saved = path.join(root,'.git','harness-task-baselines','00.json');
+  const fs = require('node:fs'), saved = path.join(root, 'task_list/.baselines/00.json');
   fs.renameSync(saved, saved + '.bak');
   const finish = () => q.as(root, 'W', 'finish', '--item', 'A', '--verdict', 'adopted',
     '--run', 'node', '-e', 'console.log("checked")');
   assert.match(finish().stderr, /baseline/);
-  fs.renameSync(saved + '.bak', saved);
+  const legacy = path.join(root, '.git/harness-task-baselines/00.json');
+  fs.mkdirSync(path.dirname(legacy));
+  fs.renameSync(saved + '.bak', legacy);
   assert.match(q.ok(finish()), /Task 00 done/);
+  assert.equal(fs.existsSync(legacy), false);
 });
 
 
@@ -141,13 +144,32 @@ test('a missing capture reports the cause without announcing a start', t => {
   const { repo, env, CLI } = require('./queue-fixture.js');
   const root = repo(t);
   const fs = require('node:fs');
-  fs.writeFileSync(path.join(root, '.git/harness-task-baselines'), 'occupied');
+  fs.mkdirSync(path.join(root, 'task_list'));
+  fs.writeFileSync(path.join(root, 'task_list/.baselines'), 'occupied');
   const r = require('node:child_process').spawnSync(process.execPath, [CLI, 'begin', 'One', '--files', 'a.py'],
     { cwd: root, env, encoding: 'utf8', windowsHide: true });
   assert.notEqual(r.status, 0);
   assert.doesNotMatch(r.stdout, /begun/);
-  assert.match(r.stderr, /not ready.*baseline/i);
+  assert.match(r.stderr, /Cannot save baseline: .*\.baselines.*retry/i);
   assert.match(fs.readFileSync(path.join(root, 'task_list/.journal.log'), 'utf8'), /baseline-failed 00/);
+  assert.equal(fs.existsSync(path.join(root, 'task_list/open')), false);
+});
+
+test('denied snapshot writes leave the item available for a clean retry', t => {
+  const q = require('./queue-fixture.js'), fs = require('node:fs'), root = q.repo(t);
+  q.writeGoal(root);
+  q.ok(q.as(root, 'W', 'queue', 'add', 'Repair', '--id', 'fix'));
+  const blocked = path.join(root, 'task_list/.baselines');
+  fs.writeFileSync(blocked, 'blocked');
+  fs.writeFileSync(path.join(root, '.git/harness-task-baselines'), 'blocked');
+  const begin = () => q.as(root, 'W', 'begin', '--from', 'fix', '--files', 'a.py');
+  assert.match(begin().stderr, /Cannot save baseline/);
+  assert.equal(fs.existsSync(path.join(root, 'task_list/.ids/item-fix')), false);
+  assert.match(q.ok(q.as(root, 'W', 'queue', 'status', '--full')), /Running: none[\s\S]*Next: fix/);
+  fs.renameSync(blocked, blocked + '.bak');
+  assert.match(q.ok(begin()), /queue item fix taken/);
+  assert.match(q.ok(q.as(root, 'W', 'finish', '--item', 'fix', '--verdict', 'adopted',
+    '--run', 'node', '-e', 'console.log("verified")')), /done/);
 });
 
 test('a Windows worker can verify a command with file-backed output and no new pipes', t => {
