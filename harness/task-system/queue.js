@@ -310,7 +310,7 @@ function counts(all) {
 
 function next(a, { taskRoot }) {
   if (a.compact && !a.brief) die("Use next <item> --brief --compact for a research handoff.");
-  writePage(taskRoot);
+  if (!goalGaps(taskRoot).length) writePage(taskRoot);
   const pause = readHold(taskRoot);
   const held = openIn(taskRoot, sessionId());
   const cancelled = held.map(t => cancelNote(taskRoot, t.text)).filter(Boolean);
