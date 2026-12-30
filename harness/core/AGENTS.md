@@ -7,14 +7,14 @@
 One record per piece of work, on the board in `task_list/`. A one-file change needs none. From the second code file you change in a session, an open task must list the file. Write the record twice, one command each:
 
     T begin "<title>" --files a.py,tests/test_a.py --goal "<goal>" --english "<why and how to check>" --plan "1. ... 2. ..."
-    T finish --checked "<command> -> <result>" --summary "<next action and why>" --left "<limits or none>"
+    T finish --checked "<command> -> <result>" --summary "<next action and why>" --left "<what is left, limits or none>"
 
 - Wait for the claim before editing.
-- Every turn rereads the whole conversation. Send a script and the command that runs it together, and group independent reads and commands, `begin` included.
+- Every turn rereads the whole conversation. Send a script and the command that runs it together, and group independent reads, `begin` included.
 - `--english` is two to five plain sentences: who could be affected, what could go wrong, how the change helps and how to check it. A clear goal can do both jobs.
 - `--checked` names a check you ran and what it showed. "Not run" is not a check. With nothing to test, write `no test exists: <why>`.
 - Start `--summary` with the next action, why and what could change it. Give the observed result, including any failed check.
-- New code files join your one open record by themselves. For an existing file run `T files add b.py` first. Do not begin a second record for the same work.
+- New code files join your one open record by themselves. For any other file run `T files add b.py` first. Do not begin a second record for the same work.
 - A separate request mid-task is new work. Finish your record first, then begin one for it.
 - Leave another session's records alone. If `begin` says another session lists your file, ask the user which goes first. Take over with `T adopt <id>` only when the user says that session ended.
 - When waiting on the owner, a run or another session after your part is done, finish with the rest in `--left`.
@@ -36,13 +36,13 @@ Before writing code, stop at the first answer that works:
 - No options, layers or error handling for cases that cannot happen.
 - Match the names and style already in the file.
 - Growth past 800 lines triggers a warning. Consider a new module.
-- Comments say why, never what.
+- Comments say why, never what. Delete ones that repeat code.
 
 ## Kept data
 
-- A saved output that later code reads is an input. Copy it into the project's kept-data folder, point the code at the copy, and add a line to its `MANIFEST.md`: path, SHA-256, the command that made it, what reads it.
+- A saved output that later code reads is an input. As soon as you know, copy it into the project's kept-data folder, point the code at the copy, and add a line to its `MANIFEST.md`: path, SHA-256, the command that made it, what reads it.
 - Never overwrite or delete a file there. Write a new version beside it.
-- The project's README names the folder. If it names none, use `kept-data/`, add that to the README, and say so in `--left`.
+- The project's README names the folder. If it names none, use `kept-data/` at the top folder, add that to the README, and say so in `--left`.
 - Delete other run outputs only with the owner's approval.
 
 ## Writing (messages, docs, records, comments)
