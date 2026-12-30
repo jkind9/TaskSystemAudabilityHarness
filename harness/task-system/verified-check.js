@@ -68,12 +68,22 @@ function committed(root, row, head, taskRoot, card) {
   return !git(root, ['--literal-pathspecs', 'diff', '--cached', '--name-only', 'HEAD', '--', ...names, ...paths, ledger]).length;
 }
 
+// A shell reports only its last command, so an earlier one can fail unseen.
+const SHELL = /(?:^|[\\/])(?:bash|sh|zsh|cmd|powershell|pwsh)(?:\.exe)?$/i;
+const hidesFailure = run => SHELL.test(run[0]) && run.slice(1).some(arg => /[;|\n]|(?<!&)&(?!&)/.test(arg));
+
 function describe(a, task, taskRoot) {
-  const item = field(task.text, 'item');
-  const invalid = item ? a.item?.toLowerCase() !== item.toLowerCase() || a.verdict !== 'adopted' : a.item || a.verdict;
-  if (invalid || a.checked || a.result || !a.run[0]) {
+  const item = field(task.text, 'item'), measured = item && a.verdict === 'measured' && a.result;
+  const invalid = item ? a.item?.toLowerCase() !== item.toLowerCase() || !(measured || a.verdict === 'adopted') : a.item || a.verdict;
+  if (invalid || a.checked || (a.result && !measured) || !a.run[0]) {
     if (!item) throw new Error('Use finish --run node check.cjs for ordinary work.');
-    throw new Error('Use finish --item <claimed coding item> --verdict adopted --run <program> [args].');
+    throw new Error('Use finish --item <claimed coding item> --verdict adopted --run <program> [args]. For a measurement use --verdict measured --result <file> --run <program> [args].');
+  }
+  if (measured) {
+    if (!fs.existsSync(path.resolve(a.result))) throw new Error('--result ' + a.result + ' does not exist. Point it at the file the run wrote.');
+    if (hidesFailure(a.run)) throw new Error('finish sees only the last command of a shell line, so an earlier failure would be missed. Put the checks in one script that stops at the first failure, and --run that.');
+    task.result = a.result;
+    return { checked: display(a.run) + ' -> exit 0' };
   }
   return { checked: display(a.run) + ' -> exit 0', result: path.join(taskRoot, 'checks', task.id + '.json') };
 }
@@ -124,11 +134,15 @@ function save(file, root, data) {
 }
 
 function runCheck(root, task, argv, cwd = process.cwd(), prior, omissions) {
-  const scope = scopeOf(task.text), before = inputs(root, scope);
+  const result = task.result && safeRelative(portable(path.relative(root, path.resolve(cwd, task.result))));
+  if (task.result && !result) throw new Error('Verified checks need repository-relative file paths.');
+  const scope = [...new Set([...scopeOf(task.text), ...(result ? [result] : [])])], before = inputs(root, scope);
   if (!before.some(([, digest]) => digest)) throw new Error('List the source and tests used by this check under files first.');
   const visible = new Set(workingFiles(root));
   if (before.some(([name, id]) => id && !visible.has(name))) throw new Error('An ignored input cannot be used for a public check.');
   const blobs = gitInputs(root, before), digest = digestOf(blobs);
+  // Work that builds on a measurement needs its file unchanged, not the scripts behind it.
+  const proof = result ? { scope: [result], digest: digestOf(blobs.filter(([name]) => name === result)) } : { scope, digest };
   const where = portable(path.relative(root, cwd)) || '.';
   if (!field(task.text, 'item')) {
     const missing = before.find(([, id]) => !id);
@@ -141,9 +155,9 @@ function runCheck(root, task, argv, cwd = process.cwd(), prior, omissions) {
     const file = safePath(root, prior.path, 'file');
     const bytes = file && fs.readFileSync(file);
     if (!bytes || hash(bytes) !== prior.sha256) throw new Error('The earlier recorded check is missing or changed.');
-    data = JSON.parse(bytes);
+    data = result ? prior.verified || {} : JSON.parse(bytes);
     if (data.exit !== 0 || data.task !== task.id || data.item !== field(task.text, 'item') ||
-      prior.verified?.digest !== digest || data.cwd !== where || JSON.stringify(data.argv) !== JSON.stringify(argv) ||
+      prior.verified?.digest !== proof.digest || data.cwd !== where || JSON.stringify(data.argv) !== JSON.stringify(argv) ||
       JSON.stringify(data.inputs) !== JSON.stringify(before)) throw new Error('The earlier receipt belongs to different inputs or a different command.');
   } else {
     const child = require('../checks/bounded.cjs').runBounded(argv[0], argv.slice(1), {
@@ -160,16 +174,19 @@ function runCheck(root, task, argv, cwd = process.cwd(), prior, omissions) {
       save(path.join(path.dirname(task.path), '..', 'checks', name), root, data);
       if (!failed) throw new Error('Missing or failed assertion. Task stays open.');
     }
-    if (child.error) throw child.error;
+    const advice = result ? '\nFix the cause and run finish again. If the result cannot be checked, close it as inconclusive with --checked and say why.' : '';
+    if (child.error) throw advice ? new Error('The check did not finish: ' + child.error.message + '. Task stays open.' + advice) : child.error;
     if (child.status !== 0) throw new Error('Check failed (' + (child.signal || 'exit ' + child.status) + '). Task stays open.\n' +
-      [child.stdout, child.stderr].filter(Boolean).join('\n').slice(-3000));
+      [child.stdout, child.stderr].filter(Boolean).join('\n').slice(-3000) + advice);
   }
   return file => {
     if (readText(task.path) !== task.text || JSON.stringify(inputs(root, scope)) !== JSON.stringify(before) || digestOf(gitInputs(root, before)) !== digest) {
       throw new Error('The task or a claimed input changed during closure. Run the check on the new revision.');
     }
+    // A measurement keeps its own result file, so the proof goes in its results row.
+    if (result) return { ...data, ...proof, blobs: undefined, stdout: data.stdout.slice(-3000), stderr: data.stderr.slice(-3000) };
     if (!prior) save(file, root, data);
-    return { scope, digest };
+    return proof;
   };
 }
 
