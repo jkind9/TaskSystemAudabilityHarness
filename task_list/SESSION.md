@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 2 ready, 1 taken, 35 waiting, 26 done. So far: 26 items, 1,662 min, 93,625,230 priced tokens from 19 of 26 items.
+Queue: 2 ready, 0 taken, 35 waiting, 27 done. So far: 27 items, 2,835 min, 95,720,032 priced tokens from 20 of 27 items.
 
 ## Latest changes
 
@@ -50,10 +50,11 @@ Queue: 2 ready, 1 taken, 35 waiting, 26 done. So far: 26 items, 1,662 min, 93,62
 
 ## Now
 
-- ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
+- nothing running
 
 ## Done, newest first
 
+- **ci-suite Make the smaller build pass its tests on the Windows and macOS runners**: adopted (2026-12-31 10:57, task 261, 1173 min, 91,812,671 priced tokens). The smaller build passes its tests on Ubuntu, macOS and Windows. Results: docs/harness-investigation/build/ci-suite.md.
 - **first-run First small run of the four sides**: inconclusive (2026-12-31 10:56, task 276, 83 min, 1,154,888 priced tokens). All 15 sessions are valid and used 23.3 million tokens with the readers. The jobs are too easy and too small to need helpers, and stock was never cut off. The test needs repairs and bigger projects before an overnight run. Results: docs/harness-investigation/build/first-run.md.
 - **handover-test Build the test of interrupted work and handover**: adopted (2026-12-31 02:31, task 275, 136 min, 11,180,359 priced tokens). The handover job cuts the lead and its helpers without warning and starts a fresh session on every side. The first chat cannot be read by the second session. A fresh checker passed all nine steps of the first run. No model has run. Results: docs/harness-investigation/build/handover-test.md.
 - **clarity-measures Measure clarity of words and code and how well work can be traced**: adopted (2026-12-31 00:16, task 274, 112 min, 17,842,993 priced tokens). Clear English, clear code and tracing can be read by plain Claude Code after a run. None decides the result. A fourth plain reader settles pieces that a script cannot mark. No real reader has been tried. Results: docs/harness-investigation/build/clarity-measures.md.
@@ -78,8 +79,7 @@ Queue: 2 ready, 1 taken, 35 waiting, 26 done. So far: 26 items, 1,662 min, 93,62
 - **delegation-rehearsal Test delegation, exclusive ownership and independent acceptance**: not-adopted (2026-12-30 13:41, task 249, 8 min). Both boards allowed a competing writer after a warning. The practice checks accepted a consistent replacement of a simulated job handle. Keep both routes on hold. Results: docs/harness-investigation/build/delegation-rehearsal.md.
 - **practical-runner Rehearse the real study runner starting with factual reports**: measured (2026-12-30 13:40, task 248, 14 min). Public submissions exercised factual reports, dirty edits, follow-up changes and export recovery. Independent review found two false acceptances and verified their repairs. Keep all studies on hold. Results: docs/harness-investigation/build/practical-runner.md.
 - **audit-rehearsal Replay recent decisions from the records alone**: measured (2026-12-30 13:36, task 246, 14 min). The reader recovered the offline decisions and held each planted fault. Historical helper assignments still need independent provider evidence. Keep the launch holds. Results: docs/harness-investigation/build/audit-rehearsal.md.
-- **practice-workers Verify actual Windows and WSL practice workers in isolation**: inconclusive (2026-12-30 13:34, task 247, 12 min). Hold practice. The Windows worker requires a shared permission change and lacks Python. WSL lacks the pinned runner, catalog and managed Python, so no actual jobs or grades ran. Results: docs/harness-investigation/build/practice-workers.md.
-- and 1 more: task.js queue
+- and 2 more: task.js queue
 
 ## Next
 
@@ -99,7 +99,7 @@ Queue: 2 ready, 1 taken, 35 waiting, 26 done. So far: 26 items, 1,662 min, 93,62
 
 ## Waiting on other items
 
-- core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted)
+- core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted: docs/harness-investigation/build/ci-suite.md is not committed yet)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2

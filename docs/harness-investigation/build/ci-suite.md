@@ -1,6 +1,6 @@
 # Make the smaller build pass its tests on Windows and macOS runners · ci-suite
 
-macOS and Ubuntu now pass on GitHub. Windows failed two tests, which are fixed in `e848532` but have not yet run there.
+**All three systems pass on GitHub.** Ubuntu, macOS and Windows passed at `916ef26` on 31 December 2026, run 52941005212. The `harness/` folder there is the same as in `e20cb62`.
 
 There were two causes. First, the build compared the real folder that Git reports with the folder name it was given. The two differ when a project is reached through a link or a Windows short name, as the runners' temp folders are. The build was wrong there. Second, two tests expected a locked folder to stop an administrator. Those tests were wrong.
 
@@ -125,7 +125,7 @@ Run 52816256623 at `c1509e5` passed on macOS and Ubuntu and failed on Windows. `
 | Lock made to have no effect, as for an administrator | Both simulated tests passed and both real ones were skipped |
 | Full suite, short-name temp folder | 537 tests, 534 passed, 3 skipped |
 
-No Windows CI run has tested this commit yet.
+Windows CI passed later, at `41748e6` and at `916ef26`.
 
 **Other tests that depend on refused access.** No other test uses `icacls` or takes away read access. One in `test_queue_integrity.js` ("a begin stopped after writing its record") makes a file read-only with `chmod`. It was not among the failures on the Windows runner. It should fail for root on Linux, for example in a Docker container, because root ignores that setting. That was not tested.
 
@@ -133,4 +133,4 @@ A separate fault was seen by reading. `install.cjs` makes hard links, and Window
 
 ## Decision
 
-The link fixes are merged in candidate. Push `e848532` and read the Windows result. Task 261 stays open until a Windows run passes.
+**Adopted.** The link fixes are merged in candidate, and all three systems pass.

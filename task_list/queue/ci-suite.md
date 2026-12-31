@@ -1,9 +1,10 @@
 ---
+verdict: adopted
 session: 458865af-8c39-43a9-8888-fd00ede82cb0
 task: 261
 id: ci-suite
 title: Make the smaller build pass its tests on the Windows and macOS runners
-status: taken
+status: done
 rank: 6.5
 waits_on: 
 adopt_if: The cause is reproduced on this PC or shown in a CI log. A test for it fails before the fix and passes after. The full suite passes locally. The Harness tests step passes on Ubuntu, Windows and macOS for the pushed commit.
