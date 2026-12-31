@@ -39,8 +39,9 @@ The main question is whether either harness beats one page of good advice. The [
 
 1. **Finish the test itself.** Complete the practice projects (`job-projects`), the runner that counts every helper's tokens (`team-test`) and the cut-off (`handover-test`). A fresh checker tests each. No model is used.
 2. **One small run** (`first-run`). All four sides do each kind of job once. It shows that the counting, the messages, the cut and the marking work with real models, and what a job costs. It names no winner.
+   **Done on 31 December, and it has to be repeated.** The [report](docs/harness-investigation/build/first-run.md) shows jobs that are too easy and too small to need helpers, and a cut that never came for stock. `run-repairs` and `bigger-jobs` come next, then `second-run`.
 3. **Freeze one build** (`ci-suite`, then `core-freeze`). The tests must pass on Windows, macOS and Ubuntu for that exact commit.
-4. **One overnight run** (`overnight-benchmark`). Its size and cap come from step 2. The rule was written before any result.
+4. **One overnight run** (`overnight-benchmark`). Its size and cap come from `second-run`. The rule was written before any result.
 5. **Read the results blind and apply the rule** (`core-decision`). A second night runs only if a build is not settled.
 
 **Why no step can go.** Without step 1 the token counts cannot be trusted. Without step 2 a fault would waste a whole night. Without step 3 the result belongs to no build. Without step 4 there is no comparison. Without step 5 we would know who won without a fair reading.

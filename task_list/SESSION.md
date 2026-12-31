@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 34 waiting, 25 done. So far: 25 items, 1,579 min, 92,470,342 priced tokens from 18 of 25 items.
+Queue: 2 ready, 1 taken, 35 waiting, 26 done. So far: 26 items, 1,662 min, 93,625,230 priced tokens from 19 of 26 items.
 
 ## Latest changes
 
@@ -51,10 +51,10 @@ Queue: 0 ready, 2 taken, 34 waiting, 25 done. So far: 25 items, 1,579 min, 92,47
 ## Now
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
-- first-run First small run of the four sides (task 276)
 
 ## Done, newest first
 
+- **first-run First small run of the four sides**: inconclusive (2026-12-31 10:56, task 276, 83 min, 1,154,888 priced tokens). All 15 sessions are valid and used 23.3 million tokens with the readers. The jobs are too easy and too small to need helpers, and stock was never cut off. The test needs repairs and bigger projects before an overnight run. Results: docs/harness-investigation/build/first-run.md.
 - **handover-test Build the test of interrupted work and handover**: adopted (2026-12-31 02:31, task 275, 136 min, 11,180,359 priced tokens). The handover job cuts the lead and its helpers without warning and starts a fresh session on every side. The first chat cannot be read by the second session. A fresh checker passed all nine steps of the first run. No model has run. Results: docs/harness-investigation/build/handover-test.md.
 - **clarity-measures Measure clarity of words and code and how well work can be traced**: adopted (2026-12-31 00:16, task 274, 112 min, 17,842,993 priced tokens). Clear English, clear code and tracing can be read by plain Claude Code after a run. None decides the result. A fourth plain reader settles pieces that a script cannot mark. No real reader has been tried. Results: docs/harness-investigation/build/clarity-measures.md.
 - **team-test Test one lead with several helpers on all three sides**: adopted (2026-12-31 00:12, task 272, 191 min, 26,563,005 priced tokens). The runner drives one lead with helpers on all four sides and counts every helper token once. The real client matched the count against a scripted local server. No model has run. A fresh checker found nothing that blocks the first run. Results: docs/harness-investigation/build/team-test.md.
@@ -79,14 +79,16 @@ Queue: 0 ready, 2 taken, 34 waiting, 25 done. So far: 25 items, 1,579 min, 92,47
 - **practical-runner Rehearse the real study runner starting with factual reports**: measured (2026-12-30 13:40, task 248, 14 min). Public submissions exercised factual reports, dirty edits, follow-up changes and export recovery. Independent review found two false acceptances and verified their repairs. Keep all studies on hold. Results: docs/harness-investigation/build/practical-runner.md.
 - **audit-rehearsal Replay recent decisions from the records alone**: measured (2026-12-30 13:36, task 246, 14 min). The reader recovered the offline decisions and held each planted fault. Historical helper assignments still need independent provider evidence. Keep the launch holds. Results: docs/harness-investigation/build/audit-rehearsal.md.
 - **practice-workers Verify actual Windows and WSL practice workers in isolation**: inconclusive (2026-12-30 13:34, task 247, 12 min). Hold practice. The Windows worker requires a shared permission change and lacks Python. WSL lacks the pinned runner, catalog and managed Python, so no actual jobs or grades ran. Results: docs/harness-investigation/build/practice-workers.md.
-- **cost-rehearsal Check the whole team bill through a restart**: not-adopted (2026-12-30 13:32, task 245, 10 min). A restart let every tested controller start work after a simulated quota refusal. Readers and Conductor also lost charges and resumed on partial usage. Keep every model launch on hold. Results: docs/harness-investigation/build/cost-rehearsal.md.
+- and 1 more: task.js queue
 
 ## Next
 
-- nothing ready
+1. run-repairs Repair the faults the first run found in the test
+2. bigger-jobs Write bigger projects that need helpers and leave work at the cut
 
 ## Waiting on you
 
+- second-run Second small run on the bigger projects: approve the second small run and its token cap
 - overnight-benchmark Overnight comparison of stock, dev and candidate: approve the size and the decision rule and the token cap
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - dev-trial Use the smaller core on dev: approve installing the smaller core on dev
@@ -152,6 +154,10 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 156 archived items. 125 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### overnight-benchmark
+
+31 December 2026: first-run ended without passing its conditions, so read its report first. This item now also needs second-run:adopted. Its size and cap come from there and not from first-run.
 
 ### docker-answer
 

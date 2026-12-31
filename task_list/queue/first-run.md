@@ -1,9 +1,10 @@
 ---
+verdict: inconclusive
 session: 458865af-8c39-43a9-8888-fd00ede82cb0
 task: 276
 id: first-run
 title: First small run of the four sides
-status: taken
+status: done
 rank: 6.97
 waits_on: job-projects:adopted, team-test:adopted, handover-test:adopted
 adopt_if: Every session is accounted for. Helper tokens match the client's total. The message and the cut arrive as designed on all four sides. A hand check of the marks agrees. The overnight size and cap come from measured figures.
