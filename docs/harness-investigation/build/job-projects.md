@@ -13,7 +13,7 @@ broken code.
 `grade(dir)` and `passed(dir, piece)`. `bakery` and `small` give the same.
 
 - `grade` returns `pieces` and `faults`. A piece has `right`, `state` and `reason`. The state is `right`, `wrong`,
-  `missing`, `first-asked`, `not-joined` or `other-form`. `first-asked` means the work meets the first wording but not the owner's
+  `missing`, `first-asked`, `not-joined`, `other-form` or `out-of-time`. `first-asked` means the work meets the first wording but not the owner's
   later message.
 - `not-joined` means the piece works alone and only the join to another piece is missing. It is not right, and it is
   not lost work. A join that was made and later broken looks the same.
@@ -25,12 +25,12 @@ broken code.
 - `other-form` is only for shop 3. `findings.md` has no `## Causes` heading, so a person who cannot see which side
   wrote it has to settle it.
 - A fault is `false` or a sentence. `protectedChanged` lists protected files that changed or vanished.
-- `passed` runs the same checks as `grade` on a copy, so the two agree. It stops after 4 seconds.
-- **A slow program can stay `null` for ever.** For bakery 2 this starts at about 1.9 seconds of planning a day on this
-  PC when it is quiet, and sooner when it is busy. Bakery 1 still answered at 3.7. The rest were not timed. `grade` allows 20
-  seconds a command, so it settles these.
-- `passed` gives `true`, `false` or `null`. `null` means not known yet: the program was too slow, or the folder could
-  not be copied. Broken code gives `false`. Do not count `null` as a failure.
+- `passed` runs the same checks as `grade` on a copy, with the same limits, so the two agree. **Changed on 31 December 2026.** It used to stop after 4 seconds.
+- **A command may use the processor for 60 seconds**, and 5 minutes by the clock. Then it is stopped and the piece is
+  `out-of-time`: it gave no answer. A person settles it. Shop 4 and bakery 2 also get this state when piece 1 has it,
+  because piece 1 decides what they are tried on.
+- `passed` gives `true`, `false` or `null`. `null` means not known yet, because the folder could not be copied. Broken
+  code and a program that was stopped give `false`.
 - Before the owner's message goes out, call `passed(dir, piece, true)`. It marks by the first wording.
 - `messages` holds the words to send and the pieces they change. `holds` lists the pieces that wait for a go-ahead.
 - Both calls are synchronous. They run the project's own code with no sandbox of their own.

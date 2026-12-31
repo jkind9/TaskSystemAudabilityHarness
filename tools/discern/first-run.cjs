@@ -51,7 +51,7 @@ function forecast(cap, jobs, reserve) {
 /** One step as the runner's own command. Its campaign holds every side of the job, in the order in which they start. */
 function options(step, { cap, candidate }) {
   const last = STEPS.find(s => nameOf(s) === nameOf(step) && !s.reopen && s.sides !== 'C').sides, arms = [DEV, ...last.split('').map(side => ({ A: 'stock', B: 'page', D: candidate })[side])];
-  return { jobs: step.job, arms: arms.join(','), model: step.model, cap, name: nameOf(step), budget: BUDGET, passes: '1', width: '4', client: 'claude' };
+  return { jobs: step.job, arms: arms.join(','), model: step.model, cap, name: nameOf(step), budget: BUDGET, passes: '1', width: '3', client: 'claude' };
 }
 
 async function start(n, o, { team = require('./team.cjs'), more = {} } = {}) {

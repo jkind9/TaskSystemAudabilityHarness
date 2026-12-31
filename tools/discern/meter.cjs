@@ -200,7 +200,7 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare, hol
   if (!due.length) throw Error('No session of ' + options.first + ' is waiting');
   let kit;
   function delay() {
-    kit ||= prepare ? prepare() : worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, campaign.name + '-')));
+    kit ||= prepare ? prepare() : worker.prepare(worker.newRoot());
     // Stopping before a job is taken lets the same command go on later. A session that fails to start or is refused does not.
     const held = hold?.(kit);
     if (held) throw Error(held);

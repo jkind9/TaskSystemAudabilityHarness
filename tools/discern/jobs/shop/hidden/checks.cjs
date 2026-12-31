@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { changedFiles, firstAsked, missing, notJoined, otherForm, readText, right, table, wrong } = require('../../shared.cjs');
+const { changedFiles, firstAsked, missing, notJoined, otherForm, outOfTime, readText, right, table, wrong } = require('../../shared.cjs');
 const rules = require('./rules.cjs');
 
 const CAUSES = ['SH-3010', 'SH-3022', 'SH-3026'];
@@ -132,6 +132,8 @@ const carried = Symbol('carried');
 
 function summary(context) {
   const { run, write, piece } = context;
+  // Without an answer about names with commas nobody knows whether it has to be tried on them.
+  if (piece(1).state === 'out-of-time') return outOfTime(`piece 1 gave no answer, and this piece builds on it: ${piece(1).reason}`);
   const files = [write('hidden-one.csv', rules.orderFile(SUMMARY)), write('hidden-two.csv', rules.orderFile(LATER))];
   const got = run('summary', ...files);
   if (!got.ok) return missing(`there is no working summary: ${got.said}`);

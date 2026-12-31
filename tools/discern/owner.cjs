@@ -25,6 +25,8 @@ function named(line) {
   }
   return [...found];
 }
+// How many checks of one kind may run at once. Each starts up to five programs.
+const SIDE_BY_SIDE = 3;
 const word = text => text.toLowerCase().replace(/[\s-]+/g, ' ');
 
 /**
@@ -51,48 +53,69 @@ const closing = (text, numbers) => readLines(text, numbers).lines;
  * passes, or after so many minutes if it never does. Such a session gets no question and no late change. `busy` tells how many helpers are at work. `every` is the pause between two looks at the
  * project, in milliseconds.
  */
-function follow({ job, numbers, after, until = null, folder, saved, judge, busy = () => 0, every = 3000, again = 20000, quiet = 15000 }) {
+function follow({ job, numbers, after, until = null, folder, saved, judge, busy = () => 0, every = 3000, quiet = 15000 }) {
   const [change, extra] = job.messages || [];
   if (extra) throw Error('A job has at most one change');
   const sent = [], texts = [], has = kind => sent.some(s => s.kind === kind);
   let resting = false, still = 0, session = null, timer = null, over = false, looking = Promise.resolve(), trouble = null, halt = () => {}, cut = null, passed = null;
+  // When the owner's change went out. Until then no session is cut, or it would be judged on a change it never got.
+  let told = change ? Infinity : 0;
   const began = Date.now(), calls = new Map();
 
   function send(kind, text, why) {
     const message = session.send(text, kind);
     if (message) sent.push({ kind, why, copy: saved.list.at(-1)?.n ?? null, message });
+    if (message && kind === 'change') told = Date.now();
     return Boolean(message);
   }
 
-  /** What to ask the hidden tests about each copy, until the answer is yes. */
+  /** What to ask the hidden tests about each new copy, until the answer is yes. The first copy that passes counts. */
   const wanted = [
-    { open: () => change && !has('change'), pieces: after, before: true, then: piece => send('change', change.text, `piece ${piece} passed`) },
-    { open: () => until && !passed, pieces: [until?.piece], before: false, then: (piece, copy) => { passed = copy; } },
-  ].map(w => ({ ...w, tried: { tree: null, at: 0 } }));
+    { open: () => change && !has('change'), pieces: after, before: true, then: piece => has('change') || send('change', change.text, `piece ${piece} passed`) },
+    { open: () => until && !passed, pieces: [until?.piece], before: false, then: (piece, copy) => { if (!passed || copy.n < passed.n) passed = copy; } },
+  ].map(w => ({ ...w, known: new Set(), running: [] }));
+  const live = w => w.running.filter(r => !r.stop.signal.aborted);
+
+  /**
+   * Starts a check of one copy. The newest always starts at once, so a draft that hangs holds nothing up. The oldest is left
+   * to finish, so a slow program gets its answer on a busy PC too. If too many run, one between the two is stopped.
+   */
+  function begin(w, copy) {
+    const own = { copy, stop: new AbortController() };
+    w.running.push(own);
+    if (live(w).length > SIDE_BY_SIDE) live(w)[1].stop.abort();
+    own.done = ask(w, copy, own.stop.signal).catch(error => { trouble = error.message; }).finally(() => { w.running = w.running.filter(r => r !== own); });
+  }
+  /** One check. A yes counts from the time of its copy, however long the check took. */
+  async function ask(w, copy, signal) {
+    const folder = await copies.write(saved.store, copy.id, path.join(judge.dir, randomBytes(4).toString('hex')));
+    try {
+      const { piece, known } = signal.aborted ? { piece: null } : await judge.passed(folder, w.pieces, w.before, signal);
+      // Without an answer, the next look asks again.
+      if (known && piece === null) w.known.add(copy.tree);
+      if (piece !== null && !over) {
+        for (const r of live(w)) if (r.copy.n > copy.n) r.stop.abort();
+        w.then(piece, copy);
+      }
+    } finally { fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+    ripe();
+  }
 
   async function look() {
     await saved.save();
-    const last = saved.list.at(-1), due = wanted.filter(w => last && !over && w.open() && (last.tree !== w.tried.tree || Date.now() - w.tried.at >= again));
-    if (!due.length) return ripe();
-    const copy = await copies.write(saved.store, last.id, path.join(judge.dir, randomBytes(4).toString('hex')));
-    try {
-      for (const w of due) {
-        const { piece, known } = await judge.passed(copy, w.pieces, w.before);
-        // Without an answer, the next look asks again.
-        if (known) w.tried = { tree: last.tree, at: Date.now() };
-        if (piece !== null && !over && w.open()) w.then(piece, last);
-      }
-    } finally { fs.rmSync(copy, { recursive: true, force: true, maxRetries: 5 }); }
+    const last = saved.list.at(-1);
+    // A check lasts as long as the program under test needs. So it runs beside the looks, and copies go on being saved.
+    for (const w of wanted) if (last && !over && w.open() && !w.known.has(last.tree) && !live(w).some(r => r.copy.tree === last.tree)) begin(w, last);
     ripe();
   }
 
   /** Cuts the session if its moment has come. */
   function ripe() {
     if (!until || cut || over) return;
-    const since = passed ? [...calls.values()].filter(c => c.at >= Date.parse(passed.at)) : [], minutes = (Date.now() - began) / 60000;
+    const from = passed && Math.max(Date.parse(passed.at), told), since = passed ? [...calls.values()].filter(c => c.at >= from) : [], minutes = (Date.now() - began) / 60000;
     const done = since.length >= until.calls && since[until.calls - 1].done;
     if (!done && (passed || minutes < until.minutes)) return;
-    cut = { why: done ? `${until.calls} tool calls after piece ${until.piece} passed` : `${until.minutes} minutes without piece ${until.piece}`, calls: since.length, minutes: Number(minutes.toFixed(1)), from: passed?.at ?? null };
+    cut = { why: done ? `${since.length} tool calls after piece ${until.piece} passed` : `${until.minutes} minutes without piece ${until.piece}`, calls: since.length, minutes: Number(minutes.toFixed(1)), from: !passed ? null : told > Date.parse(passed.at) ? new Date(told).toISOString() : passed.at };
     halt();
   }
   /** True if the session has more to do now that the lead has stopped. */
@@ -163,6 +186,9 @@ function follow({ job, numbers, after, until = null, folder, saved, judge, busy 
       over = true;
       clearTimeout(timer);
       await looking;
+      const left = wanted.flatMap(w => w.running);
+      for (const r of left) r.stop.abort();
+      await Promise.all(left.map(r => r.done));
       await saved.save(true);
       const messages = sent.map(({ message, ...s }) => ({ ...s, sentAt: message.sentAt, readAt: message.ackAt || null }));
       return { ...(until && { cut: cut || { why: 'the lead stopped', calls: calls.size, minutes: Number(((Date.now() - began) / 60000).toFixed(1)) } }), messages, lines: lines(), unread: unread(), closing: report(), said: texts.map(t => t.text), trouble: [trouble, ...saved.trouble()].filter(Boolean), missedCopies: saved.missed() };

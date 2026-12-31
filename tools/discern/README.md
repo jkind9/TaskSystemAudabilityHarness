@@ -141,6 +141,8 @@ node tools/discern/team-check.cjs     # all four sides in containers, no model
 node tools/discern/client-check.cjs   # the real client against a server on this PC, no model
 ```
 
+**A program under test may use the processor for 60 seconds for each command**, in the live check and in the final marking. Waiting on a busy PC does not count, up to 5 minutes. A program that is stopped gave no answer. The report lists it as out of time and not as wrong, and a person settles it. A side whose first session ended before its cut is shown as "not cut".
+
 `readers/` reads the saved folders afterwards, for clear English, clear code and tracing. A fourth reader settles pieces that a script cannot mark. Every reader is plain Claude Code with no harness. None of the first three decides the result. See the [report](../../docs/harness-investigation/build/clarity-measures.md).
 
 ## How a run works
@@ -172,7 +174,7 @@ C:/tmp/h6/discern/python/python.exe -X utf8 tools/discern/grade.py private/disce
 
 The last command regrades the authors' own answers. Expect 276 of 280 scores to match. Three of the others need a table the authors did not publish.
 
-Downloads, logs and reports stay in `private/discern/`, which Git ignores. Worker folders stay in `C:\tmp\h6\discern` until you delete them. `check <build>` deletes its own if everything passed.
+Downloads, logs and reports stay in `private/discern/`, which Git ignores. Worker folders of a campaign stay in `C:\tmp\h6\work` until you delete them. Their names say nothing, because a session can list them. Folders of the checks, and of campaigns before 31 December 2026, are in `C:\tmp\h6\discern`. `check <build>` deletes its own if everything passed.
 
 ## What it covers
 

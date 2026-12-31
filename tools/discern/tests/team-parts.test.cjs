@@ -77,6 +77,108 @@ test('a hidden test without an answer is neither a pass nor a failure, and is as
   assert.deepEqual(sent, ['change']);
 });
 
+test('a campaign runs under a name that says nothing, because a session can list the folders above its own', async t => {
+  const made = [], root = scratch(t);
+  t.mock.method(fs, 'mkdtempSync', prefix => { made.push(prefix); return prefix + 'Ab12Cd'; });
+  t.mock.method(worker, 'prepare', () => { throw Error('far enough'); });
+  const { stop } = await team.run(team.options(['--jobs', 'small', '--arms', 'stock', '--model', 'haiku', '--cap', '100', '--name', 'trial-haiku']), { root, room: () => ({ ok: true }) });
+  assert.match(stop, /far enough/);
+  assert.deepEqual(made, ['C:\\tmp\\h6\\work\\']);
+});
+
+test('a slow hidden test holds up neither the copies nor the owner\'s message, and the cut counts from the copy that passed', async t => {
+  const dir = scratch(t), folder = path.join(dir, 'project'), file = path.join(folder, 'a.txt'), sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), sent = [];
+  fs.mkdirSync(folder);
+  fs.writeFileSync(file, 'start');
+  let checking = 0, slow = 0, stopped = null;
+  const judge = { dir: path.join(dir, 'c'), async passed(copy, [piece]) {
+    const text = fs.readFileSync(path.join(copy, 'a.txt'), 'utf8');
+    if (piece === '1') return { piece: text === 'start' ? null : '1', known: true };
+    checking++;
+    slow++;
+    await sleep(3000);
+    checking--;
+    return { piece: text.startsWith('two') ? '2' : null, known: true };
+  } };
+  const saved = await copies.open(path.join(dir, 'copies.git'), folder), session = { send(text) { sent.push({ text, checking }); return { sentAt: 'x' }; } };
+  const boss = owner.follow({ job: { messages: [{ text: 'change' }] }, numbers: ['1', '2'], after: ['1'], until: { piece: '2', calls: 3, minutes: 40 }, folder, saved, judge, every: 20 });
+  t.after(() => boss.end());
+  const at = () => new Date().toISOString(), event = content => boss.event({ message: { content: [content] }, receivedAt: at() }, session, () => { stopped = at(); });
+  const call = async id => { event({ type: 'tool_use', id }); await sleep(5); event({ type: 'tool_result', tool_use_id: id }); };
+  await call('before');
+  while (!slow) await sleep(10);
+  fs.writeFileSync(file, 'one');
+  while (!sent.length) await sleep(10);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].text, 'change');
+  assert.ok(sent[0].checking, 'it went out while another test still ran');
+  fs.writeFileSync(file, 'two');
+  while (saved.list.length < 3) await sleep(10);
+  assert.ok(checking, 'copies were saved during the test');
+  // The lead goes on while nobody knows yet that the second piece passed.
+  for (const id of ['x', 'y', 'z', 'last']) await call(id);
+  assert.equal(stopped, null);
+  while (!stopped) await sleep(10);
+  const { cut } = await boss.end();
+  assert.deepEqual([cut.why, cut.calls, cut.from], ['4 tool calls after piece 2 passed', 4, saved.list[2].at]);
+});
+
+/** A lead that saves a new copy every `pace` milliseconds. `answer` is the hidden test: it gets the copy's text and a promise that ends when it is stopped. */
+async function race(t, texts, pace, answer) {
+  const dir = scratch(t), folder = path.join(dir, 'project'), sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  fs.mkdirSync(folder);
+  let most = 0, now = 0;
+  const judge = { dir: path.join(dir, 'c'), async passed(copy, [piece], before, signal) {
+    const text = fs.readFileSync(path.join(copy, 'a.txt'), 'utf8'), stopped = new Promise(resolve => signal?.addEventListener('abort', () => resolve(null)));
+    most = Math.max(most, ++now);
+    const said = await Promise.race([answer(text, sleep, piece), stopped]);
+    now--;
+    return said === null ? { piece: null, known: false } : { piece: said ? piece : null, known: true };
+  } };
+  const saved = await copies.open(path.join(dir, 'copies.git'), folder), sent = [], wrote = new Map();
+  let halted = null;
+  const boss = owner.follow({ job: { messages: [{ text: 'change' }] }, numbers: ['1', '2'], after: ['1'], until: { piece: '2', calls: 1, minutes: 40 }, folder, saved, judge, every: 20 });
+  const write = text => { fs.writeFileSync(path.join(folder, 'a.txt'), text); wrote.set(text, Date.now()); }, call = id => { for (const b of [{ type: 'tool_use', id }, { type: 'tool_result', tool_use_id: id }]) boss.event({ message: { content: [b] }, receivedAt: new Date().toISOString() }, { send: () => { sent.push(Date.now()); return { sentAt: 'x' }; } }, () => { halted ||= Date.now(); }); };
+  write(texts[0]);
+  call('first');
+  const began = Date.now();
+  for (let n = 1; !halted && Date.now() - began < 20000; n++) { await sleep(pace); if (texts[n]) write(texts[n]); call('c' + n); }
+  await Promise.race([boss.end(), sleep(2000)]);
+  return { sent: sent[0], halted, wrote, most };
+}
+
+test('drafts that hang hold up neither the message nor the cut of a newer copy that passes', async t => {
+  const { sent, halted, wrote } = await race(t, ['hang 1', 'hang 2', 'hang 3', 'hang 4', 'hang 5', 'good'], 400, text => text === 'good' ? true : new Promise(() => {}));
+  // The drafts never end, so a check that waited for one would never answer. The limit only has to allow for a busy PC.
+  assert.ok(sent - wrote.get('good') < 15000 && halted - wrote.get('good') < 15000, `message after ${sent - wrote.get('good')} ms, cut after ${halted - wrote.get('good')} ms`);
+});
+
+test('no session is cut before the owner\'s message went out, also if the check for the cut answers first', async t => {
+  const { sent, halted } = await race(t, ['good'], 200, async (text, sleep, piece) => { await sleep(piece === '1' ? 2000 : 0); return true; });
+  assert.ok(sent && halted >= sent, `message at ${sent}, cut at ${halted}`);
+});
+
+test('a slow check comes to its end while newer copies go on arriving, as on a busy PC', async t => {
+  // Each check lasts as long as ten new copies need. Every copy would pass.
+  const { sent, halted, most } = await race(t, Array.from({ length: 100 }, (_, n) => 'copy ' + n), 200, async (text, sleep) => { await sleep(2000); return true; });
+  assert.ok(sent && halted, 'no check ever ended');
+  assert.ok(most <= 8, `${most} checks at once`);
+});
+
+test('a check that is stopped ends every program it started', async t => {
+  const dir = scratch(t), jobs = path.join(dir, 'jobs'), beat = path.join(dir, 'beat'), stop = new AbortController();
+  fs.mkdirSync(jobs);
+  fs.writeFileSync(path.join(jobs, 'hang.cjs'), `module.exports = { passed() { require('node:child_process').spawnSync(process.execPath, ['-e', "setInterval(() => require('fs').writeFileSync(process.argv[1], String(Date.now())), 50)", ${JSON.stringify(beat)}]); } };`);
+  const judge = judging.open(null, path.join(dir, 'judge'), { jobs, job: 'hang.cjs' }), asked = judge.passed('x', ['1'], false, stop.signal);
+  while (!fs.existsSync(beat)) await new Promise(resolve => setTimeout(resolve, 50));
+  stop.abort();
+  assert.deepEqual(await asked, { piece: null, known: false });
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const last = fs.readFileSync(beat, 'utf8');
+  await new Promise(resolve => setTimeout(resolve, 500));
+  assert.equal(fs.readFileSync(beat, 'utf8'), last);
+});
+
 const run = (lines, change = true) => ({ late: false, exit: 0, seconds: 60, tokens: 30, crew: { lead: 10, helpers: 15, started: 1 }, owner: { lines, unread: {}, trouble: [], missedCopies: 0, messages: change ? [{ kind: 'change', why: 'x', sentAt: '2026-12-30T10:00:00Z', readAt: '2026-12-30T10:01:00Z' }] : [] } });
 
 test('a lead that rests while a helper works has not stopped, unless nothing wakes it afterwards', async t => {

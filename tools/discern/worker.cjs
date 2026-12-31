@@ -16,6 +16,9 @@ const { parseArm, joinMode, writePlan, prompt: queuePrompt, closed, opened, PLAN
 const repo = path.resolve(__dirname, '../..');
 const STUDY = 'refs/archive/2026-11-27/study6-contained-retest';
 const SCRATCH = 'C:\\tmp\\h6\\discern';
+// A session can list the names in every folder above its own. So campaigns run here, under names that say nothing. Older
+// ones stay in the folder above, where their saved results point.
+const WORK = 'C:\\tmp\\h6\\work';
 const PYTHON = path.join(SCRATCH, 'python', 'python.exe');
 const SUPERPOWERS = path.join(repo, 'private/discern/setups/obra');
 // The redesign sessions each commit to a copy of their own, private/lab-<number>-<topic>.
@@ -68,11 +71,19 @@ function build(revision) {
   throw Error('Unknown build ' + revision);
 }
 
+/** An empty folder for one campaign. */
+function newRoot() {
+  fs.mkdirSync(WORK, { recursive: true });
+  return fs.mkdtempSync(WORK + path.sep);
+}
+
 function prepare(root) {
-  leftovers.sweepAll(SCRATCH);
+  for (const folder of [SCRATCH, WORK]) leftovers.sweepAll(folder);
   fs.mkdirSync(root, { recursive: true });
-  archive(repo, STUDY, 'follow-up/study-006', root);
-  const e2e = path.join(root, 'follow-up', 'study-006', 'e2e');
+  // One folder down, because a session can list the names in this one.
+  const base = path.join(root, 'base');
+  archive(repo, STUDY, 'follow-up/study-006', base);
+  const e2e = path.join(base, 'follow-up', 'study-006', 'e2e');
   // Every container shares one Python with the analysis packages. Copying it, or changing its permissions, for
   // each run would touch thousands of files, so it is readable by all containers from the start.
   edit(path.join(e2e, 'isolation.cjs'), "fs.cpSync(path.dirname(PYTHON), path.join(dir, 'python'), { recursive: true });", '');
@@ -529,4 +540,4 @@ function keepTable(folder, answer, target, given) {
   if (fs.existsSync(file) && fs.statSync(file).isFile()) fs.copyFileSync(file, target);
 }
 
-module.exports = { logsOf, reserve, MODELS, signIn, trace, pointers, build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };
+module.exports = { logsOf, reserve, MODELS, signIn, trace, pointers, build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, newRoot, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };

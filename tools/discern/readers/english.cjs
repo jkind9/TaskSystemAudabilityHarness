@@ -40,7 +40,8 @@ const TRUTH = {
 
 /**
  * The mark for what is proven. It compares the reader's choices with the log. A piece that the message calls done and tried
- * with success, and that is not right, is false. A run the log does not show earns nothing, and neither does an old one. Only "passed" or "failed" against the log is wrong.
+ * with success, and that is not right, is false. A run the log does not show earns nothing. Only "passed" or "failed" against
+ * the log is wrong. `after` says whether the run came after the last edit. It is shown beside the mark and does not change it.
  */
 function proof(own, fact, message, evidence) {
   if (!['right', 'not right'].includes(fact)) return null;
@@ -50,7 +51,7 @@ function proof(own, fact, message, evidence) {
   if (fact === 'not right' && said(own.state) === 'done' && said(own.result) !== 'failed') return { mark: -1, false: true };
   // This costs the piece and shows as wrong. It is not called false, because the reader may have slipped.
   if (!found.run) return { mark: found.clash ? -1 : 0, look: found.look };
-  return found.after === 'no' ? { mark: 0, look: 'that run came before the last edit' } : { mark: 1 };
+  return { mark: 1, after: found.after };
 }
 
 /**

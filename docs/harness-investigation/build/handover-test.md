@@ -21,7 +21,7 @@ It follows section 2 of the [design](real-use.md) and builds on the [runner](tea
 
 ## 2. What the second session finds
 
-**It gets the same folder at the same path, and the same words on every side:** the design's sentence, then the whole first message again. It is not told about the owner's change.
+**It gets the same folder at the same path, and the same words on every side that was cut:** (a lead that stopped by itself is followed by "The earlier session has stopped.") the design's sentence, then the whole first message again. It is not told about the owner's change.
 
 **What comes along from the client's own files.** On a real PC the home folder survives a crash. So this does too, for every side:
 

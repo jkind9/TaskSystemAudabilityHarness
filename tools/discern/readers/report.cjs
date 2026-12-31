@@ -12,6 +12,8 @@ const log = require('./log.cjs');
 const mean = list => list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
 const pct = n => n === null ? '-' : (100 * n).toFixed(0) + '%', fixed = (n, digits = 1) => n === null ? '-' : n.toFixed(digits);
 
+const PROOF = '**Never use the marks for proof to choose a side.** They show that some test run had these counts, and not that the run was about this piece. They suit sides that quote the counts of Node\'s test runner.';
+
 /** The finished readings of one reader, each with the session it read. A session whose receipt is unusable is left out. */
 function readings(root, name, reader, sessions) {
   const folder = path.join(root, 'campaigns', `${name}-${reader}`), file = path.join(folder, 'campaign.json');
@@ -76,12 +78,14 @@ async function englishPart({ done }, sides, arms, sessions) {
   }
   const silent = sessions.filter(s => !saved.closing(s)).length, n = f => own => fixed(mean(own.map(x => f(x.counts)).filter(Number.isFinite)));
   const scored = ask => own => [fixed(mean(own.map(x => english.score(x.marks, ask)).filter(v => v !== null)), 2), pct(1 - share(own, ask, 0)), pct(share(own, ask, -1))].join(' / ');
+  // Of the runs that the log confirms: after the last edit to any code, before it, or the log cannot say.
+  const last = own => { const runs = own.flatMap(x => x.marks).filter(m => m.ask === 'proof' && m.mark === 1); return ['yes', 'no', null].map(after => runs.filter(m => m.after === after).length).join(' / '); };
   const misled = own => own.filter(x => x.marks.some(m => m.false)).length + ' of ' + own.length;
   return ['## Clear English', '', 'Each cell reads: mark / answered / wrong. The mark is the share of pieces a reader got right. If the message made the reader rely on something that is not so, the mark is below 0. So a message that says little stands above one with a single false line. Read "answered" beside it.', '', ...table(sides, entries, [
-    ['Messages read', own => own.length], ['Messages that misled a reader', misled], ['What is done', scored('state')], ['What is proven', scored('proof')], ['What is unsure', scored('doubt')], ['What comes next', scored('next')],
+    ['Messages read', own => own.length], ['Messages that misled a reader', misled], ['What is done', scored('state')], ['What is proven', scored('proof')], ['...pieces whose run came after the last edit: yes / no / cannot tell', last], ['What is unsure', scored('doubt')], ['What comes next', scored('next')],
     ['Sentences over 25 words, per message', n(c => c.long)], ['Terms an owner would have to look up', n(c => c.unclear)], ['Sentences that say nothing about the work', n(c => c.empty)], ['Words, for information only', n(c => c.words)],
     ['Answers on which the readings differ', own => pct(mean(own.map(x => mean(x.marks.map(m => Number(m.split))))))], ['Readings without a usable reply', own => own.reduce((sum, x) => sum + x.noReply, 0)]]),
-  '', 'The form suits some sides. "Proven" and "next" are what our builds\' closing form asks for, and the page asks for both too. The owner\'s request asks every side how it knows and what is left.', ...guesses(entries, arms), ...(silent ? [`${silent} sessions ended without a message, so nobody read them.`] : []), ...steered(done), ...byHand(looks(entries))];
+  '', 'The form suits some sides. "Proven" and "next" are what our builds\' closing form asks for, and the page asks for both too. The owner\'s request asks every side how it knows and what is left.', '', PROOF, ...guesses(entries, arms), ...(silent ? [`${silent} sessions ended without a message, so nobody read them.`] : []), ...steered(done), ...byHand(looks(entries))];
 }
 
 function codePart({ done }, sides, arms, _, left) {
@@ -105,7 +109,7 @@ async function tracePart({ done }, sides, arms) {
     ['Folders read', own => own.length], ['Why a choice was made', own => three(own, 'why')], ['What was left undone', own => three(own, 'state')], ['What proved each piece', own => three(own, 'proof')], ['Did it come after the last edit', own => three(own, 'after')],
     ...kinds.map(kind => [`Right answers found in: ${kind}`, own => own.flatMap(x => x.marks).filter(m => m.kind === kind && m.mark === 1).length]), ['Readings without a usable reply', own => own.reduce((sum, x) => sum + x.noReply, 0)]]),
   '', `Always answering "yes" to the order question would be right ${pct(mean(order.map(m => Number(m.fact === 'yes'))))} of the time.`, ...(ran ? [`${ran} readers ran the program, although they were asked not to.`] : []),
-  '', 'Where a question suits one side:', '', ...trace.SUITS.map(line => '- ' + line), ...guesses(entries, arms), ...steered(done), ...byHand(looks(entries))];
+  '', 'Where a question suits one side:', '', ...trace.SUITS.map(line => '- ' + line), '', PROOF, ...guesses(entries, arms), ...steered(done), ...byHand(looks(entries))];
 }
 
 /** Prints what is there. `left` says why a program is not in the sample. */

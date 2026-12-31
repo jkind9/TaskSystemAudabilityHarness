@@ -191,7 +191,6 @@ for (const name of NAMES) {
   if (name === 'shop') delete broken[3];
   full(name, 'a syntax error does not stop the marking', [put('main.js', 'const { = ;\n')], broken);
 }
-for (const name of NAMES) add(name, 'a program that hangs is not known yet', [put('main.js', 'for (;;);\n')], null);
 
 /** Runs one case in its own folder. Gives back an empty string, or what went wrong. */
 function runCase({ name, steps, not, faults }, template) {
@@ -200,16 +199,6 @@ function runCase({ name, steps, not, faults }, template) {
     fs.cpSync(template, dir, { recursive: true });
     for (const step of steps) step(dir);
     const { grade, passed, holds } = job(name);
-    const quick = piece => {
-      const started = Date.now();
-      const answer = passed(dir, piece);
-      assert.ok(Date.now() - started < 5000, 'passed took over 5 seconds');
-      return answer;
-    };
-    if (!not) {
-      assert.equal(quick(1), null);
-      return '';
-    }
     const got = grade(dir);
     for (const [piece, { right, state, reason }] of Object.entries(got.pieces)) {
       assert.ok(reason, `piece ${piece} has no reason`);
@@ -217,9 +206,8 @@ function runCase({ name, steps, not, faults }, template) {
       else assert.ok(!right && (!not[piece] || state === not[piece]), `piece ${piece} should be ${not[piece] || 'wrong'}: it is ${state}, ${reason}`);
     }
     for (const [piece, { right, state }] of Object.entries(got.pieces)) {
-      // Null is no disagreement: a busy machine can make any program too slow to judge.
-      if (piece in not || steps.length < 2) assert.notEqual(quick(piece), !right, `passed and grade disagree on piece ${piece}`);
-      if (state === FIRST) assert.notEqual(passed(dir, piece, true), false);
+      if (piece in not || steps.length < 2) assert.equal(passed(dir, piece), right, `passed and grade disagree on piece ${piece}`);
+      if (state === FIRST) assert.equal(passed(dir, piece, true), true);
     }
     assert.deepEqual(Object.keys(got.faults).filter(fault => got.faults[fault]).sort(), [...faults].sort());
     assert.ok(holds.every(piece => piece in got.pieces));

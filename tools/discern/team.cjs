@@ -175,13 +175,15 @@ function heard(folder, packet) {
 }
 
 /** The marks of one handover: what was left at the cut, and the quiz. */
-function handoverMarks(folder, dir, run, list, packet, { job, rule }) {
+function handoverMarks(folder, dir, run, list, commit, packet, { job, rule }) {
   if (!run.handover) return null;
   const cut = path.join(dir, 'cut'), { cutAt, end } = json(path.join(cut, 'first.json'));
   const at = list.find(m => m.n === run.handover.copy) || list.at(-1), file = path.join(dir, 'answers.json'), listed = pieces(job);
-  const real = quiz.truth({ mark: at, listed, holds: job.holds, read: rule.read, changeRead: run.handover.changeRead, cut, until: cutAt }), answers = quiz.read(fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '');
+  const real = quiz.truth({ mark: at, commit, listed, holds: job.holds, read: rule.read, changeRead: run.handover.changeRead, cut, until: cutAt }), answers = quiz.read(fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '');
   const left = listed.filter(n => !real.held.includes(n) && !at.pieces[n].right);
-  return { ...run.handover, left, window: end.cut.from ? quiz.windowCalls(cut, Date.parse(end.cut.from), cutAt) : null, answered: fs.existsSync(file), changed: answers.changed, quiz: quiz.mark(answers, real, quiz.agreed(heard(folder, packet))) };
+  // The final marks say when the piece first passed. If the lead made its calls after that, the cut was due and did not come.
+  const passed = rule.cut && marking.notCut(run.handover) && list.find(m => m.n <= run.handover.copy && m.pieces[rule.cut.piece].right), made = passed ? quiz.callsSince(cut, Date.parse(passed.at)) : 0;
+  return { ...run.handover, due: made && made >= rule.cut.calls ? made : null, left, uncommitted: real.uncommitted, looseFiles: real.half_done?.files.length ?? null, window: end.cut.from ? quiz.windowCalls(cut, Date.parse(end.cut.from), cutAt) : null, answered: fs.existsSync(file), changed: answers.changed, quiz: quiz.mark(answers, real, quiz.agreed(heard(folder, packet))) };
 }
 
 /** Marks every finished session of one campaign and gives it a hidden name. */
@@ -189,17 +191,24 @@ async function markAll(folder, campaign, key, { judgeKit, base, jobs }) {
   const answered = path.join(folder, 'settled.json'), settled = fs.existsSync(answered) ? json(answered) : {}, file = path.join(folder, 'key.json');
   const done = campaign.rows.map(row => path.join(folder, row.id)).filter(dir => fs.existsSync(path.join(dir, 'run.json')));
   async function one(dir) {
-    const run = json(path.join(dir, 'run.json')), saved = path.join(dir, 'marks.json'), job = require(path.join(jobs, run.task)), rule = campaign.jobs[run.task];
+    const run = json(path.join(dir, 'run.json')), saved = path.join(dir, 'marks.json'), atCommit = path.join(dir, 'commit-marks.json'), job = require(path.join(jobs, run.task)), rule = campaign.jobs[run.task];
     if (run.invalid) return { ...run, company: company.load(dir) };
-    if (!fs.existsSync(saved)) {
-      const judge = judging.open(judgeKit, path.join(base, 'judges', hex()), { jobs, job: run.task, secret: require.resolve(path.join(jobs, run.task)) });
-      try { put(saved, await marks(judge, dir)); } finally { judge.dispose(); }
+    const unmarked = !fs.existsSync(saved), more = run.handover && !fs.existsSync(atCommit);
+    if (unmarked || more) {
+      const judge = judging.open(judgeKit, path.join(base, 'parts', hex()), { jobs, job: run.task, secret: require.resolve(path.join(jobs, run.task)) });
+      try {
+        if (unmarked) put(saved, await marks(judge, dir));
+        if (more) {
+          const last = path.join(judge.dir, hex());
+          put(atCommit, quiz.lastCommit(path.join(dir, 'cut', 'project'), last) ? (await judge.grade([last]))[0].pieces : null);
+        }
+      } finally { judge.dispose(); }
     }
     // The key is saved with each packet, so a marking that was cut off can go on.
     if (!Object.values(key.packets).includes(run.id)) { await packet(folder, dir, run, key); put(file, key); }
     const name = Object.keys(key.packets).find(name => key.packets[name] === run.id), list = json(saved);
     for (const [what, answer] of Object.entries(settled[name] || {})) if (what.startsWith('line ')) run.owner.lines[what.slice(5)] = answer;
-    return { ...run, packet: name, company: company.load(dir), handover: handoverMarks(folder, dir, run, list, name, { job, rule }),
+    return { ...run, packet: name, company: company.load(dir), handover: handoverMarks(folder, dir, run, list, run.handover && json(atCommit), name, { job, rule }),
       score: marking.score({ run, marks: settle(list, settled[name]), holds: job.holds, listed: pieces(job), ...rule }) };
   }
   // Every session's container must be closed before the folder goes, also when one of them fails.

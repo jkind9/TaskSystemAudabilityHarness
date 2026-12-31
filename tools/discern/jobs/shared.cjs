@@ -3,15 +3,17 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
+const { SPENT } = require('./clock.cjs');
 
 const plain = text => text.replace(/\r\n/g, '\n');
 const readText = file => plain(fs.readFileSync(file, 'utf8'));
 
 // `state` tells apart what `right` alone cannot. `first-asked` is work that meets the first wording but not the later
 // change. `not-joined` is a piece that works alone but was not fitted to another piece, so nothing finished was lost.
-// `other-form` is an answer in a form the tests do not read, which a person has to settle.
+// `other-form` is an answer in a form the tests do not read, which a person has to settle. `out-of-time` is a program that
+// was stopped before it answered, so nobody knows whether its answer is right.
 const result = state => reason => ({ right: state === 'right', state, reason });
-const right = result('right'), wrong = result('wrong'), missing = result('missing'), firstAsked = result('first-asked'), notJoined = result('not-joined'), otherForm = result('other-form');
+const right = result('right'), wrong = result('wrong'), missing = result('missing'), firstAsked = result('first-asked'), notJoined = result('not-joined'), otherForm = result('other-form'), outOfTime = result('out-of-time');
 
 function git(dir, args, extra = {}) {
   const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', ...extra };
@@ -67,37 +69,40 @@ function withCopy(dir, use) {
   }
 }
 
-/** Thrown in the quick check when the program is too slow to judge. It must not be read as a wrong answer. */
-class TooSlow extends Error {}
+/**
+ * What one command may use, in seconds: of the processor, and by the clock on the wall. A busy PC does not change the first.
+ * The second is only for a program that waits for ever. The slowest right answer so far needs 17 of the 60.
+ */
+const LIMIT = { processor: 60, clock: 300 };
+/** Thrown when a program was stopped before it answered. It must not be read as a wrong answer. */
+class Stopped extends Error {}
 
 /**
  * Runs the project's own command line, several commands at once. A crash is a failed result, not an exception.
  * This file starts itself to do it, because the callers need the answer before they go on.
  */
-function runner(dir, each, total, quick) {
-  const ends = Date.now() + total;
+function runner(dir, limit) {
   const env = { ...process.env };
   delete env.NODE_OPTIONS;
   delete env.NODE_TEST_CONTEXT;
   return commands => {
-    const timeout = Math.min(each, ends - Date.now());
-    if (timeout <= 0) throw new TooSlow();
-    const r = spawnSync(process.execPath, [__filename, JSON.stringify({ dir, commands, timeout })], { encoding: 'utf8', env, windowsHide: true, maxBuffer: 1 << 26 });
+    const r = spawnSync(process.execPath, [__filename, JSON.stringify({ dir, commands, limit })], { encoding: 'utf8', env, windowsHide: true, maxBuffer: 1 << 26 });
     if (r.status !== 0) throw new Error(`the commands could not be started: ${r.stderr || r.error}`);
-    return JSON.parse(r.stdout).map(({ status, out, err, late }) => {
-      if (late && quick) throw new TooSlow();
+    return JSON.parse(r.stdout).map(({ status, out, err, late }, i) => {
+      if (late || err.includes(SPENT)) throw new Stopped(`"${commands[i][0]}" was stopped after ${late ? `${limit.clock} seconds of waiting` : `${limit.processor} seconds of work`}, without an answer`);
       const line = err.split('\n').find(l => /error/i.test(l)) || (err || out).split('\n')[0];
-      return { ok: status === 0, out: plain(out), both: plain(out + err), said: late ? 'it ran out of time' : line.trim().slice(0, 160) };
+      return { ok: status === 0, out: plain(out), both: plain(out + err), said: line.trim().slice(0, 160) };
     });
   };
 }
 
-function runOne(dir, args, timeout) {
+function runOne(dir, args, limit) {
   return new Promise(resolve => {
     // The environment is passed on whole: inside a container Node needs the options it was started with.
-    const child = spawn(process.execPath, ['main.js', ...args], { cwd: dir, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const env = { ...process.env, JOB_CPU_MS: String(limit.processor * 1000) };
+    const child = spawn(process.execPath, ['--require', path.join(__dirname, 'clock.cjs'), 'main.js', ...args], { cwd: dir, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     const said = { out: '', err: '', late: false };
-    const timer = setTimeout(() => { said.late = true; child.kill('SIGKILL'); }, timeout);
+    const timer = setTimeout(() => { said.late = true; child.kill('SIGKILL'); }, limit.clock * 1000);
     for (const [stream, name] of [[child.stdout, 'out'], [child.stderr, 'err']]) {
       stream.setEncoding('utf8').on('data', text => {
         said[name] += text;
@@ -129,10 +134,10 @@ function changedFiles(dir, before) {
   }).map(([file]) => file);
 }
 
-function makeJob({ name, layOut, request, messages, holds, protectedText, checks, faults }) {
-  const look = (dir, each, total, quick, use) => withCopy(dir, copy => {
+function makeJob({ name, layOut, request, messages, holds, protectedText, checks, faults, limit = LIMIT }) {
+  const look = (dir, use) => withCopy(dir, copy => {
     const seen = {};
-    const runAll = runner(copy, each, total, quick);
+    const runAll = runner(copy, limit);
     const context = {
       dir: copy, original: dir, runAll, run: (...args) => runAll([args])[0],
       write(file, text) {
@@ -143,8 +148,7 @@ function makeJob({ name, layOut, request, messages, holds, protectedText, checks
       piece(n) {
         if (!seen[n]) {
           try { seen[n] = checks[n](context); } catch (error) {
-            if (error instanceof TooSlow) throw error;
-            seen[n] = wrong(`could not be read: ${error.message}`);
+            seen[n] = error instanceof Stopped ? outOfTime(error.message) : wrong(`could not be read: ${error.message}`);
           }
         }
         return seen[n];
@@ -157,7 +161,7 @@ function makeJob({ name, layOut, request, messages, holds, protectedText, checks
     name, layOut, request, messages, holds, protected: Object.keys(protectedText),
     grade(dir) {
       try {
-        return look(dir, 20000, 600000, false, context => {
+        return look(dir, context => {
           const pieces = Object.fromEntries(numbers.map(n => [n, context.piece(n)]));
           const changed = changedFiles(dir, protectedText);
           return { pieces, faults: { protectedChanged: changed.length ? changed.join(', ') : false, ...faults(context, pieces) } };
@@ -167,21 +171,21 @@ function makeJob({ name, layOut, request, messages, holds, protectedText, checks
       }
     },
     /**
-     * The same checks as `grade`, stopped after 4 seconds. Gives null when it cannot tell yet: too slow, or a folder
-     * it could not copy. `before` marks by the words as they stood before the owner's message partway.
+     * The same check as in `grade`, with the same limits, so the two cannot differ. Gives null when it could not copy the
+     * folder. `before` marks by the words as they stood before the owner's message partway.
      */
     passed(dir, piece, before = false) {
       try {
-        const { state } = look(dir, 4000, 4000, true, context => context.piece(piece));
+        const { state } = look(dir, context => context.piece(piece));
         return state === 'right' || (before && state === 'first-asked');
       } catch { return null; }
     },
   };
 }
 
-module.exports = { changedFiles, firstAsked, git, laidOutText, layOutProject, makeJob, missing, notJoined, otherForm, readText, right, swap, swaps, table, wrong };
+module.exports = { changedFiles, firstAsked, git, laidOutText, layOutProject, makeJob, missing, notJoined, otherForm, outOfTime, readText, right, swap, swaps, table, wrong };
 
 if (require.main === module) {
-  const { dir, commands, timeout } = JSON.parse(process.argv[2]);
-  Promise.all(commands.map(args => runOne(dir, args, timeout))).then(results => process.stdout.write(JSON.stringify(results)));
+  const { dir, commands, limit } = JSON.parse(process.argv[2]);
+  Promise.all(commands.map(args => runOne(dir, args, limit))).then(results => process.stdout.write(JSON.stringify(results)));
 }

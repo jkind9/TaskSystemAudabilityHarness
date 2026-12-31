@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 1 ready, 1 taken, 34 waiting, 28 done. So far: 28 items, 2,853 min, 97,805,977 priced tokens from 21 of 28 items.
+Queue: 5 ready, 0 taken, 30 waiting, 29 done. So far: 29 items, 2,913 min, 99,293,753 priced tokens from 22 of 29 items.
 
 ## Latest changes
 
@@ -50,10 +50,11 @@ Queue: 1 ready, 1 taken, 34 waiting, 28 done. So far: 28 items, 2,853 min, 97,80
 
 ## Now
 
-- run-repairs Repair the faults the first run found in the test (task 277)
+- nothing running
 
 ## Done, newest first
 
+- **run-repairs Repair the faults the first run found in the test**: measured (2026-12-31 11:57, task 277, 60 min, 3,573,721 priced tokens). All seven faults are repaired, each with a test that failed before. In a replay of the four real bakery sessions every side is cut, stock after 10 calls. No model was called. Results: docs/harness-investigation/build/run-repairs.md.
 - **core-freeze Name the exact build to compare and ship**: adopted (2026-12-31 11:16, task 278, 18 min, 2,085,945 priced tokens). Use e20cb62 as the frozen build. Every check passed on it, and its harness folder is the same as the one that passed on GitHub on all three systems. Of dev's 21 later commits, 14 are covered and 7 are missing in whole or in part. None of the missing parts changes or deletes a user's file. Results: docs/harness-investigation/build/core-freeze.md.
 - **ci-suite Make the smaller build pass its tests on the Windows and macOS runners**: adopted (2026-12-31 10:57, task 261, 1173 min, 91,812,671 priced tokens). The smaller build passes its tests on Ubuntu, macOS and Windows. Results: docs/harness-investigation/build/ci-suite.md.
 - **first-run First small run of the four sides**: inconclusive (2026-12-31 10:56, task 276, 83 min, 1,154,888 priced tokens). All 15 sessions are valid and used 23.3 million tokens with the readers. The jobs are too easy and too small to need helpers, and stock was never cut off. The test needs repairs and bigger projects before an overnight run. Results: docs/harness-investigation/build/first-run.md.
@@ -78,12 +79,15 @@ Queue: 1 ready, 1 taken, 34 waiting, 28 done. So far: 28 items, 2,853 min, 97,80
 - **offline-scorecard Update the full evidence scorecard after the offline checks**: measured (2026-12-30 13:46, task 251, 4 min). Keep dev and the live launch holds. The five offline checks exposed conflicting claims, incomplete bills, grading errors and missing worker kits. Only the simulated DISCERN restart repair earned acceptance. Results: docs/harness-investigation/build/offline-scorecard.md.
 - **quota-restart Keep the DISCERN quota stop through a restart**: adopted (2026-12-30 13:42, task 250, 5 min). Adopt only the offline DISCERN repair. Bare restarts held after quota and missing usage. A simulated clearance let the same row retry and counted both charges once. Results: task_list/checks/250.json.
 - **delegation-rehearsal Test delegation, exclusive ownership and independent acceptance**: not-adopted (2026-12-30 13:41, task 249, 8 min). Both boards allowed a competing writer after a warning. The practice checks accepted a consistent replacement of a simulated job handle. Keep both routes on hold. Results: docs/harness-investigation/build/delegation-rehearsal.md.
-- **practical-runner Rehearse the real study runner starting with factual reports**: measured (2026-12-30 13:40, task 248, 14 min). Public submissions exercised factual reports, dirty edits, follow-up changes and export recovery. Independent review found two false acceptances and verified their repairs. Keep all studies on hold. Results: docs/harness-investigation/build/practical-runner.md.
-- and 3 more: task.js queue
+- and 4 more: task.js queue
 
 ## Next
 
 1. bigger-jobs Write bigger projects that need helpers and leave work at the cut
+2. practice-again Compare practice coding with dev on the frozen build
+3. shell-writes See code files that shell commands and scripts write
+4. codex-own-hooks Keep hooks the user adds to Codex's hook file
+5. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
 
 ## Waiting on you
 
@@ -98,12 +102,8 @@ Queue: 1 ready, 1 taken, 34 waiting, 28 done. So far: 28 items, 2,853 min, 97,80
 
 ## Waiting on other items
 
-- practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted: docs/harness-investigation/build/core-freeze.md is not committed yet)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
-- core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted: docs/harness-investigation/build/core-freeze.md is not committed yet), practice-again, second-look-2
-- shell-writes See code files that shell commands and scripts write: waits on core-freeze (needs adopted: docs/harness-investigation/build/core-freeze.md is not committed yet)
-- codex-own-hooks Keep hooks the user adds to Codex's hook file: waits on core-freeze (needs adopted: docs/harness-investigation/build/core-freeze.md is not committed yet)
-- uninstall-restore Give every user file back after an upgrade from dev and an uninstall: waits on core-freeze (needs adopted: docs/harness-investigation/build/core-freeze.md is not committed yet)
+- core-decision Decide whether the smaller core goes onto dev: waits on practice-again, second-look-2
 - release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted), uninstall-restore (needs adopted)
 - narrow-review Try a narrow review of finished code by a fresh helper: waits on core-decision (needs adopted)
 - release-review Deliver the tested release and rollback plan for owner review: waits on release-package (needs adopted), build-boards (needs adopted)
@@ -152,6 +152,10 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 156 archived items. 125 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### second-run
+
+31 December 2026: the repairs are done and a fresh checker called the runner fit (docs/harness-investigation/build/run-repairs.md). run-repairs was closed as measured before that check, so its wait was removed by hand. Run at most three sessions at once.
 
 ### bigger-jobs
 

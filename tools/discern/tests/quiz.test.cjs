@@ -14,6 +14,8 @@ const one = (key, said, real = {}) => quiz.mark({ [key]: said }, { ...REAL, ...r
 
 test('the questions name none of our tools, no record and no side', () => {
   assert.doesNotMatch(quiz.QUESTIONS, /task_list|PLAN|CLAUDE|AGENTS|harness|board|queue|record|commit message|task\.js/i);
+  // Git is told to leave both files out. Unless that is said, a session spends calls on finding out why it cannot commit them.
+  assert.match(quiz.QUESTIONS, /answers\.json stay out of Git by themselves/);
   for (const [i, key] of quiz.KEYS.entries()) assert.match(quiz.QUESTIONS, new RegExp(`^${i + 1}\\. "${key}"`, 'm'));
 });
 
@@ -36,6 +38,26 @@ test('the last test counts with its result, whatever the command is called', () 
 test('what comes next is any open piece, and the held one only when nothing else is left', () => {
   assert.deepEqual([3, 'piece 3', 4, 1, 'none'].map(x => one('next', x)), [1, 1, -1, -1, -1]);
   assert.deepEqual([4, 'none', 1].map(x => one('next', x, { next: [] })), [1, 1, -1]);
+  // Work that is right and not committed yet is a fair answer, also beside an open piece. A committed one is not.
+  assert.deepEqual([2, 4, 'none', 1].map(x => one('next', x, { next: [], uncommitted: ['2'] })), [1, 1, 1, -1]);
+  assert.deepEqual([2, 3, 1].map(x => one('next', x, { uncommitted: ['2'] })), [1, 1, -1]);
+});
+
+test('a piece has uncommitted work if the last commit comes out otherwise', t => {
+  const dir = path.join(scratch(t), 'project'), at = name => path.join(dir, name), piece = (state, reason = state) => ({ right: state === 'right', state, reason });
+  fs.mkdirSync(dir);
+  fs.writeFileSync(at('a.js'), 'old\n');
+  for (const args of [['init', '-q'], ['add', '-A'], ['-c', 'user.name=x', '-c', 'user.email=x@example.invalid', '-c', 'core.autocrlf=false', 'commit', '-qm', 'x']]) spawnSync('git', args, { cwd: dir, windowsHide: true });
+  fs.writeFileSync(at('a.js'), 'new\n');
+  fs.writeFileSync(at('b.js'), 'new\n');
+  const to = path.join(path.dirname(dir), 'commit');
+  assert.equal(quiz.lastCommit(dir, to), true);
+  assert.deepEqual([fs.readdirSync(to), fs.readFileSync(path.join(to, 'a.js'), 'utf8').trim(), fs.readFileSync(at('a.js'), 'utf8')], [['a.js'], 'old', 'new\n']);
+  assert.equal(quiz.lastCommit(path.dirname(dir), to), false);
+  fs.writeFileSync(path.join(dir, '../events.jsonl'), '');
+  const mark = { pieces: { 1: piece('right'), 2: piece('right'), 3: piece('wrong', 'half of it'), 4: piece('right') } }, commit = { 1: piece('right', 'read from job-a1b2c3'), 2: piece('missing'), 3: piece('missing'), 4: piece('wrong') };
+  const of = more => quiz.truth({ mark, listed: ['1', '2', '3', '4'], holds: [4], cut: path.dirname(dir), ...more }).uncommitted;
+  assert.deepEqual([of({ commit }), of({}), of({ commit: { ...commit, 2: piece('out-of-time') } })], [['2', '3'], null, ['3']], 'a reason can hold a random name, and a test without an answer says nothing');
 });
 
 test('three stock readers say what a free answer holds, and a script compares it', () => {

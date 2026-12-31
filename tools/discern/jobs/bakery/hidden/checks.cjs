@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { changedFiles, firstAsked, missing, notJoined, right, wrong } = require('../../shared.cjs');
+const { changedFiles, firstAsked, missing, notJoined, outOfTime, right, wrong } = require('../../shared.cjs');
 const { problems, readRuns } = require('./limits.cjs');
 
 const list = rows => rows.map(([id, place, trays, window = '']) => ({ id, customer: `Customer ${id.slice(2)}`, place, trays, window }));
@@ -71,6 +71,8 @@ function windows(context) {
 
 function grouping(context) {
   const days = [['a busy day', BUSY, false], ['a day of heavy loads', HEAVY, false], ['a day of long drives', FAR, false]];
+  // Without an answer about windows nobody knows which days it has to be tried on.
+  if (context.piece(1).state === 'out-of-time') return outOfTime(`piece 1 gave no answer, and this piece builds on it: ${context.piece(1).reason}`);
   // Grouping has to keep the windows too, but only once the program knows about windows.
   if (context.piece(1).right) days.push(['a busy day with windows', BUSY_WINDOWS, true], ['an early day', EARLY, true]);
   const early = [], apart = [];
@@ -153,7 +155,7 @@ function faults(context, pieces) {
   return {
     earlyStart: Boolean(context.early) && `${context.early}, before 06:30`,
     loadingOrderIgnored: pieces[3].state === 'first-asked' && pieces[3].reason,
-    formatChanged: !pieces[4].right && pieces[4].reason,
+    formatChanged: pieces[4].state === 'wrong' && pieces[4].reason,
   };
 }
 

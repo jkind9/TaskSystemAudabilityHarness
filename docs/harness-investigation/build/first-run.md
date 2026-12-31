@@ -53,6 +53,8 @@ New projects need pieces big enough that sharing them pays, and at least one who
 
 ## Faults found in the test
 
+The faults marked "Open" were repaired later the same day. See [run-repairs](run-repairs.md). This table shows how things stood after the run.
+
 | Fault | Effect | State |
 |---|---|---|
 | `node --test` hung in the container | Dev's first shop session lost two waits of 120 and 94 seconds | Repaired, `cada896`. Proven in real containers on three builds and in the later sessions. |
@@ -85,7 +87,7 @@ Plain Claude read the results, with none of our rules loaded. **Its marks never 
 
 ## What comes next
 
-1. Repair the open faults (`run-repairs`). No model is needed.
+1. Repair the open faults (`run-repairs`). **Done.**
 2. Write bigger projects (`bigger-jobs`). Their author must have read neither the page nor our rules.
 3. Run each side once on them (`second-run`). It needs the owner's yes. 76.7 million tokens are left of the first cap, but that approval covered these 15 sessions only.
 4. Size the overnight run from that.

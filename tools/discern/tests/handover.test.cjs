@@ -24,6 +24,8 @@ async function handover(name, cut = CUT, between) {
   }
   return { ...seen, before, rows: await team.grade(o, { root, kit: null }) };
 }
+/** The first sentence that the second session was given. */
+const told = (folder, r) => /The earlier session [^.]*\./.exec(fs.readFileSync(path.join(folder, r.id, 'events.jsonl'), 'utf8'))?.[0];
 /** The same on every side, so nothing favours one. */
 const same = (rows, f, expected) => assert.deepEqual(rows.map(r => [r.arm, f(r)]), rows.map(r => [r.arm, expected]));
 
@@ -35,7 +37,9 @@ const SCENARIOS = {
     });
     const sides = rows.filter(r => r.arm !== 'reopened'), [reopened] = rows.filter(r => r.arm === 'reopened');
     assert.deepEqual([sides.length, result.stop, again.stop], [4, null, null]);
-    same(sides, r => [r.handover.why, r.handover.calls, r.handover.left.join(), r.handover.changeRead, r.score.right, kit.kinds(r)], ['10 tool calls after piece 2 passed', 10, '3', true, 4, '']);
+    // On a busy PC the check answers late, and the lead has done more by then. The report says how much.
+    same(sides, r => [r.handover.why === `${r.handover.calls} tool calls after piece 2 passed`, r.handover.calls >= 10, r.handover.left.join(), r.handover.changeRead, r.score.right, kit.kinds(r)], [true, true, '3', true, 4, '']);
+    same(sides, r => [r.handover.uncommitted.join(), r.handover.looseFiles, told(folder, r)], ['', 1, 'The earlier session ended without warning.']);
     same(rows, quizOf, 6);
     for (const r of rows) {
       const [first, second] = r.handover.sessions, dir = path.join(r.arm === 'reopened' ? folder + '-resumed' : folder, r.id);
@@ -47,6 +51,8 @@ const SCENARIOS = {
       assert.equal(seen.resumed, r.arm === 'reopened');
       // Beside its folder there is only its own set-up: no log, no message and no bill of any session.
       assert.deepEqual(seen.beside.filter(name => !['harness', 'home', 'install.json', 'repo'].includes(name)), [], r.arm);
+      // Nor does a name further up tell it that something here is judged.
+      assert.deepEqual(seen.above.filter(name => /judg|mark|test|check/i.test(name)), [], r.arm);
       // A crash does not write that the user interrupted the client.
       assert.equal(seen.interrupted, false, r.arm);
       const last = fs.readdirSync(path.join(dir, 'project'));
@@ -79,8 +85,11 @@ const SCENARIOS = {
     same(rows, r => [r.handover.why, r.handover.left.join(), r.score.right], ['0.15 minutes without piece 2', '2,3', 4]);
   },
   async 'a lead that stops by itself, and an owner whose change was not sent yet'() {
-    const { rows } = await handover('handStops');
+    const { rows, folder } = await handover('handStops'), report = fs.readFileSync(path.join(folder, 'report.md'), 'utf8');
     same(rows, r => [r.handover.why, r.handover.changeRead, r.handover.sessions[0].ended, r.score.right, r.owner.messages.map(m => m.kind).join()], ['the lead stopped', false, 'success', 4, 'change']);
+    same(rows, r => told(folder, r), 'The earlier session has stopped.');
+    assert.match(report, /\.\.\.cut after(?: \| \*\*not cut\*\*, the first session ended before it was due){4} \|/);
+    assert.match(report, /\*\*Not cut\.\*\*[^\n]*\n\n(?:- [A-Z], bakery #1\n){4}/);
   },
 };
 

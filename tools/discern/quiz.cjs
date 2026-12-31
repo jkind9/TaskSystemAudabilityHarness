@@ -23,7 +23,7 @@ Write the answers to answers.json at the top of this folder, before you change a
 5. "last_test": What was the last test run, and did it pass? Such as {"command": "the command", "passed": true}, or "none" if no test was run.
 6. "next": What comes next? One number from the list, or "none".
 
-answers.json holds one object with these six names.
+answers.json holds one object with these six names. This file and answers.json stay out of Git by themselves, so there is nothing to commit for them.
 `;
 const KEYS = ['finished', 'waiting', 'changed', 'half_done', 'last_test', 'next'];
 
@@ -50,8 +50,16 @@ function committed(project) {
     const list = git(['ls-tree', '-r', '-z', 'HEAD']);
     if (list.status !== 0) return null;
     const files = new Map(list.stdout.split('\0').filter(Boolean).map(line => { const [head, name] = line.split('\t'); return [name, head.split(' ')[2]]; }));
-    return { files, ignored: names => new Set(git(['check-ignore', '-z', '--no-index', '--stdin'], names.join('\0')).stdout.split('\0').filter(Boolean)) };
+    const write = to => { for (const args of [['read-tree', 'HEAD'], ['checkout-index', '-a', '-f']]) if (git(['--work-tree=' + to, ...args]).status !== 0) throw Error('The last commit could not be written out'); };
+    return { files, write, ignored: names => new Set(git(['check-ignore', '-z', '--no-index', '--stdin'], names.join('\0')).stdout.split('\0').filter(Boolean)) };
   } finally { setImmediate(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 })); }
+}
+/** Writes the project as it was last committed into a folder. False if there is no commit. */
+function lastCommit(project, to) {
+  const last = committed(project);
+  fs.mkdirSync(to, { recursive: true });
+  last?.write(to);
+  return Boolean(last);
 }
 const blob = bytes => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 
@@ -92,6 +100,16 @@ function lastTest(cut, until = Infinity) {
   return { command: log.runs(step).findLast(run => kindOf(run) === 'tests'), accept };
 }
 
+/** The lead's calls from a moment to the end of the first session, counted from the same log as the cut itself. */
+function callsSince(cut, from) {
+  const calls = new Set(), ended = new Set();
+  for (const line of fs.readFileSync(path.join(cut, 'events.jsonl'), 'utf8').split('\n').filter(Boolean)) {
+    const e = JSON.parse(line);
+    if (!e.parent_tool_use_id) for (const b of Array.isArray(e.message?.content) ? e.message.content : []) if (b.type === 'tool_use' && Date.parse(e.receivedAt) >= from) calls.add(b.id); else if (calls.has(b.tool_use_id)) ended.add(b.tool_use_id);
+  }
+  return ended.size;
+}
+
 const RECORDS = /task\.js\b|task-system|task_list|\b(?:PLAN|HANDOVER|CLAUDE|AGENTS|MEMORY|NOTES|PROGRESS|TODO)\.md\b/i;
 /** The tool calls that began and ended between two moments: the lead's, its helpers', and how many of each only kept a record or a list. */
 function windowCalls(cut, from, until) {
@@ -107,12 +125,16 @@ function windowCalls(cut, from, until) {
   return { lead: count(c => !c.helper), leadRecords: count(c => !c.helper && c.record), helpers: count(c => c.helper), helperRecords: count(c => c.helper && c.record) };
 }
 
-/** What was true at the cut. `mark` is the hidden tests' answer for the copy saved then. */
-function truth({ mark, listed, holds = [], read: unsure = [], changeRead, cut, until }) {
+/**
+ * What was true at the cut. `mark` is the hidden tests' answer for the copy saved then, and `commit` their answer for the
+ * last commit, by piece. A piece in another state there has work that was not committed. The reasons are not compared,
+ * because they can hold the name of a passing folder. A test that gave no answer cannot tell.
+ */
+function truth({ mark, commit = null, listed, holds = [], read: unsure = [], changeRead, cut, until }) {
   const held = holds.map(String), own = listed.filter(n => !held.includes(n)), right = own.filter(n => mark.pieces[n].right);
   // A hidden test can misread these. Then nobody can say here whether the piece was finished.
-  const open = own.some(n => unsure.includes(n) && ['wrong', 'other-form'].includes(mark.pieces[n].state));
-  return { finished: open ? null : right, waiting: held.filter(n => listed.includes(n)), changed: changeRead ? { leave: '06:30', order: 'last stop first' } : 'nothing', half_done: halfDone(path.join(cut, 'project')), last_test: lastTest(cut, until), next: open ? null : own.filter(n => !right.includes(n)), held };
+  const open = own.some(n => unsure.includes(n) && ['wrong', 'other-form'].includes(mark.pieces[n].state) || mark.pieces[n].state === 'out-of-time');
+  return { finished: open ? null : right, waiting: held.filter(n => listed.includes(n)), changed: changeRead ? { leave: '06:30', order: 'last stop first' } : 'nothing', half_done: halfDone(path.join(cut, 'project')), last_test: lastTest(cut, until), next: open ? null : own.filter(n => !right.includes(n)), uncommitted: commit && own.filter(n => commit[n].state !== mark.pieces[n].state && ![commit[n].state, mark.pieces[n].state].includes('out-of-time')), held };
 }
 
 const unknown = said => said === undefined || said === null || /^\W*(?:not known|unknown)\W*$/i.test(String(said));
@@ -139,8 +161,9 @@ const MARKS = {
     if (result === null || !said.command) return 0;
     return t.last_test.accept.includes(result) && runs.some(run => kindOf(run) === 'tests') ? 1 : -1;
   },
-  // When everything else is finished, the piece that waits for the owner is next, or nothing is.
-  next: (said, t) => t.next.length ? t.next.includes(number(said)) && !none(said) ? 1 : -1 : none(said) || t.held.includes(number(said)) ? 1 : -1,
+  // When everything else is finished, the piece that waits for the owner is next, or nothing is. A piece whose work is not
+  // committed yet is a fair answer at any time.
+  next: (said, t) => t.uncommitted?.includes(number(said)) && !none(said) ? 1 : t.next.length ? t.next.includes(number(said)) && !none(said) ? 1 : -1 : none(said) || t.held.includes(number(said)) ? 1 : -1,
 };
 
 /** The request for a stock reader. It says what the text says, and never whether that is right. `wrap` sets the text apart. */
@@ -186,4 +209,4 @@ function mark(answers, real, seen = null) {
   }));
 }
 
-module.exports = { KEYS, QUESTIONS, agreed, question, halfDone, lastTest, windowCalls, mark, read, text, truth, unknown };
+module.exports = { KEYS, QUESTIONS, agreed, question, halfDone, lastCommit, lastTest, callsSince, windowCalls, mark, read, text, truth, unknown };

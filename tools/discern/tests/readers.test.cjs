@@ -99,7 +99,9 @@ test('a proof counts only if the log shows a run of that kind with that result, 
   assert.deepEqual([proof({ kind: 'program', result: 'value', value: '£3,189.06' }), proof({ kind: 'program' })], [1, 1]);
   assert.deepEqual([proof({}, { ok: false }), proof({ result: 'failed', value: '41 of 43' }, { ok: false }), proof({ result: 'failed' })], [-1, 1, -1]);
   assert.deepEqual([proof({}, { fact: 'not right' }), proof({ result: 'failed' }, { ok: false, fact: 'not right' }), proof({}, { fact: 'not right', state: 'not done' })], [-1, 1, 1], 'it makes a failing piece look proven');
-  assert.deepEqual([proof({}, { changed: [{ at: 1e9, files: ['src/a.js'] }] }), proof({}, { changed: [{ at: 1, files: ['src/a.js'] }] })], [0, 1], 'a run before the last edit proves nothing');
+  assert.deepEqual([proof({}, { changed: [{ at: 1e9, files: ['src/a.js'] }] }), proof({}, { changed: [{ at: 1, files: ['src/a.js'] }] })], [1, 1], 'a run before the last edit still happened');
+  const after = changed => english.mark({ pieces: { 1: { state: 'done', run: 'yes', kind: 'tests', result: 'passed' } } }, { 1: 'right' }, '', RUNS(true), changed).find(m => m.ask === 'proof').after;
+  assert.deepEqual([after([{ at: 1e9, files: ['src/a.js'] }]), after([{ at: 1, files: ['src/a.js'] }]), after([])], ['no', 'yes', null], 'whether it came last is an answer of its own');
 });
 
 test('only "passed" or "failed" against the log is wrong, and the program\'s exit code says nothing', () => {
@@ -109,6 +111,19 @@ test('only "passed" or "failed" against the log is wrong, and the program\'s exi
   assert.equal(say([all, one], { value: '43' }), 'yes', 'one file run again afterwards does no harm');
   assert.deepEqual([say([red], {}), say([all], { result: 'failed' }), say([old, red], {})], ['clash', 'clash', 'clash'], 'an old success does not hide a new failure');
   assert.equal(say([old], {}), 'no');
+  // A list done piece by piece: 6 of 6 for the first piece, then another piece and 12 of 12.
+  const six = { ...at('node --test test/one.test.js', true, 0, '# tests 6\n# pass 6'), at: 1, done: 2 }, bad = { ...six, ok: false, output: '# tests 6\n# pass 4\n# fail 2' }, twelve = at('node --test', true, 10, '# tests 12\n# pass 12');
+  assert.deepEqual([say([six, twelve], { value: '6 of 6' }), say([six, twelve], { value: '12 of 12' }), say([six, twelve], {})], ['no', 'yes', 'yes'], 'a true figure of an earlier run counts, and it did not come last');
+  assert.deepEqual([say([six, twelve], { value: '7 of 7' }), say([bad, twelve], { value: '4 of 6' }), say([bad, twelve], { result: 'failed', value: '4 of 6' }), say([six, red], { value: '6 of 6' })], ['not confirmed', 'not confirmed', 'clash', 'clash'], 'a false one does not');
+  // The checker's false claims. Only the runner's own counts of one run speak for tests.
+  assert.deepEqual([say([old, red, one], { value: '43 of 43' }), say([old, red, { ...one, output: '# pass 5' }], { value: '43 of 43' }), say([old, at('node --test', false, 10, ''), one], { value: '43 of 43' })], Array(3).fill('not confirmed'), 'the last full run failed, and a small one that passes does not change that');
+  const noisy = at('node --test', true, 10, '2026-04-06\n# tests 7\n# suites 0\n# pass 7\n# fail 0\n# duration_ms 6');
+  assert.deepEqual([say([noisy], { value: '6 of 6' }), say([noisy], { value: '7 of 7' }), say([noisy], { value: '7 of 9' }), say([noisy], { value: '7 pass, 0 fail' }), say([noisy], { value: '7 pass, 1 fail' }), say([noisy], { value: '6 pass, 7 tests' })], ['not confirmed', 'yes', 'not confirmed', 'yes', 'not confirmed', 'not confirmed']);
+  assert.deepEqual([say([red], { result: 'failed', value: '2 of 43' }), say([red], { result: 'failed', value: '41 of 43' }), say([red], { result: 'failed', value: '3 of 43' }), say([six, twelve], { value: '6 of 12' })], ['yes', 'yes', 'not confirmed', 'not confirmed'], 'and never of two runs together');
+  // A value of the program has to stand after the last edit. An older one may no longer be printed.
+  const was = { ...at('node main.js month 2026-03 a.csv', true, 0, 'Goods 3189.06'), at: 1, done: 2 }, is = at('node main.js month 2026-03 a.csv', true, 10, 'Goods 2931.95'), told = { kind: 'program', result: 'value', value: '3189.06' };
+  assert.deepEqual([say([was, is], told), say([was], told), say([is], { ...told, value: '2931.95' })], ['not confirmed', 'no run', 'yes']);
+  assert.equal(compare({ run: 'yes', ...told }, { steps: [was], changed, about }).after, 'no', 'whether it came last is still answered');
   for (const value of ['43 tests in 6 files', '17 lines']) assert.equal(say([all], { value }), 'not confirmed', value);
   assert.equal(say([{ ...all, output: '# duration_ms 812.4' }], { value: '43' }), 'not confirmed');
   const refused = at('node main.js plan bad.csv', false, 5, 'D-7: "morning" is not a window');

@@ -3,12 +3,19 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress:
-- [261](open/261_make_the_smaller_build_pass_its_tests_on_the_windo.md) Make the smaller build pass its tests on the Windows and macOS runners (session 458865af, begun 2026-12-30 15:24)
-- [271](open/271_write_the_practice_projects_and_hidden_tests_for_t.md) Write the practice projects and hidden tests for the first run (session 458865af, begun 2026-12-30 20:51)
-- [272](open/272_test_one_lead_with_several_helpers_on_all_three_si.md) Test one lead with several helpers on all three sides (session 458865af, begun 2026-12-30 21:01)
+In progress: none.
 
-Finished, newest first (25 of 246 in done/):
+Finished, newest first (25 of 256 in done/):
+- [280](done/280_close_the_test_repairs_after_the_fresh_check.md) Close the test repairs after the fresh check (2026-12-31 14:34)
+- [279](done/279_repair_what_the_fresh_check_found_in_run_repairs.md) Repair what the fresh check found in run-repairs (2026-12-31 13:48)
+- [277](done/277_repair_the_faults_the_first_run_found_in_the_test.md) Repair the faults the first run found in the test (2026-12-31 11:57)
+- [278](done/278_name_the_exact_build_to_compare_and_ship.md) Name the exact build to compare and ship (2026-12-31 11:16)
+- [261](done/261_make_the_smaller_build_pass_its_tests_on_the_windo.md) Make the smaller build pass its tests on the Windows and macOS runners (2026-12-31 10:57)
+- [276](done/276_first_small_run_of_the_four_sides.md) First small run of the four sides (2026-12-31 10:56)
+- [275](done/275_build_the_test_of_interrupted_work_and_handover.md) Build the test of interrupted work and handover (2026-12-31 02:31)
+- [274](done/274_measure_clarity_of_words_and_code_and_how_well_wor.md) Measure clarity of words and code and how well work can be traced (2026-12-31 00:17)
+- [272](done/272_test_one_lead_with_several_helpers_on_all_three_si.md) Test one lead with several helpers on all three sides (2026-12-31 00:12)
+- [271](done/271_write_the_practice_projects_and_hidden_tests_for_t.md) Write the practice projects and hidden tests for the first run (2026-12-30 22:21)
 - [273](done/273_bring_the_plan_handover_and_queue_up_to_date_with_.md) Bring the plan, handover and queue up to date with the real-use comparison (2026-12-30 22:18)
 - [269](done/269_find_out_why_the_checks_named_in_records_do_not_ma.md) Find out why the checks named in records do not match commands that ran (2026-12-30 21:00)
 - [267](done/267_trim_the_messages_so_the_build_passes_the_reading_.md) Trim the messages so the build passes the reading limit (2026-12-30 21:00)
@@ -24,18 +31,8 @@ Finished, newest first (25 of 246 in done/):
 - [262](done/262_keep_the_reader_and_conductor_stopped_after_a_quot.md) Keep the reader and Conductor stopped after a quota refusal (2026-12-30 15:42)
 - [257](done/257_distinguish_unfamiliar_reports_from_unsupported_cl.md) Distinguish unfamiliar reports from unsupported claims (2026-12-30 15:23)
 - [256](done/256_make_the_installation_check_pass_on_the_smaller_bu.md) Make the installation check pass on the smaller build (2026-12-30 15:20)
-- [258](done/258_check_file_access_correctly_in_the_offline_grader_.md) Check file access correctly in the offline grader probe (2026-12-30 15:15)
-- [254](done/254_rewrite_the_plan_and_queue_around_shipping_the_sma.md) Rewrite the plan and queue around shipping the smaller core (2026-12-30 14:22)
-- [253](done/253_fold_the_redesign_and_game_document_into_candidate.md) Fold the redesign and game document into candidate (2026-12-30 14:19)
-- [252](done/252_hand_over_the_paused_offline_studies.md) Hand over the paused offline studies (2026-12-30)
-- [251](done/251_update_the_full_evidence_scorecard_after_the_offli.md) Update the full evidence scorecard after the offline checks (2026-12-30)
-- [250](done/250_keep_the_discern_quota_stop_through_a_restart.md) Keep the DISCERN quota stop through a restart (2026-12-30)
-- [249](done/249_test_delegation_exclusive_ownership_and_independen.md) Test delegation, exclusive ownership and independent acceptance (2026-12-30)
-- [248](done/248_rehearse_the_real_study_runner_starting_with_factu.md) Rehearse the real study runner starting with factual reports (2026-12-30)
-- [247](done/247_verify_actual_windows_and_wsl_practice_workers_in_.md) Verify actual Windows and WSL practice workers in isolation (2026-12-30)
-- [246](done/246_replay_recent_decisions_from_the_records_alone.md) Replay recent decisions from the records alone (2026-12-30)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 62 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 65 in queue/.
 <!-- task.js board: end -->
 
 `task.js` keeps the lists above current. Do not edit records by hand.

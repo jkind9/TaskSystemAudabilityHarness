@@ -35,7 +35,7 @@ const results = events => events.split('\n').flatMap(line => { try { const e = J
 
 /** Marks a program with the first job's hidden tests, or with those of the follow-up change, in their own container. */
 async function marks(kit, folder, job, { jobs, secret }) {
-  const judge = judging.open(kit, path.join(kit.root, 'judges', hex()), { jobs, job, secret });
+  const judge = judging.open(kit, path.join(kit.root, 'parts', hex()), { jobs, job, secret });
   try {
     const copy = path.join(judge.dir, hex());
     fs.cpSync(folder, copy, { recursive: true });

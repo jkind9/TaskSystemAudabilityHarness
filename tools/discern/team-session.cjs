@@ -48,7 +48,8 @@ async function open(kit, { row, revision, out, model }, { jobs = judging.JOBS, t
   }
   ctx.saved = await copies.open(path.join(out, 'copies.git'), folder, { ignore: OWN, at: from });
   if (!from && !await ctx.saved.save()) throw Error('The project could not be copied');
-  ctx.judge = judging.open(kit, path.join(kit.root, 'judges', hex()), { jobs, job: row.task, secret: file });
+  // A session can list this name too, so it says nothing about hidden tests.
+  ctx.judge = judging.open(kit, path.join(kit.root, 'parts', hex()), { jobs, job: row.task, secret: file });
   return ctx;
 }
 

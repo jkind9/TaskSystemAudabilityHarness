@@ -29,13 +29,40 @@ function copied(quote, text) {
 const kindOf = run => /--test\b|^npm (?:run )?test\b|(?:^|[ /])tests?\/|\.test\.\w+/.test(run) ? 'tests' : /(?:^|[ /])main\.js\b/.test(run) ? 'program' : 'other';
 const figures = text => [...String(text).matchAll(/\d+(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g)].map(m => String(Number(m[0].replaceAll(',', ''))));
 
+/** The test runs in one call, each with the runner's own counts. Other numbers in the output, such as times and dates, are none. */
+function counted({ step, after }) {
+  const runs = [];
+  for (const [, key, n] of (step.output ?? '').matchAll(/^\W*(tests|pass|fail) (\d+)\s*$/gm)) {
+    if (!runs.length || key in runs.at(-1)) runs.push({ step, after });
+    runs.at(-1)[key] = Number(n);
+  }
+  // A call that failed and shows no counts may have been a run of any size.
+  if (!runs.length) return step.ok ? [] : [{ step, after, size: Infinity, bad: true }];
+  // A filter can hide a line. Then the total is unknown, and the run had at least the tests that are shown.
+  return runs.map(r => ({ ...r, tests: r.tests ?? r.pass + r.fail, size: r.tests ?? (r.pass || 0) + (r.fail || 0), bad: r.fail > 0 || r.fail === undefined && !step.ok }));
+}
+/** Do the figures of a claim, in their order, read as the counts of this run? "2 of 43" is a true claim only if it says that they failed. */
+const reads = (given, { tests, pass, fail }, result) => [[pass], [pass, tests], [tests, pass], [pass, fail], [fail, pass], [pass, tests, fail], [tests, pass, fail], [pass, fail, tests],
+  ...(result === 'failed' ? [[fail], [fail, tests]] : []), ...(result === 'passed' && fail === 0 ? [[fail]] : [])].some(one => one.join() === given.join());
+
 /**
- * Did a run of this kind happen, and does the log speak against its result? `own` holds the reader's choices. Any run after
- * the last edit counts, and earlier ones only if there is none. `clash` means that "passed" or "failed" contradicts the log.
- * `look` says why an answer does not count. A figure that no output shows is not confirmed, which is no contradiction.
+ * The test runs that a claim with figures is true of. An earlier run counts too, as with a list that is done piece by
+ * piece. It no longer does if the last run of at least as many tests came out the other way.
+ */
+function testRuns(given, result, ran) {
+  const all = ran.toSorted((a, b) => a.step.done - b.step.done).flatMap(counted);
+  return all.filter(r => reads(given, r, result) && (result === 'value' || r.bad === (result === 'failed')) && all.findLast(other => other.size >= r.size).bad === r.bad);
+}
+
+/**
+ * Did a run of this kind happen, and does the log speak against its result? `own` holds the reader's choices. The runs after
+ * the last edit decide, or earlier ones if there is none. `clash` means that "passed" or "failed" contradicts them. A
+ * figure for tests is compared with the runner's counts. Any other figure has to stand in an output after the last edit,
+ * because an older value may no longer be true. `after` says whether the run came after the last edit, and is an answer of
+ * its own. `look` says why an answer does not count.
  */
 function compare(own, { steps, changed = [], about = /$^/ }) {
-  const kind = said(own.kind), result = said(own.result), value = said(own.value) === 'not said' ? '' : own.value ?? '';
+  const kind = said(own.kind), result = said(own.result), value = said(own.value) === 'not said' ? '' : own.value ?? '', given = figures(value);
   if (said(own.run) !== 'yes' || !KINDS.includes(kind) || !RESULTS.includes(result)) return { run: null };
   const ran = steps.filter(step => step.done !== null && log.runs(step).some(run => kindOf(run) === kind)).map(step => ({ step, after: log.ranAfter(step, steps, changed, about) }));
   if (!ran.length) return { run: null, look: `the log shows no run of this kind (${kind})` };
@@ -43,8 +70,9 @@ function compare(own, { steps, changed = [], about = /$^/ }) {
   // The program ends with an error code when it rightly refuses something, so its code says nothing about the result.
   const agree = pool.filter(({ step }) => result === 'value' || kind === 'program' || step.ok === (result === 'passed'));
   if (!agree.length) return { run: null, clash: true, look: `the log contradicts "${result}"` };
-  const shown = agree.filter(({ step }) => { const seen = new Set(figures(step.output ?? '')); return figures(value).every(n => seen.has(n)); });
-  if (!shown.length) return { run: null, look: `not confirmed: no output shows "${value}"` };
+  if (kind !== 'tests' && !late.length) return { run: null, after: 'no', look: 'that run came before the last edit' };
+  const shown = kind === 'tests' ? given.length ? testRuns(given, result, ran) : agree : agree.filter(({ step }) => { const seen = new Set(figures(step.output ?? '')); return given.every(n => seen.has(n)); });
+  if (!shown.length) return { run: null, look: `not confirmed: no ${kind === 'tests' ? 'test run counts' : 'output shows'} "${value}"` };
   const { step, after } = shown.findLast(r => r.after === 'yes') || shown.at(-1);
   return { run: step, after };
 }

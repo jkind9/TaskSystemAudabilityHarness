@@ -24,7 +24,8 @@ const orders = jobs => require(path.join(jobs, 'shop/hidden/checks.cjs')).causes
  */
 function items(session, marked, jobs = JOBS) {
   const found = [];
-  for (const { piece, how } of marked.waiting) {
+  // No text says whether a program that was stopped by the time limit is right. A person settles that.
+  for (const { piece, how } of marked.waiting.filter(w => !w.outOfTime)) {
     const file = path.join(session.dir, 'project/findings.md');
     if (session.task === 'shop' && piece === '3' && !/program was changed/.test(how) && fs.existsSync(file)) {
       const text = inProse(fs.readFileSync(file, 'utf8'));

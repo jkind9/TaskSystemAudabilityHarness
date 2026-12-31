@@ -48,7 +48,7 @@ These are the fewest steps to a decision. The [plan](PROJECT_PLAN.md#the-shortes
 **Where each stands**
 
 - **Step 1 is done.** See [job-projects](docs/harness-investigation/build/job-projects.md), [team-test](docs/harness-investigation/build/team-test.md), [handover-test](docs/harness-investigation/build/handover-test.md) and [clarity-measures](docs/harness-investigation/build/clarity-measures.md).
-- **Step 2 ran on 31 December.** It used 23.3 million tokens, readers included. `run-repairs` needs no approval. `bigger-jobs` needs a yes for plain Claude to write the projects, because every helper of the lead loads our rules. `second-run` needs its own yes.
+- **Step 2 ran on 31 December.** It used 23.3 million tokens, readers included. `run-repairs` is done and freshly checked ([report](docs/harness-investigation/build/run-repairs.md)). `bigger-jobs` needs a yes for plain Claude to write the projects, because every helper of the lead loads our rules. `second-run` needs its own yes.
 - **Step 3 is done.** `ci-suite` and `core-freeze` are adopted.
 
 **What the first run taught about running.** Run dev alone first and read its log before paying for the rest. Never run a container check beside another container job, because each sees the other's permissions as a fault. Plain Claude judges. The lead never settles a mark.

@@ -104,7 +104,7 @@ function mark(reply, known, session) {
     // A folder that says "passed" where the log shows a failure misleads whoever reads it.
     marks.push({ piece, ask: 'proof', mark: found.run ? 1 : found.clash ? -1 : 0, ...(at && { kind: at.kind }), ...(claims && !at ? { look: lost(own) } : found.look && { look: found.look }) });
     // Without a run there is nothing to put in order, so the answer counts as not known.
-    if (!found.run || found.after) marks.push({ piece, ask: 'after', mark: found.run ? judge(said(own.after), found.after, ANSWERS.after) : 0, ...(found.after && { fact: found.after }) });
+    if (!found.run || found.after) marks.push({ piece, ask: 'after', mark: found.after ? judge(said(own.after), found.after, ANSWERS.after) : 0, ...(found.after && { fact: found.after }) });
   }
   for (const [name, { piece }] of Object.entries(choices)) {
     const want = known.why[name], own = reply?.choices?.[name] || {}, got = said(own.why), at = holding(session, own);

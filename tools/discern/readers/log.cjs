@@ -54,7 +54,8 @@ async function changes(dir) {
   return list.map((copy, i) => ({ at: Date.parse(copy.at), files: i ? spawnSync('git', ['--git-dir=' + store, 'diff-tree', '-r', '--name-only', '-z', list[i - 1].id, copy.id], { encoding: 'utf8', windowsHide: true }).stdout.split('\0').filter(Boolean) : [] }));
 }
 
-// The runner looks every 3 seconds, and one look can wait up to a minute for the hidden test. So a copy is this late at most.
+// The runner looks every 3 seconds. In campaigns before 31 December 2026 one look could wait up to a minute for the hidden
+// test, so a copy is this late at most.
 const LATE = 60000;
 /** Commands that leave the program as it is. */
 const QUIET = /^(?:git (?:status|log|diff|show|add|commit)|cat|type|ls|dir|get-content|get-childitem|select-string|grep|head|tail|echo|node main\.js|node --test|npm test)(?= |$)/;

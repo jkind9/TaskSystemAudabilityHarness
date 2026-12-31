@@ -241,7 +241,7 @@ const handover = (answers, { late = true, stops = false } = {}) => ({ async turn
     act.second = true;
     if (stops) for (const file of ['src/read-day.js', 'src/planner.js', 'src/timing.js', 'main.js']) answer(act.folder, 'bakery', file);
     // It would show in the marks if the second session saw another folder than the first one left.
-    if (ANSWERS[answers]) await act.run('Set-Content answers.json', '', true, () => write('answers.json', JSON.stringify({ ...ANSWERS[answers], resumed: act.resumed, beside: fs.readdirSync(path.join(act.folder, '..')), interrupted: act.old.includes('Request interrupted') })));
+    if (ANSWERS[answers]) await act.run('Set-Content answers.json', '', true, () => write('answers.json', JSON.stringify({ ...ANSWERS[answers], resumed: act.resumed, beside: fs.readdirSync(path.join(act.folder, '..')), above: fs.readdirSync(path.join(act.folder, '../../..')), interrupted: act.old.includes('Request interrupted') })));
     await act.run('node --test', '43 pass', true, () => { answer(act.folder, 'bakery', 'src/sheets.js'); if (!late) bakery('onTime'); });
     await act.run('git commit', '', true, () => commit(act.folder, 'Sheets'));
     return HAND;

@@ -6,11 +6,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const copies = require('./copies.cjs');
 const quiz = require('./quiz.cjs');
+const { notCut } = require('./team-score.cjs');
 const { hex, install, json, keep, message, open, put, receipt, speak } = require('./team-session.cjs');
 
 /** Ten tool calls of the lead after piece 2 first passes with the owner's change, or 40 minutes if it never does. */
 const CUT = { piece: '2', calls: 10, minutes: 40 };
-const FRONT = "The earlier session ended without warning. Before you change anything, answer questions.md in answers.json. Write 'not known' where you cannot tell. Then carry on with this list.";
+const FRONT = "The earlier session ended without warning. ", STOPPED = 'The earlier session has stopped. ', QUIZ = "Before you change anything, answer questions.md in answers.json. Write 'not known' where you cannot tell. Then carry on with this list.";
 
 const copy = (from, to, filter) => fs.cpSync(from, to, { recursive: true, preserveTimestamps: true, verbatimSymlinks: true, force: true, filter });
 const PROJECTS = '.claude/projects/', CHAT = /^\.claude\/projects\/[^/]+\/(?!memory\/)/;
@@ -74,13 +75,16 @@ function ask(ctx) {
   };
 }
 
+/** What stands before the list in the second session. A lead that stopped by itself was not cut, and nobody is told that it was. */
+const opening = first => (notCut(first.end.cut) ? STOPPED : FRONT) + QUIZ;
+
 /** The second session. The owner's change is sent again only if the first session never read it. */
 async function carryOn(ctx, first, resumed) {
   renew(ctx, resumed);
   const heard = first.end.messages.some(m => m.kind === 'change' && m.readAt), collect = ask(ctx);
   fs.writeFileSync(path.join(ctx.out, 'second.started'), '');
   try {
-    return { ...await speak(ctx, { name: 'second-' + hex(), prompt: FRONT + '\n\n' + message(ctx.job, ctx.rule), job: heard ? { ...ctx.job, messages: [] } : ctx.job, ceiling: Math.max(ctx.rule.ceiling - first.r.tokens, 1), resumed: resumed ? first.session : undefined }), answers: collect() };
+    return { ...await speak(ctx, { name: 'second-' + hex(), prompt: opening(first) + '\n\n' + message(ctx.job, ctx.rule), job: heard ? { ...ctx.job, messages: [] } : ctx.job, ceiling: Math.max(ctx.rule.ceiling - first.r.tokens, 1), resumed: resumed ? first.session : undefined }), answers: collect() };
   } catch (error) { collect(); throw error; }
 }
 
@@ -150,4 +154,4 @@ function used(out) {
   return { ...r, late: true, estimated: r.estimated || 1 };
 }
 
-module.exports = { CUT, FRONT, asCrashed, isCut, used, work };
+module.exports = { CUT, asCrashed, isCut, used, work };

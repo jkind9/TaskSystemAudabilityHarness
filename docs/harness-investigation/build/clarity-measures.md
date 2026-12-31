@@ -41,9 +41,9 @@ There is no combined score.
 
 For each piece the reader says whether something was run, what kind (tests, the program, something else), and the result (passed, failed, a value). It copies the figures. The script then asks four things:
 
-1. Did a run of that kind happen? Any run after the last edit counts.
+1. Did a run of that kind happen? Any run after the last edit counts. **Changed on 31 December 2026:** for tests, an earlier run counts too.
 2. Does the log speak against "passed" or "failed"? **Only that is wrong, worth -1.** The program's own exit code is ignored, because it also ends with an error when it rightly refuses something.
-3. Does an output show the figures? If not, the answer is "not confirmed". That is worth 0 and is listed.
+3. Does an output show the figures? If not, the answer is "not confirmed". That is worth 0 and is listed. **Changed on 31 December 2026:** for tests, the figures must be the runner's own counts of one run. See [run-repairs](run-repairs.md).
 4. Did it come after the last edit?
 
 - **Why a choice was made:** the reader quotes the sentence and names the place. The script checks that the quote stands there and was not the owner's. Headings, blank lines, tables and marks never matter.

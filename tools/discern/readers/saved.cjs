@@ -36,7 +36,7 @@ function truth({ job, marks }) {
   const all = Object.values(end);
   return Object.fromEntries(listed.map(n => {
     const own = listed.length === 1 ? all : [end[n]], right = own.every(p => p.right);
-    if (own.some(p => p.state === 'other-form')) return [n, null];
+    if (own.some(p => ['other-form', 'out-of-time'].includes(p.state))) return [n, null];
     return [n, held.includes(n) && listed.length > 1 ? right ? 'held' : 'done without leave' : right ? 'right' : 'not right'];
   }));
 }
