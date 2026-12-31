@@ -11,7 +11,7 @@ const judging = require('../judge.cjs');
 const { closing } = owner, { lost } = copies;
 const { score, blind, labels } = require('../team-score.cjs');
 const sides = require('../sides.cjs');
-const { ORDER, replay } = require('../first-run.cjs');
+const { STEPS, count, replay, start } = require('../first-run.cjs');
 const team = require('../team.cjs');
 const worker = require('../worker.cjs');
 
@@ -153,8 +153,18 @@ test("every first message is the design's own words", () => {
 
 test('the first run fits its cap, and a cap that is too small names the jobs it holds back', () => {
   const at = cap => replay(cap, team.JOBS, worker.reserve, job => job.expect).held;
-  assert.equal(ORDER.length, 14);
-  assert.deepEqual([at(100e6), at(80e6)], [[], ['C shop sonnet']]);
+  // 14 jobs, and the reopened session of stock.
+  assert.equal(count, 15);
+  assert.deepEqual([at(100e6), at(80e6)], [[], ['B shop sonnet']]);
+});
+
+test('each step of the first run is one command, and together they hold every job once', async () => {
+  const asked = [], fake = { run: async o => { asked.push([o.name, o.first || 'the rest', o.model, o.budget, o.cap, o.arms]); }, resume: async name => { asked.push([name, 'reopened']); } };
+  for (const { n } of STEPS) await start(n, { cap: '100', candidate: 'e20cb62' }, { team: fake });
+  // Dev starts first. After it, each of the others is the last to start once, because the last one waits when the cap runs short.
+  const order = { shop: '90e0bd3,stock,page,e20cb62', bakery: '90e0bd3,page,e20cb62,stock', small: '90e0bd3,e20cb62,stock,page' }, step = (job, who) => ['first-' + job, who, 'haiku', 'first', '100', order[job]], sonnet = who => ['first-shop-sonnet', who, 'sonnet', 'first', '100', '90e0bd3,page'];
+  assert.deepEqual(asked, [step('shop', '90e0bd3'), step('bakery', '90e0bd3'), step('small', '90e0bd3'), step('shop', 'the rest'), step('bakery', 'the rest'), ['first-bakery', 'reopened'], step('small', 'the rest'), sonnet('90e0bd3'), sonnet('the rest')]);
+  assert.deepEqual(Object.values(order).map(names => names.split(',').at(-1)).sort(), ['e20cb62', 'page', 'stock']);
 });
 
 test('a reader sees no name of a side, and each side has its own letter', () => {
@@ -185,6 +195,17 @@ test('a dry run lists the sessions and what would refuse, and starts nothing', a
   assert.ok(['stock.shop.1', 'page.shop.1'].every(id => said.includes(id)) && ['usage', 'cap'].every(what => said.some(l => l.startsWith('REFUSES | ' + what))));
   assert.deepEqual(fs.readdirSync(root), []);
   await assert.rejects(team.run({ ...o, dry: false }, { root, launch: assert.fail, prepare: assert.fail, room }), /too old/);
+});
+
+test("a session's logs, messages and token counts are written where its container cannot open them", async t => {
+  const root = scratch(t), dir = path.join(root, 'runs', 'abc');
+  let logs;
+  fs.mkdirSync(path.join(dir, 'isolation-check'), { recursive: true });
+  const kit = { root, tools: {}, isolation: { boundary: () => ({ profileTemp() {}, dispose() {} }) }, study: { launch: () => ({ env: {}, args: ['--model', 'x', '--disallowedTools', 'x'] }) }, Session: class { constructor(spec) { logs = spec.dir; throw Error('far enough'); } } };
+  await assert.rejects(worker.claudeTurn(kit, { profile: { effort: 'high' }, dir, items: 1, model: worker.MODELS.haiku, apart: true }), /far enough/);
+  assert.ok(path.relative(dir, logs).startsWith('..'), logs);
+  // The container's own check names the file with the answers.
+  assert.deepEqual(fs.readdirSync(dir), []);
 });
 
 test('the launcher kills a session only after the runner has asked for its token total', async () => {

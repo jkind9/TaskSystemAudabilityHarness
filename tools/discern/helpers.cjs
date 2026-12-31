@@ -19,14 +19,18 @@ const json = file => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
 
 /** Follows the saved files under a session's own home folder. `seen` maps each reply to its figures. */
 function follow(home, seen = new Map()) {
+  // Replies of an earlier session whose chat is still here. They are not this session's.
+  const past = new Set();
+  let before = 0;
   const root = path.join(home, '.claude', 'projects'), files = new Map(), owner = new Map(), times = new Map(), models = new Set();
-  const told = new Map(), guess = new Map();
+  const told = new Map(), guess = new Map(), cards = new Set(), old = new Set();
   let away = false, last = null, trouble = null;
 
   function take(file, entry) {
     const { agent } = file;
     if (entry.type !== 'assistant' || !entry.message?.id || !entry.message.usage) return;
     const { id, usage, model } = entry.message;
+    if (past.has(id)) return;
     note(seen, id, usage);
     // A helper that starts from the lead's chat can carry a copy of one of its replies. That reply is the lead's.
     if (!agent || !owner.has(id)) owner.set(id, agent);
@@ -51,7 +55,11 @@ function follow(home, seen = new Map()) {
   /** Reads what was added since the last call. The client can move or lock a file at any moment, so the next call tries it again. */
   function read() {
     let found = [];
-    try { found = fs.readdirSync(root, { recursive: true }).filter(name => name.endsWith('.jsonl')); } catch (error) { if (error.code !== 'ENOENT') trouble = error.message; }
+    try {
+      const all = fs.readdirSync(root, { recursive: true });
+      found = all.filter(name => name.endsWith('.jsonl'));
+      for (const name of all) if (name.endsWith('.meta.json') && !old.has(path.join(root, name))) cards.add(path.join(root, name));
+    } catch (error) { if (error.code !== 'ENOENT') trouble = error.message; }
     for (const name of found) try { readFile(name); } catch (error) { if (error.code !== 'ENOENT') trouble = error.message; }
   }
 
@@ -73,7 +81,13 @@ function follow(home, seen = new Map()) {
   function busy() {
     return running() + helpers().filter(f => !told.has(f.agent.replace(/^agent-/, '')) && !json(f.card).finished).length;
   }
-  return { seen, read, event, models: () => [...models], away: () => away, trouble: () => trouble,
+  return { seen, read, event,
+    /** Every model that answered, and those of helpers that have started. A short name such as "opus" on a helper's card is
+     *  only what the lead asked for. The runner makes every short name lead to the session's own model. */
+    models: () => [...new Set([...models, ...[...cards].map(file => json(file).model).filter(name => /^claude-/.test(name))])],
+    /** Leaves out everything that is here already. */
+    begin() { read(); for (const id of seen.keys()) past.add(id); for (const kept of [seen, owner, times, models]) kept.clear(); before = helpers().length; for (const card of cards) old.add(card); cards.clear(); },
+    away: () => away, trouble: () => trouble,
     /** How many may be writing a reply now: the lead, and each helper that has not finished. */
     working: () => 1 + busy(),
     /** Helpers the live log says are at work. */
@@ -83,7 +97,7 @@ function follow(home, seen = new Map()) {
     later: () => messages(new Map([...seen].filter(([id]) => !last || !last.ids.has(id) && times.get(id) > last.at))),
     split() {
       const sum = own => messages(new Map([...seen].filter(([id]) => own(owner.has(id) ? owner.get(id) : guess.get(id)))));
-      return { lead: sum(agent => !agent), helpers: sum(Boolean), started: helpers().length };
+      return { lead: sum(agent => !agent), helpers: sum(Boolean), started: helpers().length - before };
     } };
 }
 

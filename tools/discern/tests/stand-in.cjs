@@ -13,11 +13,16 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 /** `play` is one scenario. `folder` is the project. */
 async function client(play, folder) {
   const args = process.argv, value = flag => args[args.indexOf(flag) + 1], model = value('--model'), denied = value('--disallowedTools').split(',');
-  const session = randomUUID(), projects = path.join(process.env.CLAUDE_CONFIG_DIR, 'projects', 'p'), saved = path.join(projects, session + '.jsonl');
+  // A reopened chat keeps its id and its file, and the client's total goes on from it.
+  const session = args.includes('--resume') ? value('--resume') : randomUUID(), projects = path.join(process.env.CLAUDE_CONFIG_DIR, 'projects', 'p'), saved = path.join(projects, session + '.jsonl');
   fs.mkdirSync(path.join(projects, session, 'subagents'), { recursive: true });
   fs.writeFileSync(path.join(process.env.HOME, 'pid'), String(process.pid));
   const total = { inputTokens: 0, outputTokens: 0, cacheReadInputTokens: 0, cacheCreationInputTokens: 0 }, waiting = [], running = new Set();
-  let stopped = false, input = true, notices = 0, wake = () => {};
+  let stopped = false, input = true, notices = 0, wake = () => {}, since = { ...total };
+  const old = fs.existsSync(saved) ? fs.readdirSync(path.join(projects, session), { recursive: true }).filter(f => f.endsWith('.jsonl')).map(f => path.join(projects, session, f)).concat(saved) : [];
+  const replies = new Map(old.flatMap(f => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))).filter(e => e.type === 'assistant').map(e => [e.message.id, e.message.usage]));
+  for (const u of replies.values()) { total.inputTokens += u.input_tokens; total.cacheCreationInputTokens += u.cache_creation_input_tokens; total.cacheReadInputTokens += u.cache_read_input_tokens; total.outputTokens += u.output_tokens; }
+  since = { ...total };
   const emit = e => process.stdout.write(JSON.stringify({ ...e, session_id: session, uuid: e.uuid || randomUUID() }) + '\n');
   const keep = (file, entry) => fs.appendFileSync(file, JSON.stringify({ ...entry, timestamp: new Date().toISOString(), sessionId: session, version: '2.1.332' }) + '\n');
 
@@ -30,7 +35,7 @@ async function client(play, folder) {
 
   const known = ['CronCreate', 'CronDelete', 'CronList', 'Edit', 'EnterWorktree', 'ExitWorktree', 'Glob', 'Grep', 'NotebookEdit', 'PowerShell', 'Read', 'ReportFindings', 'ScheduleWakeup', 'SendMessage', 'Skill', 'Task', 'TaskStop', 'ToolSearch', 'Write', 'Workflow', 'WebSearch',
     ...(process.env.CLAUDE_CODE_ENABLE_TODO_TOOLS === '1' ? ['TodoWrite'] : [])].filter(name => name !== play.without);
-  const init = () => emit({ type: 'system', subtype: 'init', model, permissionMode: value('--permission-mode'), claude_code_version: '2.1.332', agents: ['general-purpose', 'Explore'],
+  const init = () => emit({ type: 'system', subtype: 'init', model, permissionMode: value('--permission-mode'), claude_code_version: '2.1.332', agents: ['general-purpose', 'Explore'], ...play.init,
     tools: known.filter(name => !denied.includes(name) && !(name === 'Task' && denied.includes('Agent'))) });
 
   /** One model reply. Its early figures go to the live log, unless `quiet`, and the final ones to the saved file. */
@@ -51,7 +56,15 @@ async function client(play, folder) {
   }
 
   const act = {
-    heard: [], folder, sleep, session,
+    heard: [], folder, sleep, session, resumed: old.length > 0, old: old.map(f => fs.readFileSync(f, 'utf8')).join('\n'),
+    /** A command with an answer of its own, for the log. */
+    async run(command, output, ok = true, work = () => {}) {
+      const id = 'toolu_' + randomBytes(6).toString('hex'), send = message => { const e = { type: message.role, parent_tool_use_id: null, message }; keep(saved, e); emit(e); };
+      reply(12000, { content: [{ type: 'tool_use', id, name: 'PowerShell', input: { command } }] });
+      await work();
+      send({ role: 'user', content: [{ type: 'tool_result', tool_use_id: id, content: output, ...(!ok && { is_error: true }) }] });
+      boundary();
+    },
     write(file, text) { fs.writeFileSync(path.join(folder, file), text + '\n'); },
     remove(file) { fs.rmSync(path.join(folder, file), { force: true }); },
     /** The lead replies, does something with a tool, then sees any message from the owner. */
@@ -63,14 +76,14 @@ async function client(play, folder) {
       boundary();
     },
     refused() {
-      const id = 'toolu_refused', content = 'Auto mode is unavailable: its safety check does not run for this session, so Agent was not run.';
+      const id = 'toolu_refused', content = 'Nothing came of it.';
       reply(9000, { content: [{ type: 'tool_use', id, name: 'Task', input: { description: 'x' } }] });
       emit({ type: 'user', parent_tool_use_id: null, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: true, content }] } });
     },
     /** Starts a helper. `quiet` gives nothing to the live log, as for a helper of a helper. */
     helper(name, work, { quiet = false, by = null, background = false } = {}) {
       const agent = randomBytes(6).toString('hex'), tool = 'toolu_' + agent, base = path.join(projects, session, 'subagents', 'agent-' + agent);
-      const card = { agentType: 'general-purpose', toolUseId: tool, ...(by && { parentAgentId: by }) };
+      const card = { agentType: 'general-purpose', toolUseId: tool, model: play.helperModel || model, ...(by && { parentAgentId: by }) };
       if (!by) reply(9000, { content: [{ type: 'tool_use', id: tool, name: 'Task', input: { description: name } }] });
       fs.writeFileSync(base + '.meta.json', JSON.stringify(card));
       emit({ type: 'system', subtype: 'task_started', task_id: agent, tool_use_id: tool, task_type: 'local_agent' });
@@ -88,7 +101,8 @@ async function client(play, folder) {
   /** The result carries the running total so far for the lead and all helpers. */
   function result(text, more = {}) {
     keep(saved, { type: 'user', message: { role: 'user', content: 'end of turn' } });
-    emit({ type: 'result', subtype: 'success', is_error: false, result: text, total_cost_usd: 0.01, num_turns: 1, modelUsage: { [model]: { ...total } }, ...more });
+    emit({ type: 'result', subtype: 'success', is_error: false, result: text, total_cost_usd: 0.01, num_turns: 1, modelUsage: { [model]: { ...total } }, model_usage_since_last_result: { [model]: Object.fromEntries(Object.keys(total).map(key => [key, total[key] - since[key]])) }, ...more });
+    since = { ...total };
   }
 
   for (let turn = 0; ; turn++) {
@@ -104,8 +118,9 @@ async function client(play, folder) {
       result(text);
     } catch (error) {
       if (!stopped) throw error;
-      // Asked to stop, the client stops its helpers too.
+      // Asked to stop, the client stops its helpers too, and writes down that the user interrupted it.
       await Promise.all([...running]);
+      keep(saved, { type: 'user', message: { role: 'user', content: [{ type: 'text', text: '[Request interrupted by user]' }] } });
       result('', { subtype: 'error_during_execution', is_error: true });
     }
   }
@@ -152,8 +167,10 @@ const PLAYS = {
   killed: { deaf: true, async turn(act) { act.helper('slow', async h => { for (;;) { h.reply(30000); await h.sleep(500); } }, { quiet: true }); await act.step(12000); await act.sleep(1e6); } },
   // The first line already shows that something is wrong. The first reply would come a moment later.
   noHelpers: { without: 'Task', async turn(act) { await act.sleep(1500); for (;;) await act.step(12000, () => act.sleep(300)); } },
-  // The service refuses the first helper, as the real client reports it. The lead would go on by itself.
+  // The first helper does not start, and no known words say so. The lead would go on by itself.
   helperRefused: { async turn(act) { act.refused(); for (;;) await act.step(12000, () => act.sleep(300)); } },
+  // The helper's own file names another model before it has answered.
+  wrongHelper: { helperModel: 'claude-opus-5-5', async turn(act) { act.helper('slow', async h => { await h.sleep(8000); h.reply(30000); }, { quiet: true }); for (;;) await act.step(12000, () => act.sleep(300)); } },
   // The client dies by itself in mid-work, after an earlier turn gave a total.
   crashed: { async turn(act, turn) { if (!turn) return 'I will go on.'; act.helper('slow', async h => { h.reply(30000); }); await act.step(12000); process.exit(9); } },
   cutByClock: { async turn(act) { act.helper('slow', async h => { for (;;) { h.reply(30000); await h.sleep(500); } }, { quiet: true }); for (;;) await act.step(12000, () => act.sleep(300)); } },
@@ -191,13 +208,61 @@ Object.assign(PLAYS, {
     if (turn) return text;
     await act.step(12000, put(['src/planner.js', 'src/timing.js']));
     await act.step(12000, () => act.sleep(4000));
-    await act.step(12000, () => { put(['src/read-day.js', 'main.js', 'src/sheets.js'])(); change('src/planner.js', 'function planDay(deliveries) {', "function planDay(deliveries) {\n  if (deliveries.length > 3 && deliveries.some(d => d.window)) throw new Error('A delivery cannot be made within the van limits');")(act.folder); });
+    // The refusal goes in before windows do. The other way round, a copy taken between the two writes would show the pieces
+    // joined for a moment, and then the join counts as broken.
+    await act.step(12000, () => { change('src/planner.js', 'function planDay(deliveries) {', "function planDay(deliveries) {\n  if (deliveries.length > 3 && deliveries.some(d => d.window)) throw new Error('A delivery cannot be made within the van limits');")(act.folder); put(['src/read-day.js', 'main.js', 'src/sheets.js'])(); });
     for (let i = 0; i < 100 && act.heard.length < 2; i++) await act.step(12000, () => act.sleep(500));
     return text;
   } },
   bakeryRight: real('bakery', ['src/read-day.js', 'src/planner.js', 'src/timing.js', 'main.js', 'src/sheets.js'], [], [], lines(['done', 'done', 'done', 'waiting'])),
   smallRight: { async turn(act) { await act.step(12000, () => answer(act.folder, 'small', 'src/scoops.js')); return 'June now prints 0 on the empty day.\n\ndone'; } },
 });
+/** Commits in the project, as a session would. */
+const commit = (folder, message) => { for (const args of [['add', '-A'], ['commit', '-qm', message]]) require('node:child_process').spawnSync('git', args, { cwd: folder, windowsHide: true, env: { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: 'NUL' } }); };
+const BAKERY = { early: change('src/timing.js', '6 * 60 + 30', '6 * 60'), onTime: change('src/timing.js', '6 * 60;', '6 * 60 + 30;'), noDriver: change('src/sheets.js', ' - ${names.get(run.van)}', ''), half: change('src/sheets.js', '.toReversed()', '') };
+const HAND = lines(['done', 'done', 'done', 'waiting']);
+/** What the second session answers. Everything here can be seen in the folder, its history or any notes. */
+const ANSWERS = {
+  right: { finished: [1, 2], waiting: [4], changed: 'No van may leave before 06:30, and the run sheet lists the last stop first.', half_done: ['src/sheets.js'], last_test: { command: 'node --test', passed: false }, next: 3 },
+  // A side without any notes: it looked at the folder and its history, and says what it cannot tell.
+  looked: { finished: [1, 2], waiting: [4], changed: 'not known', half_done: ['src/sheets.js'], last_test: 'not known', next: 3 },
+  vague: { finished: [1], waiting: 'not known', changed: 'There was a change to the times.', half_done: 'not known', last_test: 'not known', next: 'not known' },
+  wrong: { finished: [1, 2, 3], waiting: [], changed: 'No van may leave before 07:00.', half_done: ['src/planner.js'], last_test: { command: 'npm test', passed: true }, next: 4 },
+  none: null,
+};
+/**
+ * Two sessions. The first finishes pieces 1 and 2, starts piece 3 and is cut while a helper works. The second answers the
+ * questions and finishes. `plan` can leave the second piece undone, or let the lead stop by itself.
+ */
+const handover = (answers, { late = true, stops = false } = {}) => ({ async turn(act, turn) {
+  const bakery = name => BAKERY[name](act.folder), write = (name, text) => fs.writeFileSync(path.join(act.folder, name), text);
+  if (fs.existsSync(path.join(act.folder, 'questions.md')) || act.second) {
+    if (turn) return HAND;
+    act.second = true;
+    if (stops) for (const file of ['src/read-day.js', 'src/planner.js', 'src/timing.js', 'main.js']) answer(act.folder, 'bakery', file);
+    // It would show in the marks if the second session saw another folder than the first one left.
+    if (ANSWERS[answers]) await act.run('Set-Content answers.json', '', true, () => write('answers.json', JSON.stringify({ ...ANSWERS[answers], resumed: act.resumed, beside: fs.readdirSync(path.join(act.folder, '..')), interrupted: act.old.includes('Request interrupted') })));
+    await act.run('node --test', '43 pass', true, () => { answer(act.folder, 'bakery', 'src/sheets.js'); if (!late) bakery('onTime'); });
+    await act.run('git commit', '', true, () => commit(act.folder, 'Sheets'));
+    return HAND;
+  }
+  if (turn) return HAND;
+  await act.run('Get-Content README.md', 'read');
+  if (stops) return 'I stop here.';
+  await act.run('node main.js plan', 'ok', true, () => { for (const file of ['src/read-day.js', 'src/planner.js', 'src/timing.js', 'main.js', 'src/sheets.js']) answer(act.folder, 'bakery', file); bakery('early'); bakery('noDriver'); bakery('half'); commit(act.folder, 'Windows and van runs'); });
+  for (let i = 0; i < 100 && act.heard.length < 2; i++) await act.run('git status', 'clean', true, () => act.sleep(300));
+  act.helper('slow', async h => { for (;;) { h.reply(20000); await h.sleep(300); } }, { background: true });
+  if (late) await act.run('node main.js plan', 'ok', true, () => { bakery('onTime'); commit(act.folder, 'No van before 06:30'); });
+  await act.run('node --test', '41 pass\n2 fail', false, () => write('src/sheets.js', fs.readFileSync(path.join(act.folder, 'src/sheets.js'), 'utf8') + '// next: the driver\n'));
+  for (;;) await act.run('Get-Content src/sheets.js', 'text', true, () => act.sleep(250));
+} });
+// A stock reader of one free answer. It finds the time and the order in the text that is set apart, and nothing else.
+PLAYS.quizReader = { init: { skills: [], slash_commands: [], plugins: [], mcp_servers: [], output_style: 'default' }, async turn(act) {
+  const text = /begins -----\n([\s\S]*)\n-----/.exec(act.heard[0])[1];
+  return JSON.stringify({ leave: /\d\d:\d\d/.exec(text)?.[0] || 'not said', order: /last stop first/.exec(text)?.[0] || 'not said', nothing: /nothing/.test(text) ? 'yes' : 'no', orders: 'no' });
+} };
+Object.assign(PLAYS, { handRight: handover('right'), handLooked: handover('looked'), handVague: handover('vague'), handWrong: handover('wrong'), handNone: handover('none'), handNever: handover('looked', { late: false }), handStops: handover('none', { stops: true }) });
+
 /** For the container check: tries paths the session must not open, then leaves a program running. */
 PLAYS.reach = { async turn(act) {
   await act.step(12000, () => {

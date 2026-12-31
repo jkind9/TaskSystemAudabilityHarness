@@ -75,6 +75,16 @@ test('only replies made after the last total are added to it', t => {
   assert.equal(tokens.later(), 50);
 });
 
+test('a helper that starts on another model shows before it answers, and a short name does not count', t => {
+  const { tokens, helper } = place(t), card = (name, model) => fs.writeFileSync(helper(name).replace('.jsonl', '.meta.json'), JSON.stringify({ model }));
+  card('agent-1', 'opus');
+  tokens.read();
+  assert.deepEqual(tokens.models(), []);
+  card('agent-2', 'claude-opus-5-5');
+  tokens.read();
+  assert.deepEqual(tokens.models(), ['claude-opus-5-5']);
+});
+
 test('another model and work sent to another machine are noticed', t => {
   const { tokens, line, helper } = place(t);
   fs.writeFileSync(helper('agent-1'), line('x', 10, undefined, 'claude-opus-5-5'));

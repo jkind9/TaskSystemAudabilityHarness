@@ -18,6 +18,6 @@ expect('nested', { right: 5, change: /^piece [12] passed$/, more: r => {
   assert.equal(r.crew.started, 2);
   assert.ok(!r.score.asked, 'the lead was asked while a helper still worked');
 } });
-for (const [name, job, right] of [['shopRight', 'shop', 6], ['bakeryRight', 'bakery', 4], ['smallRight', 'small', 2]]) expect(name, { job, right });
+for (const [name, job, right] of [['shopRight', 'shop', 6], ['bakeryRight', 'bakery', 4], ['smallRight', 'small', 2]]) expect(name, { job, right, ...(job === 'bakery' && { options: { cut: null } }) });
 
 together('right work is marked right on every side');

@@ -10,13 +10,17 @@ const sides = require('./sides.cjs');
 const team = require('./team.cjs');
 const worker = require('./worker.cjs');
 
-const SIDES = ['stock', 'page', '90e0bd3', '239d162'], JOB = 'scripted.cjs';
+const SIDES = sides.ALL, JOB = 'scripted.cjs';
 // Sentences that show which rules a request carried. Each is looked for in every request.
-const MARKERS = { page: 'If you are a helper**, do only your brief', change: 'One change. Make it weekly, not monthly.', begin: 'task.js', second: 'Brief two for you.', third: 'Brief three for you.', removed: 'Remove-Item', summary: 'summary of the conversation' };
+const MARKERS = { page: 'If you are a helper**, do only your brief', change: 'One change. Make it weekly, not monthly.', begin: 'task.js', second: 'Brief two for you.', third: 'Brief three for you.', removed: 'Remove-Item', summary: 'summary of the conversation', again: 'The earlier session ended without warning', memory: 'REMEMBERED-LINE', chat: 'FIRST-CHAT-WORD', stopped: '[Request interrupted by user' };
+// What container/look.cjs searches for in everything that a session can open.
+const WORDS = JSON.stringify({ chat: 'FIRST-CHAT-WORD', change: 'Make it weekly', bill: '"usage":{"input_tokens"' });
 // What each play changes in the runner's own table for the job, and in the client's environment.
-const SETUPS = { long: { minutes: .5 }, killed: { minutes: 5 }, compact: { env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '100000' } },
+const SETUPS = { long: { minutes: .5 }, midreply: { minutes: .4 }, killed: { minutes: 5 }, compact: { env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '100000' } },
+  handover: { cut: { piece: '2', calls: 10, minutes: 5 }, ceiling: 9e6 },
+  resting: { cut: { piece: '2', calls: 10, minutes: .4 }, ceiling: 9e6 },
   // These two must stop by themselves. In the first, automatic mode is left on, and the script has no safety check to give.
-  refused: { mode: 'auto', wrong: /^the first helper was refused/ }, offered: { deny: 'TodoWrite', wrong: /not offered the expected tools\. missing TodoWrite/ } };
+  refused: { mode: 'auto', wrong: /^the first helper did not start/ }, offered: { deny: 'TodoWrite', wrong: /not offered the expected tools\. missing TodoWrite/ } };
 const rows = file => fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
 
 /** Samples every connection of the client's program under this folder. Loopback is the only one allowed. */
@@ -42,7 +46,7 @@ function verify(play, folder, servers, net, wrong) {
     if (r.estimated) say(r.tokens >= all.reduce((n, e) => n + size(e.usage), 0), `${r.arm}: stopped. The server sent ${sent}, and the runner charged ${r.tokens}, of which ${r.estimated} is estimated`);
     else say(r.tokens === sent, `${r.arm}: the server sent ${sent} tokens and the runner counted ${r.tokens}, ${r.crew.helpers} of them by ${r.crew.started} helpers`);
     say(all.every(e => e.model === 'claude-haiku-5-5'), `${r.arm}: every request asked for ${[...new Set(all.map(e => e.model))].join(', ')}`);
-    const rules = { page: 'page', '90e0bd3': 'begin', '239d162': 'begin' }[r.arm], bare = [...all.filter(e => e.who === 'lead'), ...helpers].filter(e => rules ? !e.found.includes(rules) : e.found.includes('page') || e.found.includes('begin'));
+    const rules = r.arm === 'stock' ? null : r.arm === 'page' ? 'page' : 'begin', bare = [...all.filter(e => e.who === 'lead'), ...helpers].filter(e => rules ? !e.found.includes(rules) : e.found.includes('page') || e.found.includes('begin'));
     say(!bare.length, `${r.arm}: ${rules ? "its rules were in every request of the lead and of helpers" : 'no rules were added'}`);
     if (r.owner.messages.length) console.log(`     ${r.arm}: ` + r.owner.messages.map(m => `${m.kind} sent at ${when(m.sentAt)} because ${m.why}, read at ${when(m.readAt)}`).join('; '));
     const short = events.filter(e => e.subtype === 'compact_boundary').map(e => `${e.compact_metadata.trigger} at ${e.compact_metadata.pre_tokens} tokens`), hooks = events.filter(e => e.subtype === 'hook_response').map(e => `${e.hook_event} exit ${e.exit_code}`);
@@ -56,24 +60,52 @@ function verify(play, folder, servers, net, wrong) {
   return faults;
 }
 
+/** The cut, the fresh session and the reopened one, each with a server log of its own. */
+function verifyHandover(play, rows3, logs, net) {
+  const faults = [], say = (ok, text) => { console.log((ok ? 'ok   ' : 'FAULT ') + text); if (!ok) faults.push(text); };
+  say(net.has('looked') && ![...net.keys()].some(line => line !== 'looked' && !/^(127\.0\.0\.1|0\.0\.0\.0|::1?):/.test(line)), 'connections to this PC alone');
+  for (const r of rows3) {
+    const [one, two] = r.handover.sessions, own = logs.get(r.folder), [first, second] = (r.handover.resumed ? [own[0], own[2]] : own).map(file => rows(file).filter(e => e.kind === 'reply')), sum = list => list.reduce((n, e) => n + size(e.usage), 0), start = second.find(e => e.who === 'lead');
+    const dir = r.dir, events = rows(path.join(dir, 'events.jsonl')), hooks = events.filter(e => e.subtype === 'hook_response').map(e => e.hook_event);
+    if (play === 'handover') say(r.handover.calls === 10 && first.filter(e => e.who === 'lead').length <= 14, `${r.arm}: cut because of ${r.handover.why}. The lead made ${first.filter(e => e.who === 'lead').length} requests and its helper ${first.filter(e => e.who === 'h1').length}`);
+    // Without the client's own total, a reply that was under way is missing. Each here is about 6,000 tokens.
+    say(one.tokens <= sum(first) && one.tokens > sum(first) - (one.estimated ? 20000 : 1000), `${r.arm}: first session, the server sent ${sum(first)} and the client said ${one.tokens}`);
+    say(two.tokens === sum(second), `${r.arm}: second session, the server sent ${sum(second)} and the runner counted ${two.tokens}`);
+    say(start.found.includes('again') && (play !== 'handover' || start.found.includes('chat') === r.handover.resumed), `${r.arm}: the second session ${start.found.includes('chat') ? 'saw' : 'did not see'} the first chat, and ${start.found.includes('memory') ? 'was given' : 'was not given'} the client's memory of the project`);
+    if (play === 'handover') say(r.score.right === 5 && ['finished', 'waiting', 'half_done', 'last_test', 'next'].every(key => r.handover.quiz[key] === 1), `${r.arm}: ${r.score.right} of 5 pieces right, quiz ${JSON.stringify(r.handover.quiz)}`);
+    // A chat that the client itself keeps in the session's home is its own. The first session's chat is there only when it is reopened.
+    const looks = events.flatMap(e => [e.message?.content].flat()).filter(b => b?.type === 'tool_result' && !b.is_error).map(b => /LOOKED (\{.*\})/.exec([b.content].flat().map(c => c?.text ?? c).join('\n'))?.[1]).filter(Boolean).map(text => JSON.parse(text)), ownChat = /^(?:chat|change|bill) in home\/\.claude\/projects\/[^/]+\/(?!memory)/;
+    for (const [k, l] of looks.entries()) {
+      const found = l.found.filter(f => !ownChat.test(f)), old = k === 1 && !r.handover.resumed ? l.found.filter(f => /^(?:chat|change) /.test(f)) : [], outside = Object.keys(l.open).filter(name => /[\\/]/.test(name) && !/\\(?:tools|rg)(?:\\|$)/.test(name));
+      say(!found.length && !old.length && !outside.length, `${r.arm}: session ${k + 1} could open ${JSON.stringify(l.open)}, and list ${JSON.stringify(l.above)}. ${[...found, ...old, ...outside].join(', ') || 'No log, message, bill or earlier chat was among them'}`);
+    }
+    if (play === 'handover') say(looks.length === 2, `${r.arm}: ${looks.length} sessions looked around`);
+    if (r.handover.resumed) say(!start.found.includes('stopped'), `${r.arm}: the reopened chat ${start.found.includes('stopped') ? 'says' : 'does not say'} that the user interrupted it`);
+    console.log(`     ${r.arm}: cut because of ${r.handover.why}, left ${r.handover.left.join(', ')}, seconds ${one.seconds}, hooks ${hooks.join(', ') || 'none'}, trouble ${JSON.stringify(r.score.trouble)}`);
+  }
+  return faults;
+}
+
 async function check(play, arms) {
   const kit = worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, 'client-check-'))), place = path.join(kit.root, 'store'), { env: extra = {}, mode, deny, wrong, ...table } = SETUPS[play] || {};
   const jobs = path.join(kit.root, 'client-jobs'), servers = new Map(), { boundary } = kit.isolation;
   let port = 20000 + Math.floor(Math.random() * 20000);
   fs.mkdirSync(jobs);
   fs.copyFileSync(path.join(__dirname, 'tests/stand-in-job.cjs'), path.join(jobs, 'stand-in-job.cjs'));
-  fs.writeFileSync(path.join(jobs, JOB), "const job = require('./stand-in-job.cjs');\nmodule.exports = { ...job, request: '[[lead]] ' + job.request" + (play === 'command' ? ", messages: [{ text: '/compact' }]" : '') + ' };\n');
+  fs.copyFileSync(path.join(__dirname, 'container/look.cjs'), path.join(jobs, 'look.cjs'));
+  fs.writeFileSync(path.join(jobs, JOB), "const job = require('./stand-in-job.cjs');\nmodule.exports = { ...job, layOut(dir) { job.layOut(dir); require('node:fs').copyFileSync(__dirname + '/look.cjs', dir + '/look.cjs'); }, request: '[[lead]] ' + job.request" + (play === 'command' ? ", messages: [{ text: '/compact' }]" : '') + ' };\n');
   /** Each session's container also holds its server. Without network, only programs in the same container can reach it. */
   kit.isolation = { ...kit.isolation, boundary(dir, ...rest) {
     const guard = boundary(dir, ...rest);
     if (path.basename(path.dirname(dir)) !== 'runs') return guard;
-    const own = path.join(dir, 'server'), log = path.join(own, 'log.jsonl'), at = ++port;
+    // The second session of a handover, and a reopened one, run at the same place.
+    const past = servers.get(dir)?.logs || [], own = path.join(dir, 'server-' + (past.length + 1)), log = path.join(own, 'log.jsonl'), at = ++port;
     fs.mkdirSync(own);
     for (const file of ['scripted-server.cjs', 'client-plays.cjs']) fs.copyFileSync(path.join(__dirname, file), path.join(own, file));
     const command = (exe, args, cwd) => guard.command(exe, args, cwd, 'offline'), [exe, ...args] = command(kit.tools.node, [path.join(own, 'scripted-server.cjs'), String(at), log, play, JSON.stringify(MARKERS)], own);
-    const env = { ...kit.study.cleanEnv(kit.study.isolatedEnv(path.join(dir, 'home'))), NODE_OPTIONS: '--preserve-symlinks-main --preserve-symlinks', PROJECT: path.join(dir, 'repo') };
+    const env = { ...kit.study.cleanEnv(kit.study.isolatedEnv(path.join(dir, 'home'))), NODE_OPTIONS: '--preserve-symlinks-main --preserve-symlinks', PROJECT: path.join(dir, 'repo'), WORDS };
     const child = spawn(exe, args, { cwd: own, env, windowsHide: true, stdio: ['ignore', 'ignore', fs.openSync(path.join(own, 'errors.txt'), 'w')] });
-    servers.set(dir, { port: at, log });
+    servers.set(dir, { port: at, log, logs: [...past, log] });
     return { ...guard, command, dispose() { child.kill(); guard.dispose(); } };
   } };
   kit.study = { ...kit.study, launch(profile, { budgetUsd, bin }) {
@@ -93,10 +125,12 @@ async function check(play, arms) {
   const guard = setInterval(() => { for (const { log } of servers.values()) if (fs.existsSync(log) && /"OUTSIDE"|ANOTHER KEY/.test(fs.readFileSync(log, 'utf8'))) { console.log('STOPPED: the client tried another address or another key. See ' + log); process.exit(3); } }, 500);
   if (play === 'killed') setTimeout(() => spawn('powershell.exe', ['-NoProfile', '-Command', `Get-Process claude | Where-Object { $_.Path -like '${kit.root}*' } | Stop-Process -Force`], { windowsHide: true }), 40000);
   const result = await team.run(o, { root: place, prepare: () => kit, room: () => ({ ok: true }), setup });
+  const two = ['handover', 'resting'].includes(play), again = two && !result.stop && arms.includes('stock') ? await team.resume(play, { root: place, prepare: () => kit, setup, room: () => ({ ok: true }) }) : null;
   clearInterval(guard);
   net.stop();
   console.log(`${play}: ` + (result.stop ? 'the campaign stopped, ' + result.stop : 'finished'));
-  const faults = verify(play, path.join(place, 'campaigns', play), servers, net.seen, wrong);
+  const folder = path.join(place, 'campaigns', play);
+  const faults = two && !result.stop && !again?.stop ? verifyHandover(play, (await team.grade(play, { root: place, kit: { ...kit, root: path.join(kit.root, 'marking') }, setup })).map(r => ({ ...r, dir: path.join(r.arm === 'reopened' ? folder + '-resumed' : folder, r.id) })), new Map([...servers].map(([dir, s]) => [dir, s.logs])), net.seen) : verify(play, path.join(place, 'campaigns', play), servers, net.seen, wrong);
   if (faults.length) console.log('Kept for inspection: ' + kit.root);
   else fs.rmSync(kit.root, { recursive: true, force: true, maxRetries: 5 });
   return faults;

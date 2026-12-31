@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 35 waiting, 24 done. So far: 24 items, 1,443 min, 81,289,983 priced tokens from 17 of 24 items.
+Queue: 0 ready, 1 taken, 35 waiting, 25 done. So far: 25 items, 1,579 min, 92,470,342 priced tokens from 18 of 25 items.
 
 ## Latest changes
 
@@ -50,10 +50,10 @@ Queue: 0 ready, 2 taken, 35 waiting, 24 done. So far: 24 items, 1,443 min, 81,28
 ## Now
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
-- handover-test Build the test of interrupted work and handover (task 275)
 
 ## Done, newest first
 
+- **handover-test Build the test of interrupted work and handover**: adopted (2026-12-31 02:31, task 275, 136 min, 11,180,359 priced tokens). The handover job cuts the lead and its helpers without warning and starts a fresh session on every side. The first chat cannot be read by the second session. A fresh checker passed all nine steps of the first run. No model has run. Results: docs/harness-investigation/build/handover-test.md.
 - **clarity-measures Measure clarity of words and code and how well work can be traced**: adopted (2026-12-31 00:16, task 274, 112 min, 17,842,993 priced tokens). Clear English, clear code and tracing can be read by plain Claude Code after a run. None decides the result. A fourth plain reader settles pieces that a script cannot mark. No real reader has been tried. Results: docs/harness-investigation/build/clarity-measures.md.
 - **team-test Test one lead with several helpers on all three sides**: adopted (2026-12-31 00:12, task 272, 191 min, 26,563,005 priced tokens). The runner drives one lead with helpers on all four sides and counts every helper token once. The real client matched the count against a scripted local server. No model has run. A fresh checker found nothing that blocks the first run. Results: docs/harness-investigation/build/team-test.md.
 - **job-projects Write the practice projects and hidden tests for the first run**: adopted (2026-12-30 22:21, task 271, 90 min, 11,024,235 priced tokens, finish refused 2 times). Three practice projects with hidden tests are ready for the first run. A fresh checker solved them blind and both honest solutions pass. Two pieces must be read by hand when they fail. Results: docs/harness-investigation/build/job-projects.md.

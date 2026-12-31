@@ -36,18 +36,19 @@ const readable = file => { try { return json(file); } catch { return null; } };
 
 /**
  * Makes sense of what a killed runner left, for a job that asks for it. A session without a saved charge is charged its
- * whole reservation. A session without a saved result is kept as an attempt, and its row waits for a new one.
+ * whole reservation, unless `known` can say what it used. A session without a saved result is kept as an attempt, and its row waits for a new one.
  */
-function salvage(folder, rows, bound, starts) {
+function salvage(folder, rows, bound, starts, known) {
   for (const row of rows) {
     const out = path.join(folder, row.id), past = path.join(folder, 'attempts', row.id), charge = path.join(out, 'charge.json'), file = path.join(out, 'run.json');
     if (!fs.existsSync(out)) continue;
     const saves = fs.existsSync(past) ? fs.readdirSync(past).length : 0;
     // The folder is made just before the start is noted. Without that note nothing ran in it.
     if (starts.filter(id => id === row.id).length === saves) { fs.rmSync(out, { recursive: true, force: true }); continue; }
-    const paid = readable(charge);
-    if (paid && readable(file)) continue;
-    const lost = paid || { late: true, exit: -1, usd: null, tokens: bound, estimated: bound, tokensPartial: false, invalid: null };
+    const paid = readable(charge), whole = readable(file);
+    // A result that says `interrupted` was written here, by a runner that was killed before it could move the folder.
+    if (paid && whole && !whole.interrupted) continue;
+    const lost = paid || known?.(out) || { late: true, exit: -1, usd: null, tokens: bound, estimated: bound, tokensPartial: false, invalid: null };
     fs.writeFileSync(charge, JSON.stringify(lost) + '\n');
     fs.writeFileSync(file, JSON.stringify({ ...row, ...lost, interrupted: true }, null, 1) + '\n');
     // One that the service refused stays where it is, and holds the campaign as before.
@@ -180,7 +181,7 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare, hol
   if (!saved) write(file, plan);
   const [originals, ...starts] = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
   if (!Array.isArray(originals) || (!legacy && originals.length)) throw Error('Missing or inconsistent launch log');
-  if (recover) salvage(folder, campaign.rows, bound, starts);
+  if (recover) salvage(folder, campaign.rows, bound, starts, typeof recover === 'function' ? recover : null);
   const { waiting, spent, stop } = resume(folder, campaign.rows, client, bound, starts, originals);
   if (stop || !waiting.length) return { stop, spent };
   // The clients can report a service refusal without naming the limit. Hold every invalid row.

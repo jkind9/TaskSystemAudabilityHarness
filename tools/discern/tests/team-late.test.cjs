@@ -20,10 +20,11 @@ function late(r, { folder }) {
 // It never gives a total, so it is charged everything it was allowed.
 expect('killed', { right: 1, options: { minutes: .1 }, more: (r, at) => { late(r, at); assert.equal(r.tokens, 3e6); } });
 expect('crashed', { right: 1, stop: 'unknown token spend', more: r => assert.deepEqual([r.late, r.tokens, r.tokensPartial, r.estimated], [false, 3e6, true, 3e6]) });
-// Both end within a second or two, long before the clock, and the report names them.
+// These end within a second or two, long before the clock, and the report names them.
 const named = (r, { folder }) => { assert.ok(r.seconds < 10 && r.tokens < 3e5, `${r.seconds} s, ${r.tokens} tokens`); assert.match(fs.readFileSync(path.join(folder, 'report.md'), 'utf8'), /Not counted\. The campaign stopped/); };
 expect('noHelpers', { invalid: /^the session was offered no helpers$/, more: (r, at) => { named(r, at); assert.equal(spent(r, at.folder), 0, 'stopped before the first reply'); } });
-expect('helperRefused', { invalid: /^the first helper was refused: .*Auto mode is unavailable/, more: named });
+expect('helperRefused', { invalid: /^the first helper did not start: .*Nothing came of it/, more: named });
+expect('wrongHelper', { invalid: /^a helper started on claude-opus-5-5$/, more: named });
 expect('cutByClock', { right: 1, options: { minutes: .1 }, more: late });
 // Its total also holds 28% that no file shows, the most seen in a saved session.
 expect('heavyHelpers', { right: 1, options: { ceiling: 2e6 }, more: (r, at) => {

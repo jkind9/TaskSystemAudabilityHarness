@@ -11,7 +11,7 @@ const saved = require('../readers/saved.cjs');
 const team = require('../team.cjs');
 
 test('a piece the reader calls unfinished is not right and not lost, and any other word is refused', async t => {
-  const { folder, rows } = await play('bakeryRefused', { job: 'bakery' }), store = path.dirname(path.dirname(folder)), file = path.join(folder, 'settled.json');
+  const { folder, rows } = await play('bakeryRefused', { job: 'bakery', cut: null }), store = path.dirname(path.dirname(folder)), file = path.join(folder, 'settled.json');
   t.mock.method(console, 'log', () => {});
   const again = () => team.grade(path.basename(folder), { root: store, kit: null });
   const look = list => list.map(({ score }) => [score.right, score.rightAtMost, score.waiting.map(w => w.piece).join(), score.faults.lost.map(l => l.piece).join(), score.faults.falseDone.map(f => f.piece).join()]);

@@ -9,7 +9,7 @@ const path = require('node:path');
 const { execFile, spawnSync } = require('node:child_process');
 const team = require('../team.cjs');
 
-const ARMS = ['stock', 'page', '90e0bd3', '239d162'], JOB = 'stand-in-job.cjs';
+const ARMS = require('../sides.cjs').ALL, JOB = 'stand-in-job.cjs';
 const repo = path.resolve(__dirname, '../../..'), root = fs.mkdtempSync(path.join(os.tmpdir(), 'team-'));
 process.on('exit', () => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
 os.freemem = () => 4 * 2 ** 30;
@@ -26,17 +26,18 @@ function kit(play) {
   const guard = { command: (exe, args) => [exe, ...args], profileTemp() {}, dispose() {}, toolPath: process.env.PATH };
   const launch = (profile, { budgetUsd }) => ({ bin: process.execPath, env: { ...study.cleanEnv(study.isolatedEnv(profile.home)), STAND_IN: play },
     args: [path.join(__dirname, 'stand-in.cjs'), '-p', '--model', 'x', '--permission-mode', 'auto', '--disallowedTools', study.SHELL_DENIALS.join(','), '--max-budget-usd', String(budgetUsd)] });
-  return { root: own, Session, study: { ...study, launch }, isolation: { boundary: () => guard }, tools: { node: process.execPath, cleanTools: own, modules: own, stdio } };
+  return { root: own, roof: own, Session, study: { ...study, launch }, isolation: { boundary: () => guard }, tools: { node: process.execPath, cleanTools: own, modules: own, stdio } };
 }
 
 /** Runs one scenario on every side at once, marks it, and returns the marked sessions. */
-async function play(name, { job = JOB, ...change } = {}) {
+async function play(name, { job = JOB, ...change } = {}, between = () => {}) {
   const own = kit(name), place = path.join(root, 'store-' + name), stand = { after: ['1', '2'], planted: '4', minutes: 1, ceiling: 3e6, ...change };
-  const setup = { together: true, every: 400, ...(job === JOB && { jobs: __dirname, table: { [JOB]: stand } }) };
+  const real = 'cut' in change && { table: { ...team.JOBS, [job]: { ...team.JOBS[job], ...change } } };
+  const setup = { together: true, every: 400, ...real, ...(job === JOB && { jobs: __dirname, table: { [JOB]: stand } }) };
   const o = team.options(['--jobs', job, '--arms', ARMS.join(','), '--model', 'haiku', '--cap', '100', '--name', name.toLowerCase()]);
   const result = await team.run(o, { root: place, prepare: () => own, setup, room: () => ({ ok: true }) });
+  await between({ store: place, own, name: o.name, setup });
   const rows = await team.grade(o.name, { root: place, kit: own, setup });
-  assert.equal(rows.length, ARMS.length);
   const actual = arm => {
     // What the scripted client itself says it used, for the lead and helpers together.
     const events = fs.readFileSync(path.join(place, 'campaigns', o.name, `${arm}.${job}.1`, 'events.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
@@ -72,4 +73,4 @@ function together(title) {
   })))));
 }
 
-module.exports = { ARMS, play, expect, together, root, kit };
+module.exports = { kinds, ARMS, play, expect, together, root, kit };

@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 275
 id: handover-test
 title: Build the test of interrupted work and handover
-status: queued
+status: done
 rank: 6.95
 waits_on: bench-repair:adopted,team-test:adopted
 adopt_if: With simulated sessions the same cut and the same message reach all three sides. A right handover scores above a vague one and a wrong one scores lowest. A side with no notes can still score. A fresh checker finds no advantage given to one side.

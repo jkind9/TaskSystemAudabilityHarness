@@ -237,6 +237,15 @@ function outside(events, dir) {
 /** The most one more reply is likely to use. */
 const nextReply = seen => Math.max(0, ...[...seen.values()].map(u => messages(new Map([[0, u]])))) + REPLY;
 
+/** Adds what one result reports to the sum of those before it. */
+function add(sum, more = {}) {
+  for (const [model, usage] of Object.entries(more)) {
+    sum[model] ||= {};
+    for (const [key, n] of Object.entries(usage)) if (typeof n === 'number') sum[model][key] = (sum[model][key] || 0) + n;
+  }
+  return { ...sum };
+}
+
 /** `cut` is null for a session that ended by itself, or whether a stopped one still reported its own total. */
 function claudeUsage(session, helper, seen, cut, ceiling, crew) {
   const keys = ['inputTokens', 'cacheCreationInputTokens', 'cacheReadInputTokens', 'outputTokens'];
@@ -252,19 +261,21 @@ function claudeUsage(session, helper, seen, cut, ceiling, crew) {
   const spend = { usd: result?.total_cost_usd ?? null, output: sum('outputTokens') };
   // A stopped session lacks the reply it was writing, and perhaps the client's total. Charge the high end of what is missing.
   const more = nextReply(seen) * (crew ? crew.tokens.working() : 1);
-  // Without a total, requests that are in no file are unknown. So a session with helpers is charged all it was allowed.
+  // Without a total, requests that are in no file are unknown. So a session with helpers is charged all it was allowed. One
+  // that was cut on purpose has a second session to pay for. It is charged what its files show, with the same margin.
   // The same holds if the client died: an earlier total says nothing about the work after it.
   const died = cut === null && session.exited?.code !== 0;
   // Stopped at its first line, it has nothing to report. One reply may have been under way.
   if (crew && cut && !tokens) return { ...spend, tokens: more, estimated: more, tokensPartial: false };
   if (crew && ceiling && (died || !complete || cut === false)) {
-    const high = Math.max(ceiling, Math.ceil(messages(seen) * UNSEEN) + more);
+    const likely = Math.ceil(messages(seen) * UNSEEN) + more, high = crew.cutting ? likely : Math.max(ceiling, likely);
     return { ...spend, tokens: high, estimated: high, tokensPartial: cut === null };
   }
   if (cut !== null && ceiling) {
     const told = cut && complete ? tokens : 0, known = told || Math.max(reported, Math.ceil(messages(seen) * BEHIND));
     const high = !known ? ceiling : crew ? known + more : Math.min(known + more, Math.max(known, ceiling));
-    return { ...spend, tokens: high, estimated: high - told, tokensPartial: helper };
+    // With helpers the client's own total also covers replies that were cut short. The rest is a margin for the cap.
+    return { ...spend, tokens: high, estimated: high - told, tokensPartial: helper, ...(crew && told && { told }) };
   }
   // Later results repeat the running total, so the last one covers the session.
   return { ...spend, tokens, tokensPartial: !complete || !tokens || tokens > reported || pending || helper || session.results < 1 || cut !== null };
@@ -294,11 +305,20 @@ function otherModel(session, id, crew) {
   return id && other.length ? 'answered by ' + other.join(', ') : null;
 }
 
-/** One Claude Code turn in its own Windows container. */
-async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, model, ceiling, crew }) {
+/**
+ * Where a session's logs and messages are written: beside its folder, where its container cannot open them. It must not
+ * read its own token counts, and a second session in the same place must not read the first one's words.
+ */
+const logsOf = (kit, dir) => kit.root ? path.join(kit.root, 'logs', path.basename(dir)) : dir;
+
+/** One Claude Code turn in its own Windows container. `apart` leaves the logs outside the session's folder afterwards. */
+async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, model, ceiling, crew, name = 'worker', extraArgs = [], apart = false }) {
   if (profile.kind === 'superpowers' || profile.effort !== 'high') throw Error('Superpowers and other effort levels run on Codex only');
   const seconds = LIMIT.seconds * items;
-  const guard = kit.isolation.boundary(dir, kit.tools, answers);
+  const guard = kit.isolation.boundary(dir, kit.tools, answers), logs = logsOf(kit, dir);
+  if (logs) fs.mkdirSync(logs, { recursive: true });
+  // The container's own check leaves this folder. It names the file with the answers, so nobody should find it.
+  if (dir) fs.rmSync(path.join(dir, 'isolation-check'), { recursive: true, force: true });
   let timer, watch, session, late = false, over = false, before = 0, broken = null;
   const stop = why => {
     if (late) return;
@@ -306,6 +326,8 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, m
     broken = why || null;
     before = session.results;
     clearTimeout(timer);
+    // A lead that rests while a helper works has no turn to stop, so the client would not answer.
+    if (crew?.cutting && session.atRest) { session.kill(); return; }
     // Asked to stop, the client still reports its token total. A killed one reports none.
     session.child.stdin.write(JSON.stringify({ type: 'control_request', request_id: 'limit', request: { subtype: 'interrupt' } }) + '\n');
     timer = setTimeout(() => session.kill(), GRACE * 1000);
@@ -316,12 +338,12 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, m
     if (model) choose(spec, model.id, crew);
     // The launcher kills the client at its deadline, without a token total. It must come after this runner has asked for one.
     Object.assign(spec.env, container.variables(kit, guard, folder), { STUDY6_WALL_DEADLINE_MS: String(Date.now() + (seconds + 2 * GRACE) * 1000) });
-    const hooks = [], seen = crew?.tokens.seen || new Map(), asked = new Set();
+    const own = {}, hooks = [], seen = crew?.tokens.seen || new Map(), asked = new Set();
     let helper = false, refused = false;
     // Leave room for the reply that may already be under way and the one after it, for the lead and each helper.
     const heavy = () => ceiling && !late && messages(seen) * BEHIND + 2 * nextReply(seen) * (crew ? crew.tokens.working() : 1) > ceiling;
     const more = () => { try { return crew?.goesOn(session); } catch (error) { crew.failed?.(error); return false; } };
-    session = new kit.Session({ ...spec, cwd: folder, dir, name: 'worker', wrapper: guard, onEvent: e => {
+    session = new kit.Session({ ...spec, cwd: folder, dir: logs, name, wrapper: guard, extraArgs, onEvent: e => {
       if (e.type === 'assistant' && e.message?.id && e.message.usage) note(seen, e.message.id, e.message.usage);
       // An error here would end the runner and lose what every running session has used.
       try { crew?.event(e, session, stop); } catch (error) { crew.failed?.(error); }
@@ -335,12 +357,15 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, m
       if (e.type === 'assistant' && e.error || e.type === 'rate_limit_event' && (e.rate_limit_info?.status === 'rejected' || e.rate_limit_info?.isUsingOverage) ||
           e.type === 'result' && e.is_error && e.subtype !== 'error_max_budget_usd' && !late) refused = true;
       if (e.subtype === 'hook_response' && e.hook_event === 'SessionStart') hooks.push(e.exit_code ?? null);
-      if (e.type === 'result') setImmediate(() => { if (late || !more()) session.close(); });
+      // The total of a resumed session goes on from the earlier one. The client also says what this program itself used.
+      if (crew?.resumed && e.type === 'result') e.modelUsage = add(own, e.model_usage_since_last_result);
+      // A session that is cut gets no time to tidy up once it has given its total.
+      if (e.type === 'result') setImmediate(() => { if (late && crew?.cutting) session.kill(); else if (late || !more()) session.close(); });
     } }).start();
     session.send(prompt);
     if (!late) timer = setTimeout(() => stop(), seconds * 1000);
     // A helper can work for minutes without a line in the live log.
-    if (crew) watch = setInterval(() => { crew.tokens.read(); if (heavy()) { over = true; stop(); } }, 1000);
+    if (crew) watch = setInterval(() => { crew.tokens.read(); try { crew.tick?.(stop); } catch (error) { crew.failed?.(error); } if (heavy()) { over = true; stop(); } }, 1000);
     await session.done;
     clearInterval(watch);
     crew?.tokens.read();
@@ -353,6 +378,8 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, m
     clearTimeout(timer);
     clearInterval(watch);
     guard.dispose();
+    // The session is over, so the other runners can find the logs where they always did.
+    if (!apart && logs !== dir) for (const file of fs.readdirSync(logs)) fs.copyFileSync(path.join(logs, file), path.join(dir, file));
   }
 }
 
@@ -501,4 +528,4 @@ function keepTable(folder, answer, target, given) {
   if (fs.existsSync(file) && fs.statSync(file).isFile()) fs.copyFileSync(file, target);
 }
 
-module.exports = { reserve, MODELS, signIn, trace, pointers, build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };
+module.exports = { logsOf, reserve, MODELS, signIn, trace, pointers, build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };

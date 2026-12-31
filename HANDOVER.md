@@ -8,7 +8,7 @@
 - **An independent checker advised the freeze.** The suite gave 543 passed, 0 failed and 3 skipped. The text to read is 3,530 tokens, and the limit is 3,571.
 - **A full pass on GitHub is the last gate before the freeze.** At `41748e6` Windows and Ubuntu passed. The macOS job never started, because GitHub had no machine free. It passed on the commits before. `e20cb62` came later, so all three must run again.
 - **The main comparison has a new design.** It tests how the owner really uses the harness: one lead with helpers, a lead that is cut off, and a small fix. The [design](docs/harness-investigation/build/real-use.md) compares four sides. The main question is whether our harness beats one page of good advice.
-- **The practice projects and the runner are written and are being checked** (tasks 271 and 272). No model run is approved.
+- **The test is built and independently checked** (step 1 below). It has run only without a model. No model run is approved.
 
 ## What was repaired
 
@@ -44,13 +44,18 @@ These are the fewest steps to a decision. The [plan](PROJECT_PLAN.md#the-shortes
 
 **Where each stands**
 
-- `job-projects` (task 271): written. The last recheck by the blind solver is running.
-- `team-test` (task 272): the runner works on all four sides with a scripted stand-in. The real client is being rehearsed against a scripted local server. No model is involved. A fresh check comes after that.
-- `handover-test`: not started. It adds the cut, the fresh session and the resumed session to that runner.
-- `ci-suite` (task 261): waits for the owner's push and a pass on all three systems.
-- `clarity-measures`: not started. It does not hold up the first run.
+- **Step 1 is done.** See [job-projects](docs/harness-investigation/build/job-projects.md), [team-test](docs/harness-investigation/build/team-test.md), [handover-test](docs/harness-investigation/build/handover-test.md) and [clarity-measures](docs/harness-investigation/build/clarity-measures.md).
+- **Step 2, `first-run`, waits for the owner's yes.** It has 15 sessions, about 79 million tokens and a cap of 100 million. All figures are estimates.
+- **Step 3, `ci-suite` (task 261),** waits for the owner's push and a pass on all three systems. It does not hold up step 2.
 
-**The first run** has 14 jobs and one extra resumed session, about 79 million tokens and a proposed cap of 100 million. All figures are estimates. Without Sonnet it is about 63 million. It may use `e20cb62` before the freeze, because it tests the test.
+**How to do the first run,** once the owner has said yes and opened `/usage` within the last 30 minutes. `node tools/discern/first-run.cjs` lists nine steps, one command each. Add `--dry` first.
+
+1. Run step 1 alone: dev on the shop job. Look at three things. Did the first helper start? Which tokens are counted "by neither, or estimated"? When was the owner's change sent, and when did the lead read it?
+2. If helpers are refused or the count does not match, stop and tell the owner.
+3. Then steps 2 to 9 in order. A sign-in with 145 minutes left is needed for a bakery job.
+4. Plain Claude judges. The lead never settles a mark.
+
+**Before the overnight run,** hide the folder names that suggest a test, such as `judges` and `trial-haiku`. Write new projects and do not push them until the run is over.
 
 ## Start here
 
@@ -76,7 +81,7 @@ node $task queue
 2. The owner has opened `/usage` in a Claude terminal session **within the last 30 minutes**. The runner refuses to start without it.
 3. The same command with `--dry` added exits 0 and does not say "Would refuse to start".
 
-The trial's exact commands are in [fair-benchmark](docs/harness-investigation/build/fair-benchmark.md#the-trial). They have been run, so do not run them again. **There is no start command for the overnight run yet**, because its runner is not built.
+The trial's exact commands are in [fair-benchmark](docs/harness-investigation/build/fair-benchmark.md#the-trial). They have been run, so do not run them again. **There is no start command for the overnight run yet**, because its size comes from the first run.
 
 ## The overnight run
 
@@ -111,7 +116,7 @@ The quotes from 30 December are in [STEERS](task_list/queue/STEERS). The [standi
 ## Questions for the owner
 
 1. May `practice-again` and `second-look-2` be dropped? The new comparison replaces them. `core-decision` would then take the rule in the new design.
-2. May the first run start? The lead asks once the runner is built and checked. The overnight run needs its own yes later.
+2. May the first run start, at a cap of 100 million tokens? The owner also has to accept again that a script in a session might read the short-lived sign-in token. The overnight run needs its own yes later.
 3. May the blind reader in `tools/redesign/gate/readers.cjs` be repaired? It forgets a stop after a restart. It sits in the frozen comparison folder, so nobody may change it without a yes. Do not start `gate-readers` before then.
 
 Installing on dev, rehearsing a board move and merging to `main` come later. Each needs its own yes.

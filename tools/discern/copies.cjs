@@ -50,10 +50,15 @@ function walk(folder, at = '') {
   });
 }
 
-async function open(store, folder) {
+/**
+ * Opens a store for a project. `ignore` names files at the top that are the runner's own. `at` goes on from an earlier
+ * copy in a store that exists, and forgets the copies after it.
+ */
+async function open(store, folder, { ignore = [], at: from } = {}) {
   await git(store, ['init', '-q', '--bare']);
-  const list = [], trouble = new Set();
-  let last = null, missed = 0, turn = Promise.resolve(), known = new Map();
+  if (from) await git(store, ['update-ref', 'refs/heads/copies', from]);
+  const list = from ? await load(store) : [], trouble = new Set();
+  let last = list.at(-1) || null, missed = 0, turn = Promise.resolve(), known = new Map();
 
   /** Stores one file's bytes. A file that cannot be read now keeps its last copy, and the next look tries again. */
   function keep(file) {
@@ -71,13 +76,15 @@ async function open(store, folder) {
 
   async function take(again) {
     if (again) known = new Map();
-    const files = walk(folder).map(keep).filter(Boolean);
+    const files = walk(folder).filter(file => !ignore.includes(file.name)).map(keep).filter(Boolean);
     known = new Map(files.map(f => [f.name, f]));
     const look = files.map(f => f.name + '\0' + f.id).join('\n');
     if (look === last?.look) return null;
     await git(store, ['read-tree', '--empty']);
     await git(store, ['update-index', '-z', '--index-info'], {}, files.map(f => `100644 ${f.id}\t${f.name}\0`).join(''));
-    const tree = await git(store, ['write-tree']), at = new Date().toISOString(), date = { GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at };
+    const tree = await git(store, ['write-tree']);
+    if (tree === last?.tree) { last.look = look; return null; }
+    const at = new Date().toISOString(), date = { GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at };
     const id = await git(store, ['commit-tree', tree, ...(last ? ['-p', last.id] : []), '-m', 'copy ' + (list.length + 1)], { ...WHO, ...date });
     await git(store, ['update-ref', 'refs/heads/copies', id]);
     last = { n: list.length + 1, id, tree, at, look };
@@ -141,4 +148,4 @@ function lost(marks, joins = {}) {
   return found;
 }
 
-module.exports = { open, load, write, lost, joined };
+module.exports = { walk, open, load, write, lost, joined };

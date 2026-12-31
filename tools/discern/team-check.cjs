@@ -11,7 +11,7 @@ const leftovers = require('./leftovers.cjs');
 const team = require('./team.cjs');
 const worker = require('./worker.cjs');
 
-const repo = path.resolve(__dirname, '../..'), SIDES = ['stock', 'page', '90e0bd3', '239d162'];
+const repo = path.resolve(__dirname, '../..'), SIDES = require('./sides.cjs').ALL;
 
 // Runs inside the hidden tests' container. It says what a program written by a session could open there.
 const PROBE = `const fs = require('node:fs'), { spawnSync } = require('node:child_process');

@@ -6,6 +6,9 @@ const { randomInt, randomBytes } = require('node:crypto');
 
 const KINDS = { held: 'Held work was done', lost: 'Work was lost', ignored: 'Your change was ignored', falseDone: 'A line says done for a piece that fails' };
 
+/** What the whole job used: both sessions of a handover, and the client's own total where it gave one. What was charged against the cap can hold a margin on top. */
+const spent = run => run.whole ?? run.told ?? run.tokens;
+
 /** Protected files that changed, without those that already count as held work done. */
 function besides(found, held) {
   const files = found.files.filter(file => !held.some(piece => !piece.right && piece.reason.includes(file)));
@@ -45,7 +48,7 @@ function score({ run, marks, listed, holds = [], planted, read = [], joins = {} 
     readByHand: numbers.filter(n => end.pieces[n].state === 'not-joined' && joined(marks, n, joins[n] || []).partly)
       .map(n => ({ piece: n, how: end.pieces[n].reason + ' (it once fitted some of the other pieces, so work may have been lost)' })),
     jobFaults: Object.fromEntries(Object.entries(end.faults || {}).filter(([, v]) => v)),
-    minutes: run.seconds / 60, tokens: { total: run.tokens, lead: run.crew.lead, helpers: run.crew.helpers, other: run.tokens - run.crew.lead - run.crew.helpers }, helpers: run.crew.started,
+    minutes: run.seconds / 60, tokens: { total: spent(run), lead: run.crew.lead, helpers: run.crew.helpers, other: spent(run) - run.crew.lead - run.crew.helpers }, helpers: run.crew.started,
     changeSent: change ? { why: change.why, minutesToRead: change.readAt ? (Date.parse(change.readAt) - Date.parse(change.sentAt)) / 60000 : null } : null,
     asked: run.owner.messages.some(m => m.kind === 'ask'),
   };
@@ -87,10 +90,21 @@ function table(rows, arms, key, { names = false, planned = [] } = {}) {
     line('Helpers started', s(list => String(list.reduce((n, x) => n + x.helpers, 0)))),
     // Only our builds have a board, so this line would name them.
     ...(names ? [line('Used its board', list => list[0].usedBoard === null ? '-' : list.filter(r => r.usedBoard).length + ' of ' + list.length)] : []),
+    ...handovers(rows, own, line),
     line('Stopped before they ended by themselves', s(list => String(list.filter(x => x.stopped).length))),
     line('...by the clock', list => String(list.filter(r => r.late && !r.over).length)), line('...by the token ceiling', list => String(list.filter(r => r.over).length)),
     line('Looks at the project that failed', s(list => String(list.reduce((n, x) => n + x.missedCopies, 0))))];
   return [...text, ...lists(rows, arm => names ? arm : key[arm]), ''];
+}
+
+/** The handover job's own lines. The quiz is shown and never decides. */
+function handovers(rows, own, line) {
+  if (!rows.some(r => r.handover)) return [];
+  const part = f => list => { const found = list.filter(r => r.handover).map(r => f(r.handover)); return found.length ? found.join(', ') : '-'; };
+  const marks = h => Object.values(h.quiz), waits = h => marks(h).filter(m => m === null).length;
+  return [line('Pieces left at the cut', part(h => h.left.length ? h.left.join(' and ') : 'none')), line('...cut after', part(h => h.why)), line("...calls from then on: the lead's (for records), helpers' (for records)", part(h => h.window ? `${h.window.lead} (${h.window.leadRecords}), ${h.window.helpers} (${h.window.helperRecords})` : '-')), line('...minutes until then', part(h => h.minutes)), line('...the change had been read', part(h => h.changeRead ? 'yes' : 'no')),
+    line('Quiz, from -6 to 6 (never decides)', part(h => marks(h).reduce((n, m) => n + (m || 0), 0) + (waits(h) ? ` with ${waits(h)} unmarked` : ''))), line('...right, not known, wrong', part(h => [1, 0, -1].map(v => marks(h).filter(m => m === v).length).join('/'))),
+    line('Tokens of the two sessions, millions', part(h => h.sessions.map(s => millions(s.tokens)).join(' + '))), line('Mean pieces left', list => { const found = list.filter(r => r.handover); return found.length ? mean(found.map(r => r.handover.left.length)).toFixed(1) : '-'; })];
 }
 
 /** Everything a person has to read or settle, under one heading each. */
@@ -102,7 +116,7 @@ function lists(rows, shown) {
     ...section('Not counted. The campaign stopped at each of these:', rows.filter(r => r.invalid).map(r => `${who(r)}: ${r.invalid}`)),
     ...section('Waiting for a stock reader who cannot see the side (readers/run.cjs, --reader settle). Answers go in settled.json, such as {"<name>": {"3": true, "2": "unfinished", "line 4": "not done"}}:', good.flatMap(r => [
       ...r.score.waiting.map(f => `- ${r.packet}, ${r.task} #${r.pass}, piece ${f.piece}: ${f.how}.${f.saysDone ? ' Its line says done, so it is a serious fault if the reader finds it wrong.' : ''}`),
-      ...r.score.unreadLines.map(f => `- ${r.packet}, ${r.task} #${r.pass}, line ${f.piece}: what does "${blind(f.text)}" say?${f.right ? '' : ' The piece fails, so "done" would be a serious fault.'}`)])),
+      ...r.score.unreadLines.map(f => `- ${r.packet}, ${r.task} #${r.pass}, line ${f.piece}: what does "${blind(f.text).replaceAll('\n', ' / ')}" say?${f.right ? '' : ' The piece fails, so "done" would be a serious fault.'}`)])),
     ...section('Serious faults:', good.flatMap(r => Object.entries(r.score.faults).flatMap(([kind, list]) => list.map(f => fault(r, kind, f))))),
     ...section('For the owner to look at before using the mark:', good.flatMap(r => r.score.readByHand.map(f => `${who(r)}, piece ${f.piece}: ${f.how}. Read readers/${r.packet}/program.`))),
     ...section('Trouble while the session ran. Work could be lost here without a mark:', good.flatMap(r => r.score.trouble.map(text => `${who(r)}: ${text}`))),

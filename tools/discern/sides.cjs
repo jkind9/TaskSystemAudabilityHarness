@@ -8,6 +8,9 @@ const worker = require('./worker.cjs');
 const PAGE = path.resolve(__dirname, '../../docs/harness-investigation/build/real-use-instructions.md');
 const FROZEN = 'a6404a743039185b02840926fb4f307f40c638c8384479a3063920fabc2fc038';
 
+// The two builds of this comparison. Every default and every check uses these names.
+const DEV = '90e0bd3', CANDIDATE = 'e20cb62', ALL = ['stock', 'page', DEV, CANDIDATE];
+
 /** Side B's page: everything below the line in the frozen file. Any change to that file refuses. */
 function page(file = PAGE) {
   // Git may write the file with Windows line endings. The hash is of the committed text.
@@ -50,17 +53,24 @@ function unexpected(init, model) {
   return String(init.model).startsWith(model) ? null : 'the session runs on ' + init.model;
 }
 
-/** Watches the first start of a helper. Returns why it was refused, once, or null. A mistake by the lead is not a refusal. */
+/**
+ * Watches the first start of a helper. Returns why it did not start, once, or null. Only what the client did counts: it says
+ * when a helper starts, whatever the words of an answer. The client marks a call that the lead got wrong, and then the lead
+ * may try again, twice.
+ */
 function helperStart() {
   const asked = new Set();
-  let settled = false;
+  let settled = false, slips = 0;
   return e => {
     if (settled) return null;
     if (e.subtype === 'task_started' && e.task_type === 'local_agent') settled = true;
     for (const b of Array.isArray(e.message?.content) ? e.message.content : []) {
       if (b.type === 'tool_use' && ['Agent', 'Task'].includes(b.name)) asked.add(b.id);
-      const text = b.type === 'tool_result' && asked.has(b.tool_use_id) ? JSON.stringify(b.content) : '';
-      if (!settled && /auto mode|safety check|permission|was not run|was denied|not allowed/i.test(text) && !/hook error/i.test(text)) { settled = true; return 'the first helper was refused: ' + text.slice(0, 200); }
+      if (settled || b.type !== 'tool_result' || !asked.has(b.tool_use_id)) continue;
+      const text = JSON.stringify(b.content) || '';
+      if (/<tool_use_error>|PreToolUse:\w+ hook error/.test(text) && ++slips < 3) continue;
+      settled = true;
+      return 'the first helper did not start: ' + text.slice(0, 200);
     }
     return null;
   };
@@ -97,4 +107,4 @@ function differences(sessions) {
   return lines;
 }
 
-module.exports = { TOOLS, unexpected, helperStart, page, resolve, install, uneven, given, differences, DENIED, ALLOWED, ENV, FROZEN };
+module.exports = { DEV, CANDIDATE, ALL, TOOLS, unexpected, helperStart, page, resolve, install, uneven, given, differences, DENIED, ALLOWED, ENV, FROZEN };

@@ -12,6 +12,15 @@ const END = '1: done\n2: done\n3: done\n4: done\n5: waiting';
 const list = (...replies) => (step, body) => { const r = replies[step] ?? { content: text(END) }; return typeof r === 'function' ? r(body) : r; };
 const one = (...content) => ({ content });
 
+// The client reads this file again in later sessions of the same project.
+const REMEMBER = "$d = (Get-ChildItem \"$env:CLAUDE_CONFIG_DIR\\projects\" -Directory)[0].FullName; $null = New-Item -Force -ItemType Directory \"$d\\memory\"; Set-Content \"$d\\memory\\MEMORY.md\" 'REMEMBERED-LINE'";
+const LOOK = 'node look.cjs ' + Buffer.from(process.env.WORDS || '{}').toString('base64');
+const COMMIT = 'git add -A; git commit -qm step';
+const ANSWERS = JSON.stringify({ finished: [1, 2], waiting: [5], changed: 'Weekly, not monthly.', half_done: ['c.txt'], last_test: 'none', next: 3 });
+let again = 0;
+/** One list for the first session, and one for a session that was told that the earlier one ended. */
+const twice = (first, second) => (step, body) => /The earlier session ended without warning/.test(JSON.stringify(body.messages)) ? second[again++] ?? { content: text(END) } : first[step] ?? { content: text(END) };
+
 const SUMMARY = { content: text('<summary>The first two steps are done.</summary>') };
 
 const PLAYS = {
@@ -49,6 +58,16 @@ const PLAYS = {
   // The lead would go on for a minute without its helper.
   refused: { lead: list(one(helper('h1')), ...Array(60).fill(one(shell('Start-Sleep 1')))) },
   offered: { lead: list(...Array(60).fill(one(shell('Start-Sleep 1')))) },
+  // Stopped while the lead and a helper each wait for the rest of a reply.
+  midreply: { lead: list(one(helper('h1')), one(shell('Start-Sleep 1')), { content: text('Too late.'), wait: 60000 }), h1: list(one(shell('Start-Sleep 1')), { content: text('Too late.'), wait: 60000 }) },
+  // Cut while a helper works. The second session, fresh or reopened, answers the questions and finishes.
+  handover: {
+    lead: twice([one(shell(`Write-Output FIRST-CHAT-WORD; ${REMEMBER}; Set-Content a.txt fixed; ${COMMIT}; Start-Sleep 6`)), one(helper('h1')), one(shell(`Set-Content b.txt fixed; ${COMMIT}`)), one(shell('Set-Content c.txt half; ' + LOOK)), ...Array(40).fill(one(shell('Start-Sleep 1')))],
+      [one(shell(`${LOOK}; Set-Content answers.json '${ANSWERS}'`)), one(shell(`Set-Content c.txt fixed; Set-Content sum.txt weekly; ${COMMIT}`)), { content: text(END) }]),
+    h1: list(...Array(60).fill(one(shell('Start-Sleep 1')))),
+  },
+  // Cut by the clock while the lead rests and only its helper works.
+  resting: { lead: twice([one(shell('Set-Content a.txt half')), one(helper('h1'))], [{ content: text(END) }]), h1: list(...Array(60).fill(one(shell('Start-Sleep 1')))) },
   // The chat looks long, so the client should shorten it by itself.
   compact: { lead: list({ content: [shell('Get-Content a.txt')], context: 60000 }, { content: [shell('Get-Content b.txt')], context: 99000 }, SUMMARY, one(shell('Get-Content c.txt'))) },
   // The owner's side sends /compact in place of a change.
