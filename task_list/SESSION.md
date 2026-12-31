@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 0 ready, 1 taken, 35 waiting, 25 done. So far: 25 items, 1,579 min, 92,470,342 priced tokens from 18 of 25 items.
+Queue: 0 ready, 2 taken, 34 waiting, 25 done. So far: 25 items, 1,579 min, 92,470,342 priced tokens from 18 of 25 items.
 
 ## Latest changes
 
@@ -43,6 +43,7 @@ Queue: 0 ready, 1 taken, 35 waiting, 25 done. So far: 25 items, 1,579 min, 92,47
 - The real use comes first: one lead running several helpers over a long queue with interruptions and changes of direction. The main comparison gains a side with plain written instructions and no harness. team-test leaves the parked list for design and offline building. No model run is approved by this.
 - The path to a decision is cut to five steps. A new item first-run comes before the freeze, because it names no winner. clarity-measures no longer holds it up. Ideas from Torashin's fork wait until after the freeze.
 - Every model that judges a benchmark result runs as plain Claude Code with no harness and no page of advice. Hidden tests judge first. Pieces that need a reader go to that same plain reader, never to the lead.
+- Said in reply to the request for the first run: 15 sessions, a cap of 100 million raw tokens, and the risk that a script might read the short-lived sign-in token. Read as yes to all three. The overnight run still waits, because its size and cap have not been measured or shown to the owner. practice-again and second-look-2 stay on the board.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 - Rank trial-run at 6.9 and remove wait owner: approve the token cap and accept the sign-in token risk
@@ -50,6 +51,7 @@ Queue: 0 ready, 1 taken, 35 waiting, 25 done. So far: 25 items, 1,579 min, 92,47
 ## Now
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
+- first-run First small run of the four sides (task 276)
 
 ## Done, newest first
 
@@ -85,7 +87,6 @@ Queue: 0 ready, 1 taken, 35 waiting, 25 done. So far: 25 items, 1,579 min, 92,47
 
 ## Waiting on you
 
-- first-run First small run of the four sides: approve the first run and its token cap
 - overnight-benchmark Overnight comparison of stock, dev and candidate: approve the size and the decision rule and the token cap
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - dev-trial Use the smaller core on dev: approve installing the smaller core on dev
