@@ -131,6 +131,18 @@ coding_grade.py check                                                # must exit
 coding_grade.py calibrate <out.json>                                 # three gradings each of good, older and broken practice programs
 ```
 
+## Real jobs with helpers
+
+`team.cjs` gives one lead a small project and a list, on four sides. It counts the lead's and every helper's tokens, sends the owner's change partway and keeps a copy after each change. The [design](../../docs/harness-investigation/build/real-use.md) says what decides. Always use `--dry` first. It also shows whether the whole first run fits under the cap. A real start needs the owner's yes.
+
+```sh
+node tools/discern/team.cjs run --jobs shop --arms stock,page,90e0bd3,e20cb62 --model haiku --cap 100 --budget first --name first-shop --dry
+node tools/discern/team-check.cjs     # all four sides in containers, no model
+node tools/discern/client-check.cjs   # the real client against a server on this PC, no model
+```
+
+`readers/` reads the saved folders afterwards, for clear English, clear code and tracing. A fourth reader settles pieces that a script cannot mark. Every reader is plain Claude Code with no harness. None of the first three decides the result. See the [report](../../docs/harness-investigation/build/clarity-measures.md).
+
 ## How a run works
 
 - Each worker gets a new project and a new home folder. It can read only its own run's folder and the tools.
