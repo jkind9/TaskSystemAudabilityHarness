@@ -14,6 +14,8 @@ files:
   - tools/discern/container/probe.cjs
   - tools/discern/container/probe.ps1
   - tools/discern/tests/team-kit.cjs
+  - tools/discern/readers/log.cjs
+  - tools/discern/tests/readers.test.cjs
 created: 2026-12-31
 ---
 # First small run of the four sides

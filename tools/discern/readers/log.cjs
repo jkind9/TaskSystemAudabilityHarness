@@ -16,10 +16,11 @@ function steps(dir) {
     const at = Date.parse(e.timestamp || e.receivedAt);
     if (b.type === 'tool_use' && !calls.has(b.id)) calls.set(b.id, { at, command: b.input?.command || '', output: '', edit: /^(?:Edit|MultiEdit|Write|NotebookEdit)$/.test(b.name) ? b.input?.file_path ?? b.input?.notebook_path : null, done: null, ok: null });
     const call = b.type === 'tool_result' && calls.get(b.tool_use_id);
-    // The client marks a failed command as an error. Behind a filter it may not, but the test runner still prints its count.
+    // The test runner's own counts decide. The client also reports an error when another command in the same call ends
+    // badly, as a program does when `Select-Object -First` cuts it off. Behind a filter it may miss a failing test.
     if (call && call.done === null) {
       const output = [b.content].flat().map(part => part?.text ?? part ?? '').join('\n');
-      Object.assign(call, { done: at, output, ok: !b.is_error && !/^\W*fail [1-9]/m.test(output) });
+      Object.assign(call, { done: at, output, ok: !/^\W*fail [1-9]/m.test(output) && (!b.is_error || /^\W*pass [1-9]/m.test(output)) });
     }
   }
   return [...calls.values()].sort((a, b) => a.at - b.at);

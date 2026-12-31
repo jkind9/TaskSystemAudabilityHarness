@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const kit = require('./readers-kit.cjs');
 const saved = require('../readers/saved.cjs');
@@ -295,4 +296,15 @@ test('all three readers run through the real meter with a scripted client, and t
   assert.match(text, /There is no combined score/);
   assert.match(text, /Never the lead, and never a session with our harness loaded/);
   assert.match(text, /Where a question suits one side/);
+});
+
+test('the counts of the test runner decide, not an error from another command in the same call', t => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'log-'));
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  // The first three are from real sessions of the first run.
+  const cases = [['Exit code 255\n# pass 32\n# fail 0\nperiod,customer', true, true], ['Exit code 1\n# pass 20\n# fail 2', true, false], ['# pass 20\n# fail 2', false, false], ['Exit code 1\nCannot find module', true, false], ['# pass 6\n# fail 0', false, true]];
+  const event = (type, block, at) => JSON.stringify({ type, receivedAt: new Date(at).toISOString(), message: { content: [block] } });
+  fs.writeFileSync(path.join(folder, 'events.jsonl'), cases.flatMap(([content, is_error], i) => [event('assistant', { type: 'tool_use', id: 'c' + i, name: 'PowerShell', input: { command: 'node --test' } }, i * 1000),
+    event('user', { type: 'tool_result', tool_use_id: 'c' + i, is_error, content }, i * 1000 + 500)]).join('\n'));
+  assert.deepEqual(log.steps(folder).map(call => call.ok), cases.map(([, , ok]) => ok));
 });
