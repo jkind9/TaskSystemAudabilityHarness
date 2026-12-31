@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 272
 id: team-test
 title: Test one lead with several helpers on all three sides
-status: queued
+status: done
 rank: 6.93
 waits_on: bench-repair:adopted
 adopt_if: In simulation every helper token is counted once on all three sides. The grader accepts a good result and rejects a false success and an overwrite and a broken hold. No question names our tools. A fresh checker finds no side favoured.

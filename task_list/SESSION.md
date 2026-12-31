@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 0 ready, 3 taken, 36 waiting, 22 done. So far: 22 items, 1,140 min, 62,631,285 priced tokens from 15 of 22 items.
+Queue: 0 ready, 2 taken, 36 waiting, 23 done. So far: 23 items, 1,331 min, 79,958,770 priced tokens from 16 of 23 items.
 
 ## Latest changes
 
@@ -51,10 +51,10 @@ Queue: 0 ready, 3 taken, 36 waiting, 22 done. So far: 22 items, 1,140 min, 62,63
 
 - ci-suite Make the smaller build pass its tests on the Windows and macOS runners (task 261)
 - clarity-measures Measure clarity of words and code and how well work can be traced (task 274)
-- team-test Test one lead with several helpers on all three sides (task 272)
 
 ## Done, newest first
 
+- **team-test Test one lead with several helpers on all three sides**: adopted (2026-12-31 00:12, task 272, 191 min, 26,563,005 priced tokens). The runner drives one lead with helpers on all four sides and counts every helper token once. The real client matched the count against a scripted local server. No model has run. A fresh checker found nothing that blocks the first run. Results: docs/harness-investigation/build/team-test.md.
 - **job-projects Write the practice projects and hidden tests for the first run**: adopted (2026-12-30 22:21, task 271, 90 min, 11,024,235 priced tokens, finish refused 2 times). Three practice projects with hidden tests are ready for the first run. A fresh checker solved them blind and both honest solutions pass. Two pieces must be read by hand when they fail. Results: docs/harness-investigation/build/job-projects.md.
 - **record-check Find out why the checks named in records do not match commands that ran**: adopted (2026-12-30 21:00, task 269, 82 min, 16,927,491 priced tokens). Every check named in the trial records did run. One candidate record named a crashed script as a check. Finish can now run the check itself for measured items and stays open if it fails. The audit script is an aid and never a score. Results: docs/harness-investigation/build/record-check.md.
 - **trim-messages Trim the messages so the build passes the reading limit**: adopted (2026-12-30 21:00, task 267, 85 min, 17,726,867 priced tokens). The build says the same in fewer words and passes the reading limit at 3530 of 3571 tokens. Finish now names work it did not save. An independent checker found no blocker in the joined build e20cb62. Results: docs/harness-investigation/build/trim-messages.md.
@@ -95,12 +95,12 @@ Queue: 0 ready, 3 taken, 36 waiting, 22 done. So far: 22 items, 1,140 min, 62,63
 
 ## Waiting on other items
 
-- handover-test Build the test of interrupted work and handover: waits on team-test (needs adopted)
+- handover-test Build the test of interrupted work and handover: waits on team-test (needs adopted: docs/harness-investigation/build/team-test.md is not committed yet)
 - core-freeze Name the exact build to compare and ship: waits on ci-suite (needs adopted)
 - practice-again Compare practice coding with dev on the frozen build: waits on core-freeze (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
 - core-decision Decide whether the smaller core goes onto dev: waits on core-freeze (needs adopted), practice-again, second-look-2
-- shell-writes See code files that shell commands and scripts write: waits on core-freeze (needs adopted), team-test (needs adopted)
+- shell-writes See code files that shell commands and scripts write: waits on core-freeze (needs adopted), team-test (needs adopted: docs/harness-investigation/build/team-test.md is not committed yet)
 - codex-own-hooks Keep hooks the user adds to Codex's hook file: waits on core-freeze (needs adopted)
 - uninstall-restore Give every user file back after an upgrade from dev and an uninstall: waits on core-freeze (needs adopted)
 - release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted), uninstall-restore (needs adopted)
@@ -131,7 +131,7 @@ Run the board on one PC. Use the installed task command in candidate. Leave the 
 Keep research on candidate and isolated build tests in private/redesign-build. Follow the machine's dev-first procedure for installed code. Never edit the installed copy or change a frozen build.
 Keep Conductor scripts in tools/redesign/8-conductor and output in private/conductor-trial. Keep optional workflows, specialist examples and routing out of the original comparison.
 Never accept wrong work. Do not spend large runs on whether answers are correct. Put test effort into plain language, simple code, long-running work and records that can be audited. Give each claim its own test. Never use text length, a model vote or completed task counts alone to accept work.
-Test each grader with correct alternatives and planted faults. Freeze the inputs, primary measure, useful gain, exclusions and budget before running models. Keep hidden answers, grades and keys away from workers.
+Test each grader with correct alternatives and planted faults. Freeze the inputs, primary measure, useful gain, exclusions and budget before running models. Keep hidden answers, grades and keys away from workers. Every model that judges a result runs as plain Claude Code, with no harness and no page of advice. The lead never settles a mark.
 Keep tools/redesign/gate/rules.json unchanged. Follow tools/redesign/gate/README.md for the original comparison with c423e6b. Verify the current dev and installed revisions separately.
 Use Claude Haiku 5.5 or Sonnet 5.6 only for authorised model tests. Use no OpenAI models. Test sessions may use the internet. The historical comparison uses Haiku. Neither the first run nor the overnight run is approved. Every model run needs the owner's yes.
 Set a cap before each run. The owner must open /usage within the 30 minutes before a start. Stop on unknown spend or a usage limit. Run one campaign at a time with at most four workers. Start none below 3.5 GiB free. Count failures, exclusions, retries, waiting and all participants.

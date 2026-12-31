@@ -6,6 +6,7 @@ const { createHash } = require('node:crypto');
 const { pool, unknown } = require('./plan.cjs');
 const worker = require('./worker.cjs');
 const company = require('./company.cjs');
+const { alive } = require('./leftovers.cjs');
 
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const write = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 1) + '\n', { flag: 'wx' });
@@ -29,6 +30,43 @@ function receipt(dir, row, original = false) {
     return { tokens: paid?.tokens, invalid: row.id + ': missing or inconsistent receipt', tokensPartial: true };
   }
   return r;
+}
+
+const readable = file => { try { return json(file); } catch { return null; } };
+
+/**
+ * Makes sense of what a killed runner left, for a job that asks for it. A session without a saved charge is charged its
+ * whole reservation. A session without a saved result is kept as an attempt, and its row waits for a new one.
+ */
+function salvage(folder, rows, bound, starts) {
+  for (const row of rows) {
+    const out = path.join(folder, row.id), past = path.join(folder, 'attempts', row.id), charge = path.join(out, 'charge.json'), file = path.join(out, 'run.json');
+    if (!fs.existsSync(out)) continue;
+    const saves = fs.existsSync(past) ? fs.readdirSync(past).length : 0;
+    // The folder is made just before the start is noted. Without that note nothing ran in it.
+    if (starts.filter(id => id === row.id).length === saves) { fs.rmSync(out, { recursive: true, force: true }); continue; }
+    const paid = readable(charge);
+    if (paid && readable(file)) continue;
+    const lost = paid || { late: true, exit: -1, usd: null, tokens: bound, estimated: bound, tokensPartial: false, invalid: null };
+    fs.writeFileSync(charge, JSON.stringify(lost) + '\n');
+    fs.writeFileSync(file, JSON.stringify({ ...row, ...lost, interrupted: true }, null, 1) + '\n');
+    // One that the service refused stays where it is, and holds the campaign as before.
+    if (lost.invalid) continue;
+    fs.mkdirSync(past, { recursive: true });
+    fs.renameSync(out, path.join(past, String(saves + 1)));
+    console.log(`${row.id} was cut off when its runner was killed. It is charged ${(lost.tokens / 1e6).toFixed(2)} million tokens and runs again.`);
+  }
+}
+
+/** The plan and the launch log are written before anything starts. A runner killed between the two left only half of them. */
+function unbegun(file, log) {
+  if (readable(file) || !fs.existsSync(log) || fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).length > 1) return;
+  for (const half of [file, log]) fs.rmSync(half, { force: true });
+}
+
+/** A lock whose runner is dead holds nothing. */
+function release(lock) {
+  if (fs.existsSync(lock) && !alive(readable(lock)?.pid)) fs.rmSync(lock, { force: true });
 }
 
 function resume(folder, rows, client, bound, starts, originals) {
@@ -72,13 +110,14 @@ async function dispatch(job) {
   const { budget } = options;
   if (budget && !(bound && Number.isFinite(cap))) throw Error('A shared budget needs --model and --cap');
   if (budget && !/^[a-z0-9-]+$/.test(budget)) throw Error('Name a budget with lowercase letters, digits and dashes');
-  return holding(budget && path.join(job.stores[0], `budget-${budget}.lock`), () => dispatchOne(job, width, cap, bound, limit && bound === undefined));
+  return holding(budget && path.join(job.stores[0], `budget-${budget}.lock`), job.recover, () => dispatchOne(job, width, cap, bound, limit && bound === undefined));
 }
 
 /** One lock covers a whole budget, from before the others are counted until the last session is charged. */
-async function holding(file, work) {
+async function holding(file, recover, work) {
   if (!file) return work();
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (recover) release(file);
   try { write(file, { pid: process.pid }); } catch (error) {
     if (error.code !== 'EEXIST') throw error;
     throw Error('Another campaign is using this budget. If none is running, delete ' + file);
@@ -89,6 +128,7 @@ async function holding(file, work) {
 async function dispatchOne(job, width, cap, bound, cutoff) {
   const { folder } = job, lock = path.join(folder, 'controller.lock');
   fs.mkdirSync(folder, { recursive: true });
+  if (job.recover) release(lock);
   write(lock, { pid: process.pid });
   try {
     if (cutoff) console.warn(`The ${cap} raw token cutoff controls new starts only. Running jobs may add charges beyond it.`);
@@ -121,11 +161,12 @@ function shared(budget, folder, cap, stores) {
   return spent;
 }
 
-async function runLocked({ folder, campaign, arms, options, launch, prepare, hold, stores }, width, cap, bound) {
+async function runLocked({ folder, campaign, arms, options, launch, prepare, hold, stores, recover }, width, cap, bound) {
   const { client, budget } = options;
   const plan = { ...campaign, ...(Number.isFinite(cap) && { cap }), ...(budget && { budget }), bound, meter: 1 };
   const elsewhere = budget ? shared(budget, folder, cap, stores) : 0;
   const file = path.join(folder, 'campaign.json'), log = path.join(folder, 'starts.jsonl');
+  if (recover) unbegun(file, log);
   const saved = fs.existsSync(file) && json(file);
   const legacy = cap === Infinity && saved && JSON.stringify(saved) === JSON.stringify(campaign);
   if (saved && !legacy && JSON.stringify(saved) !== JSON.stringify(plan)) {
@@ -139,6 +180,7 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare, hol
   if (!saved) write(file, plan);
   const [originals, ...starts] = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
   if (!Array.isArray(originals) || (!legacy && originals.length)) throw Error('Missing or inconsistent launch log');
+  if (recover) salvage(folder, campaign.rows, bound, starts);
   const { waiting, spent, stop } = resume(folder, campaign.rows, client, bound, starts, originals);
   if (stop || !waiting.length) return { stop, spent };
   // The clients can report a service refusal without naming the limit. Hold every invalid row.

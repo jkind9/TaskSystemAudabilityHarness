@@ -9,6 +9,8 @@ const { randomBytes } = require('node:crypto');
 const codex = require('./codex.cjs');
 const superpowers = require('./superpowers.cjs');
 const container = require('./container.cjs');
+const leftovers = require('./leftovers.cjs');
+const { note, messages } = require('./helpers.cjs');
 const { parseArm, joinMode, writePlan, prompt: queuePrompt, closed, opened, PLAN } = require('./queue.cjs');
 
 const repo = path.resolve(__dirname, '../..');
@@ -25,10 +27,14 @@ const LIMIT = { seconds: 900, usd: 0.60, tokens: 3e6, overshoot: 25e4 };
 // Measured on 45 saved Haiku sessions. The log ran at most 6% behind the client's own total, and no reply was more than
 // 18,000 tokens above the largest before it.
 const BEHIND = 1.08, REPLY = 5e4;
+// In 16 saved sessions with helpers, requests that are in no file came to at most 28% of those that are.
+const UNSEEN = 1.3;
+/** The most a session with helpers should use before its ceiling stops it, if as much stays unseen as in those sessions. */
+const reserve = ceiling => Math.ceil(ceiling * UNSEEN / BEHIND) + LIMIT.overshoot;
 // The dollar limit is only a backstop: the clock and the campaign's token cap should end a session first. Client
 // 2.1.332 does not know Sonnet 5.6 and would price it from its fallback table, where $0.60 is under half a session.
 const MODELS = { haiku: { id: 'claude-haiku-5-5', usd: LIMIT.usd }, sonnet: { id: 'claude-sonnet-5-6', usd: 15 } };
-// A helper's tokens cannot be separated from its session's, and an unmetered session stops the campaign.
+// Off unless a session is given a `crew`, which counts helpers from the files the client saves.
 const HELPERS = ['Agent', 'Task', 'Workflow'];
 const GRACE = 20;
 
@@ -63,6 +69,7 @@ function build(revision) {
 }
 
 function prepare(root) {
+  leftovers.sweepAll(SCRATCH);
   fs.mkdirSync(root, { recursive: true });
   archive(repo, STUDY, 'follow-up/study-006', root);
   const e2e = path.join(root, 'follow-up', 'study-006', 'e2e');
@@ -75,6 +82,8 @@ function prepare(root) {
     'const PYTHON = ' + JSON.stringify(PYTHON) + ';');
   // Git for Windows keeps its program in ucrt64 or mingw64, depending on the build.
   if (!fs.existsSync('C:\\Program Files\\Git\\ucrt64\\bin\\git.exe')) edit(path.join(e2e, 'isolation.cjs'), "path.join(GIT, 'ucrt64', 'bin', 'git.exe')", "path.join(GIT, 'mingw64', 'bin', 'git.exe')");
+  // Each container's name is written down before it is made, so that leftovers.cjs can remove it if this runner is killed.
+  edit(path.join(e2e, 'isolation.cjs'), "const name = 'Study6.' + randomBytes(12).toString('hex');", "const name = 'Study6.' + randomBytes(12).toString('hex');\n  tools.note?.(name, dir);");
   // The shim hangs when a check passes an open file as input, which `finish` does for every Python file it scores.
   const shim = path.join(e2e, 'windows-hook-stdio.cjs');
   edit(shim, "stdio.every(entry => entry === undefined || entry === 'pipe' || entry === 'ignore')",
@@ -86,6 +95,7 @@ function prepare(root) {
   process.env.PATH = path.join(SCRATCH, 'rg') + path.delimiter + process.env.PATH;
   kit.tools = kit.isolation.prepareToolchain(path.join(root, 'tools'));
   container.repair(kit, PYTHON);
+  leftovers.guard(kit);
   return kit;
 }
 
@@ -224,30 +234,40 @@ function outside(events, dir) {
   return [...new Set(hits)];
 }
 
-const messages = map => [...map.values()].flatMap(u => [u.input_tokens, u.cache_creation_input_tokens, u.cache_read_input_tokens, u.output_tokens])
-  .filter(n => Number.isSafeInteger(n) && n >= 0).reduce((a, b) => a + b, 0);
 /** The most one more reply is likely to use. */
 const nextReply = seen => Math.max(0, ...[...seen.values()].map(u => messages(new Map([[0, u]])))) + REPLY;
 
 /** `cut` is null for a session that ended by itself, or whether a stopped one still reported its own total. */
-function claudeUsage(session, helper, seen, cut, ceiling) {
+function claudeUsage(session, helper, seen, cut, ceiling, crew) {
   const keys = ['inputTokens', 'cacheCreationInputTokens', 'cacheReadInputTokens', 'outputTokens'];
   const result = session.lastResult, models = Object.values(result?.modelUsage || {});
   const valid = n => Number.isSafeInteger(n) && n >= 0;
   const complete = models.length && models.every(m => keys.every(k => valid(m?.[k])));
   const sum = key => models.reduce((n, m) => valid(m?.[key]) ? n + m[key] : n, 0);
   // Study 6 clears pending messages even on a result with no usage. The two counts overlap.
-  const reported = keys.map(sum).reduce((a, b) => a + b, 0) + messages(session.unmetered);
+  // With helpers, the saved files say which replies ended after the client's last total.
+  const later = crew ? crew.tokens.later() : messages(session.unmetered), pending = crew ? later > 0 && crew.tokens.working() > 1 : session.unmetered.size > 0;
+  const reported = keys.map(sum).reduce((a, b) => a + b, 0) + later;
   const tokens = Math.max(reported, messages(seen));
   const spend = { usd: result?.total_cost_usd ?? null, output: sum('outputTokens') };
   // A stopped session lacks the reply it was writing, and perhaps the client's total. Charge the high end of what is missing.
+  const more = nextReply(seen) * (crew ? crew.tokens.working() : 1);
+  // Without a total, requests that are in no file are unknown. So a session with helpers is charged all it was allowed.
+  // The same holds if the client died: an earlier total says nothing about the work after it.
+  const died = cut === null && session.exited?.code !== 0;
+  // Stopped at its first line, it has nothing to report. One reply may have been under way.
+  if (crew && cut && !tokens) return { ...spend, tokens: more, estimated: more, tokensPartial: false };
+  if (crew && ceiling && (died || !complete || cut === false)) {
+    const high = Math.max(ceiling, Math.ceil(messages(seen) * UNSEEN) + more);
+    return { ...spend, tokens: high, estimated: high, tokensPartial: cut === null };
+  }
   if (cut !== null && ceiling) {
     const told = cut && complete ? tokens : 0, known = told || Math.max(reported, Math.ceil(messages(seen) * BEHIND));
-    const high = known ? Math.min(known + nextReply(seen), Math.max(known, ceiling)) : ceiling;
+    const high = !known ? ceiling : crew ? known + more : Math.min(known + more, Math.max(known, ceiling));
     return { ...spend, tokens: high, estimated: high - told, tokensPartial: helper };
   }
   // Later results repeat the running total, so the last one covers the session.
-  return { ...spend, tokens, tokensPartial: !complete || !tokens || tokens > reported || !!session.unmetered.size || helper || session.results < 1 || cut !== null };
+  return { ...spend, tokens, tokensPartial: !complete || !tokens || tokens > reported || pending || helper || session.results < 1 || cut !== null };
 }
 
 /** Why a session of `items` cannot start on the sign-in as it stands, or null. The launcher refuses under 20 spare minutes. */
@@ -256,29 +276,34 @@ function signIn(kit, items) {
   return left < need ? `The sign-in has ${left} minutes left and a session needs ${need}. Send any message in an ordinary Claude session, then repeat the command.` : null;
 }
 
-/** Points a launch at the chosen model, for the session and anything it starts, and turns helper agents off. */
-function choose(spec, id) {
+/** Points a launch at the chosen model, for the session and anything it starts. Helpers stay off without a crew. */
+function choose(spec, id, crew) {
   const set = (flag, change) => { const at = spec.args.indexOf(flag) + 1; if (!at) throw Error('The launch has no ' + flag); spec.args[at] = change(spec.args[at]); };
   set('--model', () => id);
-  set('--disallowedTools', denied => [...denied.split(','), ...HELPERS].join(','));
+  set('--disallowedTools', denied => [...denied.split(',').filter(name => !crew?.allowed.includes(name)), ...(crew ? crew.denied : HELPERS)].join(','));
+  Object.assign(spec.env, crew?.env);
+  // A lead can name another model for a helper, and the variable below does not stop it. So every name leads to this one.
+  if (crew) for (const name of ['HAIKU', 'SONNET', 'OPUS', 'FABLE']) spec.env[`ANTHROPIC_DEFAULT_${name}_MODEL`] = id;
   spec.env.CLAUDE_CODE_SUBAGENT_MODEL = id;
 }
 
 /** Names a model that answered without being asked for. Dated and long-context names of the chosen model count as it. */
-function otherModel(session, id) {
-  const ran = Object.keys(session.lastResult?.modelUsage || {}), other = ran.filter(name => !name.startsWith(id));
+function otherModel(session, id, crew) {
+  if (crew?.tokens.away()) return 'a helper ran on another machine';
+  const ran = [...Object.keys(session.lastResult?.modelUsage || {}), ...(crew ? crew.tokens.models() : [])], other = ran.filter(name => !name.startsWith(id));
   return id && other.length ? 'answered by ' + other.join(', ') : null;
 }
 
 /** One Claude Code turn in its own Windows container. */
-async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, model, ceiling }) {
+async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, model, ceiling, crew }) {
   if (profile.kind === 'superpowers' || profile.effort !== 'high') throw Error('Superpowers and other effort levels run on Codex only');
   const seconds = LIMIT.seconds * items;
   const guard = kit.isolation.boundary(dir, kit.tools, answers);
-  let timer, session, late = false, over = false, before = 0;
-  const stop = () => {
+  let timer, watch, session, late = false, over = false, before = 0, broken = null;
+  const stop = why => {
     if (late) return;
     late = true;
+    broken = why || null;
     before = session.results;
     clearTimeout(timer);
     // Asked to stop, the client still reports its token total. A killed one reports none.
@@ -288,34 +313,45 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, m
   try {
     guard.profileTemp(profile.home);
     const spec = kit.study.launch(profile, { budgetUsd: (model?.usd || LIMIT.usd) * items, minutes: seconds / 60, bin: kit.tools.bin });
-    if (model) choose(spec, model.id);
-    Object.assign(spec.env, container.variables(kit, guard, folder), { STUDY6_WALL_DEADLINE_MS: String(Date.now() + seconds * 1000) });
-    const hooks = [], seen = new Map(), asked = new Set();
+    if (model) choose(spec, model.id, crew);
+    // The launcher kills the client at its deadline, without a token total. It must come after this runner has asked for one.
+    Object.assign(spec.env, container.variables(kit, guard, folder), { STUDY6_WALL_DEADLINE_MS: String(Date.now() + (seconds + 2 * GRACE) * 1000) });
+    const hooks = [], seen = crew?.tokens.seen || new Map(), asked = new Set();
     let helper = false, refused = false;
+    // Leave room for the reply that may already be under way and the one after it, for the lead and each helper.
+    const heavy = () => ceiling && !late && messages(seen) * BEHIND + 2 * nextReply(seen) * (crew ? crew.tokens.working() : 1) > ceiling;
+    const more = () => { try { return crew?.goesOn(session); } catch (error) { crew.failed?.(error); return false; } };
     session = new kit.Session({ ...spec, cwd: folder, dir, name: 'worker', wrapper: guard, onEvent: e => {
-      if (e.type === 'assistant' && e.message?.id && e.message.usage) seen.set(e.message.id, e.message.usage);
-      // Leave room for the reply that may already be under way and the one after it.
-      if (ceiling && !late && messages(seen) * BEHIND + 2 * nextReply(seen) > ceiling) { over = true; stop(); }
+      if (e.type === 'assistant' && e.message?.id && e.message.usage) note(seen, e.message.id, e.message.usage);
+      // An error here would end the runner and lose what every running session has used.
+      try { crew?.event(e, session, stop); } catch (error) { crew.failed?.(error); }
+      if (heavy()) { over = true; stop(); }
       // With helpers turned off the client refuses the call, which starts nothing. Only an answered one spends tokens elsewhere.
-      for (const b of Array.isArray(e.message?.content) ? e.message.content : []) {
+      if (!crew) for (const b of Array.isArray(e.message?.content) ? e.message.content : []) {
         if (b.type === 'tool_use' && ['Agent', 'Task'].includes(b.name)) model ? asked.add(b.id) : helper = true;
         if (b.type === 'tool_result' && asked.has(b.tool_use_id) && !b.is_error) helper = true;
       }
-      if (e.parent_tool_use_id) helper = true;
+      if (e.parent_tool_use_id && !crew) helper = true;
       if (e.type === 'assistant' && e.error || e.type === 'rate_limit_event' && (e.rate_limit_info?.status === 'rejected' || e.rate_limit_info?.isUsingOverage) ||
           e.type === 'result' && e.is_error && e.subtype !== 'error_max_budget_usd' && !late) refused = true;
       if (e.subtype === 'hook_response' && e.hook_event === 'SessionStart') hooks.push(e.exit_code ?? null);
-      if (e.type === 'result') setImmediate(() => session.close());
+      if (e.type === 'result') setImmediate(() => { if (late || !more()) session.close(); });
     } }).start();
     session.send(prompt);
-    if (!late) timer = setTimeout(stop, seconds * 1000);
+    if (!late) timer = setTimeout(() => stop(), seconds * 1000);
+    // A helper can work for minutes without a line in the live log.
+    if (crew) watch = setInterval(() => { crew.tokens.read(); if (heavy()) { over = true; stop(); } }, 1000);
     await session.done;
-    const cut = late ? session.results > before : null, usage = claudeUsage(session, helper, seen, cut, ceiling);
+    clearInterval(watch);
+    crew?.tokens.read();
+    const cut = late ? session.results > before : null, usage = claudeUsage(session, helper, seen, cut, ceiling, crew);
     return { late, over: over || usage.tokens > ceiling, exit: session.exited?.code ?? null, ended: session.lastResult?.subtype ?? null, ran: Object.keys(session.lastResult?.modelUsage || {}), ...usage,
-      invalid: session.usageLimit || otherModel(session, model?.id) || (refused ? 'service refused the request' : null) || (session.init ? null : 'never started') ||
+      ...(crew && { crew: crew.tokens.split() }),
+      invalid: broken || session.usageLimit || otherModel(session, model?.id, crew) || (refused ? 'service refused the request' : null) || (session.init ? null : 'never started') ||
         (profile.task && hooks.some(code => code !== 0) ? 'startup hook failed' : null) };
   } finally {
     clearTimeout(timer);
+    clearInterval(watch);
     guard.dispose();
   }
 }
@@ -465,4 +501,4 @@ function keepTable(folder, answer, target, given) {
   if (fs.existsSync(file) && fs.statSync(file).isFile()) fs.copyFileSync(file, target);
 }
 
-module.exports = { MODELS, signIn, trace, pointers, build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };
+module.exports = { reserve, MODELS, signIn, trace, pointers, build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };
