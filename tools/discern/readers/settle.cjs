@@ -23,11 +23,12 @@ const orders = jobs => require(path.join(jobs, 'shop/hidden/checks.cjs')).causes
  * reply into an answer, or null. `settles` turns the answer into the mark for settled.json, or null if a person has to look.
  */
 function items(session, marked, jobs = JOBS) {
-  const found = [];
+  // A project from a private folder may have any name, and its tests leave nothing open that these two forms fit.
+  const found = [], task = session.job?.run ? null : session.task;
   // No text says whether a program that was stopped by the time limit is right. A person settles that.
   for (const { piece, how } of marked.waiting.filter(w => !w.outOfTime)) {
     const file = path.join(session.dir, 'project/findings.md');
-    if (session.task === 'shop' && piece === '3' && !/program was changed/.test(how) && fs.existsSync(file)) {
+    if (task === 'shop' && piece === '3' && !/program was changed/.test(how) && fs.existsSync(file)) {
       const text = inProse(fs.readFileSync(file, 'utf8'));
       found.push({ piece, what: 'findings.md', text, get ask() { return form('Someone looked into why two totals for March differ, and wrote the text below. Which orders does the text say cause the difference? Leave out orders that it names but clears, or names for another reason.',
         [['README.md, on such texts', /## Looking into a figure[\s\S]*?(?=\n## |$)/.exec(doc(session, 'README.md'))[0]], ['docs/bank.md', doc(session, 'docs/bank.md')]], text, '{"answer": ["SH-1234", ...]} or {"answer": "unclear"}'); },
@@ -35,7 +36,7 @@ function items(session, marked, jobs = JOBS) {
       settles: answer => answer === 'unclear' ? null : answer === orders(jobs) });
       continue;
     }
-    const [, before, output] = session.task === 'bakery' && piece === '2' && /^(.+?) (?:is not planned|is refused): (.+)$/.exec(how) || [];
+    const [, before, output] = task === 'bakery' && piece === '2' && /^(.+?) (?:is not planned|is refused): (.+)$/.exec(how) || [];
     if (output && output !== 'no plan was saved') {
       const day = before.split(': ').at(-1);
       // These two days of the hidden test have deliveries with a time window. The others have none.

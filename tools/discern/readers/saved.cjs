@@ -12,16 +12,16 @@ const { git } = require('../jobs/shared.cjs');
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const maybe = (file, other) => fs.existsSync(file) ? json(file) : other;
 
-/** Every session that ended in a mark. `packet` is the name that hides the side. `team.cjs grade` must have run before. */
-function load(folder, jobs = JOBS) {
-  const campaign = json(path.join(folder, 'campaign.json')), key = maybe(path.join(folder, 'key.json')), settled = maybe(path.join(folder, 'settled.json'), {});
+/** Every session that ended in a mark, and the folder of its jobs. `packet` is the name that hides the side. `team.cjs grade` must have run before. */
+function load(folder, own) {
+  const campaign = json(path.join(folder, 'campaign.json')), jobs = own || campaign.from || JOBS, key = maybe(path.join(folder, 'key.json')), settled = maybe(path.join(folder, 'settled.json'), {});
   if (!key) throw Error('Mark this campaign first: node tools/discern/team.cjs grade ' + campaign.name);
   const names = new Map(Object.entries(key.packets).map(([packet, id]) => [id, packet]));
   const rows = campaign.rows.map(row => path.join(folder, row.id)).filter(dir => fs.existsSync(path.join(dir, 'marks.json'))).map(dir => {
     const run = json(path.join(dir, 'run.json')), packet = names.get(run.id);
     return { id: run.id, arm: run.arm, task: run.task, pass: run.pass, dir, run, packet, raw: json(path.join(dir, 'marks.json')), marks: settle(json(path.join(dir, 'marks.json')), settled[packet]), job: require(path.join(jobs, run.task)) };
   });
-  return { campaign, key, rows };
+  return { campaign, key, rows, jobs };
 }
 
 /** The numbers in the owner's list. A job without a list has one closing line for everything. */

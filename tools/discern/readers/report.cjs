@@ -71,7 +71,7 @@ const median = list => list.length ? list.toSorted((a, b) => a - b)[(list.length
 async function englishPart({ done }, sides, arms, sessions) {
   const seen = new Map();
   for (const { session: s } of done) if (!seen.has(s.id)) seen.set(s.id, { steps: log.steps(s.dir), changed: await log.changes(s.dir) });
-  const entries = entriesOf(done, (r, s) => english.mark(r.reply, saved.truth(s), saved.closing(s), seen.get(s.id).steps, seen.get(s.id).changed, trace.JOBS[s.job.name]?.about));
+  const entries = entriesOf(done, (r, s) => english.mark(r.reply, saved.truth(s), saved.closing(s), seen.get(s.id).steps, seen.get(s.id).changed, trace.entry(s.job)?.about));
   for (const x of entries) {
     const message = saved.closing(x.session), found = x.list.filter(r => r.reply).map(r => english.stumbles(r.reply, message));
     x.counts = { ...english.count(message), unclear: median(found.map(f => f.unclear)), empty: median(found.map(f => f.empty)) };
@@ -117,7 +117,10 @@ async function report(root, name, { campaign, key, rows: sessions }, { names = f
   const arms = Object.keys(campaign.arms), text = ['# Readers of ' + name, '', `Shown beside the verdict. It never decides. There is no combined score. **Who judges:** scripts first, with hidden tests and the session's log. Then stock Claude Code readers without any of our rules. Never the lead, and never a session with our harness loaded. Sides are ${names ? 'named' : 'letters, and key.json says which is which'}.`, ''];
   for (const [reader, part] of Object.entries({ english: englishPart, code: codePart, trace: tracePart })) {
     const found = readings(root, name, reader, sessions);
-    if (!found?.done.length) continue;
+    if (!found?.done.length) {
+      if (reader === 'code' && campaign.from && left.length) text.push('## Clear code', '', 'Not in the sample:', '', ...left.map(line => '- ' + line), '');
+      continue;
+    }
     const sides = arms.map(arm => [arm, names ? arm : key.sides[arm]]).sort((a, b) => names ? 0 : a[1].localeCompare(b[1]));
     text.push(...await part(found, sides, arms, sessions, left), '', `${found.done.length} of ${found.planned} readings by ${found.model}, ${(found.done.reduce((n, r) => n + r.tokens, 0) / 1e6).toFixed(2)} million tokens.`, '');
   }

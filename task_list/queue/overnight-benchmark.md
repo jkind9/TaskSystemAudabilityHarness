@@ -3,7 +3,7 @@ id: overnight-benchmark
 title: Overnight comparison of stock, dev and candidate
 status: queued
 rank: 9.5
-waits_on: first-run:adopted,clarity-measures:adopted,core-freeze:adopted,owner: approve the size and the decision rule and the token cap
+waits_on: first-run:adopted, clarity-measures:adopted, core-freeze:adopted
 adopt_if: The rule written before the run is applied as written to correct work, tokens and handover. Every session is accounted for.
 changed_by: 458865af-8c39-43a9-8888-fd00ede82cb0
 ---

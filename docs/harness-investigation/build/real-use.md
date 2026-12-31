@@ -153,6 +153,11 @@ A clear gain **earns its cost** at up to 1.5 times B's tokens. Above that, the o
 - **We stop only if both builds fail.** An easier rule would stop when the candidate fails and dev has not proved a gain. If dev is truly 20 points better and the candidate useless, that rule wrongly drops dev in about 32% of runs. This one does so in 8%. The price: two useless builds are stopped 55% of the time, not 69%. The lead chose this rule before any result.
 - **Tracing, the quiz, clear English, clear code and time never decide.** They are shown beside the verdict. If the verdict is "stop" and tracing is much better, you can still choose to pay for the records.
 - **Side A is descriptive only.** It has too few jobs for a rule.
+- **How the script reads the rule. Written on 31 December 2026, before any overnight session ran.** `tools/discern/verdict.cjs` applies both tables and prints nothing until all 12 projects are in.
+  - "Times B's tokens" is all tokens of the build divided by all tokens of the page, over the same projects.
+  - The 5% margin also holds for "uses fewer tokens" than dev. The script tries both readings and says "not settled" only if they lead to different rows.
+  - Night two adds projects only for a build that night one left open. A settled verdict stays.
+  - A closing line that nobody could read holds up the verdict only if its piece fails.
 - If a build fails more small jobs than B, or uses over twice the tokens there, the report recommends no harness for small jobs.
 
 ## 5. The overnight layout, to decide after the first run

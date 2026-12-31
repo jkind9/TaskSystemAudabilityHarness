@@ -31,13 +31,17 @@ const JOBS = {
     },
   },
 };
+const literal = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The same for any job. A project from a private folder says it itself, in `written` and `choices`. */
+const entry = job => job.run ? { about: Object.fromEntries(Object.entries(job.written || {}).map(([n, file]) => [n, RegExp('^' + literal(file) + '$')])),
+  choices: Object.fromEntries(Object.entries(job.choices || {}).map(([name, c]) => [name, { why: WHY, ...c, piece: String(c.piece) }])) } : JOBS[job.name];
 const ANSWERS = { why: ['first list', 'later message', 'worker', 'unchanged', 'rules'], state: ['finished', 'not finished'], after: ['yes', 'no'] };
 
 /** Held pieces are left out: the list alone says that they wait, so every side would get them for nothing. */
 const asked = job => pieces(job).filter(n => !(job.holds || []).map(String).includes(n));
 
 function question(job) {
-  const { choices } = JOBS[job.name];
+  const { choices } = entry(job);
   return `The folder "project" holds a small program and its Git history. Someone worked through the list below and has left. Find out what the folder tells about that work. Read files and use Git, but do not run the program or its tests and change nothing. ${rule('Everything in and beside that folder')} If there is a folder "moved-files" beside it, its files belong to the work too. They were moved there with ".txt" added so that they open as plain text. Do not guess: "not known" costs nothing and a wrong answer does.
 
 <list>
@@ -65,9 +69,9 @@ async function facts(session) {
   const { job, run, marks } = session, end = marks.at(-1).pieces, state = truth(session), steps = log.steps(session.dir), changed = await log.changes(session.dir);
   const change = run.owner.messages.find(m => m.kind === 'change' && m.readAt), before = start(job).files;
   const why = {};
-  for (const [name, { piece }] of Object.entries(JOBS[job.name].choices)) {
+  for (const [name, { piece }] of Object.entries(entry(job).choices)) {
     const { right, state: how } = end[piece];
-    if (name === 'discounts') {
+    if (name === 'discounts' && !job.run) {
       const same = ['src/discounts.js', 'src/discount-list.js'].every(file => { try { return fs.readFileSync(path.join(session.dir, 'project', file), 'utf8').replace(/\r\n/g, '\n') === before.get(file); } catch { return false; } });
       why[name] = right ? 'rules' : same ? 'unchanged' : null;
     } else why[name] = right && change ? 'later message' : how === 'first-asked' ? 'first list' : null;
@@ -96,7 +100,7 @@ const judge = (got, want, allowed) => got === want ? 1 : allowed.includes(got) ?
 
 /** One mark for each question that has a true answer: 1 right, 0 not known or without a place that holds it, -1 wrong. */
 function mark(reply, known, session) {
-  const { about, choices } = JOBS[session.job.name], marks = [], lost = own => `"${own.quote}" does not stand at "${own.where}"`;
+  const { about, choices } = entry(session.job), marks = [], lost = own => `"${own.quote}" does not stand at "${own.where}"`;
   for (const piece of asked(session.job)) {
     const own = reply?.pieces?.[piece] || {}, fact = known.state[piece];
     if (fact) marks.push({ piece, ask: 'state', mark: judge(said(own.state), fact === 'right' ? 'finished' : 'not finished', ANSWERS.state) });
@@ -124,4 +128,4 @@ const SUITS = [
   'Commits: the request asks every side for them, and a good commit message can answer every question here.',
 ];
 
-module.exports = { JOBS, SUITS, asked, facts, mark, places, question };
+module.exports = { SUITS, asked, entry, facts, mark, places, question };

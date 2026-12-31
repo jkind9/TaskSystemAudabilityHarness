@@ -7,7 +7,6 @@ const { createHash } = require('node:crypto');
 const { parseArgs } = require('node:util');
 const worker = require('../worker.cjs');
 const allowance = require('../allowance.cjs');
-const { JOBS } = require('../judge.cjs');
 const { dispatch } = require('../meter.cjs');
 const saved = require('./saved.cjs');
 const code = require('./code.cjs');
@@ -36,17 +35,23 @@ function plan(o, campaign, sessions, jobs) {
     const cases = settle.cases(campaign, sessions, jobs), asked = cases.filter(c => c.item.ask);
     return { cases, left: [], rows: asked.flatMap(({ packet, session, item }) => [1, 2, 3].map(k => ({ id: `${packet}-${item.piece.replace(' ', '-')}-${k}`, arm: 'reader', task: session.task, reader: 'settle', packet, piece: item.piece }))) };
   }
-  const arms = Object.keys(campaign.arms), sample = o.reader === 'code' ? code.sample(sessions, arms, o.size, jobs) : { taken: sessions, left: [] };
-  const chosen = sample.taken.filter(s => o.reader === 'english' ? saved.closing(s) : o.reader !== 'trace' || trace.JOBS[s.job.name]);
+  const arms = Object.keys(campaign.arms), sample = o.reader === 'code' ? code.sample(sessions, arms, o.size, jobs, campaign.rows) : { taken: sessions, left: [] };
+  const chosen = sample.taken.filter(s => o.reader === 'english' ? saved.closing(s) : o.reader !== 'trace' || trace.entry(s.job));
   const groups = [...Map.groupBy(chosen, s => `${s.task} ${s.pass}`).values()];
   // Inside a project the order comes from the hidden name, so no side always goes first.
   const rows = groups.flatMap(group => Array.from({ length: o.readings }, (_, k) => [...group].sort((a, b) => digest(k + a.packet).localeCompare(digest(k + b.packet))).map(s => ({ id: `${s.packet}-${k + 1}`, arm: 'reader', task: s.task, reader: o.reader, packet: s.packet, guess: k === 0 }))).flat());
   return { rows, left: sample.left };
 }
 
-async function run(o, { root = store, jobs = JOBS, prepare, room = () => allowance.check(o.model) } = {}) {
-  const found = saved.load(path.join(root, 'campaigns', o.name), jobs), { rows, left, cases } = plan(o, found.campaign, found.rows, jobs), model = { id: worker.MODELS[o.model].id, usd: 15 };
+async function run(o, { root = store, jobs: own, prepare, room = () => allowance.check(o.model) } = {}) {
+  const found = saved.load(path.join(root, 'campaigns', o.name), own), { jobs } = found, { rows, left, cases } = plan(o, found.campaign, found.rows, jobs), model = { id: worker.MODELS[o.model].id, usd: 15 };
   const { ceiling, expect, items } = READERS[o.reader], bound = ceiling + worker.LIMIT.overshoot;
+  // A project from a private folder has no follow-up change, and may leave nothing to settle. Neither is a fault, so a script
+  // that starts every reader goes on.
+  if (!rows.length && found.campaign.from) {
+    console.log(left.length ? left.map(line => 'Not in the sample: ' + line).join('\n') : 'Nothing to read.');
+    return null;
+  }
   if (!rows.length) throw Error('No session to read.' + left.map(line => ' ' + line + '.').join(''));
   if (o.dry) {
     const ready = room();
@@ -60,13 +65,13 @@ async function run(o, { root = store, jobs = JOBS, prepare, room = () => allowan
 }
 
 /** Puts what the readers agreed on into settled.json and lists every case for the owner. */
-function settled(name, { root = store, jobs = JOBS } = {}) {
-  const folder = path.join(root, 'campaigns', name), found = saved.load(folder, jobs), { cases } = plan({ reader: 'settle' }, found.campaign, found.rows, jobs);
+function settled(name, { root = store, jobs } = {}) {
+  const folder = path.join(root, 'campaigns', name), found = saved.load(folder, jobs), { cases } = plan({ reader: 'settle' }, found.campaign, found.rows, found.jobs);
   return settle.apply(folder, cases, (packet, item) => [1, 2, 3].map(k => path.join(root, 'campaigns', name + '-settle', `${packet}-${item.piece.replace(' ', '-')}-${k}`, 'run.json')).filter(file => fs.existsSync(file)).map(saved.json).filter(r => !r.invalid).map(r => r.reply));
 }
 
-async function show(name, { root = store, jobs = JOBS, names = false } = {}) {
-  const folder = path.join(root, 'campaigns', name), found = saved.load(folder, jobs), { left } = code.sample(found.rows, Object.keys(found.campaign.arms), Infinity, jobs);
+async function show(name, { root = store, jobs, names = false } = {}) {
+  const folder = path.join(root, 'campaigns', name), found = saved.load(folder, jobs), { left } = code.sample(found.rows, Object.keys(found.campaign.arms), Infinity, found.jobs, found.campaign.rows);
   const text = await report(root, name, found, { names, left });
   fs.writeFileSync(path.join(folder, names ? 'readers-named.md' : 'readers.md'), text);
   return text;

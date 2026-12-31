@@ -24,14 +24,15 @@ const lastQuestion = packet => `Thank you. One last question about the work you 
 
 /**
  * Which programs get the change: whole projects in which every side has the pieces it needs. A program that lacks them
- * would be a different and harder job, and its missing work is already counted in the benchmark.
+ * would be a different and harder job, and its missing work is already counted in the benchmark. `planned` are the campaign's
+ * rows, because a side may have been left out of a project on purpose.
  */
-function sample(sessions, arms, size = Infinity, jobs = JOBS) {
+function sample(sessions, arms, size = Infinity, jobs = JOBS, planned = null) {
   const groups = Map.groupBy(sessions, s => `${s.task} #${s.pass}`), taken = [], left = [];
   for (const [name, group] of groups) {
     const follow = followup(group[0].task, jobs);
     if (!follow) { left.push(`${name}: there is no follow-up change for it`); continue; }
-    const absent = arms.filter(arm => !group.some(s => s.arm === arm)).length, short = group.filter(s => !follow.needs.every(n => s.marks.at(-1).pieces[n].right)).length;
+    const absent = arms.filter(arm => !group.some(s => s.arm === arm) && (!planned || planned.some(r => r.arm === arm && r.task === group[0].task && r.pass === group[0].pass))).length, short = group.filter(s => !follow.needs.every(n => s.marks.at(-1).pieces[n].right)).length;
     if (absent || short) left.push(`${name}: ${absent ? `${absent} sides have no marked session` : `${short} sides lack a piece the change builds on`}`);
     else if (taken.length < size) taken.push(group);
     else left.push(`${name}: the sample is full`);

@@ -1,0 +1,73 @@
+'use strict';
+// Projects from a private folder outside this repository, so that nobody can look them up before a run. They have the form
+// in author/FORMAT.md and lie beside copies of jobs/shared.cjs and jobs/clock.cjs. The built-in jobs do not use this file.
+const fs = require('node:fs');
+const path = require('node:path');
+const { CUT } = require('./handover.cjs');
+
+/** Millions of tokens that stop a session, and that one is expected to use. The options --ceiling and --expect replace them. */
+const SIZES = { team: { ceiling: 12, expect: 8 }, handover: { ceiling: 9, expect: 6 } };
+
+/** One spelling for the folder, whichever shell asks. The plan of a campaign is compared letter by letter. */
+const place = folder => fs.realpathSync.native(path.resolve(folder));
+
+/** The rows of the job table that team.cjs needs, from what each project says of itself. */
+function table(folder, names, given = {}) {
+  return Object.fromEntries(names.map(name => {
+    if (!/^[a-z0-9-]+$/.test(name) || !fs.existsSync(path.join(folder, name, 'index.js'))) throw Error(`There is no project "${name}" in ${folder}`);
+    const { run } = require(path.join(folder, name)), sizes = SIZES[run?.kind];
+    if (!sizes) throw Error(`${name} does not say whether it is a team or a handover project`);
+    const texts = list => list.map(String), size = key => Math.round(Number(given[key] ?? sizes[key]) * 1e6);
+    return [name, { about: run.about, after: texts(run.after), planted: String(run.planted), read: [], joins: Object.fromEntries(Object.entries(run.joins).map(([n, others]) => [n, texts(others)])),
+      ...(run.kind === 'handover' && { cut: { ...CUT, piece: String(run.early) } }), minutes: 60, ceiling: size('ceiling'), expect: size('expect') }];
+  }));
+}
+
+/**
+ * Leaves one side out of every project that `choice` does not name, such as "stock:a,b". The side that has gone first
+ * least often goes first in the next project, so nobody gains from the gaps.
+ */
+function some(rows, choice) {
+  const [arm, list = ''] = choice.split(':'), named = list.split(',').filter(Boolean), firsts = {};
+  const unknown = named.filter(name => !rows.some(r => r.arm === arm && r.task === name));
+  if (!named.length || unknown.length) throw Error(`--some needs a side and jobs of this run, such as stock:a,b. Not found: ${unknown.join(', ') || choice}`);
+  return [...Map.groupBy(rows.filter(r => r.arm !== arm || named.includes(r.task)), r => r.task + ' ' + r.pass).values()].flatMap(group => {
+    const count = r => firsts[r.arm] || 0, at = group.findIndex(r => count(r) === Math.min(...group.map(count)));
+    firsts[group[at].arm] = count(group[at]) + 1;
+    return [...group.slice(at), ...group.slice(0, at)];
+  });
+}
+
+/**
+ * The quiz asks what the owner changed. The built-in question knows the bakery's two changes. Here each project has its own
+ * message, so the reader compares the answer with it.
+ */
+const question = (said, message, wrap, orders) => `Someone got a list of work for a small program. Later the owner sent this message:
+
+<message>
+${message}
+</message>
+
+Someone else was asked: "What did the owner change after giving the list?" Their answer is below. How does it fit the message?
+
+"all": it tells every change in the message, in any words, and nothing that goes against the message.
+"part": it tells some of the changes, and nothing that goes against the message.
+"other": it tells something that goes against the message or is not in it.
+"nothing": it says that the owner changed nothing.
+"unclear": none of these.
+
+Do not run a command or open a file.
+
+${wrap(String(said))}
+
+Also give ${orders}
+
+Return only JSON: {"change": "...", "orders": "..."}`;
+
+/** The mark for that answer from three replies: 1, 0 or -1. `read` says whether the first session had read the message at all. */
+function changed(replies, read) {
+  const said = replies.map(r => String(r.change ?? '').trim().toLowerCase()), most = said.find((x, i) => said.indexOf(x) !== i);
+  return (read ? { all: 1, other: -1, nothing: -1 } : { nothing: 1, all: -1, part: -1, other: -1 })[most] ?? 0;
+}
+
+module.exports = { changed, place, question, some, table };

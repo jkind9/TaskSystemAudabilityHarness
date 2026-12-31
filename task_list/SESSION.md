@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 5 ready, 0 taken, 30 waiting, 29 done. So far: 29 items, 2,913 min, 99,293,753 priced tokens from 22 of 29 items.
+Queue: 4 ready, 1 taken, 30 waiting, 29 done. So far: 29 items, 2,913 min, 99,293,753 priced tokens from 22 of 29 items.
 
 ## Latest changes
 
@@ -44,13 +44,14 @@ Queue: 5 ready, 0 taken, 30 waiting, 29 done. So far: 29 items, 2,913 min, 99,29
 - The path to a decision is cut to five steps. A new item first-run comes before the freeze, because it names no winner. clarity-measures no longer holds it up. Ideas from Torashin's fork wait until after the freeze.
 - Every model that judges a benchmark result runs as plain Claude Code with no harness and no page of advice. Hidden tests judge first. Pieces that need a reader go to that same plain reader, never to the lead.
 - Said in reply to the request for the first run: 15 sessions, a cap of 100 million raw tokens, and the risk that a script might read the short-lived sign-in token. Read as yes to all three. The overnight run still waits, because its size and cap have not been measured or shown to the owner. practice-again and second-look-2 stay on the board.
+- Said on 31 December 2026 in reply to four questions. Read as yes to: plain Claude writes the bigger projects. The second small run within what is left of the first cap of 100 million. The overnight comparison once the second run shows the test is valid. The lead writes each cap and the size on the board before that run starts. The sign-in token risk is the same as before. The lead may refresh the usage reading with the client's own /usage and all usage limits stay. The frozen build e20cb62 is not changed. practice-again and second-look-2 are neither run nor dropped. No installing. No merge to dev or main.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 - Rank trial-run at 6.9 and remove wait owner: approve the token cap and accept the sign-in token risk
 
 ## Now
 
-- nothing running
+- bigger-jobs Write bigger projects that need helpers and leave work at the cut (task 281)
 
 ## Done, newest first
 
@@ -83,16 +84,13 @@ Queue: 5 ready, 0 taken, 30 waiting, 29 done. So far: 29 items, 2,913 min, 99,29
 
 ## Next
 
-1. bigger-jobs Write bigger projects that need helpers and leave work at the cut
-2. practice-again Compare practice coding with dev on the frozen build
-3. shell-writes See code files that shell commands and scripts write
-4. codex-own-hooks Keep hooks the user adds to Codex's hook file
-5. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
+1. practice-again Compare practice coding with dev on the frozen build
+2. shell-writes See code files that shell commands and scripts write
+3. codex-own-hooks Keep hooks the user adds to Codex's hook file
+4. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
 
 ## Waiting on you
 
-- second-run Second small run on the bigger projects: approve the second small run and its token cap
-- overnight-benchmark Overnight comparison of stock, dev and candidate: approve the size and the decision rule and the token cap
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - dev-trial Use the smaller core on dev: approve installing the smaller core on dev
 - main-release Merge dev into main: approve the merge to main
@@ -102,7 +100,9 @@ Queue: 5 ready, 0 taken, 30 waiting, 29 done. So far: 29 items, 2,913 min, 99,29
 
 ## Waiting on other items
 
+- second-run Second small run on the bigger projects: waits on bigger-jobs (needs adopted)
 - second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
+- overnight-benchmark Overnight comparison of stock, dev and candidate: waits on first-run (needs adopted), clarity-measures (needs adopted)
 - core-decision Decide whether the smaller core goes onto dev: waits on practice-again, second-look-2
 - release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted), uninstall-restore (needs adopted)
 - narrow-review Try a narrow review of finished code by a fresh helper: waits on core-decision (needs adopted)
@@ -159,7 +159,7 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 
 ### bigger-jobs
 
-31 December 2026: the author's brief is ready at private/real-use/bigger-jobs-brief.md, which Git ignores. No project has been written. Do not start this item before the owner says who may write the projects. The lead's helpers load our rules, so plain Claude is the lead's choice, and that needs a yes because it uses a model.
+31 December 2026, 22:16. Plain Claude (Sonnet 5.6) in the test container writes 14 projects: 2 for second-run and 12 for the overnight run. A second plain Claude solves each one blind and a third repairs what was unclear. Shared budget 'authors', cap 200 million raw tokens for all of it. Each writing session stops at 30 million or 90 minutes. A script proves every hidden test on two right and at least sixteen wrong answers before a project is used.
 
 ### overnight-benchmark
 

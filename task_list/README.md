@@ -3,9 +3,11 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress: none.
+In progress:
+- [281](open/281_write_bigger_projects_that_need_helpers_and_leave_.md) Write bigger projects that need helpers and leave work at the cut (session 458865af, begun 2026-12-31 22:08)
 
-Finished, newest first (25 of 256 in done/):
+Finished, newest first (25 of 257 in done/):
+- [282](done/282_run_outside_projects_in_the_benchmark_and_apply_th.md) Run outside projects in the benchmark and apply the verdict rule (2026-12-31 22:21)
 - [280](done/280_close_the_test_repairs_after_the_fresh_check.md) Close the test repairs after the fresh check (2026-12-31 14:34)
 - [279](done/279_repair_what_the_fresh_check_found_in_run_repairs.md) Repair what the fresh check found in run-repairs (2026-12-31 13:48)
 - [277](done/277_repair_the_faults_the_first_run_found_in_the_test.md) Repair the faults the first run found in the test (2026-12-31 11:57)
@@ -30,7 +32,6 @@ Finished, newest first (25 of 256 in done/):
 - [259](done/259_prove_the_test_workers_are_isolated_on_this_pc.md) Prove the test workers are isolated on this PC (2026-12-30 15:50)
 - [262](done/262_keep_the_reader_and_conductor_stopped_after_a_quot.md) Keep the reader and Conductor stopped after a quota refusal (2026-12-30 15:42)
 - [257](done/257_distinguish_unfamiliar_reports_from_unsupported_cl.md) Distinguish unfamiliar reports from unsupported claims (2026-12-30 15:23)
-- [256](done/256_make_the_installation_check_pass_on_the_smaller_bu.md) Make the installation check pass on the smaller build (2026-12-30 15:20)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 65 in queue/.
 <!-- task.js board: end -->
