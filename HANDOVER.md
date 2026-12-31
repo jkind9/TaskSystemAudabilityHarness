@@ -1,12 +1,12 @@
 # Handover · 31 December 2026
 
-**Keep dev. The smaller build is repaired but not frozen. The first small run is done. No further model run is approved.** This page is for a lead who starts with no memory of the work. The [board](task_list/SESSION.md) is the live state. If it disagrees with this page, trust the board.
+**Keep dev. The smaller build is frozen at `e20cb62` but not installed anywhere. The first small run is done. No further model run is approved.** This page is for a lead who starts with no memory of the work. The [board](task_list/SESSION.md) is the live state. If it disagrees with this page, trust the board.
 
 ## Where things stand
 
-- **The build under test is `e20cb62`.** It is merged into `candidate` at `a851484`, in `harness/`. The files there match it exactly.
-- **An independent checker advised the freeze.** The suite gave 543 passed, 0 failed and 3 skipped. The text to read is 3,530 tokens, and the limit is 3,571.
-- **A full pass on GitHub is the last gate before the freeze.** At `41748e6` Windows and Ubuntu passed. The macOS job never started, because GitHub had no machine free. It passed on the commits before. `e20cb62` came later, so all three must run again.
+- **The frozen build is `e20cb62`** ([report](docs/harness-investigation/build/core-freeze.md)). It is merged into `candidate` at `a851484`, in `harness/`. The files there match it exactly. Any change to that folder needs a new freeze and the owner's yes.
+- **Every check passed.** The suite gave 543 passed, 0 failed and 3 skipped. The text to read is 3,530 tokens, and the limit is 3,571. Of dev's 21 later commits, 14 are covered and 7 are missing in whole or in part.
+- **GitHub passed on Windows, macOS and Ubuntu** at `916ef26`, which holds the same `harness/` folder.
 - **The main comparison has a new design.** It tests how the owner really uses the harness: one lead with helpers, a lead that is cut off, and a small fix. The [design](docs/harness-investigation/build/real-use.md) compares four sides. The main question is whether our harness beats one page of good advice.
 - **The first small run is done** ([report](docs/harness-investigation/build/first-run.md)). All 15 sessions are valid. The jobs are too easy and too small to need helpers, and stock was never cut off. So the test needs repairs and bigger projects before the overnight run.
 
@@ -17,7 +17,7 @@
 | [exclusive-claims](docs/harness-investigation/build/exclusive-claims.md) | A second session is refused a file that another has claimed: 6 of 6. Dev still allows 6 of 6. | See the known limits below. |
 | [fix-validate](docs/harness-investigation/build/fix-validate.md) and [validate-settings](docs/harness-investigation/build/validate-settings.md) | The installation check passes on a clean install. It fails when Claude Code or Codex is not connected. | It reads files. It does not start either program. |
 | [rules-meaning](docs/harness-investigation/build/rules-meaning.md) | All 75 of dev's rules were compared. Six of the seven that lost something are restored. | It compares texts, not how a model behaves. |
-| [trim-messages](docs/harness-investigation/build/trim-messages.md) and [record-check](docs/harness-investigation/build/record-check.md) | The build passes the reading limit. `finish` names work it did not save. It can run the check itself and stays open if that fails. | Rare known limits are in the reports. |
+| [trim-messages](docs/harness-investigation/build/trim-messages.md) and [record-check](docs/harness-investigation/build/record-check.md) | The build passes the reading limit. `finish` lists the board files to commit for a queue item. It can run the check itself and stays open if that fails. | Rare known limits are in the reports. |
 | [bench-repair](docs/harness-investigation/build/bench-repair.md) | Test sessions can delete their own files. No way out of the container was found in over 4,000 attempts per side. | The first run found two more faults in the container. Both are repaired. |
 | [report-evidence](docs/harness-investigation/build/report-evidence.md) and [grader-file-probe](docs/harness-investigation/build/grader-file-probe.md) | Unknown wording is no longer marked wrong. A readable file is no longer called blocked. | Test tools only. |
 | [workers-ready](docs/harness-investigation/build/workers-ready.md) | Test sessions could not open any private path tried. | A script may be able to read the short-lived sign-in token. The owner accepted this for the trial. |
@@ -28,6 +28,8 @@
 - **Some shell commands can still change a claimed file.** Examples are `sed -i` and `cd src && echo 1 > a.js`. Dev has the same gap. Never give two workers the same file.
 - Helpers that share one session id are not kept apart.
 - A session can write its first code file without claiming it.
+- **After an ordinary task, it does not say that work is uncommitted.** Dev does. Checked in a scratch project on 31 December.
+- It cannot close a task that copies production code on purpose. Dev has `--copy-ok` for that.
 - A user's own hook in `.codex/hooks.json` is erased when the harness renews that file.
 - After an upgrade from dev and an uninstall, some user files stay in the backup folder.
 - File size past 800 lines warns and never blocks. Dev blocks. The owner chose this.
@@ -47,7 +49,7 @@ These are the fewest steps to a decision. The [plan](PROJECT_PLAN.md#the-shortes
 
 - **Step 1 is done.** See [job-projects](docs/harness-investigation/build/job-projects.md), [team-test](docs/harness-investigation/build/team-test.md), [handover-test](docs/harness-investigation/build/handover-test.md) and [clarity-measures](docs/harness-investigation/build/clarity-measures.md).
 - **Step 2 ran on 31 December.** It used 23.3 million tokens, readers included. `run-repairs` needs no approval. `bigger-jobs` needs a yes for plain Claude to write the projects, because every helper of the lead loads our rules. `second-run` needs its own yes.
-- **Step 3, `ci-suite` (task 261),** waits for the owner's push and a pass on all three systems. It does not hold up step 2.
+- **Step 3 is done.** `ci-suite` and `core-freeze` are adopted.
 
 **What the first run taught about running.** Run dev alone first and read its log before paying for the rest. Never run a container check beside another container job, because each sees the other's permissions as a fault. Plain Claude judges. The lead never settles a mark.
 
@@ -115,6 +117,7 @@ The quotes from 30 December are in [STEERS](task_list/queue/STEERS). The [standi
 1. May `practice-again` and `second-look-2` be dropped? The new comparison replaces them. `core-decision` would then take the rule in the new design.
 2. May the second small run use up to 76 million tokens, which is what the first run left of its cap? The owner also has to accept the sign-in token risk again. May plain Claude, without our rules, write the bigger projects? The overnight run needs its own yes later.
 3. May the blind reader in `tools/redesign/gate/readers.cjs` be repaired? It forgets a stop after a restart. It sits in the frozen comparison folder, so nobody may change it without a yes. Do not start `gate-readers` before then.
+4. Should the smaller build remind you of uncommitted work, and let you allow a copy on purpose, as dev does? The lead would add both before the overnight run. It means a new freeze and another pass on GitHub. Until there is a yes, the freeze stays as it is.
 
 Installing on dev, rehearsing a board move and merging to `main` come later. Each needs its own yes.
 

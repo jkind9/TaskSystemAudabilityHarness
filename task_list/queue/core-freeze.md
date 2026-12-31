@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 278
 id: core-freeze
 title: Name the exact build to compare and ship
-status: queued
+status: done
 rank: 7
 waits_on: fix-validate:adopted,exclusive-claims:adopted,ci-suite:adopted,validate-settings:adopted,trim-messages:adopted,record-check:adopted
 adopt_if: Every check passes on one named commit. Any missing dev fix is named with a reason.
