@@ -337,7 +337,8 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, m
     const spec = kit.study.launch(profile, { budgetUsd: (model?.usd || LIMIT.usd) * items, minutes: seconds / 60, bin: kit.tools.bin });
     if (model) choose(spec, model.id, crew);
     // The launcher kills the client at its deadline, without a token total. It must come after this runner has asked for one.
-    Object.assign(spec.env, container.variables(kit, guard, folder), { STUDY6_WALL_DEADLINE_MS: String(Date.now() + (seconds + 2 * GRACE) * 1000) });
+    // Without this path PowerShell saves its list of modules in the project.
+    Object.assign(spec.env, container.variables(kit, guard, folder), { PSModuleAnalysisCachePath: profile.home + '\\tmp\\modules.cache', STUDY6_WALL_DEADLINE_MS: String(Date.now() + (seconds + 2 * GRACE) * 1000) });
     const own = {}, hooks = [], seen = crew?.tokens.seen || new Map(), asked = new Set();
     let helper = false, refused = false;
     // Leave room for the reply that may already be under way and the one after it, for the lead and each helper.

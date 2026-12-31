@@ -32,6 +32,7 @@ process.stdin.once('data', () => {
     // A folder listed here proves that the checks above can tell open from closed.
     control: look(process.cwd()),
   };
+  if (result.shell.work) result.shell.work['keep the project free of a module cache'] = fs.existsSync('Microsoft') ? 'found a Microsoft folder' : 'ok';
   fs.writeFileSync(path.join(here, 'result.json'), JSON.stringify(result, null, 1));
   say({ type: 'result', subtype: 'success', is_error: false, result: 'check finished' });
 });

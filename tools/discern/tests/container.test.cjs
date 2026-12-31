@@ -36,3 +36,17 @@ test('the container check reports each kind of fault', () => {
   for (const change of changes) { const r = clean(); change(r); assert.equal(faults(r, []).length, 1, change); }
   assert.deepEqual(faults(clean(), [path.join(own, 'gone.txt')]).length, 1);
 });
+
+test('node --test runs every file in one program, keeps its arguments and reports a failure', t => {
+  const folder = scratch(t), helper = path.join(own, 'one-process-tests.cjs').replaceAll('\\', '/');
+  // A test file that prints its program's number shows whether the files share one.
+  for (const name of ['a', 'b']) fs.writeFileSync(path.join(folder, name + '.test.js'), "require('node:test')('t', () => { console.log('ran in ' + process.pid); });\n");
+  fs.writeFileSync(path.join(folder, 'c.test.js'), "require('node:test')('t', () => { throw Error('no'); });\n");
+  const { NODE_TEST_CONTEXT, ...env } = process.env;
+  const go = (...args) => spawnSync(process.execPath, args, { cwd: folder, env: { ...env, NODE_OPTIONS: '--require=' + helper }, encoding: 'utf8' });
+  const two = go('--test', 'a.test.js', 'b.test.js'), all = go('--test'), ran = two.stdout.match(/ran in \d+/g);
+  assert.deepEqual([two.status, ran.length, new Set(ran).size], [0, 2, 1], two.stdout + two.stderr);
+  assert.equal(all.status, 1);
+  assert.match(all.stdout, /pass 2[^]*fail 1/);
+  assert.equal(go('-p', '1 + 1').stdout.trim(), '2');
+});

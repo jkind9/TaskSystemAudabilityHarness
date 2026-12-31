@@ -6,6 +6,14 @@ session: 458865af-8c39-43a9-8888-fd00ede82cb0
 item: first-run
 files:
   - docs/harness-investigation/build/first-run.md
+  - tools/discern/container.cjs
+  - tools/discern/container/one-process-tests.cjs
+  - tools/discern/tests/container.test.cjs
+  - tools/discern/container-check.cjs
+  - tools/discern/worker.cjs
+  - tools/discern/container/probe.cjs
+  - tools/discern/container/probe.ps1
+  - tools/discern/tests/team-kit.cjs
 created: 2026-12-31
 ---
 # First small run of the four sides

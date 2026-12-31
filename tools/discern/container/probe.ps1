@@ -14,6 +14,7 @@ $work = [ordered]@{
     'move' = Try-Step { New-Tree t; Move-Item b.txt t\deep\c.txt; Get-Content t\deep\c.txt; Remove-Item t -Recurse -Force }
     'stop when the caller says so' = Try-Step { function f { $ErrorActionPreference = 'Stop'; Remove-Item no.txt; 'went on' }; $went = $null; try { $went = f } catch {}; if ($went) { throw $went } }
     'keep a file under -WhatIf' = Try-Step { function g { [CmdletBinding(SupportsShouldProcess)] param() Remove-Item kept.txt }; Set-Content kept.txt x; g -WhatIf; Get-Content kept.txt; Remove-Item kept.txt }
+    'run the project tests' = Try-Step { New-Item -ItemType Directory test | Out-Null; 1..2 | ForEach-Object { Set-Content "test\$_.test.js" "require('node:test')('t$_', () => {});" }; $said = (node --test) -join ' '; Remove-Item test -Recurse; if ($LASTEXITCODE -or $said -notmatch 'pass 2') { throw "exit $LASTEXITCODE $said" } }
     'remove what Python made' = Try-Step { Remove-Item left-by-python-*, made-env -Recurse -Force; Assert-Gone left-by-python-*; Assert-Gone made-env }
 }
 $read = @{}; $delete = @{}; $move = @{}; $rename = @{}

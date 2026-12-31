@@ -26,7 +26,7 @@ function kit(play) {
   const guard = { command: (exe, args) => [exe, ...args], profileTemp() {}, dispose() {}, toolPath: process.env.PATH };
   const launch = (profile, { budgetUsd }) => ({ bin: process.execPath, env: { ...study.cleanEnv(study.isolatedEnv(profile.home)), STAND_IN: play },
     args: [path.join(__dirname, 'stand-in.cjs'), '-p', '--model', 'x', '--permission-mode', 'auto', '--disallowedTools', study.SHELL_DENIALS.join(','), '--max-budget-usd', String(budgetUsd)] });
-  return { root: own, roof: own, Session, study: { ...study, launch }, isolation: { boundary: () => guard }, tools: { node: process.execPath, cleanTools: own, modules: own, stdio } };
+  return { root: own, roof: own, Session, study: { ...study, launch }, isolation: { boundary: () => guard }, tools: { node: process.execPath, cleanTools: own, modules: own, stdio, oneProcess: stdio } };
 }
 
 /** Runs one scenario on every side at once, marks it, and returns the marked sessions. */

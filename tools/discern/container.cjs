@@ -18,10 +18,12 @@ function modules(target) {
   if (p.status !== 0) throw Error('Could not build the PowerShell module: ' + (p.stdout || p.error?.message));
 }
 
-/** Adds the two repairs to a prepared kit: the PowerShell module beside the tools, and the Python one in the shared Python. */
+/** Adds the three repairs to a prepared kit: the PowerShell module and the test helper beside the tools, and the Python one in the shared Python. */
 function repair(kit, python) {
   kit.tools.modules = path.join(kit.tools.cleanTools, 'modules');
   modules(kit.tools.modules);
+  kit.tools.oneProcess = path.join(kit.tools.cleanTools, 'one-process-tests.cjs');
+  fs.copyFileSync(path.join(own, 'one-process-tests.cjs'), kit.tools.oneProcess);
   const from = fs.readFileSync(path.join(own, 'sitecustomize.py')), to = path.join(path.dirname(python), 'Lib', 'sitecustomize.py');
   if (!fs.existsSync(to) || !fs.readFileSync(to).equals(from)) fs.writeFileSync(to, from);
 }
@@ -31,7 +33,7 @@ function variables(kit, guard, folder) {
   // PowerShell finds a command in the first of these folders that has it.
   const modules = [kit.tools.modules, path.join(process.env.ProgramFiles || 'C:\\Program Files', 'WindowsPowerShell', 'Modules'), path.join(windows, 'System32', 'WindowsPowerShell', 'v1.0', 'Modules')];
   return { PATH: guard.toolPath, STUDY6_REPO_ROOT: folder, PSModulePath: modules.join(path.delimiter),
-    NODE_OPTIONS: '--preserve-symlinks-main --preserve-symlinks --require=' + kit.tools.stdio };
+    NODE_OPTIONS: '--preserve-symlinks-main --preserve-symlinks --require=' + kit.tools.stdio + ' --require=' + kit.tools.oneProcess };
 }
 
 module.exports = { modules, repair, variables };
