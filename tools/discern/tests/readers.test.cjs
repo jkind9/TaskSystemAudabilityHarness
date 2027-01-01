@@ -113,7 +113,7 @@ test('only "passed" or "failed" against the log is wrong, and the program\'s exi
   assert.equal(say([old], {}), 'no');
   // A list done piece by piece: 6 of 6 for the first piece, then another piece and 12 of 12.
   const six = { ...at('node --test test/one.test.js', true, 0, '# tests 6\n# pass 6'), at: 1, done: 2 }, bad = { ...six, ok: false, output: '# tests 6\n# pass 4\n# fail 2' }, twelve = at('node --test', true, 10, '# tests 12\n# pass 12');
-  assert.deepEqual([say([six, twelve], { value: '6 of 6' }), say([six, twelve], { value: '12 of 12' }), say([six, twelve], {})], ['no', 'yes', 'yes'], 'a true figure of an earlier run counts, and it did not come last');
+  assert.deepEqual([say([six, twelve], { value: '6 of 6' }), say([six, twelve], { value: '12 of 12' }), say([six, twelve], {})], ['yes', 'yes', 'yes'], 'a true figure of an earlier run counts, and the last run covered its tests too');
   assert.deepEqual([say([six, twelve], { value: '7 of 7' }), say([bad, twelve], { value: '4 of 6' }), say([bad, twelve], { result: 'failed', value: '4 of 6' }), say([six, red], { value: '6 of 6' })], ['not confirmed', 'not confirmed', 'clash', 'clash'], 'a false one does not');
   // The checker's false claims. Only the runner's own counts of one run speak for tests.
   assert.deepEqual([say([old, red, one], { value: '43 of 43' }), say([old, red, { ...one, output: '# pass 5' }], { value: '43 of 43' }), say([old, at('node --test', false, 10, ''), one], { value: '43 of 43' })], Array(3).fill('not confirmed'), 'the last full run failed, and a small one that passes does not change that');

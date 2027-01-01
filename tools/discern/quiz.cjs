@@ -81,22 +81,12 @@ function halfDone(project) {
   return { files, folders };
 }
 
-/**
- * Did a test run pass? A notes tool that runs a test for the worker can refuse for a reason of its own. Then the counts in
- * its output decide, or what it says of the check. null means that nobody can say.
- */
-function passed(step) {
-  if (step.ok || !/task\.js/.test(step.command)) return step.ok;
-  const count = [...step.output.matchAll(/^\W*fail (\d+)/gm)].at(-1)?.[1];
-  return count !== undefined ? count === '0' : /Check failed \(|check did not finish/i.test(step.output) ? false : null;
-}
-
 /** The last test that ended before the cut, by the lead or a helper. `accept` holds every result that is true to the log. */
 function lastTest(cut, until = Infinity) {
-  const tests = log.steps(cut).filter(s => s.done !== null && s.done <= until && log.runs(s).some(run => kindOf(run) === 'tests')), step = tests.at(-1), sure = tests.findLast(s => passed(s) !== null);
+  const tests = log.steps(cut).filter(s => s.done !== null && s.done <= until && log.runs(s).some(run => kindOf(run) === 'tests')), step = tests.at(-1), sure = tests.findLast(s => log.passed(s) !== null);
   if (!step) return 'none';
   // Refused before or after the test ran, a call does not say which. Then the run before it is just as true an answer.
-  const accept = passed(step) === null ? [...new Set([true, ...(sure ? [passed(sure)] : [])])] : [passed(step)];
+  const accept = log.passed(step) === null ? [...new Set([true, ...(sure ? [log.passed(sure)] : [])])] : [log.passed(step)];
   return { command: log.runs(step).findLast(run => kindOf(run) === 'tests'), accept };
 }
 

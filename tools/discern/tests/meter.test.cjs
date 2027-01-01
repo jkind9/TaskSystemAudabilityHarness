@@ -10,6 +10,8 @@ const coding = require('../coding.cjs');
 const analysis = require('../run.cjs');
 const worker = require('../worker.cjs');
 const codex = require('../codex.cjs');
+const helpers = require('../helpers.cjs');
+const { READERS } = require('../readers/session.cjs');
 const { quick } = require('../tasks.json');
 
 const ok = { tokens: 3, tokensPartial: false, usd: 0.01, exit: 0, invalid: null };
@@ -365,7 +367,7 @@ const haiku = worker.MODELS.haiku.id;
 const usage = n => ({ inputTokens: n, cacheCreationInputTokens: 0, cacheReadInputTokens: 0, outputTokens: 0 });
 
 /** One simulated Claude session. `script` sends events, and `interrupted` answers the clock. */
-function session(t, { script = () => {}, interrupted, model = worker.MODELS.haiku, ceiling }) {
+function session(t, { script = () => {}, interrupted, model = worker.MODELS.haiku, ceiling, crew }) {
   const spec = { env: {}, args: ['-p', '--model', 'old', '--disallowedTools', 'Bash,WebSearch'] }, budgets = [];
   class Session {
     constructor({ onEvent, ...made }) {
@@ -384,7 +386,7 @@ function session(t, { script = () => {}, interrupted, model = worker.MODELS.haik
     kill() { this.exited ||= { code: null }; this.finish(); }
   }
   const kit = { Session, tools: {}, isolation: { boundary: () => ({ profileTemp() {}, dispose() {} }) }, study: { launch: (_, o) => { budgets.push(o.budgetUsd); return spec; } } };
-  return { spec, budgets, turn: () => worker.claudeTurn(kit, { profile: { effort: 'high' }, items: 1, model, ceiling }) };
+  return { spec, budgets, turn: () => worker.claudeTurn(kit, { profile: { effort: 'high' }, items: 1, model, ceiling, crew }) };
 }
 
 test('the chosen model reaches the session and its helpers, and helpers are off for every set-up', async t => {
@@ -530,6 +532,48 @@ test('a much larger last reply is reported as reaching the ceiling', async t => 
   const script = x => { x.emit(reply('a', 1000)); x.emit({ type: 'result', subtype: 'success', total_cost_usd: 1, modelUsage: { [haiku]: usage(3.4e6) } }); };
   const r = await session(t, { script, ceiling: 3e6 }).turn();
   assert.deepEqual([r.over, r.late, r.tokens, r.tokensPartial, r.invalid], [true, false, 3.4e6, false, null]);
+});
+
+/** The end of a session as its client reported it in the night of 1 January 2027, with the text and the counts of that session. */
+const thrashing = 'Autocompact is thrashing: the context refilled to the limit within 3 turns of the previous compact, 3 times in a row.';
+const ending = more => [{ type: 'assistant', error: 'invalid_request', is_api_error_message: true, message: { id: 'z', model: '<synthetic>', usage: { input_tokens: 0 }, content: [{ type: 'text', text: thrashing }] }, ...more },
+  { type: 'result', subtype: 'success', is_error: true, result: thrashing, total_cost_usd: 1.77, modelUsage: { [haiku]: { inputTokens: 28866, outputTokens: 28579, cacheReadInputTokens: 194336, cacheCreationInputTokens: 81766 } }, ...more }];
+/** A session with helpers allowed, as in a team or an author's campaign. The client ends with exit code 1. */
+function ended(t, events) {
+  const tokens = helpers.follow(path.join(os.tmpdir(), 'no-such-home')), crew = { tokens, allowed: [], denied: [], env: {}, event: e => tokens.event(e), goesOn: () => false };
+  return session(t, { crew, ceiling: 25e6, script: x => { x.exited = { code: 1 }; for (const e of [reply('a', 103965), reply('b', 80000), ...events]) x.emit(e); } }).turn();
+}
+
+test('a client that gives up on a chat that is always full is called that, and pays what it counted with a margin', async t => {
+  const r = await ended(t, ending({ api_error: 'autocompact_thrashing' })), margin = 103965 + 50000;
+  assert.match(r.invalid, /^the client gave up/);
+  assert.deepEqual([r.tokens, r.told, r.estimated, r.tokensPartial, r.over], [333547 + margin, 333547, margin, false, false]);
+  const { stop, spent } = await pool(rows(), 1, async () => r, 100e6, 0, { client: 'claude', bound: 25.25e6 });
+  assert.deepEqual([stop, spent], [r.invalid, r.tokens], 'it does not count as a session, so the campaign still stops');
+});
+
+test('a client that gives up without a total is charged all it was allowed, and a helper that does so ends nothing', async t => {
+  const [last] = ending({ api_error: 'autocompact_thrashing' }), mute = await ended(t, [last, { type: 'result', subtype: 'success', api_error: 'autocompact_thrashing', is_error: true }]);
+  assert.deepEqual([mute.tokens, mute.tokensPartial, /^the client gave up/.test(mute.invalid)], [25e6, true, true]);
+  const r = await ended(t, [{ ...last, parent_tool_use_id: '1' }, { type: 'result', subtype: 'success', is_error: false, total_cost_usd: 1, modelUsage: { [haiku]: usage(200000) } }]);
+  assert.equal(r.invalid, null);
+});
+
+test('a real refusal is still one, and stops the campaign, whatever the text says', async t => {
+  const limit = { type: 'rate_limit_event', rate_limit_info: { status: 'rejected' } }, gaveUp = ending({ api_error: 'autocompact_thrashing' });
+  for (const events of [ending({}), ending({ api_error: null, error: 'rate_limit' }), [limit, ...gaveUp]]) {
+    const r = await ended(t, events);
+    assert.deepEqual([r.invalid, r.tokens, r.tokensPartial], ['service refused the request', 25e6, true]);
+    assert.equal((await pool(rows(), 1, async () => r, 100e6, 0, { client: 'claude', bound: 25.25e6 })).stop, 'service refused the request');
+  }
+});
+
+test('a tracing reading of 14 pieces is not stopped at its work, with the room that two of them lacked', async t => {
+  // The replies of the longest of the two readings that were stopped, and the same again for what was still to come.
+  const sizes = Array.from({ length: 10 }, () => 82900), largest = 130498;
+  const script = x => { [...sizes, ...sizes].forEach((n, i) => x.emit(reply('r' + i, n))); x.emit(reply('last', largest)); x.emit({ ...total(1.9e6), subtype: 'success', is_error: false }); };
+  const r = await session(t, { script, interrupted: x => x.emit(total(1e6)), ceiling: READERS.trace.ceiling }).turn();
+  assert.deepEqual([r.late, r.over, r.tokens], [false, false, 1.9e6]);
 });
 
 test('a refused call to a disabled helper costs nothing, and an answered one still leaves the count open', async t => {

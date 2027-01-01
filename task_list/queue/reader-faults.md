@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 284
 id: reader-faults
 title: Repair the faults the trials found in the readers and the session labels
-status: queued
+status: done
 rank: 7.1
 waits_on: 
 adopt_if: Each fault has a test that fails before the repair and passes after it. The saved candidate reading 3c6891aa no longer says that proof came before the last edit where the log shows the opposite. Marks of saved sessions do not change.

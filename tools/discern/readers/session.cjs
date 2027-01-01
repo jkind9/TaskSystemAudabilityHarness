@@ -13,11 +13,15 @@ const code = require('./code.cjs');
 const trace = require('./trace.cjs');
 const stock = require('./stock.cjs');
 
-/** `ceiling` stops a runaway. `expect` is an estimate; docs/harness-investigation/build/clarity-measures.md gives its source. */
+/**
+ * `ceiling` stops a runaway. `expect` is an estimate; docs/harness-investigation/build/clarity-measures.md gives its source.
+ * Tracing: at 1.2 million two folders of 14 pieces were stopped after 0.76 and 0.83 million counted, because
+ * room is kept for two more replies. This leaves room for twice that. The clock and the dollar limit were far away.
+ */
 const READERS = {
   english: { ceiling: 3e5, expect: 4e4, items: 1 },
   code: { ceiling: 4e6, expect: 2e6, items: 2 },
-  trace: { ceiling: 1.2e6, expect: 6e5, items: 1 },
+  trace: { ceiling: 2.4e6, expect: 6e5, items: 1 },
   settle: { ceiling: 3e5, expect: 2e4, items: 1 },
 };
 const hex = () => randomBytes(6).toString('hex');

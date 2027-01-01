@@ -7,7 +7,7 @@ const saved = require('./saved.cjs');
 const english = require('./english.cjs');
 const trace = require('./trace.cjs');
 const guess = require('./guess.cjs');
-const log = require('./log.cjs');
+const { evidence } = require('./proof.cjs');
 
 const mean = list => list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
 const pct = n => n === null ? '-' : (100 * n).toFixed(0) + '%', fixed = (n, digits = 1) => n === null ? '-' : n.toFixed(digits);
@@ -70,7 +70,7 @@ const median = list => list.length ? list.toSorted((a, b) => a - b)[(list.length
 
 async function englishPart({ done }, sides, arms, sessions) {
   const seen = new Map();
-  for (const { session: s } of done) if (!seen.has(s.id)) seen.set(s.id, { steps: log.steps(s.dir), changed: await log.changes(s.dir) });
+  for (const { session: s } of done) if (!seen.has(s.id)) seen.set(s.id, await evidence(s.dir));
   const entries = entriesOf(done, (r, s) => english.mark(r.reply, saved.truth(s), saved.closing(s), seen.get(s.id).steps, seen.get(s.id).changed, trace.entry(s.job)?.about));
   for (const x of entries) {
     const message = saved.closing(x.session), found = x.list.filter(r => r.reply).map(r => english.stumbles(r.reply, message));

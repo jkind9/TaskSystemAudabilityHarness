@@ -3,7 +3,7 @@ id: relay-test
 title: Test long work that passes through many sessions
 status: queued
 rank: 9.4
-waits_on: owner: choose between long work in many sessions, equal quality judged on cost and records, and a small local model
+waits_on: owner: choose between long work in many sessions; equal quality judged on cost and records; and a small local model
 adopt_if: Plain Claude alone gets 40 to 85% of the pieces right on at least three projects. The hidden tests pass a right answer and fail a wrong one, and a fresh checker agrees.
 changed_by: 458865af-8c39-43a9-8888-fd00ede82cb0
 ---
