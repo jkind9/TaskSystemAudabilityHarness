@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 4 ready, 0 taken, 32 waiting, 31 done. So far: 31 items, 3,434 min, 103,030,365 priced tokens from 23 of 31 items.
+Queue: 6 ready, 0 taken, 31 waiting, 31 done. So far: 31 items, 3,434 min, 103,030,365 priced tokens from 23 of 31 items.
 
 ## Latest changes
 
@@ -49,6 +49,7 @@ Queue: 4 ready, 0 taken, 32 waiting, 31 done. So far: 31 items, 3,434 min, 103,0
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 - Rank trial-run at 6.9 and remove wait owner: approve the token cap and accept the sign-in token risk
+- Rank relay-test at 7 and remove wait owner: choose between long work in many sessions; equal quality judged on cost and records; and a small local model
 
 ## Now
 
@@ -85,14 +86,15 @@ Queue: 4 ready, 0 taken, 32 waiting, 31 done. So far: 31 items, 3,434 min, 103,0
 
 ## Next
 
-1. practice-again Compare practice coding with dev on the frozen build
-2. shell-writes See code files that shell commands and scripts write
-3. codex-own-hooks Keep hooks the user adds to Codex's hook file
-4. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
+1. relay-runner Extend the runner to work that passes through six sessions
+2. relay-author Let plain Claude write six-day projects and prove their hidden tests
+3. relay-test Test long work that passes through many sessions
+4. shell-writes See code files that shell commands and scripts write
+5. codex-own-hooks Keep hooks the user adds to Codex's hook file
+6. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
 
 ## Waiting on you
 
-- relay-test Test long work that passes through many sessions: choose between long work in many sessions; equal quality judged on cost and records; and a small local model
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - dev-trial Use the smaller core on dev: approve installing the smaller core on dev
 - main-release Merge dev into main: approve the merge to main
@@ -103,7 +105,7 @@ Queue: 4 ready, 0 taken, 32 waiting, 31 done. So far: 31 items, 3,434 min, 103,0
 ## Waiting on other items
 
 - second-run Second small run on the bigger projects: waits on bigger-jobs (needs adopted)
-- second-look-2 Compare token use and scores with dev on the frozen build: waits on practice-again
+- relay-compare Compare the four sides on six-day work: waits on relay-test (needs adopted)
 - overnight-benchmark Overnight comparison of stock, dev and candidate: waits on first-run (needs adopted), clarity-measures (needs adopted)
 - core-decision Decide whether the smaller core goes onto dev: waits on practice-again, second-look-2
 - release-package Prepare and verify a minimal release in disposable homes: waits on core-decision (needs adopted), codex-own-hooks (needs adopted), uninstall-restore (needs adopted)
@@ -127,6 +129,11 @@ Queue: 4 ready, 0 taken, 32 waiting, 31 done. So far: 31 items, 3,434 min, 103,0
 - replay-audit Reconstruct decisions without the conversation: waits on later-work (needs adopted), language-test, coding-test, dialogue-test, gate-decision, specialist-test, routing-test, long-run
 - release-decision Decide separately on the core, orchestration and each skill: waits on later-work (needs adopted), replay-audit, gate-decision
 - local-router Run small local models through Torashin's router, balancing memory use against speed: waits on later-work (needs adopted)
+
+## Skipped
+
+- practice-again Compare practice coding with dev on the frozen build: The owner agreed on 1 January 2027 to drop it. The six-day comparison replaces it.
+- second-look-2 Compare token use and scores with dev on the frozen build: The owner agreed on 1 January 2027 to drop it. The six-day comparison replaces it.
 
 ## Standing rules
 
@@ -155,6 +162,10 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 156 archived items. 125 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### core-decision
+
+1 January 2027: practice-again and second-look-2 are dropped with the owner's yes. Its rule counts their 22 sessions, so it cannot be applied as written. Propose a new rule to the owner once relay-compare has reported.
 
 ### second-run
 

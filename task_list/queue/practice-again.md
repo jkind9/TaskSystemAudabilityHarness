@@ -1,11 +1,12 @@
 ---
+skipped_because: The owner agreed on 1 January 2027 to drop it. The six-day comparison replaces it.
 id: practice-again
 title: Compare practice coding with dev on the frozen build
-status: queued
+status: skipped
 rank: 8
 waits_on: core-freeze:adopted, workers-ready:adopted, quota-restart:adopted
 adopt_if: All four sessions are graded. The candidate closes both items in each of its sessions. If it does not, the report names the cause.
-changed_by: 632b3925-1f18-4ede-a963-fe4262ae8520
+changed_by: 458865af-8c39-43a9-8888-fd00ede82cb0
 ---
 # Compare practice coding with dev on the frozen build
 

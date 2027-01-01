@@ -1,11 +1,12 @@
 ---
+skipped_because: The owner agreed on 1 January 2027 to drop it. The six-day comparison replaces it.
 id: second-look-2
 title: Compare token use and scores with dev on the frozen build
-status: queued
+status: skipped
 rank: 9
 waits_on: practice-again, workers-ready:adopted, quota-restart:adopted
 adopt_if: All 18 runs are accounted for. The report gives tokens, scores, refusals and turns per session beside the first look. Nine tasks can warn but cannot prove a win.
-changed_by: 632b3925-1f18-4ede-a963-fe4262ae8520
+changed_by: 458865af-8c39-43a9-8888-fd00ede82cb0
 ---
 # Compare token use and scores with dev on the frozen build
 
