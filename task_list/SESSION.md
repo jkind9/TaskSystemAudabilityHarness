@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 5 ready, 0 taken, 31 waiting, 32 done. So far: 32 items, 3,461 min, 103,030,365 priced tokens from 23 of 32 items.
+Queue: 4 ready, 1 taken, 31 waiting, 32 done. So far: 32 items, 3,461 min, 103,030,365 priced tokens from 23 of 32 items.
 
 ## Latest changes
 
@@ -53,7 +53,7 @@ Queue: 5 ready, 0 taken, 31 waiting, 32 done. So far: 32 items, 3,461 min, 103,0
 
 ## Now
 
-- nothing running
+- relay-test Test long work that passes through many sessions (task 286)
 
 ## Done, newest first
 
@@ -87,10 +87,9 @@ Queue: 5 ready, 0 taken, 31 waiting, 32 done. So far: 32 items, 3,461 min, 103,0
 ## Next
 
 1. relay-runner Extend the runner to work that passes through six sessions
-2. relay-test Test long work that passes through many sessions
-3. shell-writes See code files that shell commands and scripts write
-4. codex-own-hooks Keep hooks the user adds to Codex's hook file
-5. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
+2. shell-writes See code files that shell commands and scripts write
+3. codex-own-hooks Keep hooks the user adds to Codex's hook file
+4. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
 
 ## Waiting on you
 
