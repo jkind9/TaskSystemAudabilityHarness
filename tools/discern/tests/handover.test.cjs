@@ -12,9 +12,9 @@ const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 let kit;
 
 /** Runs a scenario, lets scripted stock readers read the free answers, and marks it again. */
-async function handover(name, cut = CUT, between) {
+async function handover(name, cut = CUT, between, more) {
   kit ||= require('./team-kit.cjs');
-  const team = require('../team.cjs'), reading = require('../quiz-read.cjs'), seen = await kit.play(name, { job: 'bakery', cut }, between), root = path.dirname(path.dirname(seen.folder)), o = path.basename(seen.folder);
+  const team = require('../team.cjs'), reading = require('../quiz-read.cjs'), seen = await kit.play(name, { job: 'bakery', cut, ...more }, between), root = path.dirname(path.dirname(seen.folder)), o = path.basename(seen.folder);
   const room = () => ({ ok: true }), before = seen.rows;
   if (before.some(r => r.handover.quiz.changed === null)) {
     for (const one of [o, o + '-resumed'].filter(n => fs.existsSync(path.join(root, 'campaigns', n)))) {
@@ -83,6 +83,17 @@ const SCENARIOS = {
   async 'the time limit when piece 2 never passes'() {
     const { rows } = await handover('handNever', { ...CUT, minutes: .15 });
     same(rows, r => [r.handover.why, r.handover.left.join(), r.score.right], ['0.15 minutes without piece 2', '2,3', 4]);
+  },
+  async 'a first session that the clock stops without a total leaves the second what its files leave'() {
+    const { rows, result } = await handover('handSilent', { ...CUT, calls: 1000 }, undefined, { minutes: .5 }), { reserve } = require('../worker.cjs');
+    assert.equal(result.stop, null);
+    same(rows, r => [r.handover.sessions[0].late, r.handover.sessions[0].tokens, r.handover.sessions[1].ended, r.over, r.score.stopped, r.score.right, r.score.tokens.estimated], [true, 9e6, 'success', false, false, 4, true]);
+    for (const r of rows) {
+      const [first, second] = r.handover.sessions, { total, charged, lead, helpers } = r.score.tokens;
+      assert.deepEqual([total, charged], [first.crew.lead + first.crew.helpers + second.tokens, 9e6 + second.tokens]);
+      assert.ok(total === lead + helpers && total < 9e6, `${r.arm}: ${total}`);
+      assert.ok(r.tokens === charged && r.tokens <= reserve(9e6), 'the cap still pays the whole first ceiling');
+    }
   },
   async 'a lead that stops by itself, and an owner whose change was not sent yet'() {
     const { rows, folder } = await handover('handStops'), report = fs.readFileSync(path.join(folder, 'report.md'), 'utf8');

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const copies = require('../copies.cjs');
+const { unchanged } = require('../outside.cjs');
 const { JOBS } = require('../judge.cjs');
 const { settle } = require('../team.cjs');
 const { inCode, inMessage, inProse, paths } = require('./hide.cjs');
@@ -15,6 +16,7 @@ const maybe = (file, other) => fs.existsSync(file) ? json(file) : other;
 /** Every session that ended in a mark, and the folder of its jobs. `packet` is the name that hides the side. `team.cjs grade` must have run before. */
 function load(folder, own) {
   const campaign = json(path.join(folder, 'campaign.json')), jobs = own || campaign.from || JOBS, key = maybe(path.join(folder, 'key.json')), settled = maybe(path.join(folder, 'settled.json'), {});
+  unchanged(campaign);
   if (!key) throw Error('Mark this campaign first: node tools/discern/team.cjs grade ' + campaign.name);
   const names = new Map(Object.entries(key.packets).map(([packet, id]) => [id, packet]));
   const rows = campaign.rows.map(row => path.join(folder, row.id)).filter(dir => fs.existsSync(path.join(dir, 'marks.json'))).map(dir => {

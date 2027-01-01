@@ -232,4 +232,4 @@ async function runLocked({ folder, campaign, arms, options, launch, prepare, hol
   }, cap, spent + elsewhere, { bound, delay, client });
 }
 
-module.exports = { dispatch };
+module.exports = { dispatch, readable };

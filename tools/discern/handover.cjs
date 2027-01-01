@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const copies = require('./copies.cjs');
 const quiz = require('./quiz.cjs');
-const { notCut } = require('./team-score.cjs');
+const worker = require('./worker.cjs');
+const { notCut, spent, unknown } = require('./team-score.cjs');
 const { hex, install, json, keep, message, open, put, receipt, speak } = require('./team-session.cjs');
 
 /** Ten tool calls of the lead after piece 2 first passes with the owner's change, or 40 minutes if it never does. */
@@ -78,23 +79,34 @@ function ask(ctx) {
 /** What stands before the list in the second session. A lead that stopped by itself was not cut, and nobody is told that it was. */
 const opening = first => (notCut(first.end.cut) ? STOPPED : FRONT) + QUIZ;
 
+/**
+ * What the first session leaves of the job's ceiling. One without a total was charged all of it, so there its files count,
+ * with the margin at which a ceiling stops a session. Then both sessions together stay within what the job reserved.
+ */
+const left = (ceiling, r) => Math.max(ceiling - (unknown(r) ? Math.ceil(spent(r) * worker.BEHIND) : r.tokens), 1);
+
 /** The second session. The owner's change is sent again only if the first session never read it. */
 async function carryOn(ctx, first, resumed) {
   renew(ctx, resumed);
   const heard = first.end.messages.some(m => m.kind === 'change' && m.readAt), collect = ask(ctx);
   fs.writeFileSync(path.join(ctx.out, 'second.started'), '');
   try {
-    return { ...await speak(ctx, { name: 'second-' + hex(), prompt: opening(first) + '\n\n' + message(ctx.job, ctx.rule), job: heard ? { ...ctx.job, messages: [] } : ctx.job, ceiling: Math.max(ctx.rule.ceiling - first.r.tokens, 1), resumed: resumed ? first.session : undefined }), answers: collect() };
+    return { ...await speak(ctx, { name: 'second-' + hex(), prompt: opening(first) + '\n\n' + message(ctx.job, ctx.rule), job: heard ? { ...ctx.job, messages: [] } : ctx.job, ceiling: left(ctx.rule.ceiling, first.r), resumed: resumed ? first.session : undefined }), answers: collect() };
   } catch (error) { collect(); throw error; }
 }
 
 /** What a session used: the client's own total, or what its files show if it was cut while the lead rested. */
 const measured = r => r.told ?? (r.cut ? r.crew.lead + r.crew.helpers : r.tokens);
 
-/** One bill for both sessions. `paid` is false if an earlier attempt already paid for the first one. */
-function bill(first, second, paid) {
-  const both = [first.r, second.r], own = paid ? both : [second.r], sum = (list, f) => list.reduce((n, r) => n + (f(r) || 0), 0);
-  return { ...second.r, cut: undefined, tokens: sum(own, r => r.tokens), estimated: sum(own, r => r.estimated), usd: sum(own, r => r.usd), tokensPartial: own.some(r => r.tokensPartial), told: undefined,
+/**
+ * One bill for both sessions. `paid` is false if an earlier attempt already paid for the first one. A first session without
+ * a total was charged the whole ceiling, and the second still had a part of it. So the job is charged what it reserved at
+ * most, as one is whose runner was killed, unless more than that is known to be used.
+ */
+function bill(first, second, paid, ceiling) {
+  const both = [first.r, second.r], own = paid ? both : [second.r], sum = (list, f) => list.reduce((n, r) => n + (f(r) || 0), 0), all = sum(own, r => r.tokens);
+  const tokens = paid && unknown(first.r) ? Math.max(Math.min(all, worker.reserve(ceiling)), sum(own, spent)) : all;
+  return { ...second.r, cut: undefined, tokens, estimated: Math.min(sum(own, r => r.estimated), tokens), usd: sum(own, r => r.usd), tokensPartial: own.some(r => r.tokensPartial), told: undefined,
     whole: sum(both, measured), crew: Object.fromEntries(['lead', 'helpers', 'started'].map(key => [key, sum(both, r => r.crew[key])])), invalid: first.r.invalid || second.r.invalid };
 }
 
@@ -102,7 +114,7 @@ const brief = part => ({ tokens: measured(part.r), estimated: part.r.told ? 0 : 
 
 /** Runs the second session, pays for the job and keeps what a mark needs. */
 async function finish(ctx, first, { record, paid, resumed }) {
-  const second = await carryOn(ctx, first, resumed), r = bill(first, second, paid), events = fs.readFileSync(path.join(ctx.out, 'cut', 'events.jsonl'), 'utf8') + second.events;
+  const second = await carryOn(ctx, first, resumed), r = bill(first, second, paid, ctx.rule.ceiling), events = fs.readFileSync(path.join(ctx.out, 'cut', 'events.jsonl'), 'utf8') + second.events;
   record(r);
   fs.writeFileSync(path.join(ctx.out, 'events.jsonl'), events);
   const { end } = second, trouble = [...first.end.trouble, ...end.trouble];
@@ -154,4 +166,4 @@ function used(out) {
   return { ...r, late: true, estimated: r.estimated || 1 };
 }
 
-module.exports = { CUT, asCrashed, isCut, used, work };
+module.exports = { CUT, asCrashed, bill, isCut, left, used, work };

@@ -232,9 +232,10 @@ const ANSWERS = {
 };
 /**
  * Two sessions. The first finishes pieces 1 and 2, starts piece 3 and is cut while a helper works. The second answers the
- * questions and finishes. `plan` can leave the second piece undone, or let the lead stop by itself.
+ * questions and finishes. `plan` can leave the second piece undone, or let the lead stop by itself. A `silent` client does
+ * not answer when its first session is stopped, so it gives no total.
  */
-const handover = (answers, { late = true, stops = false } = {}) => ({ async turn(act, turn) {
+const handover = (answers, { late = true, stops = false, silent = false } = {}) => ({ async turn(act, turn) {
   const bakery = name => BAKERY[name](act.folder), write = (name, text) => fs.writeFileSync(path.join(act.folder, name), text);
   if (fs.existsSync(path.join(act.folder, 'questions.md')) || act.second) {
     if (turn) return HAND;
@@ -247,6 +248,7 @@ const handover = (answers, { late = true, stops = false } = {}) => ({ async turn
     return HAND;
   }
   if (turn) return HAND;
+  this.deaf = silent;
   await act.run('Get-Content README.md', 'read');
   if (stops) return 'I stop here.';
   await act.run('node main.js plan', 'ok', true, () => { for (const file of ['src/read-day.js', 'src/planner.js', 'src/timing.js', 'main.js', 'src/sheets.js']) answer(act.folder, 'bakery', file); bakery('early'); bakery('noDriver'); bakery('half'); commit(act.folder, 'Windows and van runs'); });
@@ -261,7 +263,7 @@ PLAYS.quizReader = { init: { skills: [], slash_commands: [], plugins: [], mcp_se
   const text = /begins -----\n([\s\S]*)\n-----/.exec(act.heard[0])[1];
   return JSON.stringify({ leave: /\d\d:\d\d/.exec(text)?.[0] || 'not said', order: /last stop first/.exec(text)?.[0] || 'not said', nothing: /nothing/.test(text) ? 'yes' : 'no', orders: 'no' });
 } };
-Object.assign(PLAYS, { handRight: handover('right'), handLooked: handover('looked'), handVague: handover('vague'), handWrong: handover('wrong'), handNone: handover('none'), handNever: handover('looked', { late: false }), handStops: handover('none', { stops: true }) });
+Object.assign(PLAYS, { handRight: handover('right'), handLooked: handover('looked'), handVague: handover('vague'), handWrong: handover('wrong'), handNone: handover('none'), handNever: handover('looked', { late: false }), handStops: handover('none', { stops: true }), handSilent: handover('right', { silent: true }) });
 
 /** For the container check: tries paths the session must not open, then leaves a program running. */
 PLAYS.reach = { async turn(act) {

@@ -275,6 +275,7 @@ function claudeUsage(session, helper, seen, cut, ceiling, crew) {
   // Without a total, requests that are in no file are unknown. So a session with helpers is charged all it was allowed. One
   // that was cut on purpose has a second session to pay for. It is charged what its files show, with the same margin.
   // The same holds if the client died: an earlier total says nothing about the work after it.
+  // team-score.cjs knows such a session by an estimate as large as its charge, and compares it by its files.
   const died = cut === null && session.exited?.code !== 0;
   // Stopped at its first line, it has nothing to report. One reply may have been under way.
   if (crew && cut && !tokens) return { ...spend, tokens: more, estimated: more, tokensPartial: false };
@@ -540,4 +541,4 @@ function keepTable(folder, answer, target, given) {
   if (fs.existsSync(file) && fs.statSync(file).isFile()) fs.copyFileSync(file, target);
 }
 
-module.exports = { logsOf, reserve, MODELS, signIn, trace, pointers, build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, newRoot, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };
+module.exports = { BEHIND, logsOf, reserve, MODELS, signIn, trace, pointers, build, resolve, place, codexTurn, claudeTurn, finishProject, boardQueue, check, newRoot, prepare, rehearse, work, outside, keepTable, installBuild, project, SCRATCH, PYTHON, LIMIT };

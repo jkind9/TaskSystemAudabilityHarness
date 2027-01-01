@@ -10,7 +10,7 @@ const { DEV, CANDIDATE } = require('../sides.cjs');
 
 const T = { 1: 3.105807, 2: 2.068658 }, near = (a, b) => assert.ok(Math.abs(a - b) < 1e-4, `${a} is not ${b}`);
 /** One side on `right.length` projects of eight pieces. The first `faults` of them have a serious fault. */
-const side = (right, faults, tokens = 1) => right.map((n, i) => ({ score: { right: n, of: 8, serious: i < faults, tokens: { total: tokens }, waiting: [], unreadLines: [] } }));
+const side = (right, faults, tokens = 1) => right.map((n, i) => ({ score: { right: n, of: 8, serious: i < faults, tokens: { total: tokens, charged: tokens }, waiting: [], unreadLines: [] } }));
 const flat = (n, k = 12) => Array(k).fill(n), half = (a, b, k = 12) => flat(0, k).map((_, i) => i % 2 ? b : a);
 const of = (mine, theirs, night = 1) => judge(compare(mine, theirs, T[night]), night);
 
@@ -75,13 +75,30 @@ test("the words are the design's own", () => {
   for (const words of Object.values(VERDICTS)) assert.ok(page.includes(`| **${words}** |`), words);
 });
 
+test('a session without a total from its client counts at what its files show and at its charge, and the row must be the same', () => {
+  const page = side(half(8, 0), 0), build = (...charges) => side(half(8, 0), 0).map((r, i) => i < charges.length ? { score: { ...r.score, tokens: { total: 1, charged: charges[i], estimated: true } } } : r);
+  // At 12 by the files the ratio is 1. The charges make it 1.25, or 1.04, which is still clearly under 1.1.
+  const wide = of(build(2, 3), page), near = of(build(1.5), page);
+  assert.deepEqual([wide.ratio, wide.least, wide.most, wide.verdict, wide.close, wide.guessed], [1, 1, 1.25, 'open', true, 1 + 1]);
+  assert.deepEqual([near.verdict, near.close], ['open', false]);
+  // Over 1.1 times both ways it is no benefit. The page's own charge counts the other way.
+  const dear = side(half(8, 0), 0, 1.4), least = of(dear, build(2, 2)), less = of(dear, build(4, 4));
+  assert.deepEqual([least.verdict, least.least, less.verdict, less.close], ['none', 1.2, 'open', true]);
+  // Where that leaves a build open, the second table is read both ways. Dev without benefit would mean a switch here.
+  assert.deepEqual([wide.swings, near.swings, decide(wide, { verdict: 'gain', ratio: 1.2 }, { faulty: 3, other: 3, mean: 0, ratio: 1.3 })], [true, false, { row: 'open', close: true }]);
+  const range = (ratio, least, most) => ({ verdict: 'gain', ratio, least, most }), pair = { faulty: 3, other: 3, mean: 0, ratio: 1.3 };
+  assert.deepEqual(decide({ verdict: 'none', ratio: 1 }, range(1.2, 1.2, 1.7), pair), { row: 'open', close: true });
+  assert.deepEqual(decide({ verdict: 'none', ratio: 1 }, range(1.2, 1.2, 1.3), pair), { row: 'switch', close: false });
+  assert.deepEqual(decide({ verdict: 'gain', ratio: 1 }, range(1.2, 1.2, 1.2), { ...pair, ratio: .8, least: .8, most: 1.2 }), { row: 'open', close: true });
+});
+
 /** Writes a graded campaign. `sides` gives each arm its rows, and `change` may spoil them. */
-function graded(t, sides, { change = () => {}, first = 1, passes = 1, small = false } = {}) {
+function graded(t, sides, { change = () => {}, first = 1, passes = 1, small = false, made = `2027-01-0${first > 1 ? 2 : 1}T20:00:00.000Z`, ...plan } = {}) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'verdict-')), k = Object.values(sides)[0].length, names = Array.from({ length: k }, (_, i) => 'p' + (first + i));
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
   const rows = Object.entries(sides).flatMap(([arm, list]) => list.map((r, i) => ({ arm, task: names[i], pass: 1, invalid: null, ...structuredClone(r) })));
   change(rows);
-  fs.writeFileSync(path.join(folder, 'campaign.json'), JSON.stringify({ name: 'demo', model: 'm', passes, jobs: Object.fromEntries([...names.map(name => [name, { about: 'x' }]), ...(small ? [['small', { words: 'x' }]] : [])]) }));
+  fs.writeFileSync(path.join(folder, 'campaign.json'), JSON.stringify({ name: 'demo', model: 'm', passes, made, ...plan, jobs: Object.fromEntries([...names.map(name => [name, { about: 'x' }]), ...(small ? [['small', { words: 'x' }]] : [])]) }));
   fs.writeFileSync(path.join(folder, 'result.json'), JSON.stringify(rows));
   return folder;
 }
@@ -100,6 +117,35 @@ test('nothing is said about a build before every project is in and settled', t =
   fs.writeFileSync(path.join(late, 'settled.json'), '{}');
   fs.utimesSync(path.join(late, 'settled.json'), soon, soon);
   assert.throws(() => verdict([late], 1), /Mark this campaign first/);
+});
+
+test('a session whose tokens are not known, and a piece that a person has not read, hold up the verdict', t => {
+  const spoil = change => () => verdict([graded(t, useless, { change: rows => change(rows.find(r => r.arm === DEV && r.task === 'p3')) })], 1);
+  for (const change of [r => { r.tokensPartial = true; }, r => { r.score.tokens.total = null; }, r => { delete r.score.tokens.total; }, r => { r.score.tokens.total = 0; }, r => { r.score.tokens.total = '5'; }, r => { r.score.tokens.charged = null; }]) assert.throws(spoil(change), /^Error: No verdict yet\. 1 sessions have no whole token count/);
+  assert.throws(spoil(r => { r.score.readByHand = [{ piece: '4', how: 'x' }]; }), /^Error: No verdict yet\. 1 pieces/);
+  assert.ok(spoil(r => { r.score.readByHand = []; r.tokensPartial = false; })().decision);
+  const text = show(verdict([graded(t, useless, { change: rows => { const { tokens } = rows.find(r => r.arm === DEV && r.task === 'p3').score; Object.assign(tokens, { charged: 2 * tokens.total, estimated: true }); } })], 1), 1);
+  assert.match(text, /- Tokens: 1\.30 times the page's\. This is an estimate\. 1 sessions gave no total, so it lies between 1\.30 and 1\.41\./);
+});
+
+test('nights in the wrong order, and a project that changed since, are refused', t => {
+  const one = (made, plan) => graded(t, useless, { made, ...plan }), two = made => graded(t, { page: side(flat(4), 0), [CANDIDATE]: side(flat(8), 0) }, { first: 13, made });
+  assert.throws(() => verdict([one('2027-01-03T20:00:00.000Z'), two('2027-01-02T20:00:00.000Z')], 2), /night one first/);
+  // A campaign that saved no time has that of its plan, which is written once.
+  const older = one(), newer = two(), at = (folder, day) => fs.utimesSync(path.join(folder, 'campaign.json'), new Date(day), new Date(day));
+  for (const folder of [older, newer]) { const file = path.join(folder, 'campaign.json'), { made, ...rest } = JSON.parse(fs.readFileSync(file, 'utf8')); fs.writeFileSync(file, JSON.stringify(rest)); }
+  at(older, '2027-01-02'); at(newer, '2027-01-03');
+  assert.ok(verdict([older, newer], 2).decision);
+  at(newer, '2027-01-01');
+  assert.throws(() => verdict([older, newer], 2), /night one first/);
+  const from = fs.mkdtempSync(path.join(os.tmpdir(), 'jobs-')), file = path.join(from, 'p1', 'index.js');
+  t.after(() => fs.rmSync(from, { recursive: true, force: true }));
+  fs.mkdirSync(path.dirname(file));
+  fs.writeFileSync(file, 'one');
+  const campaign = one('2027-01-01T20:00:00.000Z', { from, prints: require('../outside.cjs').prints(from, ['p1']) });
+  assert.ok(verdict([campaign], 1).decision);
+  fs.writeFileSync(file, 'two');
+  assert.throws(() => verdict([campaign], 1), /p1 changed in .* after demo was made/);
 });
 
 test('night one alone, from saved results to the printed decision', t => {

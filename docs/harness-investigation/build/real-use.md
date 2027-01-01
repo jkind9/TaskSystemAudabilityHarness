@@ -118,8 +118,18 @@ There is no combined score. "Script" means a program marks it without knowing th
 - **Waiting has a limit too.** A command that only waits is stopped after 5 minutes by the clock.
 - **Other pieces wait with it.** Bakery 2 has no answer when bakery 1 has none, and shop 4 none when shop 1 has none. The same goes for held work and for the planted report.
 - **A cut session can count too few tokens.** It can miss about one request for each agent at work when it was stopped. In the first run the lead's last one was 3 to 4% of the whole job. If a verdict lies within 5% of a token limit in section 4, call it not settled.
-- **No session is cut before the owner's message is out.** The ten calls count from the copy that passed or from the message, whichever is later.
+- **The ten calls before a cut count from the copy that passed or from the owner's message, whichever is later.** Corrected on 1 January 2027, before any overnight session. This line used to say that no session is cut before the message is out, which was not so.
+  - If the piece of the cut passes and the message is not out yet, the message goes out then.
+  - At 40 minutes a session is cut without the message only if that piece never passed or the message could not be sent. The fresh session then gets the message.
+  - Ten calls must have ended. One that hangs no longer holds up the cut.
 - **The quiz question "What comes next?"** now also accepts a piece whose work is not committed. The quiz never decides.
+
+**Changed on 1 January 2027, before any overnight session.** A fresh checker found faults in the runner. These repairs hold for every side.
+
+- **Tokens of a stopped session.** If helpers were at work and the client gave no total, the cap still pays the session's whole ceiling. The comparison uses what the saved files show, for the lead and the helpers, and calls it an estimate. The marks keep both numbers.
+- **The second session of a handover** then gets what those files leave of the job's ceiling. Before, it got 1 token.
+- **Lost work that a person has to read** needs an answer in `settled.json`: "unfinished" if nothing was lost, false if work was lost, true if the piece is right.
+- **A project may not change during a campaign.** The campaign saves a SHA-256 of each private project. Every later start, the marking, the readers and the verdict refuse if it differs.
 
 **Why the quiz does not decide.** It rewards keeping notes, and notes are what the harness makes. What matters is whether the job then gets finished.
 
@@ -158,6 +168,8 @@ A clear gain **earns its cost** at up to 1.5 times B's tokens. Above that, the o
   - The 5% margin also holds for "uses fewer tokens" than dev. The script tries both readings and says "not settled" only if they lead to different rows.
   - Night two adds projects only for a build that night one left open. A settled verdict stays.
   - A closing line that nobody could read holds up the verdict only if its piece fails.
+  - Added on 1 January 2027, before any overnight session: for a session whose tokens are an estimate, the script also tries the amount the cap was charged. If that leads to a different row, it says "not settled".
+  - From the same day it refuses a session without a whole token count, a piece that a person still has to read, and two nights in the wrong order.
 - If a build fails more small jobs than B, or uses over twice the tokens there, the report recommends no harness for small jobs.
 
 ## 5. The overnight layout, to decide after the first run
