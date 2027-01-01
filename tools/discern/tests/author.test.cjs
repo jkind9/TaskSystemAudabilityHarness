@@ -93,7 +93,7 @@ test('a desk holds the brief, the format and a sample, and nothing of ours', () 
   try {
     fs.writeFileSync(path.join(home, 'bigger-jobs-brief.md'), 'brief');
     author.desk(folder, home, 'farm');
-    assert.deepStrictEqual(fs.readdirSync(folder).sort(), ['BRIEF.md', 'FORMAT.md', 'adapt.cjs', 'jobs', 'prove.cjs']);
+    assert.deepStrictEqual(fs.readdirSync(folder).sort(), ['BRIEF.md', 'FORMAT.md', 'adapt.cjs', 'jobs', 'prove.cjs', 'proving.cjs']);
     assert.ok(!fs.existsSync(path.join(folder, 'jobs/sample/followup.cjs')) && fs.existsSync(path.join(folder, 'jobs/sample/index.js')));
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });

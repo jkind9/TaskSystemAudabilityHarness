@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 458865af-8c39-43a9-8888-fd00ede82cb0
+task: 285
 id: relay-author
 title: Let plain Claude write six-day projects and prove their hidden tests
-status: queued
+status: done
 rank: 6.2
 waits_on: 
 adopt_if: The prover accepts a small sample relay project and refuses each planted fault in it. All tests pass.

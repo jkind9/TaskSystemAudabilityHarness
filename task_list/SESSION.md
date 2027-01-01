@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 6 ready, 0 taken, 31 waiting, 31 done. So far: 31 items, 3,434 min, 103,030,365 priced tokens from 23 of 31 items.
+Queue: 5 ready, 0 taken, 31 waiting, 32 done. So far: 32 items, 3,461 min, 103,030,365 priced tokens from 23 of 32 items.
 
 ## Latest changes
 
@@ -57,6 +57,7 @@ Queue: 6 ready, 0 taken, 31 waiting, 31 done. So far: 31 items, 3,434 min, 103,0
 
 ## Done, newest first
 
+- **relay-author Let plain Claude write six-day projects and prove their hidden tests**: adopted (2027-01-01 12:26, task 285, 27 min). The prover accepts a small six-day example and refuses 49 faulty versions of it. Writing and repairing relay projects is ready to start. No real relay project exists yet. Results: docs/harness-investigation/build/relay-author.md.
 - **reader-faults Repair the faults the trials found in the readers and the session labels**: adopted (2027-01-01 06:52, task 284, 34 min). All five faults are repaired, and each has a test that failed before. In the saved candidate reading the proof now counts for 13 of 13 pieces instead of 7, and the script no longer says that it came too early. Marks of saved sessions did not change. Most old answers about the last edit are left out, because the old question had two meanings. Results: task_list/checks/284.json.
 - **bigger-jobs Write bigger projects that need helpers and leave work at the cut**: inconclusive (2027-01-01 06:16, task 281, 487 min, 3,736,613 priced tokens). The bigger projects work for helpers and for the cut, but plain Claude gets over 90% right on them in every valid test, so they cannot show a difference in quality. One campsite test marks a right answer wrong. In four jobs all sides got everything right. Dev used 1.44 to 1.61 times the page's tokens and the candidate 1.37 times. Results: docs/harness-investigation/build/bigger-jobs.md.
 - **run-repairs Repair the faults the first run found in the test**: measured (2026-12-31 11:57, task 277, 60 min, 3,573,721 priced tokens). All seven faults are repaired, each with a test that failed before. In a replay of the four real bakery sessions every side is cut, stock after 10 calls. No model was called. Results: docs/harness-investigation/build/run-repairs.md.
@@ -81,17 +82,15 @@ Queue: 6 ready, 0 taken, 31 waiting, 31 done. So far: 31 items, 3,434 min, 103,0
 - **report-evidence Distinguish unfamiliar reports from unsupported claims**: adopted (2026-12-30 15:23, task 257, 16 min, 3,147,426 priced tokens). The offline grader now reports unknown wording as unresolved and no longer as an error. A new review path supports a sentence only when two named reviewers agree and the log matches their reading. This is offline tooling only and earns no live credit. Results: docs/harness-investigation/build/report-evidence.md.
 - **fix-validate Make the installation check pass on the smaller build**: adopted (2026-12-30 15:20, task 256, 15 min, 3,039,482 priced tokens). Use the updated installation check on the smaller build. It was out of date in three places and the build was not at fault. An independent check agreed: 13 of its 17 planted faults made validation fail, and nine earlier files came back unchanged. Merged into candidate as 4b5e9a3. Results: docs/harness-investigation/build/fix-validate.md.
 - **grader-file-probe Check file access correctly in the offline grader probe**: adopted (2026-12-30 15:15, task 258, 8 min, 1,502,199 priced tokens). The reachability check now separates readable, denied and missing paths, and exits nonzero on any surprise. An independent check found two false passes, for a shared network and for links. Both were fixed and passed a second independent check. Adopted for the probe only: no real worker is cleared. Results: docs/harness-investigation/build/grader-file-probe.md.
-- **offline-scorecard Update the full evidence scorecard after the offline checks**: measured (2026-12-30 13:46, task 251, 4 min). Keep dev and the live launch holds. The five offline checks exposed conflicting claims, incomplete bills, grading errors and missing worker kits. Only the simulated DISCERN restart repair earned acceptance. Results: docs/harness-investigation/build/offline-scorecard.md.
-- and 6 more: task.js queue
+- and 7 more: task.js queue
 
 ## Next
 
 1. relay-runner Extend the runner to work that passes through six sessions
-2. relay-author Let plain Claude write six-day projects and prove their hidden tests
-3. relay-test Test long work that passes through many sessions
-4. shell-writes See code files that shell commands and scripts write
-5. codex-own-hooks Keep hooks the user adds to Codex's hook file
-6. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
+2. relay-test Test long work that passes through many sessions
+3. shell-writes See code files that shell commands and scripts write
+4. codex-own-hooks Keep hooks the user adds to Codex's hook file
+5. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
 
 ## Waiting on you
 

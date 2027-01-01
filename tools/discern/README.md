@@ -151,6 +151,14 @@ node tools/discern/verdict.cjs <campaign> --night 1                          # t
 node tools/discern/verdict.cjs <first campaign> <second campaign> --night 2
 ```
 
+**Plain Claude Code writes these projects**, in the container and without any of our rules. `author.cjs` starts it and proves each result. A name in `private/real-use/relay-subjects.json` is a relay project, whose work is spread over six days. It has the form in [RELAY.md](author/RELAY.md). See [how they are written and proved](../../docs/harness-investigation/build/relay-author.md).
+
+```sh
+node tools/discern/author.cjs relay <a,b,c> --campaign <name> --cap <n> --budget <name> --dry     # writing one is a model session
+node tools/discern/author.cjs prove <a,b,c>                                                       # no model
+node tools/discern/author.cjs repair <a> --from <folder of a session that got all six messages> --campaign <name> --cap <n> --budget <name> --dry
+```
+
 `--some` leaves a side out of the projects it does not name. `--ceiling` and `--expect` replace the sizes, in millions of tokens, for every project of the run. `verdict.cjs` counts the tokens of all projects together, and gives no verdict while a project is missing, a piece is open or a token count is incomplete. A session that was stopped without a total from its client counts by its saved files, and the verdict says that this is an estimate.
 
 `readers/` reads the saved folders afterwards, for clear English, clear code and tracing. A fourth reader settles pieces that a script cannot mark. Every reader is plain Claude Code with no harness. None of the first three decides the result. See the [report](../../docs/harness-investigation/build/clarity-measures.md).
