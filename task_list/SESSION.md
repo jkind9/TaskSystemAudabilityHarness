@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 4 ready, 1 taken, 30 waiting, 29 done. So far: 29 items, 2,913 min, 99,293,753 priced tokens from 22 of 29 items.
+Queue: 4 ready, 1 taken, 31 waiting, 29 done. So far: 29 items, 2,913 min, 99,293,753 priced tokens from 22 of 29 items.
 
 ## Latest changes
 
@@ -45,6 +45,7 @@ Queue: 4 ready, 1 taken, 30 waiting, 29 done. So far: 29 items, 2,913 min, 99,29
 - Every model that judges a benchmark result runs as plain Claude Code with no harness and no page of advice. Hidden tests judge first. Pieces that need a reader go to that same plain reader, never to the lead.
 - Said in reply to the request for the first run: 15 sessions, a cap of 100 million raw tokens, and the risk that a script might read the short-lived sign-in token. Read as yes to all three. The overnight run still waits, because its size and cap have not been measured or shown to the owner. practice-again and second-look-2 stay on the board.
 - Said on 31 December 2026 in reply to four questions. Read as yes to: plain Claude writes the bigger projects. The second small run within what is left of the first cap of 100 million. The overnight comparison once the second run shows the test is valid. The lead writes each cap and the size on the board before that run starts. The sign-in token risk is the same as before. The lead may refresh the usage reading with the client's own /usage and all usage limits stay. The frozen build e20cb62 is not changed. practice-again and second-look-2 are neither run nor dropped. No installing. No merge to dev or main.
+- Added the parked item local-router. Read as a note for later and not as leave to install anything.
 - Queued audit-rehearsal
 - Rank offline-scorecard at 18.01
 - Rank trial-run at 6.9 and remove wait owner: approve the token cap and accept the sign-in token risk
@@ -124,6 +125,7 @@ Queue: 4 ready, 1 taken, 30 waiting, 29 done. So far: 29 items, 2,913 min, 99,29
 - long-run Test sustained work through failures and a lead change: waits on later-work (needs adopted), workflow-build (needs adopted), dialogue-test, specialist-test, routing-test
 - replay-audit Reconstruct decisions without the conversation: waits on later-work (needs adopted), language-test, coding-test, dialogue-test, gate-decision, specialist-test, routing-test, long-run
 - release-decision Decide separately on the core, orchestration and each skill: waits on later-work (needs adopted), replay-audit, gate-decision
+- local-router Run small local models through Torashin's router, balancing memory use against speed: waits on later-work (needs adopted)
 
 ## Standing rules
 
@@ -159,7 +161,7 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 
 ### bigger-jobs
 
-31 December 2026, 22:16. Plain Claude (Sonnet 5.6) in the test container writes 14 projects: 2 for second-run and 12 for the overnight run. A second plain Claude solves each one blind and a third repairs what was unclear. Shared budget 'authors', cap 200 million raw tokens for all of it. Each writing session stops at 30 million or 90 minutes. A script proves every hidden test on two right and at least sixteen wrong answers before a project is used.
+00:10. Plain Sonnet solved all three longer projects blind: 42 of 42 pieces, 1.5 to 2.9 million tokens, 6 to 8 minutes. So on uninterrupted lists of up to 14 pieces correct work cannot tell the sides apart on Sonnet. Two cheap tries come next, after the sign-in renews: the longer campsite with its cut on all four sides with Sonnet, and plain Haiku blind on the longer projects.
 
 ### overnight-benchmark
 
