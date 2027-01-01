@@ -166,7 +166,7 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 
 ### overnight-benchmark
 
-1 January 2027: not started, although the owner had agreed to it once the test was shown to be valid. The test is not valid for a comparison of quality. Plain Claude gets over 90% in every valid test, and all 16 trial sessions got everything right. Read docs/harness-investigation/build/bigger-jobs.md. It waits for the owner's choice in relay-test.
+1 January 2027: the readers are repaired (docs/harness-investigation/build/reader-faults.md) and merged. 466 of 466 tool tests pass on the joined code and both container checks exit 0. No real reader has tried the new question yet. It needs up to 2.4 million tokens and the first cap has 1.3 million left.
 
 ### docker-answer
 
