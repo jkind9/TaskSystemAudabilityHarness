@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 4 ready, 1 taken, 31 waiting, 29 done. So far: 29 items, 2,913 min, 99,293,753 priced tokens from 22 of 29 items.
+Queue: 5 ready, 0 taken, 32 waiting, 30 done. So far: 30 items, 3,400 min, 103,030,365 priced tokens from 23 of 30 items.
 
 ## Latest changes
 
@@ -52,10 +52,11 @@ Queue: 4 ready, 1 taken, 31 waiting, 29 done. So far: 29 items, 2,913 min, 99,29
 
 ## Now
 
-- bigger-jobs Write bigger projects that need helpers and leave work at the cut (task 281)
+- nothing running
 
 ## Done, newest first
 
+- **bigger-jobs Write bigger projects that need helpers and leave work at the cut**: inconclusive (2027-01-01 06:16, task 281, 487 min, 3,736,613 priced tokens). The bigger projects work for helpers and for the cut, but plain Claude gets over 90% right on them in every valid test, so they cannot show a difference in quality. One campsite test marks a right answer wrong. In four jobs all sides got everything right. Dev used 1.44 to 1.61 times the page's tokens and the candidate 1.37 times. Results: docs/harness-investigation/build/bigger-jobs.md.
 - **run-repairs Repair the faults the first run found in the test**: measured (2026-12-31 11:57, task 277, 60 min, 3,573,721 priced tokens). All seven faults are repaired, each with a test that failed before. In a replay of the four real bakery sessions every side is cut, stock after 10 calls. No model was called. Results: docs/harness-investigation/build/run-repairs.md.
 - **core-freeze Name the exact build to compare and ship**: adopted (2026-12-31 11:16, task 278, 18 min, 2,085,945 priced tokens). Use e20cb62 as the frozen build. Every check passed on it, and its harness folder is the same as the one that passed on GitHub on all three systems. Of dev's 21 later commits, 14 are covered and 7 are missing in whole or in part. None of the missing parts changes or deletes a user's file. Results: docs/harness-investigation/build/core-freeze.md.
 - **ci-suite Make the smaller build pass its tests on the Windows and macOS runners**: adopted (2026-12-31 10:57, task 261, 1173 min, 91,812,671 priced tokens). The smaller build passes its tests on Ubuntu, macOS and Windows. Results: docs/harness-investigation/build/ci-suite.md.
@@ -80,18 +81,19 @@ Queue: 4 ready, 1 taken, 31 waiting, 29 done. So far: 29 items, 2,913 min, 99,29
 - **grader-file-probe Check file access correctly in the offline grader probe**: adopted (2026-12-30 15:15, task 258, 8 min, 1,502,199 priced tokens). The reachability check now separates readable, denied and missing paths, and exits nonzero on any surprise. An independent check found two false passes, for a shared network and for links. Both were fixed and passed a second independent check. Adopted for the probe only: no real worker is cleared. Results: docs/harness-investigation/build/grader-file-probe.md.
 - **offline-scorecard Update the full evidence scorecard after the offline checks**: measured (2026-12-30 13:46, task 251, 4 min). Keep dev and the live launch holds. The five offline checks exposed conflicting claims, incomplete bills, grading errors and missing worker kits. Only the simulated DISCERN restart repair earned acceptance. Results: docs/harness-investigation/build/offline-scorecard.md.
 - **quota-restart Keep the DISCERN quota stop through a restart**: adopted (2026-12-30 13:42, task 250, 5 min). Adopt only the offline DISCERN repair. Bare restarts held after quota and missing usage. A simulated clearance let the same row retry and counted both charges once. Results: task_list/checks/250.json.
-- **delegation-rehearsal Test delegation, exclusive ownership and independent acceptance**: not-adopted (2026-12-30 13:41, task 249, 8 min). Both boards allowed a competing writer after a warning. The practice checks accepted a consistent replacement of a simulated job handle. Keep both routes on hold. Results: docs/harness-investigation/build/delegation-rehearsal.md.
-- and 4 more: task.js queue
+- and 5 more: task.js queue
 
 ## Next
 
-1. practice-again Compare practice coding with dev on the frozen build
-2. shell-writes See code files that shell commands and scripts write
-3. codex-own-hooks Keep hooks the user adds to Codex's hook file
-4. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
+1. reader-faults Repair the faults the trials found in the readers and the session labels
+2. practice-again Compare practice coding with dev on the frozen build
+3. shell-writes See code files that shell commands and scripts write
+4. codex-own-hooks Keep hooks the user adds to Codex's hook file
+5. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
 
 ## Waiting on you
 
+- relay-test Test long work that passes through many sessions: choose between long work in many sessions
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - dev-trial Use the smaller core on dev: approve installing the smaller core on dev
 - main-release Merge dev into main: approve the merge to main
@@ -157,15 +159,15 @@ Rehearse a board move on a copy only after owner approval. Moving a live board, 
 
 ### second-run
 
-31 December 2026: the repairs are done and a fresh checker called the runner fit (docs/harness-investigation/build/run-repairs.md). run-repairs was closed as measured before that check, so its wait was removed by hand. Run at most three sessions at once.
+1 January 2027: the trials of all four sides are done, inside the first cap of 100 million (98.7 charged). They are reported in docs/harness-investigation/build/bigger-jobs.md. This item stays blocked, because bigger-jobs did not meet its own condition.
 
 ### bigger-jobs
 
-02:10. Short chat, first try at 50,000 tokens: one project finished with 14 of 14 although its chat was shortened 26 times. The client itself ended the other two, because one large file filled so small a chat again at once. Those two say nothing and are not counted. Repeated at 85,000.
+1 January 2027, about 04:30 UTC. Two more jobs on all four sides (library and swimming, 14 pieces, Sonnet, no cut): every side got 14 of 14 on both, with no serious fault. Tokens for the two jobs: stock 5.28M, page 8.52M, dev 13.01M, candidate 11.04M. Dev's library job was stopped at the 8M ceiling the lead had set, after its work was committed, and the cap was charged 8.80M for it. Short chat at 85,000, plain Sonnet: library 14 of 14, campsite 12 of 14. With swimming that is 40 of 42 (95%), still above the 85% limit. Running now: the plain readers on the three trials, then plain Haiku with the same short chat as the last difficulty test inside the writing budget. Rule for it, fixed before any result: 40 to 85% right counts as hard enough.
 
 ### overnight-benchmark
 
-31 December 2026: first-run ended without passing its conditions, so read its report first. This item now also needs second-run:adopted. Its size and cap come from there and not from first-run.
+1 January 2027: not started, although the owner had agreed to it once the test was shown to be valid. The test is not valid for a comparison of quality. Plain Claude gets over 90% in every valid test, and all 16 trial sessions got everything right. Read docs/harness-investigation/build/bigger-jobs.md. It waits for the owner's choice in relay-test.
 
 ### docker-answer
 
