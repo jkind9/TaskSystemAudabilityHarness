@@ -2,7 +2,7 @@
 // Has plain Claude Code, with none of our rules, write practice projects, solve them blind and repair them. Every session
 // runs in the benchmark's container with its metering, budget and refusals. The projects stay in private/real-use/jobs,
 // which Git never sees, because test sessions may use the internet.
-// Usage: node tools/discern/author.cjs write|solve|repair|lengthen <name,name> --campaign <name> --cap <million tokens> [--budget <shared name>] [--model haiku, for solve] [--width 3] [--dry]
+// Usage: node tools/discern/author.cjs write|solve|repair|lengthen <name,name> --campaign <name> --cap <million tokens> [--budget <shared name>] [--model haiku, --compact, for solve] [--width 3] [--dry]
 //        node tools/discern/author.cjs prove <name,name>
 const fs = require('node:fs');
 const path = require('node:path');
@@ -21,6 +21,9 @@ const TOOLS = path.join(__dirname, 'author'), SHARED = ['shared.cjs', 'clock.cjs
 const usage = 'Usage: node tools/discern/author.cjs write|solve|repair|lengthen <name,name> --campaign <name> --cap <million tokens> [--budget <name>] [--width 3] [--dry]\n       node tools/discern/author.cjs prove <name,name>';
 /** `items` is the clock in quarters of an hour. The ceilings only stop a runaway. */
 const STEPS = { write: { items: 6, ceiling: 30e6 }, repair: { items: 3, ceiling: 15e6 }, lengthen: { items: 3, ceiling: 30e6 }, solve: { items: 3, ceiling: 25e6 } };
+/** Makes the client shorten the chat at about 85,000 tokens, over and over, as it does in very long work. 100,000 is its smallest window.
+ * At 50,000 the client gives up, because one large file fills the chat again at once. */
+const SHORT = { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '100000', CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: '85' };
 const hex = () => randomBytes(6).toString('hex'), json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 /** Sonnet writes and repairs. A blind solution can also try how hard a project is for the model that will lead the benchmark. */
 const modelOf = name => ({ id: worker.MODELS[name].id, usd: 15 }), WRITER = modelOf('sonnet');
@@ -99,7 +102,7 @@ const lastSolved = (store, name) => fs.readdirSync(path.join(store, 'campaigns')
 
 const said = events => events.split('\n').flatMap(line => { try { const e = JSON.parse(line); return e.type === 'result' ? [e.result || ''] : []; } catch { return []; } }).join('\n\n');
 
-async function work(kit, { row, revision, out, record, model }, { home, store, subjects }) {
+async function work(kit, { row, revision, out, record, model }, { home, store, subjects, compact }) {
   const { step, task: name } = row, { items, ceiling } = STEPS[step], dir = path.join(kit.root, 'runs', hex()), folder = path.join(dir, 'repo');
   fs.mkdirSync(dir, { recursive: true });
   const profile = worker.installBuild(kit, dir, 'stock'), secret = path.join(home, 'bigger-jobs-brief.md'), job = step === 'solve' && require(path.join(home, 'jobs', name));
@@ -114,7 +117,7 @@ async function work(kit, { row, revision, out, record, model }, { home, store, s
   const refused = stock.refuse(profile, folder, kit.roof);
   if (refused.length) throw Error('The writer is not stock Claude Code: ' + refused.join('; '));
   const crew = stock.follow(profile.home), started = Date.now();
-  if (step !== 'solve') crew.env = { PROVE_ADAPT: path.join(folder, 'adapt.cjs') };
+  crew.env = step === 'solve' ? compact ? SHORT : {} : { PROVE_ADAPT: path.join(folder, 'adapt.cjs') };
   const r = await worker.claudeTurn(kit, { profile, folder, dir, prompt: ASK[step](step === 'solve' ? job : name, subjects[name]), answers: secret, items, model, ceiling, crew });
   if (crew.notStock) r.invalid = 'the writer was not stock Claude Code: ' + crew.notStock;
   record(r);
@@ -129,7 +132,7 @@ async function work(kit, { row, revision, out, record, model }, { home, store, s
       fs.cpSync(folder, copy, { recursive: true });
       const [marks] = await judge.grade([copy]);
       fs.writeFileSync(path.join(out, 'marks.json'), JSON.stringify(marks, null, 1) + '\n');
-      Object.assign(more, { right: Object.values(marks.pieces).filter(p => p.right).length, of: Object.keys(marks.pieces).length });
+      Object.assign(more, { right: Object.values(marks.pieces).filter(p => p.right).length, of: Object.keys(marks.pieces).length, shortened: events.split('\n').filter(line => line.includes('"compact_boundary"')).length });
     } finally { judge.dispose(); }
   } else if (fs.existsSync(path.join(folder, 'jobs', name))) {
     fs.cpSync(path.join(folder, 'jobs', name), path.join(out, 'made', name), { recursive: true });
@@ -140,7 +143,7 @@ async function work(kit, { row, revision, out, record, model }, { home, store, s
   }
   const receipt = { ...row, revision, model: model.id, folder: dir, ...r, seconds: Math.round((Date.now() - started) / 1000), ...more };
   fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify(receipt, null, 1) + '\n');
-  console.log(row.id, step === 'solve' ? `${more.right} of ${more.of} right` : more.proved ? 'PROVED and shelved' : 'NOT proved, see ' + path.join(out, 'proof.txt'));
+  console.log(row.id, step === 'solve' ? `${more.right} of ${more.of} right, chat shortened ${more.shortened} times` : more.proved ? 'PROVED and shelved' : 'NOT proved, see ' + path.join(out, 'proof.txt'));
   return receipt;
 }
 
@@ -155,12 +158,12 @@ async function run(step, names, o, { home = HOME, store = STORE, prepare, launch
   }
   const rows = names.map(name => ({ id: `${name}.${step}`, task: name, arm: 'writer', step })), arms = { writer: 'stock' };
   if (o.dry) return void console.log(`${rows.length} sessions of ${model.id}, each stopped at ${ceiling / 1e6} million tokens or ${items * 15} minutes. The cap is ${o.cap} million. ${room().text}`);
-  return dispatch({ folder: path.join(store, 'campaigns', o.campaign), campaign: { name: o.campaign, mode: 'writers', model: model.id, client: 'claude', arms, rows }, arms, options: { ...o, client: 'claude' }, prepare, room, bound,
-    launch: launch || ((kit, given) => work(kit, { ...given, model }, { home, store, subjects })), stores: [path.join(store, 'campaigns'), path.join(store, 'coding/campaigns')], hold: launch || prepare ? undefined : kit => worker.signIn(kit, items) || allowance.high(o.model) });
+  return dispatch({ folder: path.join(store, 'campaigns', o.campaign), campaign: { name: o.campaign, mode: 'writers', ...(o.compact && { compact: SHORT }), model: model.id, client: 'claude', arms, rows }, arms, options: { ...o, client: 'claude' }, prepare, room, bound,
+    launch: launch || ((kit, given) => work(kit, { ...given, model }, { home, store, subjects, compact: o.compact })), stores: [path.join(store, 'campaigns'), path.join(store, 'coding/campaigns')], hold: launch || prepare ? undefined : kit => worker.signIn(kit, items) || allowance.high(o.model) });
 }
 
 if (require.main === module) {
-  const text = { type: 'string' }, { values: o, positionals: [step, list] } = parseArgs({ allowPositionals: true, options: { campaign: text, cap: text, budget: text, model: { ...text, default: 'sonnet' }, width: { ...text, default: '3' }, dry: { type: 'boolean' } } });
+  const text = { type: 'string' }, { values: o, positionals: [step, list] } = parseArgs({ allowPositionals: true, options: { campaign: text, cap: text, budget: text, model: { ...text, default: 'sonnet' }, width: { ...text, default: '3' }, compact: { type: 'boolean' }, dry: { type: 'boolean' } } });
   Promise.resolve().then(async () => {
     if (step === 'prove' && list) {
       const kit = worker.prepare(worker.newRoot());
