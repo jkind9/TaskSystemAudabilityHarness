@@ -18,7 +18,7 @@ function late(r, { folder }) {
   assert.ok(r.tokens > spent(r, folder), 'charged the high end');
 }
 // It never gives a total, so it is charged everything it was allowed.
-expect('killed', { right: 1, options: { minutes: .1 }, more: (r, at) => { late(r, at); assert.equal(r.tokens, 3e6); } });
+expect('killed', { right: 1, options: { minutes: .1 }, more: (r, at) => { late(r, at); assert.equal(r.tokens, 3e6); assert.deepEqual([r.score.tokens.total, r.score.tokens.charged, r.score.tokens.estimated], [spent(r, at.folder), 3e6, true]); } });
 expect('crashed', { right: 1, stop: 'unknown token spend', more: r => assert.deepEqual([r.late, r.tokens, r.tokensPartial, r.estimated], [false, 3e6, true, 3e6]) });
 // These end within a second or two, long before the clock, and the report names them.
 const named = (r, { folder }) => { assert.ok(r.seconds < 10 && r.tokens < 3e5, `${r.seconds} s, ${r.tokens} tokens`); assert.match(fs.readFileSync(path.join(folder, 'report.md'), 'utf8'), /Not counted\. The campaign stopped/); };

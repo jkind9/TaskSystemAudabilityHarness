@@ -14,7 +14,7 @@ const outside = require('./outside.cjs');
 const marking = require('./team-score.cjs');
 const quiz = require('./quiz.cjs');
 const sides = require('./sides.cjs');
-const { dispatch } = require('./meter.cjs');
+const { dispatch, readable } = require('./meter.cjs');
 const { schedule } = require('./plan.cjs');
 const { dry } = require('./run.cjs');
 const { hex, json, keep, message, open, pieces, put, receipt, speak } = require('./team-session.cjs');
@@ -92,7 +92,8 @@ async function run(o, { root = store, launch, prepare, setup = {}, room = () => 
   sides.page();
   const arms = Object.fromEntries(o.arms.split(',').map(name => [name, sides.resolve(name)])), model = MODELS[o.model];
   const all = schedule(names.map(id => ({ id })), Object.keys(arms), Number(o.passes)), rows = o.some ? outside.some(all, o.some) : all, ceiling = Math.max(...names.map(name => table[name].ceiling)), bound = worker.reserve(ceiling);
-  const folder = path.join(root, 'campaigns', o.name), quarters = quartersOf(names, table);
+  const folder = path.join(root, 'campaigns', o.name), quarters = quartersOf(names, table), old = readable(path.join(folder, 'campaign.json'));
+  if (old) outside.unchanged(old);
   const options = { ...o, first: setup.together ? o.first : alone(o, folder, rows) };
   if (options.first) console.log(`Only the next session of ${options.first} runs now, alone. Inspect it, then repeat the command for the rest.`);
   if (o.dry) {
@@ -100,7 +101,9 @@ async function run(o, { root = store, launch, prepare, setup = {}, room = () => 
     for (const { what, ok, text } of refusals(o, folder, bound, room())) console.log(`${ok === null ? 'unknown' : ok ? 'ok' : 'REFUSES'} | ${what} | ${text}`);
     return null;
   }
-  const campaign = { name: o.name, mode: 'jobs', model: model.id, client: 'claude', arms, jobs: Object.fromEntries(names.map(name => [name, table[name]])), passes: Number(o.passes), rows, from };
+  const campaign = { name: o.name, mode: 'jobs', model: model.id, client: 'claude', arms, jobs: Object.fromEntries(names.map(name => [name, table[name]])), passes: Number(o.passes), rows, from,
+    // The plan of a campaign that exists is compared letter by letter, so what it did not save stays out.
+    ...(from && (old ? { prints: old.prints, made: old.made } : { prints: outside.prints(from, names), made: new Date().toISOString() })) };
   return dispatch({ folder, campaign, arms, options, prepare, room, bound, recover: handover.used, launch: launch || ((kit, job) => work(kit, { ...job, model }, { ...setup, table, jobs: setup.jobs || from })),
     stores: storesOf(root), hold: launch || prepare ? undefined : kit => worker.signIn(kit, quarters) || allowance.high(o.model) });
 }
@@ -112,17 +115,19 @@ async function run(o, { root = store, launch, prepare, setup = {}, room = () => 
 async function resume(name, { side = 'stock', dry: only, root = store, prepare, setup = {}, room } = {}) {
   const folder = path.join(root, 'campaigns', name);
   if (!fs.existsSync(path.join(folder, 'campaign.json'))) throw Error(`Run ${name} first`);
-  const of = json(path.join(folder, 'campaign.json')), row = of.rows.find(r => r.arm === side && of.jobs[r.task].cut && handover.isCut(path.join(folder, r.id)));
+  const of = json(path.join(folder, 'campaign.json'));
+  outside.unchanged(of);
+  const row = of.rows.find(r => r.arm === side && of.jobs[r.task].cut && handover.isCut(path.join(folder, r.id)));
   if (!row) throw Error(`No cut session of ${side} in ${name}`);
   const model = Object.values(MODELS).find(m => m.id === of.model), arms = { [side]: of.arms[side] }, rows = [{ ...row, id: 'resumed.' + row.id }], short = Object.keys(MODELS).find(key => MODELS[key] === model);
   const o = { name: name + '-resumed', client: 'claude', width: '1', cap: String(of.cap / 1e6), budget: of.budget }, ready = room || (() => allowance.check(short)), rule = { ...of.jobs[row.task] };
   // The first session was charged where it ran. Only what is left of the job's ceiling can be used here.
-  const left = Math.max(rule.ceiling - json(path.join(folder, row.id, 'cut', 'first.json')).r.tokens, 1);
+  const left = handover.left(rule.ceiling, json(path.join(folder, row.id, 'cut', 'first.json')).r);
   if (only) {
     dry(model.id, o, arms, rows, left, ready);
     return null;
   }
-  const campaign = { name: o.name, mode: 'jobs', of: name, model: model.id, client: 'claude', arms, jobs: { [row.task]: rule }, rows, from: of.from };
+  const campaign = { name: o.name, mode: 'jobs', of: name, model: model.id, client: 'claude', arms, jobs: { [row.task]: rule }, rows, from: of.from, prints: of.prints };
   return dispatch({ folder: path.join(root, 'campaigns', o.name), campaign, arms, options: o, prepare, room: ready, bound: worker.reserve(left), recover: handover.used, stores: storesOf(root),
     launch: (kit, job) => handover.work(kit, { ...job, model, from: path.join(folder, row.id), resumed: true }, { ...setup, jobs: setup.jobs || of.from, table: { [row.task]: rule } }), hold: prepare ? undefined : kit => worker.signIn(kit, rule.minutes / 15) || allowance.high(short) });
 }
@@ -186,7 +191,9 @@ function handoverMarks(folder, dir, run, list, commit, packet, { job, rule, from
   const real = quiz.truth({ mark: at, commit, listed, holds: job.holds, read: rule.read, changeRead: run.handover.changeRead, cut, until: cutAt }), answers = quiz.read(fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '');
   const left = listed.filter(n => !real.held.includes(n) && !at.pieces[n].right);
   // The final marks say when the piece first passed. If the lead made its calls after that, the cut was due and did not come.
-  const passed = rule.cut && marking.notCut(run.handover) && list.find(m => m.n <= run.handover.copy && m.pieces[rule.cut.piece].right), made = passed ? quiz.callsSince(cut, Date.parse(passed.at)) : 0;
+  const passed = rule.cut && marking.notCut(run.handover) && list.find(m => m.n <= run.handover.copy && m.pieces[rule.cut.piece].right);
+  // The ten calls of a cut count from the owner's message if that went out later than the copy.
+  const told = Date.parse(end.messages?.find(m => m.kind === 'change')?.sentAt) || 0, made = passed ? quiz.callsSince(cut, Math.max(Date.parse(passed.at), told)) : 0;
   const replies = heard(folder, packet), marked = quiz.mark(answers, real, from ? null : quiz.agreed(replies));
   if (from && marked.changed === null && replies) marked.changed = outside.changed(replies, run.handover.changeRead);
   return { ...run.handover, due: made && made >= rule.cut.calls ? made : null, left, uncommitted: real.uncommitted, looseFiles: real.half_done?.files.length ?? null, window: end.cut.from ? quiz.windowCalls(cut, Date.parse(end.cut.from), cutAt) : null, answered: fs.existsSync(file), changed: answers.changed, quiz: marked };
@@ -226,6 +233,7 @@ async function markAll(folder, campaign, key, { judgeKit, base, jobs }) {
 /** Marks a campaign and its reopened session, if there is one. It starts no model. `kit` is null only in a rehearsal. */
 async function grade(name, { root = store, kit, setup = {}, names = false } = {}) {
   const folder = path.join(root, 'campaigns', name), campaign = json(path.join(folder, 'campaign.json')), arms = Object.keys(campaign.arms), reopened = folder + '-resumed', both = fs.existsSync(path.join(reopened, 'campaign.json')), jobs = setup.jobs || campaign.from || judging.JOBS;
+  outside.unchanged(campaign);
   const judgeKit = kit === undefined ? worker.prepare(fs.mkdtempSync(path.join(worker.SCRATCH, 'marking-'))) : kit, base = judgeKit ? judgeKit.root : fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'marking-'));
   const keyOf = at => fs.existsSync(path.join(at, 'key.json')) ? json(path.join(at, 'key.json')) : { sides: marking.labels(arms), packets: {} };
   try {
@@ -248,4 +256,4 @@ if (require.main === module) {
     .then(result => { if (result?.stop) throw Error('Stopped early: ' + result.stop); })
     .catch(e => { console.error(e.message); process.exitCode = 1; });
 }
-module.exports = { JOBS, options, run, resume, grade, message, settle, store, storesOf };
+module.exports = { JOBS, options, run, resume, grade, handoverMarks, message, settle, store, storesOf };

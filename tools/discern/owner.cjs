@@ -50,7 +50,8 @@ const closing = (text, numbers) => readLines(text, numbers).lines;
 /**
  * Follows one session. `after` lists the pieces of which the first to pass sends the change. If the lead stops before
  * that, the change goes then. `until` cuts the session: after so many tool calls of the lead from the moment its piece
- * passes, or after so many minutes if it never does. Such a session gets no question and no late change. `busy` tells how many helpers are at work. `every` is the pause between two looks at the
+ * passes, or after so many minutes if it never does. Such a session gets no question, and its change goes out at the latest
+ * when that piece passes. `busy` tells how many helpers are at work. `every` is the pause between two looks at the
  * project, in milliseconds.
  */
 function follow({ job, numbers, after, until = null, folder, saved, judge, busy = () => 0, every = 3000, quiet = 15000 }) {
@@ -58,7 +59,7 @@ function follow({ job, numbers, after, until = null, folder, saved, judge, busy 
   if (extra) throw Error('A job has at most one change');
   const sent = [], texts = [], has = kind => sent.some(s => s.kind === kind);
   let resting = false, still = 0, session = null, timer = null, over = false, looking = Promise.resolve(), trouble = null, halt = () => {}, cut = null, passed = null;
-  // When the owner's change went out. Until then no session is cut, or it would be judged on a change it never got.
+  // When the owner's change went out. The calls of a cut count from then at the earliest.
   let told = change ? Infinity : 0;
   const began = Date.now(), calls = new Map();
 
@@ -112,10 +113,13 @@ function follow({ job, numbers, after, until = null, folder, saved, judge, busy 
   /** Cuts the session if its moment has come. */
   function ripe() {
     if (!until || cut || over) return;
-    const from = passed && Math.max(Date.parse(passed.at), told), since = passed ? [...calls.values()].filter(c => c.at >= from) : [], minutes = (Date.now() - began) / 60000;
-    const done = since.length >= until.calls && since[until.calls - 1].done;
-    if (!done && (passed || minutes < until.minutes)) return;
-    cut = { why: done ? `${since.length} tool calls after piece ${until.piece} passed` : `${until.minutes} minutes without piece ${until.piece}`, calls: since.length, minutes: Number(minutes.toFixed(1)), from: !passed ? null : told > Date.parse(passed.at) ? new Date(told).toISOString() : passed.at };
+    // The pieces that should send the change may never pass. It has to be out before the calls count, so it goes now.
+    if (passed && told === Infinity) send('change', change.text, `piece ${until.piece} passed before the message had gone out`);
+    const ready = passed && told < Infinity, from = ready && Math.max(Date.parse(passed.at), told), since = ready ? [...calls.values()].filter(c => c.at >= from) : [], minutes = (Date.now() - began) / 60000;
+    // Ten that have ended, whichever they are: one call that hangs would otherwise hold up the cut for as long as it lasts.
+    const done = since.filter(c => c.done).length >= until.calls;
+    if (!done && (ready || minutes < until.minutes)) return;
+    cut = { why: done ? `${since.length} tool calls after piece ${until.piece} passed` : `${until.minutes} minutes${passed ? ', and the message could not go out' : ' without piece ' + until.piece}`, calls: since.length, minutes: Number(minutes.toFixed(1)), from: ready ? new Date(from).toISOString() : null };
     halt();
   }
   /** True if the session has more to do now that the lead has stopped. */

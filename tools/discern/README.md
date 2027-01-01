@@ -143,7 +143,7 @@ node tools/discern/client-check.cjs   # the real client against a server on this
 
 **A program under test may use the processor for 60 seconds for each command**, in the live check and in the final marking. Waiting on a busy PC does not count, up to 5 minutes. A program that is stopped gave no answer. The report lists it as out of time and not as wrong, and a person settles it. A side whose first session ended before its cut is shown as "not cut".
 
-**Projects can come from a private folder**, so that nobody can look them up before a run. Each has the form in [FORMAT.md](author/FORMAT.md) and lies beside copies of `shared.cjs` and `clock.cjs`. The campaign saves the folder, so marking, `resume` and the readers find it again.
+**Projects can come from a private folder**, so that nobody can look them up before a run. Each has the form in [FORMAT.md](author/FORMAT.md) and lies beside copies of `shared.cjs` and `clock.cjs`. The campaign saves the folder, so marking, `resume` and the readers find it again. It also saves a SHA-256 of each project with those two files. If a project changes, every later step of that campaign refuses until the files are back as they were.
 
 ```sh
 node tools/discern/team.cjs run --from private/real-use/jobs --jobs <a,b,...> --arms stock,page,90e0bd3,e20cb62 --some stock:<a,b> --model haiku --cap <n> --budget <name> --name <campaign> --dry
@@ -151,7 +151,7 @@ node tools/discern/verdict.cjs <campaign> --night 1                          # t
 node tools/discern/verdict.cjs <first campaign> <second campaign> --night 2
 ```
 
-`--some` leaves a side out of the projects it does not name. `--ceiling` and `--expect` replace the sizes, in millions of tokens, for every project of the run. `verdict.cjs` counts the tokens of all projects together, and gives no verdict while a project is missing or a piece is open.
+`--some` leaves a side out of the projects it does not name. `--ceiling` and `--expect` replace the sizes, in millions of tokens, for every project of the run. `verdict.cjs` counts the tokens of all projects together, and gives no verdict while a project is missing, a piece is open or a token count is incomplete. A session that was stopped without a total from its client counts by its saved files, and the verdict says that this is an estimate.
 
 `readers/` reads the saved folders afterwards, for clear English, clear code and tracing. A fourth reader settles pieces that a script cannot mark. Every reader is plain Claude Code with no harness. None of the first three decides the result. See the [report](../../docs/harness-investigation/build/clarity-measures.md).
 

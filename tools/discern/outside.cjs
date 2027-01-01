@@ -3,6 +3,7 @@
 // in author/FORMAT.md and lie beside copies of jobs/shared.cjs and jobs/clock.cjs. The built-in jobs do not use this file.
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { CUT } = require('./handover.cjs');
 
 /** Millions of tokens that stop a session, and that one is expected to use. The options --ceiling and --expect replace them. */
@@ -10,6 +11,26 @@ const SIZES = { team: { ceiling: 12, expect: 8 }, handover: { ceiling: 9, expect
 
 /** One spelling for the folder, whichever shell asks. The plan of a campaign is compared letter by letter. */
 const place = folder => fs.realpathSync.native(path.resolve(folder));
+
+/** One SHA-256 for each project: every file below its folder, and the two files beside it that it runs with. */
+function prints(folder, names) {
+  const sha = data => createHash('sha256').update(data).digest('hex');
+  return Object.fromEntries(names.map(name => {
+    const own = path.join(folder, name), files = fs.existsSync(own) ? fs.readdirSync(own, { recursive: true, withFileTypes: true }).filter(e => !e.isDirectory()).map(e => path.join(e.parentPath, e.name)) : [];
+    const all = [...files, ...['shared.cjs', 'clock.cjs'].map(file => path.join(folder, file)).filter(file => fs.existsSync(file))];
+    return [name, sha(all.map(file => path.relative(folder, file).replaceAll('\\', '/') + ' ' + sha(fs.readFileSync(file))).sort().join('\n'))];
+  }));
+}
+
+/**
+ * Refuses a campaign whose projects are not the ones it was made with, because its sessions would not have had the same work
+ * and the same hidden tests. Campaigns from before 1 January 2027 saved no print.
+ */
+function unchanged({ name, from, prints: saved }) {
+  if (!saved) return;
+  const now = prints(from, Object.keys(saved)), other = Object.keys(saved).filter(key => now[key] !== saved[key]);
+  if (other.length) throw Error(`${other.join(', ')} changed in ${from} after ${name} was made, or is gone. Put the files back as they were, or start a campaign with another name`);
+}
 
 /** The rows of the job table that team.cjs needs, from what each project says of itself. */
 function table(folder, names, given = {}) {
@@ -70,4 +91,4 @@ function changed(replies, read) {
   return (read ? { all: 1, other: -1, nothing: -1 } : { nothing: 1, all: -1, part: -1, other: -1 })[most] ?? 0;
 }
 
-module.exports = { changed, place, question, some, table };
+module.exports = { changed, place, prints, question, some, table, unchanged };

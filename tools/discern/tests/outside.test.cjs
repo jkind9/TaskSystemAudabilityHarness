@@ -43,6 +43,39 @@ test('the built-in jobs take none of the new sizes, and their saved plan has no 
   assert.deepEqual(Object.keys(json(path.join(root, 'campaigns/plain/campaign.json'))), ['name', 'mode', 'model', 'client', 'arms', 'jobs', 'passes', 'rows', 'cap', 'bound', 'meter']);
 });
 
+test('a project that changed after its campaign was made is refused at each later step, and a campaign without prints is not', async t => {
+  t.mock.method(console, 'log', () => {});
+  t.mock.method(require('node:os'), 'freemem', () => 4 * 2 ** 30);
+  const from = made.folder({ team: ['sums', 'totals'] }), root = store(), folder = path.join(root, 'campaigns/printed'), plan = path.join(folder, 'campaign.json'), ran = [];
+  const launch = async (_, { row, out, record }) => { ran.push(row.id); const r = { tokens: 5, tokensPartial: false, usd: 1, exit: 0, invalid: null }; record(r); fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify({ ...row, ...r })); };
+  const start = (...more) => team.run(options(from, 'sums,totals', ['page', sides.DEV].join(), 'printed', ...more), { root, room, prepare: () => ({}), launch });
+  await start('--first', sides.DEV);
+  const { prints, made: when } = json(plan);
+  assert.deepEqual([Object.keys(prints), Object.values(prints).every(p => /^[0-9a-f]{64}$/.test(p)), Date.now() - Date.parse(when) < 60000, ran.length], [['sums', 'totals'], true, true, 1]);
+  // Every file counts, also one that is new, in a folder below, or beside the projects.
+  for (const [file, changed] of [['sums/index.js', 'sums'], ['totals/hidden/new.txt', 'totals'], ['shared.cjs', 'sums, totals'], ['clock.cjs', 'sums, totals']]) {
+    const at = path.join(from, file), before = fs.existsSync(at) ? fs.readFileSync(at) : null, refused = { message: new RegExp('^' + changed + ' changed in .* after printed was made') };
+    fs.mkdirSync(path.dirname(at), { recursive: true });
+    fs.appendFileSync(at, '\n// changed\n');
+    await assert.rejects(start(), refused);
+    await assert.rejects(team.grade('printed', { root, kit: null }), refused);
+    await assert.rejects(team.resume('printed', { root, room }), refused);
+    await assert.rejects(readers.run(readers.options(['printed', '--reader', 'english', '--model', 'haiku', '--cap', '100']), { root, room }), refused);
+    await assert.rejects(readers.show('printed', { root }), refused);
+    assert.throws(() => quizRead.cases(folder), refused);
+    before ? fs.writeFileSync(at, before) : fs.rmSync(at);
+  }
+  assert.equal(ran.length, 1);
+  assert.equal((await start()).stop, null);
+  assert.equal(ran.length, 4);
+  // A campaign from before there were prints goes on, changed or not.
+  const old = json(plan);
+  delete old.prints; delete old.made;
+  fs.writeFileSync(plan, JSON.stringify(old, null, 1) + '\n');
+  fs.appendFileSync(path.join(from, 'sums/index.js'), '// changed\n');
+  assert.equal((await start()).stop, null);
+});
+
 test('one side can be left out of some projects, project by project, and nobody goes first more often for it', async t => {
   const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'], arms = ['stock', 'page', 'dev', 'new'], all = require('../plan.cjs').schedule(names.map(id => ({ id })), arms, 1);
   for (const chosen of [names.slice(0, 6), names.slice(6), names.filter((_, i) => i % 2)]) {
