@@ -1,6 +1,6 @@
-# Handover · 31 December 2026
+# Handover · 1 January 2027
 
-**Keep dev. The smaller build is frozen at `e20cb62` but not installed anywhere. The first small run is done. No further model run is approved.** This page is for a lead who starts with no memory of the work. The [board](task_list/SESSION.md) is the live state. If it disagrees with this page, trust the board.
+**Keep dev. The smaller build is frozen at `e20cb62` but not installed anywhere. The overnight comparison has not started, because the practice projects are too easy to tell the sides apart. The owner has to choose the next kind of test.** This page is for a lead who starts with no memory of the work. The [board](task_list/SESSION.md) is the live state. If it disagrees with this page, trust the board.
 
 ## Where things stand
 
@@ -8,7 +8,8 @@
 - **Every check passed.** The suite gave 543 passed, 0 failed and 3 skipped. The text to read is 3,530 tokens, and the limit is 3,571. Of dev's 21 later commits, 14 are covered and 7 are missing in whole or in part.
 - **GitHub passed on Windows, macOS and Ubuntu** at `916ef26`, which holds the same `harness/` folder.
 - **The main comparison has a new design.** It tests how the owner really uses the harness: one lead with helpers, a lead that is cut off, and a small fix. The [design](docs/harness-investigation/build/real-use.md) compares four sides. The main question is whether our harness beats one page of good advice.
-- **The first small run is done** ([report](docs/harness-investigation/build/first-run.md)). All 15 sessions are valid. The jobs are too easy and too small to need helpers, and stock was never cut off. So the test needs repairs and bigger projects before the overnight run.
+- **The first small run is done** ([report](docs/harness-investigation/build/first-run.md)). All 15 sessions are valid. The jobs are too easy and too small to need helpers, and stock was never cut off. So the test was repaired and bigger projects were written.
+- **The trials on the bigger projects are done** ([report](docs/harness-investigation/build/bigger-jobs.md)). All 16 sessions got every piece right, on all four sides. Over four jobs the candidate used 1.37 times the tokens of the page, and dev 1.44 to 1.61 times. Four jobs name no winner. Plain Claude alone gets over 90% right in every valid test, also when its chat is shortened again and again.
 
 ## What was repaired
 
@@ -36,24 +37,19 @@
 
 ## First jobs, in order
 
-These are the fewest steps to a decision. The [plan](PROJECT_PLAN.md#the-shortest-correct-path-to-a-decision) says why none can go.
+1. **The owner chooses the next kind of test** (`relay-test`). The three ways are under [Questions for the owner](#questions-for-the-owner).
+2. **Repair the readers** (`reader-faults`). This uses no model.
+3. **Build that test and try it on plain Claude alone.** It must get 40 to 85% of the pieces right. Otherwise the sides cannot differ.
+4. **Run the comparison** (`overnight-benchmark`), with its size and cap on the board first. At today's job sizes one night would cost about 190 million tokens before readers.
+5. **Read the results blind and apply the rule** (`core-decision`).
 
-1. **Finish the test itself.** Complete the practice projects (`job-projects`), the runner that counts every helper's tokens (`team-test`) and the cut-off (`handover-test`). A fresh checker tests each. No model is used.
-2. **One small run** (`first-run`). All four sides do each kind of job once. It shows that the counting, the messages, the cut and the marking work with real models, and what a job costs. It names no winner.
-   **Then repair and repeat it.** The first run found faults and jobs that are too small. So `run-repairs`, `bigger-jobs` and `second-run` come before step 4.
-3. **Freeze one build** (`ci-suite`, then `core-freeze`). The tests must pass on Windows, macOS and Ubuntu for that exact commit.
-4. **One overnight run** (`overnight-benchmark`). Its size and cap come from `second-run`. The rule was written before any result.
-5. **Read the results blind and apply the rule** (`core-decision`). A second night runs only if a build is not settled.
+**What is ready:** the runner for one lead with helpers and for a cut, the counting of every helper's tokens, the script that applies the rule, and the tool that lets plain Claude write, solve and repair projects. The freeze is done.
 
-**Where each stands**
-
-- **Step 1 is done.** See [job-projects](docs/harness-investigation/build/job-projects.md), [team-test](docs/harness-investigation/build/team-test.md), [handover-test](docs/harness-investigation/build/handover-test.md) and [clarity-measures](docs/harness-investigation/build/clarity-measures.md).
-- **Step 2 ran on 31 December.** It used 23.3 million tokens, readers included. `run-repairs` is done and freshly checked ([report](docs/harness-investigation/build/run-repairs.md)). `bigger-jobs` needs a yes for plain Claude to write the projects, because every helper of the lead loads our rules. `second-run` needs its own yes.
-- **Step 3 is done.** `ci-suite` and `core-freeze` are adopted.
+**What blocks the old path:** `bigger-jobs` ended inconclusive, so `second-run` and `overnight-benchmark` stay blocked. Do not remove those waits.
 
 **What the first run taught about running.** Run dev alone first and read its log before paying for the rest. Never run a container check beside another container job, because each sees the other's permissions as a fault. Plain Claude judges. The lead never settles a mark.
 
-**Before the overnight run,** hide the folder names that suggest a test, such as `judges` and `trial-haiku`. Write new projects and do not push them until the run is over.
+**Before the overnight run,** hide the folder names that suggest a test, such as `judges` and `trial-haiku`. Write new projects and do not push them until the run is over. Read each hidden test against the project's documents: one campsite test contradicts them.
 
 ## Start here
 
@@ -76,10 +72,10 @@ node $task queue
 **Before any run that uses a model:**
 
 1. The owner has approved that run and its cap.
-2. The owner has opened `/usage` in a Claude terminal session **within the last 30 minutes**. The runner refuses to start without it.
+2. The usage reading is at most 30 minutes old. The runner refuses to start without it. The lead may refresh it with the client's own command: `claude -p "/usage"`, from PowerShell. From Git Bash, put `MSYS_NO_PATHCONV=1` in front, or it goes to a model as a question.
 3. The same command with `--dry` added exits 0 and does not say "Would refuse to start".
 
-The trial's exact commands are in [fair-benchmark](docs/harness-investigation/build/fair-benchmark.md#the-trial). They have been run, so do not run them again. **There is no start command for the overnight run yet**, because its size comes from the first run.
+The trial's exact commands are in [fair-benchmark](docs/harness-investigation/build/fair-benchmark.md#the-trial). They have been run, so do not run them again. **There is no start command for the overnight run yet**, because no suitable projects exist.
 
 ## The overnight run
 
@@ -103,19 +99,24 @@ The quotes from 30 December are in [STEERS](task_list/queue/STEERS). The [standi
 | 30 December, 19:27 | "okay we also need to consider english clarity, code clarity, time spent, auditability and traceability etc" | The overnight run reports seven things side by side, with no combined score. |
 | 30 December, evening | "we need to benchmark how we actually want to use it, and what the alternative is instead such as just instructions for stock - vs the skill" | The real use comes first. One side gets plain instructions and no harness. The multi-agent test left the parked list. |
 | 31 December, morning | "usage is fine, yes, run all test and trials" | The lead read this as a yes to the first run, its cap and the token risk. It does not cover the overnight run, whose size was not yet known. |
+| 31 December, late evening | "do what ever you need to do to prove a valid overnight test. Set the queue an dorchestrate automatically overnight" | Plain Claude may write the projects. The second small run was approved within the first cap. The overnight run was approved only once the test is valid, and it is not. |
+| 1 January | Small local models could be used if difficulty cannot be shown with the current ones. | An idea. Nothing may be installed without a yes. `local-router` is parked. |
 | 23 December | "Warn at 800 lines. Do not block." This is the wording in the [plan of that day](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/43efb85/docs/harness-investigation/redesign/plan.md#what-the-owner-decided). | File size only warns in the smaller build. |
 | 23 December | No quote is saved in this repository. The lead's notes record it. | Do not spend large runs on whether answers are correct. Plain language, simple code, long-running work and records that can be audited matter most. |
 
 ## What is approved
 
 - **Approved:** offline work on the board that uses no model, and commits to `candidate`.
-- **Used up:** the trial, and the 15 sessions of the first run. Neither approval covers another run.
+- **Used up:** the trial, the first run and the trials on the bigger projects. Together the last two were charged 98.7 of their 100 million tokens. Writing and solving projects was charged 174.7 of 200 million, and about 50 of that is a safe upper bound for two sessions that the client ended by itself.
 - **Not approved:** the overnight run and any other model run, installing the build, moving a board, and merging to `dev` or `main`.
 
 ## Questions for the owner
 
 1. May `practice-again` and `second-look-2` be dropped? The new comparison replaces them. `core-decision` would then take the rule in the new design.
-2. May the second small run use up to 76 million tokens, which is what the first run left of its cap? The owner also has to accept the sign-in token risk again. May plain Claude, without our rules, write the bigger projects? The overnight run needs its own yes later.
+2. **Which test comes next?**
+   - **Long work in many sessions. The lead recommends this.** One project passes through about six fresh sessions, with vague requests and decisions that change. It is closest to the real use, and it is where records should help. The runner must be extended, and it needs a new cap.
+   - **Accept equal quality, and judge on cost and records.** In the trials the page left written proof at a lower price than either build. This changes the rule.
+   - **A small local model as the lead.** It makes more mistakes but is further from the real use. Something would have to be installed.
 3. May the blind reader in `tools/redesign/gate/readers.cjs` be repaired? It forgets a stop after a restart. It sits in the frozen comparison folder, so nobody may change it without a yes. Do not start `gate-readers` before then.
 4. Should the smaller build remind you of uncommitted work, and let you allow a copy on purpose, as dev does? The lead would add both before the overnight run. It means a new freeze and another pass on GitHub. Until there is a yes, the freeze stays as it is.
 

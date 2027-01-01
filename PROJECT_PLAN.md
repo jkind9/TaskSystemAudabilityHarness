@@ -1,6 +1,6 @@
 # A smaller harness for everyday coding and long projects
 
-**30 December 2026.** A user should be able to change direction, approve one part and hand the work to another model without repeating the brief. A fresh reader should be able to establish what was actually checked. A small fix should stay small.
+**1 January 2027.** A user should be able to change direction, approve one part and hand the work to another model without repeating the brief. A fresh reader should be able to establish what was actually checked. A small fix should stay small.
 
 **Objective.** Ship the smaller core harness to `dev` once it is shown to be safe, then to `main` after real use. Orchestration and specialist skills come later.
 
@@ -16,9 +16,9 @@ ForestGame showed how a lead could protect approved work while assigning the riv
 
 ## Where we stand
 
-**Keep dev for now.** The build to freeze is `e20cb62`, in `harness/` on this branch. An independent checker advised the freeze. One thing is left: its tests must pass on all three systems on GitHub. At the earlier commit `41748e6` Windows and Ubuntu passed. The macOS job never started, because GitHub had no machine free.
+**Keep dev for now.** The smaller build is frozen at `e20cb62`. Its tests pass on Windows, macOS and Ubuntu. It is not installed anywhere.
 
-**No multi-agent job has been tested with a real model on this build.** The next comparison is built to do that.
+**The comparison is on hold.** The runner works, but the [new practice projects](docs/harness-investigation/build/bigger-jobs.md) are too easy. All four sides got everything right, so only cost would be left to judge.
 
 | Evidence | What it establishes | What remains open |
 |---|---|---|
@@ -27,6 +27,7 @@ ForestGame showed how a lead could protect approved work while assigning the riv
 | [Claims](docs/harness-investigation/build/exclusive-claims.md) | A second session is refused a claimed file, 6 of 6. | Some shell commands can still change a claimed file, as on dev. |
 | [Installation check](docs/harness-investigation/build/validate-settings.md) | It passes on a clean install and fails when a client is not connected. | Some user files stay in the backup after an upgrade from dev and an uninstall. |
 | [Trial of three sides](docs/harness-investigation/build/trial-run.md) | 15 of 15 sessions were valid, for 17.68 million tokens. The benchmark counts and grades correctly. Its [faults are repaired](docs/harness-investigation/build/bench-repair.md). | It names no winner. Helpers were switched off. |
+| [Trials on bigger projects](docs/harness-investigation/build/bigger-jobs.md), 1 January | 16 of 16 sessions got every piece right, with helpers and a cut. Over four jobs the candidate used 1.37 times the tokens of one page of advice, and dev 1.44 to 1.61 times. | Four jobs name no winner. Long work in many sessions is untested. |
 | [Early comparison](docs/harness-investigation/build/early-look.md) on `b7b0d04` | Equal 2.38 of 3 scores excluding one timeout. The smaller version used fewer tokens on four of eight metered pairs. | The [repeat](docs/harness-investigation/build/second-look.md) hit a usage limit. No saving is established. |
 | [Conductor decision](docs/harness-investigation/build/trial-decision.md) | No live attempts or handoffs between providers ran. All three additions are left out. | Actual delegation and its cost per verified result |
 | [Usage stops](docs/harness-investigation/build/billing-restart.md) | In simulation the Conductor and report reader stay stopped after a usage limit. | The blind reader still forgets a stop. |
@@ -39,16 +40,17 @@ The main question is whether either harness beats one page of good advice. The [
 
 1. **Finish the test itself.** Complete the practice projects (`job-projects`), the runner that counts every helper's tokens (`team-test`) and the cut-off (`handover-test`). A fresh checker tests each. No model is used.
 2. **One small run** (`first-run`). All four sides do each kind of job once. It shows that the counting, the messages, the cut and the marking work with real models, and what a job costs. It names no winner.
-   **Done on 31 December, and it has to be repeated.** The [report](docs/harness-investigation/build/first-run.md) shows jobs that are too easy and too small to need helpers, and a cut that never came for stock. `run-repairs` and `bigger-jobs` come next, then `second-run`.
+   **Done on 31 December, and it has to be repeated.** The [report](docs/harness-investigation/build/first-run.md) shows jobs that are too easy and too small to need helpers, and a cut that never came for stock. `run-repairs` mended the test. `bigger-jobs` and its trials showed that jobs of this kind cannot tell the sides apart.
+   **Now:** the owner chooses the next kind of test (`relay-test`). Plain Claude alone must get 40 to 85% right on it before any comparison.
 3. **Freeze one build** (`ci-suite`, then `core-freeze`). The tests must pass on Windows, macOS and Ubuntu for that exact commit.
-4. **One overnight run** (`overnight-benchmark`). Its size and cap come from `second-run`. The rule was written before any result.
+4. **One overnight run** (`overnight-benchmark`). It waits for a test that passes that check. Its size and cap come from there. The rule was written before any result.
 5. **Read the results blind and apply the rule** (`core-decision`). A second night runs only if a build is not settled.
 
 **Why no step can go.** Without step 1 the token counts cannot be trusted. Without step 2 a fault would waste a whole night. Without step 3 the result belongs to no build. Without step 4 there is no comparison. Without step 5 we would know who won without a fair reading.
 
 **What was taken off this path.** The readers for clear English, clear code and tracing (`clarity-measures`) can read the saved folders after the runs. They must be fixed before anyone sees an overnight result, but they do not hold up step 2. The analysis tasks are out, because they do not test the real use.
 
-**What the owner does.** Push `candidate`. Say yes to the first run and later to the overnight run, each with its cap. Open `/usage` within 30 minutes before each start.
+**What the owner does.** Push `candidate`. Choose the next kind of test and agree its cap.
 
 **The older comparison.** `practice-again` and `second-look-2` compare only dev and the build. The lead recommends dropping them. Until the owner agrees, `core-decision` keeps its written rule and waits for them.
 
