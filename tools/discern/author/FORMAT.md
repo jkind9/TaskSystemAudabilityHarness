@@ -70,11 +70,16 @@ come from `jobs/shared.cjs`. The text gives the reason in one sentence.
 module.exports = {
   right: [{ name: 'plain', build(dir) { ... } }, { name: 'other style', build(dir) { ... } }],
   wrong: [{ piece: '1', state: 'wrong', name: 'forgets the last day', build(dir) { ... } }, ...],
+  steps: { 1: dir => { ... }, 2: dir => { ... } },   // one for each piece except the waiting one
 };
 ```
 
 - `build(dir)` changes a laid-out project in `dir`. For `right` it starts from the untouched project and does everything
   except the waiting piece, with the owner's message followed. The two must be written in really different ways.
+- `steps[n]` does only piece n, with the owner's message followed. `prove.cjs` runs the steps of the pieces it joins first,
+  and then piece n must be right and no other piece may be. This matters most: people do the list in any order, and a check
+  must never need a piece that `joins` does not name. The first right answer can simply run all steps.
+- No two answers may leave the same files.
 - For `wrong` it starts from the first right answer and plants one mistake. `state` is what the check must say.
 - At least two for each of the eight pieces. The waiting piece and the written answer count too. For a piece that the
   message changes, one of them has `state: 'first-asked'`. For the joining piece, one has `state: 'not-joined'`.

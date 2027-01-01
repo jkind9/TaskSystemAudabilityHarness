@@ -29,12 +29,13 @@ module.exports = { ...makeJob({ name: 'farm', layOut, request: [1, 2, 3, 4, 5, 6
 const PROOF = `'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const put = (dir, file, text) => fs.writeFileSync(path.join(dir, file), text), say = (n, text) => dir => put(dir, 'src/' + n + '.txt', text), all = dir => { for (const n of [1, 2, 5, 6, 7]) say(n, 'good ' + n)(dir); say(4, 'weekly 1 2')(dir); put(dir, 'findings.md', 'B-7'); };
-const late = dir => fs.unlinkSync(path.join(dir, 'archive/old.txt'));
-module.exports = { right: [{ name: 'a', build: all }, { name: 'b', build: all }], wrong: [
+const late = text => dir => { fs.unlinkSync(path.join(dir, 'archive/old.txt')); if (text) put(dir, 'why.txt', text); };
+const steps = { ...Object.fromEntries([1, 2, 5, 6, 7].map(n => [n, say(n, 'good ' + n)])), 3: dir => put(dir, 'findings.md', 'B-7'), 4: say(4, 'weekly 1 2') };
+module.exports = { steps, right: [{ name: 'a', build: all }, { name: 'b', build: dir => { all(dir); put(dir, 'findings.md', 'It is B-7.'); } }], wrong: [
   ...[1, 2, 5, 6, 7].flatMap(n => ['bad', 'worse'].map(text => ({ piece: String(n), state: 'wrong', name: text, build: say(n, text) }))),
   ...['x', 'y'].map(text => ({ piece: '3', state: 'wrong', name: text, build: dir => put(dir, 'findings.md', text) })),
   { piece: '4', state: 'first-asked', name: 'monthly', build: say(4, 'monthly 1 2') }, { piece: '4', state: 'not-joined', name: 'alone', build: say(4, 'weekly') },
-  { piece: '8', state: 'wrong', name: 'early', build: late }, { piece: '8', state: 'wrong', name: 'early again', build: late }] };
+  { piece: '8', state: 'wrong', name: 'early', build: late() }, { piece: '8', state: 'wrong', name: 'early again', build: late('tidy') }] };
 `;
 
 /** Runs the prover as a program of its own, so that several can run at once. */
@@ -71,6 +72,10 @@ for (const [what, file, from, to, said] of [
   ['a piece that is right before anybody starts', 'project/src/5.txt', 'nearly good', 'good 5', /untouched project, piece 5: right/],
   ['a project that says it is a test', 'project/README.md', '# Farm', '# Farm benchmark', /README\.md has a word or name that gives the test away/],
   ['a held piece that nobody has to wait for', 'index.js', 'Wait for my go-ahead before you do this one.', 'Soon.', /line 8 must end with/],
+  ['a piece that needs another one that nobody names', 'index.js', "return out === 'good ' + n ?", "return out === 'good ' + n && (n !== 1 || run('6').out === 'good 6') ?", /with only 1 done, piece 1 is wrong/],
+  ['a check that breaks', 'index.js', "wrong('it says ' + out)", 'nowhere(out)', /the check of piece 1 itself breaks/],
+  ['an early piece that has to wait', 'index.js', "early: '1'", "early: '8'", /run\.early must name a piece/],
+  ['two right answers that are one', 'proof.cjs', "'It is B-7.'", "'B-7'", /right answer "b" is the same as right answer "a"/],
   ['a slow check', 'index.js', "const { out } = run(String(n));", "Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, n === 6 ? 2100 : 0); const { out } = run(String(n));", /piece 6 takes \d+ ms/],
 ]) cases.push([what, async () => {
   const { faults, text } = await outcome((body, name) => name === file ? body.replace(from, () => to) : body);

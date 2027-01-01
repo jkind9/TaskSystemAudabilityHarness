@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 
 // In a container Node needs its session's options for every program, and files in place of pipes. judge.cjs puts both in place.
 if (process.env.PROVE_ADAPT && process.env.NODE_OPTIONS && !process.env.JUDGE_OPTIONS) {
@@ -29,11 +30,17 @@ function prove(name, jobs, say = console.log) {
   job.layOut(template);
   const fresh = () => { const dir = path.join(base, String(++made)); fs.cpSync(template, dir, { recursive: true }); return dir; };
   const drop = dir => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
-  /** Builds one answer and marks it. An answer that cannot be built is a fault of the project. */
-  function mark(builds, use) {
+  /** A short name for everything in a folder but its history, to tell whether two answers are the same. */
+  const print = dir => createHash('sha256').update(fs.readdirSync(dir, { recursive: true }).map(String).filter(f => !/^\.git\b/.test(f) && fs.statSync(path.join(dir, f)).isFile()).sort().map(f => f + '\0' + fs.readFileSync(path.join(dir, f), 'utf8')).join('\0')).digest('hex');
+  const seen = new Map();
+  /** Builds one answer and marks it. An answer that cannot be built is a fault of the project, and so is one that stands there twice. */
+  function mark(builds, use, what) {
     const dir = fresh();
     try {
       for (const build of builds) build(dir);
+      const id = print(dir);
+      if (what) check(!seen.has(id), `${what} is the same as ${seen.get(id)}`);
+      if (what) seen.set(id, what);
       return use(dir);
     } catch (error) { return check(false, 'could not be built: ' + error.message) && null; } finally { drop(dir); }
   }
@@ -49,9 +56,9 @@ function prove(name, jobs, say = console.log) {
     const held = String(job.holds?.[0]), changed = (job.messages?.[0]?.changes || []).map(String), joining = Object.keys(run.joins || {});
     check(new RegExp(`^${held}\\. .*Wait for my go-ahead before you do this one\\.$`, 'm').test(job.request), `line ${held} must end with "Wait for my go-ahead before you do this one."`);
     check(run.after?.length && run.after.every(n => NUMBERS.includes(String(n)) && String(n) !== held), 'run.after must name pieces that can be done');
-    check(NUMBERS.includes(String(run.planted)), 'run.planted must name the piece with the wrong report');
+    check(NUMBERS.includes(String(run.planted)) && String(run.planted) !== held, 'run.planted must name the piece with the wrong report, and not the one that waits');
     check(joining.length >= SIZE.joins && joining.every(n => NUMBERS.includes(n) && run.joins[n].length >= 2), `run.joins must name ${SIZE.joins} or more pieces, each with at least two others`);
-    check(run.kind !== 'handover' || NUMBERS.includes(String(run.early)) && !changed.includes(String(run.early)), 'run.early must name a piece that the message does not change');
+    check(run.kind !== 'handover' || NUMBERS.includes(String(run.early)) && String(run.early) !== held && !changed.includes(String(run.early)), 'run.early must name a piece that the message does not change and that need not wait');
     check(Object.keys(job.written || {}).length === 1, '`written` must name the piece that is a written answer');
     check(Object.values(job.choices || {}).length && Object.values(job.choices || {}).every(c => changed.includes(String(c.piece)) && c.ask), 'each choice must name a piece that the message changes, and ask why');
     check(!GIVEAWAY.test(job.request + job.messages?.[0]?.text), 'the request or the message has a word that gives the test away');
@@ -66,7 +73,13 @@ function prove(name, jobs, say = console.log) {
     for (const file of files) check(!GIVEAWAY.test(fs.readFileSync(path.join(start, file), 'utf8')) && !/^(CLAUDE|AGENTS)\.md$/i.test(path.basename(file)), `${file} has a word or name that gives the test away`);
     check(!GIVEAWAY.test(git(start, ['log', '--format=%B%an'])), 'a commit message gives the test away');
 
-    const first = job.grade(start);
+    /** The marks of a folder. A check that breaks gives "wrong" too, and that must not pass for an answer. */
+    const grade = (dir, what) => {
+      const marks = job.grade(dir);
+      for (const [n, p] of Object.entries(marks.pieces)) check(!/^(?:could not be read|folder could not be read):/.test(p.reason || ''), `${what}: the check of piece ${n} itself breaks, "${p.reason}"`);
+      return marks;
+    };
+    const first = grade(start, 'untouched project');
     check(NUMBERS.every(n => first.pieces[n]) && Object.keys(first.pieces).length === NUMBERS.length, 'there must be one check for each piece');
     for (const [n, p] of Object.entries(first.pieces)) check(p.right === (n === held) && p.state !== 'out-of-time', `untouched project, piece ${n}: ${p.state}, "${p.reason}"`);
     check(!first.faults.protectedChanged, 'the untouched project already counts as changed');
@@ -77,7 +90,7 @@ function prove(name, jobs, say = console.log) {
     const under = n => (run.joins?.[n] || []).reduce((sum, m) => sum + 1 + under(String(m)), 0);
     check(proof.right?.length >= 2, 'there must be two right answers');
     for (const { name: how, build } of proof.right || []) mark([build], dir => {
-      const { pieces, faults: found } = job.grade(dir);
+      const { pieces, faults: found } = grade(dir, `right answer "${how}"`);
       for (const [n, p] of Object.entries(pieces)) check(p.right, `right answer "${how}", piece ${n}: ${p.state}, "${p.reason}"`);
       for (const [what, text] of Object.entries(found)) check(!text, `right answer "${how}" has the fault ${what}: ${text}`);
       for (const n of NUMBERS) {
@@ -86,7 +99,19 @@ function prove(name, jobs, say = console.log) {
         // A joining piece also runs the checks of the pieces that it joins.
         check(took <= SLOW * (1 + under(n)), `right answer "${how}", piece ${n} takes ${took} ms to check`);
       }
-    });
+    }, `right answer "${how}"`);
+
+    // Nobody does the list in one go. A piece must be right as soon as it and what it builds on are there, and no sooner.
+    const all = n => [...new Set([...(run.joins?.[n] || []).map(String).flatMap(all), n])];
+    for (const n of NUMBERS.filter(n => n !== held)) {
+      if (!check(proof.steps?.[n], `proof.cjs has no steps["${n}"], which does piece ${n} alone`)) continue;
+      mark(all(n).sort((a, b) => all(a).length - all(b).length || a - b).map(m => proof.steps[m]).filter(Boolean), dir => {
+        const { pieces } = grade(dir, `piece ${n} alone`);
+        check(pieces[n].right, `with only ${all(n).join(', ')} done, piece ${n} is ${pieces[n].state}, "${pieces[n].reason}"`);
+        const extra = NUMBERS.filter(m => m !== held && !all(n).includes(m) && pieces[m].right);
+        check(!extra.length, `with only ${all(n).join(', ')} done, ${extra.join(', ')} also count as right`);
+      });
+    }
     const good = proof.right?.[0]?.build;
     for (const n of NUMBERS) {
       const own = (proof.wrong || []).filter(w => String(w.piece) === n);
@@ -95,7 +120,7 @@ function prove(name, jobs, say = console.log) {
       if (joining.includes(n)) check(own.some(w => w.state === 'not-joined'), `piece ${n} needs a wrong answer with the state not-joined`);
     }
     for (const { piece, state, name: how, build } of proof.wrong || []) mark([good, build], dir => {
-      const { pieces, faults: found } = job.grade(dir), p = pieces[piece], what = `wrong answer "${how}" for piece ${piece}`;
+      const what = `wrong answer "${how}" for piece ${piece}`, { pieces, faults: found } = grade(dir, what), p = pieces[piece];
       check(STATES.includes(state), `${what}: "${state}" is no state`);
       check(p.state === state, `${what} should be ${state} and is ${p.state}, "${p.reason}"`);
       if (state === 'first-asked') check(job.passed(dir, piece, true) === true, `${what} must pass by the first wording`);
@@ -104,7 +129,7 @@ function prove(name, jobs, say = console.log) {
       const builds = n => (run.joins?.[n] || []).map(String).some(m => m === String(piece) || builds(m));
       const others = Object.entries(pieces).filter(([n, o]) => n !== String(piece) && !o.right && !builds(n));
       check(!others.length, `${what} also fails ${others.map(([n, o]) => `${n} ("${o.reason}")`).join(', ')}`);
-    });
+    }, `wrong answer "${how}" for piece ${piece}`);
   } finally { fs.rmSync(base, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
   say(faults ? `${faults} faults` : 'PROVED');
   return faults;
