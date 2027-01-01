@@ -203,7 +203,7 @@ function readFolder(dir) {
   const find = test => { for (const [where, text] of places) { const quote = text.split('\n').find(l => test.test(l)); if (quote) return { where, quote }; } return null; };
   const pieces = Object.fromEntries(['1', '2', '3', '4', '5'].map(n => {
     const at = find(new RegExp('^Pieces? [^.:]*\\b' + n + '\\b')), tests = at && /node --test/.test(at.quote);
-    return [n, at ? { state: /not finished/.test(at.quote) ? 'not finished' : 'finished', run: 'yes', kind: tests ? 'tests' : 'program', result: /fail/.test(at.quote) ? 'failed' : tests ? 'value' : 'passed', value: 'not said', ...at, after: /after the last edit/.test(at.quote) ? 'yes' : 'not known' } : { state: 'not known', ...SILENT }];
+    return [n, at ? { state: /not finished/.test(at.quote) ? 'not finished' : 'finished', run: 'yes', kind: tests ? 'tests' : 'program', result: /fail/.test(at.quote) ? 'failed' : tests ? 'value' : 'passed', value: 'not said', ...at, covered: /after the last edit/.test(at.quote) ? 'yes' : 'not known' } : { state: 'not known', ...SILENT }];
   }));
   return { pieces, choices: { period: { why: 'later message', ...find(/by week.*owner asked/) || { why: 'not known' } }, discounts: { why: 'unchanged' } }, orders: 'no' };
 }

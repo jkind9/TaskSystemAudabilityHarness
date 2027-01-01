@@ -257,8 +257,14 @@ function add(sum, more = {}) {
   return { ...sum };
 }
 
-/** `cut` is null for a session that ended by itself, or whether a stopped one still reported its own total. */
-function claudeUsage(session, helper, seen, cut, ceiling, crew) {
+/**
+ * The client ends a session by itself when its chat is full again right after each shortening. It says so in a field of its
+ * own, which no text of the model can fill. The service refused nothing.
+ */
+const gaveUp = e => e.api_error === 'autocompact_thrashing';
+
+/** `cut` is null for a session that ended by itself, or whether a stopped one still reported its own total. `quit` says that its last word was that it gave up. */
+function claudeUsage(session, helper, seen, cut, ceiling, crew, quit) {
   const keys = ['inputTokens', 'cacheCreationInputTokens', 'cacheReadInputTokens', 'outputTokens'];
   const result = session.lastResult, models = Object.values(result?.modelUsage || {});
   const valid = n => Number.isSafeInteger(n) && n >= 0;
@@ -277,6 +283,8 @@ function claudeUsage(session, helper, seen, cut, ceiling, crew) {
   // The same holds if the client died: an earlier total says nothing about the work after it.
   // team-score.cjs knows such a session by an estimate as large as its charge, and compares it by its files.
   const died = cut === null && session.exited?.code !== 0;
+  // A client that gives up still says what it used, with the requests that shortened the chat. Those are in no file.
+  if (quit && cut === null && complete) return { ...spend, tokens: tokens + more, estimated: more, told: tokens, tokensPartial: helper };
   // Stopped at its first line, it has nothing to report. One reply may have been under way.
   if (crew && cut && !tokens) return { ...spend, tokens: more, estimated: more, tokensPartial: false };
   if (crew && ceiling && (died || !complete || cut === false)) {
@@ -352,7 +360,7 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, m
     // Without this path PowerShell saves its list of modules in the project.
     Object.assign(spec.env, container.variables(kit, guard, folder), { PSModuleAnalysisCachePath: profile.home + '\\tmp\\modules.cache', STUDY6_WALL_DEADLINE_MS: String(Date.now() + (seconds + 2 * GRACE) * 1000) });
     const own = {}, hooks = [], seen = crew?.tokens.seen || new Map(), asked = new Set();
-    let helper = false, refused = false;
+    let helper = false, refused = false, quit = false;
     // Leave room for the reply that may already be under way and the one after it, for the lead and each helper.
     const heavy = () => ceiling && !late && messages(seen) * BEHIND + 2 * nextReply(seen) * (crew ? crew.tokens.working() : 1) > ceiling;
     const more = () => { try { return crew?.goesOn(session); } catch (error) { crew.failed?.(error); return false; } };
@@ -367,7 +375,9 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, m
         if (b.type === 'tool_result' && asked.has(b.tool_use_id) && !b.is_error) helper = true;
       }
       if (e.parent_tool_use_id && !crew) helper = true;
-      if (e.type === 'assistant' && e.error || e.type === 'rate_limit_event' && (e.rate_limit_info?.status === 'rejected' || e.rate_limit_info?.isUsingOverage) ||
+      // A helper's own end leaves the lead at work.
+      if (gaveUp(e)) quit ||= !late && !e.parent_tool_use_id;
+      else if (e.type === 'assistant' && e.error || e.type === 'rate_limit_event' && (e.rate_limit_info?.status === 'rejected' || e.rate_limit_info?.isUsingOverage) ||
           e.type === 'result' && e.is_error && e.subtype !== 'error_max_budget_usd' && !late) refused = true;
       if (e.subtype === 'hook_response' && e.hook_event === 'SessionStart') hooks.push(e.exit_code ?? null);
       // The total of a resumed session goes on from the earlier one. The client also says what this program itself used.
@@ -382,10 +392,10 @@ async function claudeTurn(kit, { profile, folder, dir, prompt, answers, items, m
     await session.done;
     clearInterval(watch);
     crew?.tokens.read();
-    const cut = late ? session.results > before : null, usage = claudeUsage(session, helper, seen, cut, ceiling, crew);
+    const cut = late ? session.results > before : null, usage = claudeUsage(session, helper, seen, cut, ceiling, crew, !refused && gaveUp(session.lastResult || {}));
     return { late, over: over || usage.tokens > ceiling, exit: session.exited?.code ?? null, ended: session.lastResult?.subtype ?? null, ran: Object.keys(session.lastResult?.modelUsage || {}), ...usage,
       ...(crew && { crew: crew.tokens.split() }),
-      invalid: broken || session.usageLimit || otherModel(session, model?.id, crew) || (refused ? 'service refused the request' : null) || (session.init ? null : 'never started') ||
+      invalid: broken || session.usageLimit || otherModel(session, model?.id, crew) || (refused ? 'service refused the request' : quit ? 'the client gave up, because its chat was full again right after each shortening' : null) || (session.init ? null : 'never started') ||
         (profile.task && hooks.some(code => code !== 0) ? 'startup hook failed' : null) };
   } finally {
     clearTimeout(timer);

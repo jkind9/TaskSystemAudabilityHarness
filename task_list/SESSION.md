@@ -17,7 +17,7 @@ The frozen build passes its checks, refuses a second writer, installs and uninst
 
 ## Queue status
 
-Queue: 5 ready, 0 taken, 32 waiting, 30 done. So far: 30 items, 3,400 min, 103,030,365 priced tokens from 23 of 30 items.
+Queue: 4 ready, 0 taken, 32 waiting, 31 done. So far: 31 items, 3,434 min, 103,030,365 priced tokens from 23 of 31 items.
 
 ## Latest changes
 
@@ -56,6 +56,7 @@ Queue: 5 ready, 0 taken, 32 waiting, 30 done. So far: 30 items, 3,400 min, 103,0
 
 ## Done, newest first
 
+- **reader-faults Repair the faults the trials found in the readers and the session labels**: adopted (2027-01-01 06:52, task 284, 34 min). All five faults are repaired, and each has a test that failed before. In the saved candidate reading the proof now counts for 13 of 13 pieces instead of 7, and the script no longer says that it came too early. Marks of saved sessions did not change. Most old answers about the last edit are left out, because the old question had two meanings. Results: task_list/checks/284.json.
 - **bigger-jobs Write bigger projects that need helpers and leave work at the cut**: inconclusive (2027-01-01 06:16, task 281, 487 min, 3,736,613 priced tokens). The bigger projects work for helpers and for the cut, but plain Claude gets over 90% right on them in every valid test, so they cannot show a difference in quality. One campsite test marks a right answer wrong. In four jobs all sides got everything right. Dev used 1.44 to 1.61 times the page's tokens and the candidate 1.37 times. Results: docs/harness-investigation/build/bigger-jobs.md.
 - **run-repairs Repair the faults the first run found in the test**: measured (2026-12-31 11:57, task 277, 60 min, 3,573,721 priced tokens). All seven faults are repaired, each with a test that failed before. In a replay of the four real bakery sessions every side is cut, stock after 10 calls. No model was called. Results: docs/harness-investigation/build/run-repairs.md.
 - **core-freeze Name the exact build to compare and ship**: adopted (2026-12-31 11:16, task 278, 18 min, 2,085,945 priced tokens). Use e20cb62 as the frozen build. Every check passed on it, and its harness folder is the same as the one that passed on GitHub on all three systems. Of dev's 21 later commits, 14 are covered and 7 are missing in whole or in part. None of the missing parts changes or deletes a user's file. Results: docs/harness-investigation/build/core-freeze.md.
@@ -80,20 +81,18 @@ Queue: 5 ready, 0 taken, 32 waiting, 30 done. So far: 30 items, 3,400 min, 103,0
 - **fix-validate Make the installation check pass on the smaller build**: adopted (2026-12-30 15:20, task 256, 15 min, 3,039,482 priced tokens). Use the updated installation check on the smaller build. It was out of date in three places and the build was not at fault. An independent check agreed: 13 of its 17 planted faults made validation fail, and nine earlier files came back unchanged. Merged into candidate as 4b5e9a3. Results: docs/harness-investigation/build/fix-validate.md.
 - **grader-file-probe Check file access correctly in the offline grader probe**: adopted (2026-12-30 15:15, task 258, 8 min, 1,502,199 priced tokens). The reachability check now separates readable, denied and missing paths, and exits nonzero on any surprise. An independent check found two false passes, for a shared network and for links. Both were fixed and passed a second independent check. Adopted for the probe only: no real worker is cleared. Results: docs/harness-investigation/build/grader-file-probe.md.
 - **offline-scorecard Update the full evidence scorecard after the offline checks**: measured (2026-12-30 13:46, task 251, 4 min). Keep dev and the live launch holds. The five offline checks exposed conflicting claims, incomplete bills, grading errors and missing worker kits. Only the simulated DISCERN restart repair earned acceptance. Results: docs/harness-investigation/build/offline-scorecard.md.
-- **quota-restart Keep the DISCERN quota stop through a restart**: adopted (2026-12-30 13:42, task 250, 5 min). Adopt only the offline DISCERN repair. Bare restarts held after quota and missing usage. A simulated clearance let the same row retry and counted both charges once. Results: task_list/checks/250.json.
-- and 5 more: task.js queue
+- and 6 more: task.js queue
 
 ## Next
 
-1. reader-faults Repair the faults the trials found in the readers and the session labels
-2. practice-again Compare practice coding with dev on the frozen build
-3. shell-writes See code files that shell commands and scripts write
-4. codex-own-hooks Keep hooks the user adds to Codex's hook file
-5. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
+1. practice-again Compare practice coding with dev on the frozen build
+2. shell-writes See code files that shell commands and scripts write
+3. codex-own-hooks Keep hooks the user adds to Codex's hook file
+4. uninstall-restore Give every user file back after an upgrade from dev and an uninstall
 
 ## Waiting on you
 
-- relay-test Test long work that passes through many sessions: choose between long work in many sessions
+- relay-test Test long work that passes through many sessions: choose between long work in many sessions; equal quality judged on cost and records; and a small local model
 - build-boards Step 8: rehearse the board move: approve a rehearsal on a copy only
 - dev-trial Use the smaller core on dev: approve installing the smaller core on dev
 - main-release Merge dev into main: approve the merge to main
